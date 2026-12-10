@@ -1,0 +1,111 @@
+# Decision Journal
+
+<!-- Append DEC-NNN entries below. Gate/Inform: full format. Auto-tier: logged in decisions-auto.log. -->
+
+### DEC-001 — Framework-free rules module
+
+- **Sprint:** 1
+- **Type:** architectural
+- **Tier:** Gate
+- **Date:** 2026-12-10
+- **Activity:** /gse:design
+- **Branch:** gse/sprint-01/integration
+- **Decision:** The rules engine lives in a framework-free pure module (`src/game/`), with no React/DOM imports, enforced by a policy test.
+- **Context:** Sprint 1 builds the rules engine; the course stack is React, and the core must stay testable and reusable by the future play page (TASK-005) and bot (TASK-004).
+- **Options considered:** (A) rules inside React components; (B) framework-free `src/game/` module; (C) a separate npm package.
+- **Chosen:** B — framework-free `src/game/` module.
+- **Excluded alternative:** C (separate npm package) — over-engineering for a single app; adds workspace/build cost with no present benefit.
+- **Rationale:** keeps the logic pure and unit-testable (REQ-102); the play page and bot import the same module unchanged.
+- **Consequence horizon:**
+  - **Now:** rules are pure functions, testable without the DOM.
+  - **3 months:** the UI and the bot consume the module with no rewrite.
+  - **1 year:** the rules could be extracted to a package if a second client appears.
+- **Reversibility:** Low cost
+- **Review trigger:** if the game gains a second client (e.g. a CLI).
+- **Traces:**
+  - derives_from: [REQ-001, REQ-002, REQ-003, REQ-005]
+  - impacts: [DES-001, TASK-001, TASK-002, TASK-003]
+  - supersedes: []
+- **Status:** accepted
+- **Decided by:** user
+
+### DEC-002 — Injected seedable RNG
+
+- **Sprint:** 1
+- **Type:** architectural
+- **Tier:** Gate
+- **Date:** 2026-12-10
+- **Activity:** /gse:design
+- **Branch:** gse/sprint-01/integration
+- **Decision:** `shuffle` and the random first leader take an injected seedable random generator.
+- **Context:** two rules are random (the shuffle and the first leader of the match); the tests must be deterministic.
+- **Options considered:** (A) use `Math.random` directly; (B) inject a seedable RNG.
+- **Chosen:** B — injected seedable RNG.
+- **Excluded alternative:** A (`Math.random`) — makes the random rules impossible to reproduce, giving flaky tests.
+- **Rationale:** REQ-001 AC4 (1 000 matches) and REQ-005 AC1 (random first leader) need reproducible randomness.
+- **Consequence horizon:**
+  - **Now:** deterministic tests for the random rules.
+  - **3 months:** the same RNG can seed replays/analysis if wanted.
+  - **1 year:** the RNG can be swapped without touching the rules.
+- **Reversibility:** Low cost
+- **Review trigger:** if randomness is ever supplied by the environment instead of the engine.
+- **Traces:**
+  - derives_from: [REQ-001, REQ-005]
+  - impacts: [DES-002, TASK-001, TASK-002]
+  - supersedes: []
+- **Status:** accepted
+- **Decided by:** user
+
+### DEC-003 — Card model and ordering
+
+- **Sprint:** 1
+- **Type:** architectural
+- **Tier:** Gate
+- **Date:** 2026-12-10
+- **Activity:** /gse:design
+- **Branch:** gse/sprint-01/integration
+- **Decision:** a card is `{ suit, value }` with a unique id; comparison is by value first, then by suit rank (♥<♦<♠<♣).
+- **Context:** the whole rule set depends on a single card model and a single ordering rule.
+- **Options considered:** (A) pack a card into one integer (`value*4 + suit`); (B) a structured `{ suit, value }` with a `compareCards` function; (C) parallel value/suit arrays.
+- **Chosen:** B — structured card + `compareCards`.
+- **Excluded alternative:** A (integer encoding) — opaque and awkward to render in the future UI.
+- **Rationale:** matches REQ-002; the card renders directly and `compareCards` is the single source of truth for ordering.
+- **Consequence horizon:**
+  - **Now:** one card type across the engine.
+  - **3 months:** the UI renders `{ suit, value }` with no conversion.
+  - **1 year:** the suit order lives in one place if it ever changes.
+- **Reversibility:** Low cost
+- **Review trigger:** if a trump/ordering variant is added (out of scope today).
+- **Traces:**
+  - derives_from: [REQ-002]
+  - impacts: [DES-003, TASK-002, TASK-003]
+  - supersedes: []
+- **Status:** accepted
+- **Decided by:** user
+
+### DEC-004 — Component diagrams: Mermaid with an ASCII fallback
+
+- **Sprint:** 1
+- **Type:** cosmetic
+- **Tier:** Gate
+- **Date:** 2026-12-10
+- **Activity:** /gse:design
+- **Branch:** gse/sprint-01/integration
+- **Decision:** Component diagrams are authored in **Mermaid**, with the **ASCII form kept as a fallback**.
+- **Context:** the design's component diagram; the repo is public on GitHub (which renders Mermaid natively) and the REQ-004 docs task renders Markdown to HTML. Originally an inform-tier choice (ASCII only) — the user promoted it to a Gate.
+- **Options considered:** (A) ASCII only; (B) Mermaid only; (C) Mermaid primary + ASCII fallback.
+- **Chosen:** C — Mermaid primary, ASCII fallback.
+- **Excluded alternative:** a committed PNG/SVG image — not diffable and drifts from the text source.
+- **Rationale:** readable as a real diagram on GitHub and in the HTML page, while staying portable (ASCII) and text-diffable.
+- **Consequence horizon:**
+  - **Now:** the component diagram renders as a picture on GitHub.
+  - **3 months:** the REQ-004 feature page can embed the same Mermaid.
+  - **1 year:** diagrams stay text-diffable and maintainable.
+- **Reversibility:** Low cost
+- **Review trigger:** if the docs renderer drops Mermaid support.
+- **Traces:**
+  - derives_from: [REQ-004]
+  - impacts: []
+  - supersedes: []
+- **Status:** accepted
+- **Decided by:** user

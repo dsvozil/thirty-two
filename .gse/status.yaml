@@ -116,9 +116,17 @@ workflow_observations:
     timestamp: "2026-12-10T10:08:28+00:00"
     sprint: 1
     summarized: false
+  - axis: workflow_health
+    moment: "activity_closure:/gse:design"
+    observation: "Design approved: pure RulesEngine; DEC-001..004. Security pass found no HIGH/MEDIUM (minimal surface). One inform-tier decision promoted to a Gate by the user (DEC-004)."
+    evidence: "docs/sprints/sprint-01/design.md; .gse/decisions.md; RVW-010..012"
+    severity: info
+    timestamp: "2026-12-10T10:14:43+00:00"
+    sprint: 1
+    summarized: false
 
-last_activity: "/gse:reqs"               # e.g., /gse:produce
-last_activity_timestamp: "2026-12-10T10:08:28+00:00"            # ISO 8601 timestamp
+last_activity: "/gse:design"             # e.g., /gse:produce
+last_activity_timestamp: "2026-12-10T10:14:43+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -128,6 +136,10 @@ activity_history:                       # list of { activity, completed_at, spri
     completed_at: "2026-12-10T10:08:28+00:00"
     sprint: 1
     notes: "Sprint 1 requirements approved: REQ-001..005, REQ-101/102 (7); 9 review findings resolved."
+  - activity: /gse:design
+    completed_at: "2026-12-10T10:14:43+00:00"
+    sprint: 1
+    notes: "RulesEngine design approved; DEC-001..004 (004 promoted from inform-tier); 3 LOW security findings addressed."
 
 # Stale sprint detection (complexity/session-based, not calendar-based)
 sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change
