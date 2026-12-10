@@ -43,28 +43,32 @@ The engine itself is **sound** — no functional defect on the tested paths; no 
 - **location:** `.dockerignore:10` (`docs`) vs `Dockerfile:33-34` (`COPY . .` then `RUN ${TEST_CMD} && ${BUILD_CMD}`) and `tests/docs/features.test.ts` (reads `docs/sprints/sprint-01/features.md`)
 - **finding:** `docs` is in `.dockerignore`, so the build context has no `docs/`; stage 1 runs the test suite, TST-019's first assertion `existsSync(features.md)` fails → non-zero exit → `&&` aborts the build. Invisible to the local green suite (where `docs/` exists).
 - **suggestion:** drop `docs` from `.dockerignore` (preferred — the doc is meant to be committed) **or** make TST-019 `skipIf` the doc set is absent, and add TASK-006's "image builds" AC as a pre-deliver check.
-- **status:** open
+- **status:** fixed
+- **fixed_by_commit:** 3595261
 
 ### RVW-024 [HIGH] — DEC-001 "enforced by a policy test" that does not exist (TST-018)
 - **perspective:** architect + requirements-analyst + code-reviewer + test-strategist + devil-advocate · **task:** TASK-001/002/003
 - **location:** `.gse/decisions.md` DEC-001; `design.md:59,105`; `test-strategy.md` TST-018
 - **finding:** the sprint's single architectural Gate decision (framework-free `src/game/`) is documented as enforced by a policy test; **no such test exists** (`grep TST-018 tests/` → nothing). The property holds today by inspection, but nothing prevents drift in sprint 2. False-certainty pattern (P16).
 - **suggestion:** implement TST-018 (~15-line static scan of `src/game/**` for `react`/`react-dom`/DOM globals) — and fold REQ-101's "no network" clause in (see RVW-034).
-- **status:** open
+- **status:** fixed
+- **fixed_by_commit:** d60f78d
 
 ### RVW-025 [HIGH] — TST-017 (integration) declared but missing; no engine composition exists
 - **perspective:** requirements-analyst + test-strategist + code-reviewer + devil-advocate · **task:** TASK-003
 - **location:** `test-strategy.md` TST-017 + Coverage Map; `tests/game/*` (no `TST-017`)
 - **finding:** the strategy declares a full-match integration test and claims it covers REQ-001/002/003/005; it does not exist. `match.test.ts` explicitly treats trick resolution as out of scope, so a broken `resolveTrick` or a wrong leader hand-off cannot fail any test. The engine is a set of 9 unconnected helpers, not a composed engine.
 - **suggestion:** add `playMatch`/`playRound` (or at least a TST-017 deal→trick→leader→score integration test); REQ-001 AC3 "played to the end" and REQ-005 AC3 are then genuinely covered.
-- **status:** open
+- **status:** fixed
+- **fixed_by_commit:** 94385eb
 
 ### RVW-026 [HIGH] — REQ-102's ≥60% coverage floor is unverifiable yet reported `pass`
 - **perspective:** requirements-analyst + test-strategist + devil-advocate · **task:** TASK-001/002/003
 - **location:** `reqs.md` REQ-102; `.gse/config.yaml` `testing.coverage.minimum: 60`; `backlog.yaml` `code_coverage: null` on every task
 - **finding:** no coverage provider is installed (`@vitest/coverage-v8` absent), `vitest run --coverage` cannot run, yet `test_evidence.status: pass`. A Must NFR and a DELIVER Hard guardrail read green with no measurement behind them.
 - **suggestion:** add `@vitest/coverage-v8` + a `test:coverage` script, record the real number; or mark the metric `not measured`. Do not leave `pass` with a null metric.
-- **status:** open
+- **status:** fixed
+- **fixed_by_commit:** 8187b95
 
 ## MEDIUM
 
