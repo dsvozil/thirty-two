@@ -67,7 +67,13 @@ _Structured ambiguities auto-consumed by the **activity-entry scan** (spec P6). 
 - **OQ-002** — Sequential play and fairness. The card originally used a blind, simultaneous reveal so neither player could see the other's card. The revised rules play in turn: the opponent sees the card played and the second player exploits it, so the second player usually wins the trick and the match turns on *who plays second* rather than on skill. The trainer should confirm this is acceptable.
   - resolves_in: REQS
   - impact: behavioral
-  - status: pending
+  - status: resolved
+  - resolved_at: "2026-12-10"
+  - resolved_in: REQS
+  - answer: "Accept as intended — sequential play with the second player exploiting is the intended design; no rule change. Mitigation available later via round prediction (TASK-007)."
+  - answered_by: user
+  - confidence: verified
+  - traces: [REQ-002]
   - raised_at: INT-001
 
 - **OQ-003** — LLM opponent (last sprint). How does it reach a model? A player-entered API key (e.g. typed into a text box) is the current idea; open are the provider/model choice, where the key is kept, whether the <1-second budget and the 512 MB / no-secret server rule still hold, and whether it is an alternative to or a replacement of the rule-based bot.
