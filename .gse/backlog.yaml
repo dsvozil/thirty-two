@@ -158,18 +158,18 @@ items:
       implements: [REQ-007, REQ-103]
       derives_from: [INT-001]
     acceptance_criteria: "A full 3-round match can be played end to end in the browser against the bot, with scoreboard and result shown."
-    status: done
+    status: delivered
     requires_review: true
-    delivered_at: null
+    delivered_at: "2026-12-10T15:21:54+00:00"
     completed_at: "2026-12-10T15:20:00+00:00"
     review_findings_fixed: 12
     origin: user
     origin_ref: docs/project.md
     git:
       branch: gse/sprint-03/feat/play-page
-      branch_status: active
+      branch_status: deleted
       worktree: .worktrees/sprint-03-feat-play-page
-      worktree_status: active
+      worktree_status: removed
       last_commit: "e6de675"
       uncommitted_changes: 0
     github_issue: null
@@ -579,18 +579,18 @@ items:
       implements: []
       derives_from: [INT-001, TASK-014]
     acceptance_criteria: "Sprint 3 has a Markdown doc and a matching HTML page listing the features implemented, each with a small picture."
-    status: done
+    status: delivered
     requires_review: false
-    delivered_at: null
+    delivered_at: "2026-12-10T15:21:54+00:00"
     completed_at: "2026-12-10T15:20:00+00:00"
     review_findings_fixed: 1
     origin: user
     origin_ref: docs/project.md
     git:
       branch: gse/sprint-03/docs/feature-doc
-      branch_status: active
+      branch_status: deleted
       worktree: .worktrees/sprint-03-docs-feature-doc
-      worktree_status: active
+      worktree_status: removed
       last_commit: "908f223"
       uncommitted_changes: 0
     github_issue: null

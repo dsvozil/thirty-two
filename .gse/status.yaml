@@ -4,7 +4,7 @@
 
 gse_version: "0.93.7"                  # filled by /gse:hug from VERSION registry at project init
 current_sprint: 3                      # promoted by /gse:plan --strategic on 2026-12-10
-current_phase: LC02                    # LC00 | LC01 | LC02 | LC03 — sprint 3 engineering (REQS closed)
+current_phase: LC03                    # LC00 | LC01 | LC02 | LC03 — sprint 3 delivered (v0.3.0)
 
 # Session pause state (set by /gse:pause, cleared by /gse:resume)
 session_paused: false                  # true between /gse:pause and /gse:resume
@@ -23,7 +23,7 @@ health:
     traceability: 10                   # reverse links synced; the check is now executed at DELIVER (DEC-020)
     git_hygiene: 9                     # main clean; integration carries the sprint + the fixes
     ai_integrity: 8                    # the recurrence fixed at the root; unfalsifiable tests made falsifiable
-  last_computed: "2026-12-10T15:20:00+00:00"                    # ISO 8601 timestamp
+  last_computed: "2026-12-10T15:21:54+00:00"                    # ISO 8601 timestamp
 
 # (Sprint complexity budget lives in plan.yaml.budget, per gse-orchestrator.md Sprint Plan
 # Maintenance. Micro mode — no plan.yaml — has no budget by design.
@@ -394,9 +394,17 @@ workflow_observations:
     timestamp: "2026-12-10T15:20:00+00:00"
     sprint: 3
     summarized: false
+  - axis: workflow_health
+    moment: "activity_closure:/gse:deliver (sprint 3 → v0.3.0)"
+    observation: "Sprint 3 delivered as v0.3.0 (merge 87aa486, --no-ff): the playable page + accessibility; 109 tests; src/game 98.13% / src/play 97.5%. Clean delivery — no conflicts, tasks done, 0 open HIGH. All branches were pushed at sprint end (DEC-016) then cleaned up with backup tags. Phase LC03."
+    evidence: "docs/sprints/sprint-03/release.md; tag v0.3.0"
+    severity: info
+    timestamp: "2026-12-10T15:21:54+00:00"
+    sprint: 3
+    summarized: false
 
-last_activity: "/gse:fix"               # e.g., /gse:produce
-last_activity_timestamp: "2026-12-10T15:20:00+00:00"            # ISO 8601 timestamp
+last_activity: "/gse:deliver"               # e.g., /gse:produce
+last_activity_timestamp: "2026-12-10T15:21:54+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -434,6 +442,10 @@ activity_history:
     completed_at: "2026-12-10T15:20:00+00:00"
     sprint: 3
     notes: "FIX: 13/13 HIGH+MEDIUM findings resolved (RVW-107..119); 109 tests; src/game 98.13%, src/play 97.5%. TASK-005/017 → done."
+  - activity: /gse:deliver
+    completed_at: "2026-12-10T15:21:54+00:00"
+    sprint: 3
+    notes: "Sprint 3 delivered as v0.3.0 (merge 87aa486, --no-ff); TASK-005/017 → delivered; branches + worktrees cleaned (backup tags); plan completed."
 
 # Stale sprint detection (complexity/session-based, not calendar-based)
 sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change
