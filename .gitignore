@@ -8,3 +8,12 @@
 docs/dashboard.html
 # Python bytecode written when GSE-One tools run
 __pycache__/
+# added by the ts stack
+node_modules/
+dist/
+coverage/
+data/
+.env
+.env.*
+!.env.example
+*.log

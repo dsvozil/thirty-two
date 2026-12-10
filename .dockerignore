@@ -1,0 +1,11 @@
+node_modules
+dist
+data
+coverage
+.git
+.env
+.env.*
+.gse
+.opencode
+docs
+*.log
