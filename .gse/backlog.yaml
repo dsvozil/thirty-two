@@ -158,10 +158,11 @@ items:
       implements: [REQ-007, REQ-103]
       derives_from: [INT-001]
     acceptance_criteria: "A full 3-round match can be played end to end in the browser against the bot, with scoreboard and result shown."
-    status: fixing
+    status: done
     requires_review: true
     delivered_at: null
-    completed_at: null
+    completed_at: "2026-12-10T15:20:00+00:00"
+    review_findings_fixed: 12
     origin: user
     origin_ref: docs/project.md
     git:
@@ -578,10 +579,11 @@ items:
       implements: []
       derives_from: [INT-001, TASK-014]
     acceptance_criteria: "Sprint 3 has a Markdown doc and a matching HTML page listing the features implemented, each with a small picture."
-    status: fixing
+    status: done
     requires_review: false
     delivered_at: null
-    completed_at: null
+    completed_at: "2026-12-10T15:20:00+00:00"
+    review_findings_fixed: 1
     origin: user
     origin_ref: docs/project.md
     git:

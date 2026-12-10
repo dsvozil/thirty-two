@@ -53,12 +53,15 @@ workflow:
     - activity: review
       completed_at: "2026-12-10T15:07:34+00:00"
       notes: "Review: 29 findings (1 HIGH, 12 MEDIUM, 16 LOW) via 6 isolated perspectives + devil's advocate; fix inserted. TASK-005/017 → fixing."
-  active: fix
-  pending: [deliver]
+    - activity: fix
+      completed_at: "2026-12-10T15:20:00+00:00"
+      notes: "FIX: 13/13 HIGH+MEDIUM resolved (RVW-107..119); 109 tests pass; src/game 98.13%, src/play 97.5%. TASK-005/017 → done."
+  active: deliver
+  pending: []
   skipped: []
 
 coherence:
-  last_evaluated: "2026-12-10T15:07:34+00:00"
+  last_evaluated: "2026-12-10T15:20:00+00:00"
   scope_changes:
     - timestamp: "2026-12-10T13:52:00+00:00"
       trigger: user-replan
@@ -73,4 +76,4 @@ coherence:
 risks: []
 
 created: "2026-12-10T13:49:22+00:00"
-updated: "2026-12-10T15:07:34+00:00"
+updated: "2026-12-10T15:20:00+00:00"
