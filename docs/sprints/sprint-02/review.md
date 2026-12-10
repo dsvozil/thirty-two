@@ -41,63 +41,63 @@ gse:
 - **location:** `docs/sprints/sprint-02/reqs.md` — REQ-006 `tested_by (—)` and its Traceability-Matrix row (Design/Tests empty)
 - **finding:** `design.md`, DES-004 and TST-020…029 all link *to* REQ-006, but REQ-006 links to nothing back — the sole visible hole in the matrix; DELIVER's REQ→TST gate reads it.
 - **suggestion:** set `tested_by (TST-020..029)` and fill the matrix row (Design `DES-004`, Tests `TST-020..029`).
-- **status:** open
+- **status:** fixed · **commit:** aa6b501
 
 ### RVW-069 [MEDIUM] — TST-025's "invariance" is tautological; REQ-006 AC3(b) has no real evidence
 - **perspective:** test-strategist + code-reviewer + devil-advocate · **task:** TASK-004
 - **location:** `tests/game/bot.test.ts` TST-025 (`fromA`/`fromB` from identical args; `opponentHandA/B` never reach `decideCard`)
 - **finding:** the assertion compares a call to itself, so it holds for *any* implementation; the non-cheating half of AC3 rests only on the `BotInput` type + an arity check.
 - **suggestion:** assert the contract at the type level (or vary a hidden input via a cast) and label what the runtime check actually proves.
-- **status:** open
+- **status:** fixed · **commit:** 4a6bb33
 
 ### RVW-070 [MEDIUM] — `lowestOf` duplicates `play.ts`'s `lowestCard`; the policy↔rules seam is unenforced
 - **perspective:** code-reviewer + architect + devil-advocate · **task:** TASK-004
 - **location:** `src/game/bot.ts` `lowestOf` vs `src/game/play.ts` `lowestCard`; `src/game/index.ts` `export * from "./bot"`
 - **finding:** the same `compareCards` ordering is implemented twice (drift risk under DEC-003); and the bot policy is re-exported from the engine's public surface with no test preventing a core file importing `./bot` (the one-way dependency is a comment, not a property).
 - **suggestion:** reuse `lowestCard` (or hoist a shared `minCard`); add a policy test that core files never import `./bot`, or record a DEC that the module owns the baseline policy.
-- **status:** open
+- **status:** fixed · **commit:** 5e89453 · bd4b869
 
 ### RVW-071 [MEDIUM] — `meanValue([])` returns a silent `0`, against the engine's `RuleError` convention
 - **perspective:** code-reviewer + test-strategist + architect + requirements-analyst + devil-advocate · **task:** TASK-004
 - **location:** `src/game/bot.ts` `meanValue` (`if (cards.length === 0) return 0;`) — the module's one uncovered line; REQ-006 AC5
 - **finding:** every sibling throws `RuleError` on invalid input (RVW-011); a plausible-but-wrong `0` masks the boundary, and AC5's "the average is always defined" is asserted only by hand-wave.
 - **suggestion:** throw `RuleError` on empty (or document the fallback intentionally) + test it; make AC5 testable.
-- **status:** open
+- **status:** fixed · **commit:** 5e89453
 
 ### RVW-072 [MEDIUM] — The carried design overview/diagram still draw a bot boundary the code no longer has
 - **perspective:** architect + devil-advocate · **task:** TASK-004
 - **location:** `docs/sprints/sprint-02/design.md` §Architecture Overview + §Component Diagram (`BOT --> RE`) vs `bot.ts` living inside `src/game/`
 - **finding:** the overview says "Sprint 1 delivers one component … imported later by … the bot", and the diagram draws Bot as a *separate* component importing the engine — but `index.ts` re-exports `./bot`, so it is a peer *inside* the module. The labels were patched (DEC-012); the description was not.
 - **suggestion:** amend the overview + diagram + the `index.ts` header to the delivered layout.
-- **status:** open
+- **status:** fixed · **commit:** aa6b501
 
 ### RVW-073 [MEDIUM] — The strict-inequality boundary is unfalsifiable in play; a `>`→`>=` mutation passes the suite
 - **perspective:** test-strategist + devil-advocate · **task:** TASK-004
 - **location:** `tests/game/bot.test.ts` TST-022/023 (fractional means); `src/game/bot.ts`
 - **finding:** exhaustive check — **no dealable hand** (sizes 1/2/3) has an integer unseen mean, so the strict/equal distinction is unobservable in play and untested; a `>=` mutation survives everything.
 - **suggestion:** add a boundary test on a crafted non-dealable hand whose mean is exactly a held value; or confirm with the user whether "strictly" was intended (see RVW-074).
-- **status:** open
+- **status:** fixed · **commit:** 4a6bb33 (user kept "strictly")
 
 ### RVW-074 [MEDIUM] — The leading rule is a near-no-op (Gate-tier behavioural question)
 - **perspective:** devil-advocate · **task:** TASK-004
 - **location:** `src/game/bot.ts` (leading branch); `docs/sprints/sprint-02/features.md`, `preview.md`
 - **finding:** the unseen mean is **always ≈ 4.1–4.9** for every dealable hand, so "value strictly beats the mean" collapses to *"lead a 5+ if you have one, else lowest"*; and **round 1 holds one card**, so the rule has literally zero effect there. The docs present it as a considered heuristic without disclosing this.
 - **suggestion:** disclose the behaviour in the feature doc; and re-open REQ-006 AC2 with the user (behavioural → Gate) to confirm the intended leading strategy.
-- **status:** open
+- **status:** fixed · **commit:** b30f897 (user kept the rule; disclosed)
 
 ### RVW-075 [MEDIUM] — The bot decision has no NFR metric although REQ-006 AC6 leans on REQ-101
 - **perspective:** requirements-analyst · **task:** TASK-004
 - **location:** `docs/sprints/sprint-02/reqs.md` REQ-101 Metric; Quality Coverage Matrix → Performance
 - **finding:** AC6 cites REQ-101's 100 ms intent, but REQ-101 measures only deal/trick — the per-decision responsiveness has no NFR home.
 - **suggestion:** extend REQ-101's metric to include the bot decision, or make AC6 self-contained.
-- **status:** open
+- **status:** fixed · **commit:** aa6b501
 
 ### RVW-076 [MEDIUM] — No acceptance criterion backs the match-integration behaviour TST-028 validates
 - **perspective:** requirements-analyst · **task:** TASK-004
 - **location:** `docs/sprints/sprint-02/reqs.md` REQ-006 ACs vs `tests/game/bot.test.ts` TST-028
 - **finding:** TST-028 drives a full match with the bot as `Player2`'s policy, but no AC pins that integration (the six ACs are all about `decideCard` in isolation).
 - **suggestion:** add an integration AC, or fold the expectation into AC3.
-- **status:** open
+- **status:** fixed · **commit:** aa6b501 (AC7 added)
 
 ## LOW
 

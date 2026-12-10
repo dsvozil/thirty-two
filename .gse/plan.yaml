@@ -53,12 +53,15 @@ workflow:
     - activity: review
       completed_at: "2026-12-10T13:07:00+00:00"
       notes: "Review: 0 HIGH + 9 MEDIUM + 9 LOW (18 findings); fix inserted into pending"
-  active: fix
-  pending: [deliver]
+    - activity: fix
+      completed_at: "2026-12-10T13:25:15+00:00"
+      notes: "FIX: 9 MEDIUM + 6 LOW fixed (RVW-068..078, 082/083/085); 3 LOW remain (non-blocking); 62 tests, coverage 98.69%"
+  active: deliver
+  pending: []
   skipped: []
 
 coherence:
-  last_evaluated: "2026-12-10T13:07:00+00:00"
+  last_evaluated: "2026-12-10T13:25:15+00:00"
   scope_changes:
     - timestamp: "2026-12-10T12:41:48+00:00"
       trigger: advisor-ticket
@@ -76,4 +79,4 @@ risks:
     mitigation: "docs/project.md Sprint slicing to be updated when next edited; DEC-012 is the authority."
 
 created: "2026-12-10T12:41:48+00:00"
-updated: "2026-12-10T13:07:00+00:00"
+updated: "2026-12-10T13:25:15+00:00"

@@ -123,10 +123,10 @@ items:
       implements: []
       derives_from: [INT-001]
     acceptance_criteria: "Random hands: returned card is in the hand; playing second returns the lowest card that beats the played card when one exists (else the lowest); elapsed time < 1 s."
-    status: fixing
+    status: done
     requires_review: true
     delivered_at: null
-    completed_at: null
+    completed_at: "2026-12-10T13:25:15+00:00"
     origin: user
     origin_ref: docs/project.md
     git:

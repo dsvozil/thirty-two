@@ -279,9 +279,17 @@ workflow_observations:
     timestamp: "2026-12-10T13:07:00+00:00"
     sprint: 2
     summarized: false
+  - axis: workflow_health
+    moment: "activity_closure:/gse:fix (sprint 2)"
+    observation: "9 MEDIUM + 6 LOW fixed; each fix proven with a before/after evidence test. 62 tests, coverage 98.69%. TASK-004 → done."
+    evidence: "commits 5e89453/4a6bb33/bd4b869/b30f897/aa6b501; integration bd4b869"
+    severity: info
+    timestamp: "2026-12-10T13:25:15+00:00"
+    sprint: 2
+    summarized: false
 
-last_activity: "/gse:review"             # e.g., /gse:produce
-last_activity_timestamp: "2026-12-10T13:07:00+00:00"            # ISO 8601 timestamp
+last_activity: "/gse:fix"                # e.g., /gse:produce
+last_activity_timestamp: "2026-12-10T13:25:15+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -315,6 +323,10 @@ activity_history:                       # list of { activity, completed_at, spri
     completed_at: "2026-12-10T13:07:00+00:00"
     sprint: 2
     notes: "6 perspectives. 18 findings: 0 HIGH, 9 MEDIUM, 9 LOW; TASK-004 → fixing, TASK-014 → reviewed; fix inserted. 59/59 tests, no regression."
+  - activity: /gse:fix
+    completed_at: "2026-12-10T13:25:15+00:00"
+    sprint: 2
+    notes: "9 MEDIUM + 6 LOW fixed (RVW-068..078, 082/083/085); 3 LOW remain; TASK-004 → done; 62 tests, coverage 98.69%."
 
 # Stale sprint detection (complexity/session-based, not calendar-based)
 sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change
@@ -322,7 +334,7 @@ task_status_snapshot:                  # map TASK-id → status at the end of th
   TASK-001: delivered
   TASK-002: delivered
   TASK-003: delivered
-  TASK-004: fixing
+  TASK-004: done
   TASK-005: open
   TASK-006: open
   TASK-007: open
@@ -336,7 +348,7 @@ task_status_snapshot:                  # map TASK-id → status at the end of th
   TASK-015: open
 
 # Review findings counter (used by hooks)
-review_findings_open: 9
+review_findings_open: 0
 
 # /gse:audit history — appended by /gse:audit Step 6 after each audit execution.
 # Used for trend analysis (spec §14 Methodology Audit) and /gse:audit --auto cooldown checks.
