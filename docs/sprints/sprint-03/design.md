@@ -37,13 +37,13 @@ intents. `src/game/` still imports no UI; the UI imports only `src/game/`.
 
 ## Component Diagram
 
-_Carried over from sprint 2; **updated in sprint 3** to add MatchPage and the session module._
+_Carried over from sprint 2; **updated in sprint 3** to add the play page (`PlayPage`, `src/play/`) and the session module._
 
 Primary (Mermaid — renders on GitHub and in the REQ-004 HTML page):
 
 ```mermaid
 graph TD
-  UI["MatchPage (React/UI) — sprint 3: view-only, dispatches intents"] --> S
+  UI["PlayPage (src/play/) — sprint 3: view-only, dispatches intents"] --> S
   S["src/game/session.ts — interactive state machine (sprint 3): startMatch · playerPlay · botStep"] --> RE
   T["Tests: engine + bot (sprint 1+2), session + UI (sprint 3)"] --> RE
   T --> S
@@ -55,8 +55,8 @@ Fallback (ASCII — renders anywhere, including plain terminals):
 ```
                         (sprint 3)
                       ┌──────────────┐
-                      │  MatchPage   │  view-only; dispatches intents
-                      │  (React/UI)  │
+                      │  PlayPage    │  view-only; dispatches intents
+                      │  (src/play/) │
                       └──────┬───────┘
                              │ imports
                              ▼
@@ -137,6 +137,12 @@ startMatch(rng: Rng, human?: PlayerId): MatchSession       // shuffle, deal roun
 playerPlay(s: MatchSession, card: Card): MatchSession      // the human plays for the current turn (leads or follows)
 botStep(s: MatchSession): MatchSession                     // the bot plays (decideCard) for the current turn
 
+// Pure selectors the UI reads (it derives no rule itself — REQ-007 AC5; RVW-113/RVW-119)
+actingSide(session: MatchSession): PlayerId | null          // the single turn selector: the alias to act, or null at matchOver
+isLeading(session: MatchSession): boolean                   // a NEW trick is being led (no open trick) — the bot's role, the "…leads" text
+tricksWon(session: MatchSession): Record<PlayerId, number>  // the live trick tally: completed rounds + the round in progress
+lastResolvedTrick(session: MatchSession): Trick | null      // the trick the result line shows, or null before the first trick
+
 // Boundary convention (RVW-071): playerPlay/botStep throw a typed RuleError when called out of phase
 // (not the acting side's turn) or with a card not in the acting hand. The session is total over
 // in-phase inputs and always returns a FRESH immutable MatchSession (no mutation).
@@ -168,7 +174,7 @@ _Carried over from sprint 2; **completed for sprint 3** (the play page)._
 
 | Name | Scope (components) | Mechanism | Rationale | Traces |
 |------|--------------------|-----------|-----------|--------|
-| `match_view` | `MatchPage` and its child components | a single React `useReducer` in the container; children receive values as props | the hand, the current trick, whose turn and the scoreboard must agree at all times — one source of truth prevents drift | REQ-007 |
+| `match_view` | `PlayPage` (`src/play/`) and its child components | a single React `useReducer` in the container; children receive values as props | the hand, the current trick, whose turn and the scoreboard must agree at all times — one source of truth prevents drift | REQ-007 |
 
 No state is shared across pages: the app is a single screen. The only other state is per-component UI (the
 card currently focused), which is intentionally local. The **session itself is immutable** (DES-005) — the
