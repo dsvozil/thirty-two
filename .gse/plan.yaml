@@ -20,8 +20,8 @@ tasks:
 
 budget:
   total: 4                                # from config.yaml complexity.budget_per_sprint
-  consumed: 0                             # sum of completed task complexity
-  remaining: 4                            # total - consumed
+  consumed: 3                             # sum of completed task complexity
+  remaining: 1                            # total - consumed
 
 workflow:
   expected: [collect, assess, plan, reqs, design, preview, tests, produce, review, deliver]
@@ -52,7 +52,7 @@ workflow:
   skipped: []
 
 coherence:
-  last_evaluated: "2026-12-10T12:58:52+00:00"
+  last_evaluated: "2026-12-10T13:03:04+00:00"
   scope_changes:
     - timestamp: "2026-12-10T12:41:48+00:00"
       trigger: advisor-ticket
@@ -66,4 +66,4 @@ risks:
     mitigation: "docs/project.md Sprint slicing to be updated when next edited; DEC-012 is the authority."
 
 created: "2026-12-10T12:41:48+00:00"
-updated: "2026-12-10T12:58:52+00:00"
+updated: "2026-12-10T13:03:04+00:00"
