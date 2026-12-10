@@ -9,8 +9,8 @@ import { DUEL, RuleError, otherPlayer, type MatchState, type PlayerId, type Rng,
 
 /**
  * Choose the first leader of the match at random. The result is deterministic for
- * a given `rng` sequence (DES-002): production passes a fresh entropy-seeded
- * generator, tests a fixed one.
+ * a given `rng` sequence (DES-002): tests pass a fixed seed, while supplying a
+ * fresh entropy-seeded generator per match is the caller's responsibility.
  *
  * @param _state the match state (reserved for future match context; the current
  *   duel has two fixed sides, so it does not affect the draw).

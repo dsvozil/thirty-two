@@ -1,5 +1,7 @@
 // Seedable random source (DES-002 / DEC-002).
-// Production passes a fresh entropy-seeded generator per match; tests pass a fixed seed.
+// `createRng(seed)` is the seedable generator. Supplying a fresh, entropy-seeded generator
+// per match is the **caller's** responsibility (to be wired in a future sprint); this module
+// never reaches for an ambient entropy source itself, keeping `src/game/` framework-free.
 import type { Rng } from "./types";
 
 /**
