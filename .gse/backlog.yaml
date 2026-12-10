@@ -321,3 +321,38 @@ items:
       summary: null
     created: "2026-12-10"
     updated: "2026-12-10"
+
+  - id: TASK-010
+    title: "Sprint feature documentation (Markdown + HTML, a picture per feature)"
+    description: "Recurring: one instance per sprint. Write a Markdown file describing the features implemented in the sprint and how they work, render it to a nicely styled HTML page, and add a small picture for each feature."
+    artefact_type: doc
+    sprint: null
+    priority: must
+    complexity: null
+    traces:
+      implements: []
+      derives_from: [INT-001]
+    acceptance_criteria: "Each sprint has a Markdown doc and a matching HTML page listing the features implemented, each with a small picture."
+    status: open
+    requires_review: false
+    delivered_at: null
+    completed_at: null
+    origin: user
+    origin_ref: docs/project.md
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-10"
+    updated: "2026-12-10"
