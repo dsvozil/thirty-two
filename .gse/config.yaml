@@ -153,3 +153,11 @@ coach:
     engagement_pattern: true           # 6. P16 acceptance-streak / pushback_dismissed observation
     process_deviation: true            # 7. Sanctioned activities bypassed (e.g., produce without preview)
     sustainability: true               # 8. Session length / cadence drift from profile
+
+# --- Section 16: Review (custom checks — added by /gse:integrate Axe 1, sprint 1) ---
+review:
+  custom_checks:
+    - "Declared-but-missing tests: every TST- declared in test-strategy.md is implemented in tests/ (RVW-024/025)"
+    - "Unmeasurable metric: no test_evidence.status is pass while the metric it reads is null (RVW-026)"
+    - "Build context: files the test suite reads are not excluded by .dockerignore (RVW-023)"
+    - "Contract drift: design.md interface/data-model matches the code before the next PRODUCE (RVW-027)"
