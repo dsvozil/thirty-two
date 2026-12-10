@@ -8,7 +8,8 @@
 // fixture deals. The bot's move is pinned by the fixture (the engine's decideCard output).
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import PlayPage from "../../src/play/PlayPage";
+import App from "../../src/App";
+import PlayPage, { turnText } from "../../src/play/PlayPage";
 import {
   Player1,
   Player2,
@@ -327,5 +328,120 @@ describe("REQ-103 (TST-040) — no game state is conveyed by colour alone", () =
     fireEvent.click(handCard);
     await flushBot();
     expect(resultLine().textContent).toMatch(/beats/i);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// RVW-114 — additional observable branches the first pass left unasserted
+// ---------------------------------------------------------------------------
+
+/** Round 1, the player leads 3♥ and the bot beats it with 7♥ — the bot takes the trick. */
+const ROUND1_BOT_WINS: MatchSession = {
+  ...ROUND1_HUMAN_LEADS,
+  hands: { [Player1]: [card(3, "H")], [Player2]: [card(7, "H")] },
+  deck: deckWithout([card(3, "H"), card(7, "H")]),
+};
+
+/** Round 2, the human has led 8♥ and it is the bot's (non-leading) turn. */
+const BOT_FOLLOWS: MatchSession = {
+  ...ROUND2_BOT_LEADS,
+  hands: { [Player1]: [card(1, "D")], [Player2]: [card(3, "H"), card(5, "C")] },
+  trick: { leader: Player1, leaderCard: card(8, "H") },
+  phase: "botTurn",
+};
+
+// A decided match: the human wins rounds 1 and 2, the bot wins round 3 -> "You win" 2-1.
+// (The `trick` helper resolves the winner from the cards: the leader's card must beat the
+// follower's for the leader to take it, so each bot-led trick leads with the higher card.)
+const HUMAN_WINS_ROUNDS = [
+  finishedRound(1, [trick(Player1, card(7, "H"), card(2, "D"))]),
+  finishedRound(2, [
+    trick(Player1, card(8, "H"), card(1, "D")),
+    trick(Player1, card(6, "S"), card(3, "C")),
+  ]),
+  finishedRound(3, [
+    trick(Player2, card(6, "H"), card(5, "S")),
+    trick(Player2, card(3, "S"), card(3, "D")),
+    trick(Player2, card(5, "D"), card(2, "H")),
+  ]),
+];
+const HUMAN_WINS_MATCH: MatchSession = {
+  human: Player1,
+  bot: Player2,
+  round: 3,
+  roundFirstLeader: Player1,
+  hands: { [Player1]: [], [Player2]: [] },
+  trick: HUMAN_WINS_ROUNDS[2]!.tricks[2]!,
+  phase: "matchOver",
+  history: HUMAN_WINS_ROUNDS,
+  result: scoreMatch(HUMAN_WINS_ROUNDS),
+  deck: [],
+  roundTricks: [],
+};
+
+// The mirror image: the bot wins rounds 1 and 2, the human wins round 3 -> "The bot wins".
+const BOT_WINS_ROUNDS = [
+  finishedRound(1, [trick(Player2, card(7, "H"), card(2, "D"))]),
+  finishedRound(2, [
+    trick(Player2, card(8, "H"), card(1, "D")),
+    trick(Player2, card(6, "S"), card(3, "C")),
+  ]),
+  finishedRound(3, [
+    trick(Player1, card(6, "H"), card(5, "S")),
+    trick(Player1, card(3, "S"), card(3, "D")),
+    trick(Player1, card(5, "D"), card(2, "H")),
+  ]),
+];
+const BOT_WINS_MATCH: MatchSession = {
+  human: Player1,
+  bot: Player2,
+  round: 3,
+  roundFirstLeader: Player1,
+  hands: { [Player1]: [], [Player2]: [] },
+  trick: BOT_WINS_ROUNDS[2]!.tricks[2]!,
+  phase: "matchOver",
+  history: BOT_WINS_ROUNDS,
+  result: scoreMatch(BOT_WINS_ROUNDS),
+  deck: [],
+  roundTricks: [],
+};
+
+describe("RVW-114 — additional observable branches", () => {
+  it("shows a bot-won trick (\"the bot takes the trick\") and increments the bot's Tricks", async () => {
+    render(<PlayPage createSession={() => ROUND1_BOT_WINS} botMoveDelayMs={0} />);
+    playCard("3♥");
+    await flushBot(); // the bot beats 3♥ with 7♥
+
+    expect(resultLine().textContent).toMatch(/the bot takes the trick/);
+
+    const scoreboard = screen.getByRole("table", { name: /score/i });
+    const botRow = within(scoreboard).getByRole("rowheader", { name: "Bot" }).closest("tr")!;
+    const cells = within(botRow).getAllByRole("cell");
+    expect(cells[cells.length - 1]!.textContent).toBe("1"); // Tricks column
+  });
+
+  it('shows a decided match the human won ("You win")', () => {
+    render(<PlayPage createSession={() => HUMAN_WINS_MATCH} botMoveDelayMs={0} />);
+    expect(statusRegion().textContent).toMatch(/you win/i);
+    expect(statusRegion().textContent).toMatch(/rounds 2–1|rounds 2-1/);
+  });
+
+  it('shows a decided match the bot won ("The bot wins")', () => {
+    render(<PlayPage createSession={() => BOT_WINS_MATCH} botMoveDelayMs={0} />);
+    expect(statusRegion().textContent).toMatch(/the bot wins/i);
+    expect(statusRegion().textContent).toMatch(/rounds 1–2|rounds 1-2/);
+  });
+
+  it('names the non-lead turn texts ("Your turn" when following, "The bot\'s turn" when it follows)', () => {
+    // the human is answering the bot's open trick -> not leading
+    expect(turnText(ROUND2_BOT_LEADS)).toBe("Your turn");
+    // the bot is answering the human's open trick -> not leading
+    expect(turnText(BOT_FOLLOWS)).toBe("The bot's turn");
+  });
+
+  it("<App/> renders the play page (smoke)", () => {
+    render(<App />);
+    expect(screen.getByRole("heading", { name: "Thirty-Two" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "New match" })).toBeTruthy();
   });
 });
