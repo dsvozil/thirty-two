@@ -22,11 +22,13 @@ gse:
 
 ## Architecture Overview
 
-_Carried over from sprint 1._
+_Carried over from sprint 1; extended in sprint 2._
 
-Sprint 1 delivers one component: a **framework-free pure TypeScript module** that implements the whole rule set (deck, deal, trick resolution, turn order, scoring). It has no UI, no DOM, no network, no storage, and no dependency on React — it is imported later by the play page (TASK-005) and the bot (TASK-004).
-
-A single small module (instead of a package or a layered architecture) matches the sprint's ~3-point budget and REQ-102's testability goal.
+One **framework-free pure TypeScript module** (`src/game/`) holds the whole rule set (deck, deal, trick
+resolution, turn order, scoring) **and, since sprint 2, the bot strategy** (`bot.ts` — `decideCard`/`meanValue`,
+DEC-013). It has no UI, no DOM, no network, no storage, and no dependency on React. The **play page**
+(TASK-005, sprint 3) imports it. The bot is a **peer of the engine's functions inside the module**, not a
+separate component.
 
 ## Component Diagram
 
@@ -37,31 +39,33 @@ Primary (Mermaid — renders on GitHub and in the REQ-004 HTML page):
 ```mermaid
 graph TD
   UI["Play page (React/UI) — sprint 3"] --> RE
-  BOT["Bot (rule-based) — sprint 2"] --> RE
-  T["Sprint 1 tests"] --> RE
-  RE["RulesEngine (src/game/) — pure, framework-free — sprint 1"]
+  T["Tests (sprint 1 + 2)"] --> RE
+  RE["src/game/ — pure, framework-free — engine (sprint 1) + bot (sprint 2)"]
 ```
 
 Fallback (ASCII — renders anywhere, including plain terminals):
 
 ```
-                       (sprint 3)                (sprint 2)
-                     ┌──────────────┐          ┌──────────────┐
-                     │  Play page   │          │     Bot      │
-                     │  (React/UI)  │          │ (rule-based) │
-                     └──────┬───────┘          └──────┬───────┘
-                            │  imports                │  imports
-                            ▼                         ▼
+                       (sprint 3)
+                     ┌──────────────┐
+                     │  Play page   │
+                     │  (React/UI)  │
+                     └──────┬───────┘
+                            │  imports
+                            ▼
               ┌───────────────────────────────────────────────┐
-              │            RulesEngine  (src/game/)            │
-              │  deck · dealing · trick · turn order · scoring │
+              │                src/game/  (pure)               │
+              │  engine: deck · deal · trick · turn · scoring  │
+              │  bot: decideCard · meanValue     (sprint 1+2)  │
               │        pure functions · framework-free         │
               └───────────────────────────────────────────────┘
                             ▲
-                     (sprint 1) tests import it directly
+                  tests (sprint 1 + 2) import it directly
 ```
 
-Dependencies flow one way only: **UI/Bot → RulesEngine**. `src/game/` never imports the UI (DEC-001, enforced by a policy test — TST-018).
+Dependencies flow one way only: **UI → RulesEngine**. `src/game/` never imports the UI (DEC-001, enforced by
+TST-018), and the engine's core files never import the bot policy (enforced by the seam policy test added at
+FIX, RVW-070).
 
 ## Interface Contracts
 
@@ -125,6 +129,7 @@ _Carried over from sprint 1._
 
 - **TypeScript (strict)** on the course `webapp-ts` stack; **Vitest** for tests. No new dependency.
 - The module is **framework-free** (DEC-001); a policy test asserts no `react`/DOM import inside `src/game/` (TST-018).
+- The bot is **local and rule-based** — no network, no model (REQ-006 AC4; TST-029 extends the scan to `bot.ts`).
 - Coverage: `@vitest/coverage-v8`, `npm run test:coverage`, floor ≥ 60 % lines scoped to `src/game/**` (REQ-102).
 - The sprint feature doc renders Markdown→HTML with a dependency-free pure-Node script (`tools/render-features.mjs`, DEC-010).
 

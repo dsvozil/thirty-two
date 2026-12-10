@@ -132,7 +132,8 @@ gse:
   4. Given the bot module, when statically scanned, then it makes no network call and imports no model/HTTP client (local, rule-based) — in the style of the TST-018 framework-free scan.
   5. Given an empty hand, when the bot chooses, then it raises the engine's `RuleError`; and when leading the unseen set is always non-empty (the opponent holds ≥ 1 card), so the average is always defined.
   6. Given the reference environment (the course Node 22 container), when 10 000 bot decisions are run, then they complete in **under 1 second total** (a generous ceiling asserted over a loop, not per call — see REQ-101 for the 100 ms per-operation intent).
-- **Traces:** derives_from (TASK-004) | tested_by (—) | supersedes (—) | superseded_by (—)
+  7. Given the bot used as a player's policy, when a seeded 3-round match runs, then it leads and plays second correctly and a valid `MatchResult` is produced.
+- **Traces:** derives_from (TASK-004) | tested_by (TST-020, TST-021, TST-022, TST-023, TST-024, TST-025, TST-026, TST-027, TST-028, TST-029) | supersedes (—) | superseded_by (—)
 
 ## Non-Functional Requirements
 
@@ -144,7 +145,7 @@ gse:
 - **Changed:** —
 - **Type:** non-functional
 - **Category:** performance
-- **Metric:** time to deal a round; time to resolve a trick (measured separately)
+- **Metric:** time to deal a round; time to resolve a trick; time per bot decision (measured separately)
 - **Target:** each < 100 ms on the reference environment (the course Node 22 container), and no network round-trip at any point — a generous ceiling against the intent's < 1 s budget
 - **Measurement:** two separate timing assertions in the rules-engine unit tests (deal; trick), using a generous ceiling to avoid flakiness
 - **Priority:** Must
@@ -179,7 +180,7 @@ _None yet._
 | REQ-003 | scoring           | sprint 1 | DES-003 | TST-009, TST-010, TST-011, TST-017 | approved | — |
 | REQ-004 | documentation     | sprint 1 | —      | TST-019 | approved | — |
 | REQ-005 | turn-order        | sprint 1 | DES-002 | TST-012, TST-013, TST-014, TST-017 | approved | — |
-| REQ-006 | bot-opponent      | sprint 2 |        |       | approved | — |
+| REQ-006 | bot-opponent      | sprint 2 | DES-004 | TST-020, TST-021, TST-022, TST-023, TST-024, TST-025, TST-026, TST-027, TST-028, TST-029 | approved | — |
 | REQ-101 | game-rules        | sprint 1 | DES-002 | TST-015, TST-016, TST-018 | approved | — |
 | REQ-102 | game-rules        | sprint 1 | DES-001 | TST-018 + coverage report (src/game 98.48% lines) | approved | — |
 
@@ -189,7 +190,7 @@ _Results of the ISO 25010-inspired quality assurance checklist (Step 7 of `/gse:
 
 | Quality Dimension | Covered? | Requirements | Gaps / Deferred |
 |-------------------|----------|--------------|-----------------|
-| Performance       | ✓ partial | REQ-101 | load/stress conditions N/A for a local rules engine |
+| Performance       | ✓ partial | REQ-101, REQ-006 | load/stress conditions N/A for a local rules engine; the bot decision is folded into REQ-101's metric |
 | Security          | —        | —            | no auth/data in the rules engine; the LLM key (last sprint) is handled in-browser (OQ-003) |
 | Reliability       | —        | —            | no reliability REQ: the engine is deterministic pure functions (asserted indirectly by the REQ-001/002/003/005 tests); no uptime target applies to a client app |
 | Usability         | —        | —            | no UI this sprint either (TASK-005 is now sprint 3 per DEC-012) |
