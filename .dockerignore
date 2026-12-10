@@ -7,5 +7,4 @@ coverage
 .env.*
 .gse
 .opencode
-docs
 *.log
