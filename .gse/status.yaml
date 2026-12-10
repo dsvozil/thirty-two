@@ -295,9 +295,44 @@ workflow_observations:
     timestamp: "2026-12-10T13:28:34+00:00"
     sprint: 2
     summarized: false
+  - axis: workflow_health
+    moment: "activity_closure:/gse:compound (sprint 2)"
+    observation: "Capitalization done; sprint-03 seeded. The dominant finding is recurrence: the sprint-1 corrective actions (branch-topology preflight, reverse-trace sync, full design amendment) were recorded but not implemented."
+    evidence: "docs/sprints/sprint-02/{compound,methodology-feedback,alignment}.md"
+    severity: medium
+    timestamp: "2026-12-10T13:29:00+00:00"
+    sprint: 2
+    summarized: false
+  - axis: workflow_health
+    moment: "sprint_close (compound): condensed"
+    observation: "Full-mode flow completed with one fix round; no activity silently skipped."
+    summary_text: "Sprint 2 ran collect→deliver with a review-driven fix; the two behavioural findings were Gate-routed to the user."
+    severity_trend: stable
+    count_raw_entries: 5
+    sprint: 2
+    timestamp: "2026-12-10T13:29:00+00:00"
+    summarized: true
+  - axis: quality_trends
+    moment: "sprint_close (compound): condensed"
+    observation: "0 HIGH (down from 4 in sprint 1); tests 44→62; coverage 98.48%→98.69%. The review's residual drift moved from build/coverage to artefacts/tests (traces, design overview, one tautological test)."
+    summary_text: "Quality improving: no HIGH defects; the recurring theme is artefacts lagging the code, plus two weak tests the fix pass strengthened."
+    severity_trend: improving
+    count_raw_entries: 4
+    sprint: 2
+    timestamp: "2026-12-10T13:29:00+00:00"
+    summarized: true
+  - axis: process_deviation
+    moment: "sprint_close (compound): condensed"
+    observation: "The record-only-on-main ↔ integration-branch divergence recurred a 3rd time; the sprint-1 corrective action was recorded but never implemented. FIX routed two behavioural findings to the user without recording a DEC."
+    summary_text: "Two process gaps persist across sprints: git-topology divergence and unjournaled behavioural Gates. Both have concrete improvement proposals in methodology-feedback.md."
+    severity_trend: degrading
+    count_raw_entries: 3
+    sprint: 2
+    timestamp: "2026-12-10T13:29:00+00:00"
+    summarized: true
 
-last_activity: "/gse:deliver"            # e.g., /gse:produce
-last_activity_timestamp: "2026-12-10T13:28:34+00:00"            # ISO 8601 timestamp
+last_activity: "/gse:compound"           # e.g., /gse:produce
+last_activity_timestamp: "2026-12-10T13:29:00+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -339,6 +374,10 @@ activity_history:                       # list of { activity, completed_at, spri
     completed_at: "2026-12-10T13:28:34+00:00"
     sprint: 2
     notes: "Sprint 2 delivered to main (--no-ff), tagged v0.2.0; branches + worktrees pruned; release notes + plan-summary written."
+  - activity: /gse:compound
+    completed_at: "2026-12-10T13:29:00+00:00"
+    sprint: 2
+    notes: "Capitalization: 6 patterns, 9 lessons, 6 methodology themes (local export), 1 LRN note; sprint-03 seeded (8 REQs carried); alignment written (REQ id guard OK)."
 
 # Stale sprint detection (complexity/session-based, not calendar-based)
 sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change
@@ -358,6 +397,7 @@ task_status_snapshot:                  # map TASK-id → status at the end of th
   TASK-013: open
   TASK-014: reviewed
   TASK-015: open
+  TASK-016: open
 
 # Review findings counter (used by hooks)
 review_findings_open: 0

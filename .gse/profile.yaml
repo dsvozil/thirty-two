@@ -70,3 +70,16 @@ competency_map:
       level: practiced
       last_session: "2026-12-10"
       mode: contextual
+    mutation-testing:
+      level: explained
+      last_session: "2026-12-10"
+      mode: deep
+      note: LRN-002
+    architecture-fitness-functions:
+      level: practiced
+      last_session: "2026-12-10"
+      mode: contextual
+    input-shape-enforcement:
+      level: mentioned
+      last_session: "2026-12-10"
+      mode: contextual

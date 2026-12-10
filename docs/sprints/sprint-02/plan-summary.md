@@ -72,5 +72,5 @@ DEC-012 is the authority; the card's slicing can be updated when next edited.
 | Tests at close | 62 (unit 24+, integration 3, policy x4, doc-contract x8, plus pre-existing 5) |
 | Coverage (`src/game` lines) | 98.69 % |
 | Decisions | DEC-012…015 (Gate: 012/013; Inform: 014/015) |
-| Health at close | 8.3 / 10 |
+| Health at close | 8.8 / 10 |
 | P16 counters | see `status.yaml` |
