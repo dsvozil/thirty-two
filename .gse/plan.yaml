@@ -5,7 +5,7 @@ version: 1
 id: "PLN-001"                             # PLN-NNN — artefact ID for traceability
 sprint: 1                                 # Sprint number (integer, 1+)
 mode: full                                # full | lightweight (micro has no plan.yaml)
-status: draft                             # active | completed | abandoned — set to active on user approval
+status: active                            # active | completed | abandoned — approved 2026-12-10
 goal: "Rules engine only — deck, deal, trick, round, result as pure functions with tests; no UI."
 
 tasks:
