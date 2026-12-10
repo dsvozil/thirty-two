@@ -6,9 +6,9 @@ gse:
   carried_from: 1
   elicitation_summary: "User wants a browser card duel vs a rule-based bot: 32 cards (values 1-8, suits rank H<D<S<C), 3 rounds dealing 1/2/3 cards, sequential play (leader plays, opponent exploits what it sees), value-then-suit comparison, round/match scoring with draws, and turn order (random first leader, alternating rounds, winner leads next). Sprint 1 = rules engine only (pure functions + tests), no UI. Quality expectations: immediate, offline play (no network round-trip) and automated test coverage of every rule. Plus a recurring per-sprint feature document (Markdown -> HTML, a picture per feature). [Carried from sprint 1 — the elicitation summary describes the overall intent; sprint 2's additions will be captured by /gse:reqs.]"
   traces:
-    derives_from: [PLN-001]
+    derives_from: [PLN-001, PLN-002]
     decided_by: []
-  status: seeded
+  status: approved
   created: "2026-12-10"
   updated: "2026-12-10"
 ---
@@ -110,6 +110,30 @@ gse:
   3. Given a trick, when it ends, then the winner of that trick leads the next trick.
 - **Traces:** derives_from (TASK-002, TASK-003) | tested_by (TST-012, TST-013, TST-014, TST-017) | supersedes (—) | superseded_by (—)
 
+### REQ-006 — The bot plays legally and quickly (R4)
+
+- **Feature:** bot-opponent
+- **Status:** approved
+- **Since:** sprint 2
+- **Changed:** —
+- **Type:** functional
+- **Actor:** player
+- **Capability:** face a rule-based opponent that always plays a legal card, decides from public information only, and answers in under one second
+- **Rationale:** the duel needs an opponent that answers immediately and does not cheat — local, rule-based, no network, no model
+- **Priority:** Must
+- **Definitions:**
+  - **Card order** — "lowest"/"highest" mean smallest/largest under the engine's `compareCards` order (lower value, then lower suit rank ♥<♦<♠<♣).
+  - **Unseen set** — the 32 cards **minus the bot's own hand** (the current version). It is the public set the bot can enumerate; it does **not** reveal how the unseen cards split between the opponent's hand and the undrawn deck. *(**Marked for a later version:** also subtracting the cards already played this match — that refinement becomes a **bot-difficulty setting** (a harder bot that remembers what has been played); tracked as TASK-015.)*
+  - **Beats the average** — a card beats the average when its **value** is **strictly greater** than the arithmetic mean of the **values** of the unseen set (`card.value > mean(unseen values)`); equal does not beat; suit rank is not used against the mean.
+- **Acceptance Criteria:**
+  1. Given the bot plays **second** against a card just played, when it chooses, then it plays the lowest card that beats it (by `compareCards`); if none beats it, it plays its lowest card.
+  2. Given the bot **leads**, when it chooses, then it plays the lowest card whose value strictly beats the average value of the unseen set; if none beats that average, it plays its lowest card.
+  3. Given any hand and either role, when the bot chooses, then (a) the returned card is **in the bot's hand**, and (b) the choice is a pure function of the bot's hand + the unseen set (+ the played card when second) — it is never given, and never reads, the opponent's hand array.
+  4. Given the bot module, when statically scanned, then it makes no network call and imports no model/HTTP client (local, rule-based) — in the style of the TST-018 framework-free scan.
+  5. Given an empty hand, when the bot chooses, then it raises the engine's `RuleError`; and when leading the unseen set is always non-empty (the opponent holds ≥ 1 card), so the average is always defined.
+  6. Given the reference environment (the course Node 22 container), when 10 000 bot decisions are run, then they complete in **under 1 second total** (a generous ceiling asserted over a loop, not per call — see REQ-101 for the 100 ms per-operation intent).
+- **Traces:** derives_from (TASK-004) | tested_by (—) | supersedes (—) | superseded_by (—)
+
 ## Non-Functional Requirements
 
 ### REQ-101 — Immediate, offline play
@@ -135,7 +159,7 @@ gse:
 - **Type:** non-functional
 - **Category:** maintainability
 - **Metric:** automated tests covering the rules engine
-- **Target:** every acceptance criterion of REQ-001, REQ-002, REQ-003 and REQ-005 has at least one passing Vitest test, and the rules module meets the project coverage floor (≥ 60 % lines — the `testing.coverage.minimum` in config, chosen as a floor for a small greenfield module)
+- **Target:** every acceptance criterion of REQ-001, REQ-002, REQ-003, REQ-005 and REQ-006 has at least one passing Vitest test, and the rules module meets the project coverage floor (≥ 60 % lines — the `testing.coverage.minimum` in config, chosen as a floor for a small greenfield module)
 - **Measurement:** `npm run test:run` plus a line-coverage report
 - **Priority:** Must
 - **Traces:** derives_from (TASK-001, TASK-002, TASK-003) | tested_by (TST-001..018; coverage report — src/game 98.48% lines) | supersedes (—) | superseded_by (—)
@@ -155,6 +179,7 @@ _None yet._
 | REQ-003 | scoring           | sprint 1 | DES-003 | TST-009, TST-010, TST-011, TST-017 | approved | — |
 | REQ-004 | documentation     | sprint 1 | —      | TST-019 | approved | — |
 | REQ-005 | turn-order        | sprint 1 | DES-002 | TST-012, TST-013, TST-014, TST-017 | approved | — |
+| REQ-006 | bot-opponent      | sprint 2 |        |       | approved | — |
 | REQ-101 | game-rules        | sprint 1 | DES-002 | TST-015, TST-016, TST-018 | approved | — |
 | REQ-102 | game-rules        | sprint 1 | DES-001 | TST-018 + coverage report (src/game 98.48% lines) | approved | — |
 
@@ -167,7 +192,7 @@ _Results of the ISO 25010-inspired quality assurance checklist (Step 7 of `/gse:
 | Performance       | ✓ partial | REQ-101 | load/stress conditions N/A for a local rules engine |
 | Security          | —        | —            | no auth/data in the rules engine; the LLM key (last sprint) is handled in-browser (OQ-003) |
 | Reliability       | —        | —            | no reliability REQ: the engine is deterministic pure functions (asserted indirectly by the REQ-001/002/003/005 tests); no uptime target applies to a client app |
-| Usability         | —        | —            | no UI this sprint (TASK-005, sprint 2) |
+| Usability         | —        | —            | no UI this sprint either (TASK-005 is now sprint 3 per DEC-012) |
 | Maintainability   | ✓        | REQ-102      | coverage floor defined; docs via REQ-004 |
 | Accessibility     | —        | —            | deferred to the UI sprint |
 | Compatibility     | ✓        | REQ-101      | target browsers: the course stack (Chromium/Firefox/WebKit); no responsive target this sprint |
@@ -177,3 +202,22 @@ _Results of the ISO 25010-inspired quality assurance checklist (Step 7 of `/gse:
 _Structured entries auto-consumed by the activity-entry scan (spec P6)._
 
 _None pending. (OQ-001 resolved at PLAN; OQ-002 resolved at REQS; OQ-003 resolved at DESIGN — deferred to the TASK-009 sprint.)_
+
+## Review Findings Applied (Step 7.5)
+
+_The `requirements-analyst` REQ-quality pass on the new REQ-006 returned **10 findings (2 HIGH, 6 MEDIUM, 2 LOW)**; all were resolved inline on 2026-12-10 before persist._
+
+| Finding | Severity | Resolution |
+|---------|----------|------------|
+| RVW-056 — "the cards it has not seen" undefined | HIGH | REQ-006 now defines the **unseen set** (32 − own hand); the "minus played cards" part is **deferred to a later version** as a bot-difficulty setting (TASK-015) |
+| RVW-057 — "beats the average" undefined | HIGH | REQ-006 defines it as `card.value > mean(unseen values)`, strict; equal does not beat |
+| RVW-058 — "lowest card" undefined | MEDIUM | REQ-006 binds "lowest" to the engine's `compareCards` order |
+| RVW-059 — timing has no method/environment | MEDIUM | AC6: reference environment + 10 000 decisions < 1 s (asserted over a loop) |
+| RVW-060 — no-network not asserted | MEDIUM | AC4 added (static scan, in the style of TST-018) |
+| RVW-061 — no design/test trace link | MEDIUM | DESIGN adds the bot DES- + `implements:`; TESTS adds the TSTs |
+| RVW-062 — conflicts with REQ-101's 100 ms | MEDIUM | AC6 defers per-operation latency to REQ-101; the bot's ceiling is the loop total |
+| RVW-063 — REQ-102 not extended to the bot | MEDIUM | REQ-102 Target now includes REQ-006 |
+| RVW-064 — boundary conditions | LOW | AC5: empty hand → `RuleError`; unseen set non-empty when leading |
+| RVW-065 — design diagram says Bot = sprint 3 | LOW | DESIGN corrects the diagram labels per DEC-012 |
+
+_Two findings (RVW-061, RVW-065) are DESIGN-time actions, carried forward._

@@ -4,7 +4,7 @@
 
 gse_version: "0.93.7"                  # filled by /gse:hug from VERSION registry at project init
 current_sprint: 2                      # promoted by /gse:plan --strategic on 2026-12-10
-current_phase: LC01                    # LC00 | LC01 | LC02 | LC03 — sprint 2 opening
+current_phase: LC02                    # LC00 | LC01 | LC02 | LC03 — sprint 2 (REQS closed)
 
 # Session pause state (set by /gse:pause, cleared by /gse:resume)
 session_paused: false                  # true between /gse:pause and /gse:resume
@@ -223,14 +223,26 @@ workflow_observations:
     sprint: 1
     timestamp: "2026-12-10T11:37:00+00:00"
     summarized: true
+  - axis: workflow_health
+    moment: "activity_closure:/gse:reqs (sprint 2)"
+    observation: "REQ-006 (bot) approved; the requirements-analyst caught two HIGH ambiguities ('the cards it has not seen', 'beats the average') inherited from the intent. Resolved with explicit definitions; the played-card refinement deferred as a difficulty setting."
+    evidence: "docs/sprints/sprint-02/reqs.md; RVW-056..065"
+    severity: info
+    timestamp: "2026-12-10T12:47:38+00:00"
+    sprint: 2
+    summarized: false
 
-last_activity: "/gse:plan"               # e.g., /gse:produce
-last_activity_timestamp: "2026-12-10T12:41:48+00:00"            # ISO 8601 timestamp
+last_activity: "/gse:reqs"               # e.g., /gse:produce
+last_activity_timestamp: "2026-12-10T12:47:38+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
 # Scoped to the current sprint — reset when `/gse:plan --strategic` creates a new sprint.
-activity_history: []                   # reset at sprint promotion (sprint-1 history archived in sprint-01/plan-summary.md)
+activity_history:                       # list of { activity, completed_at, sprint, notes }
+  - activity: /gse:reqs
+    completed_at: "2026-12-10T12:47:38+00:00"
+    sprint: 2
+    notes: "REQ-006 (bot) approved; 10 findings resolved; difficulty deferred (TASK-015)."
 
 # Stale sprint detection (complexity/session-based, not calendar-based)
 sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change
@@ -249,6 +261,7 @@ task_status_snapshot:                  # map TASK-id → status at the end of th
   TASK-012: open
   TASK-013: open
   TASK-014: planned
+  TASK-015: open
 
 # Review findings counter (used by hooks)
 review_findings_open: 0

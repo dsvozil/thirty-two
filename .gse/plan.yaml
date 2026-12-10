@@ -35,12 +35,15 @@ workflow:
     - activity: plan
       completed_at: "2026-12-10T12:41:48+00:00"
       notes: "Sprint 2 planned: TASK-004 (bot, 3) + TASK-014 (docs, 1); advisor #1 declined, sprints reordered (DEC-012)"
-  active: reqs
-  pending: [design, preview, tests, produce, review, deliver]
+    - activity: reqs
+      completed_at: "2026-12-10T12:47:38+00:00"
+      notes: "REQ-006 (bot) approved; 10 review findings resolved (2 HIGH: unseen set, beats-the-average); difficulty refinement deferred (TASK-015)"
+  active: design
+  pending: [preview, tests, produce, review, deliver]
   skipped: []
 
 coherence:
-  last_evaluated: "2026-12-10T12:41:48+00:00"
+  last_evaluated: "2026-12-10T12:47:38+00:00"
   scope_changes:
     - timestamp: "2026-12-10T12:41:48+00:00"
       trigger: advisor-ticket
@@ -54,4 +57,4 @@ risks:
     mitigation: "docs/project.md Sprint slicing to be updated when next edited; DEC-012 is the authority."
 
 created: "2026-12-10T12:41:48+00:00"
-updated: "2026-12-10T12:41:48+00:00"
+updated: "2026-12-10T12:47:38+00:00"
