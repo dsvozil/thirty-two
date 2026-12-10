@@ -13,8 +13,19 @@ export interface Card {
   readonly value: CardValue;
 }
 
-/** The two sides of the duel. */
+/**
+ * A player is identified by a stable **alias** (DEC-008). Keeping the alias a plain
+ * string — rather than a closed union — is what leaves the rules engine open to more
+ * players later without changing the trick-resolution signatures.
+ */
+export type PlayerId = string;
+
+/** The two concrete sides of the duel. */
 export type Player = "human" | "bot";
+
+/** The player aliases of the duel (DEC-008). Pass these, not bare literals. */
+export const HUMAN: Player = "human";
+export const BOT: Player = "bot";
 
 /** An injected random source returning a number in [0, 1) (DES-002). */
 export type Rng = () => number;

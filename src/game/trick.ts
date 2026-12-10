@@ -6,11 +6,17 @@
 // engine receives both cards (the caller models "the opponent chooses after seeing");
 // this module only compares them and provides the per-trick bookkeeping that shrinks
 // the two hands by one card. The bot's own choice is TASK-004, scoring is TASK-003.
-import { RuleError, SUIT_RANK, cardId, type Card, type Player } from "./types";
+import { BOT, HUMAN, RuleError, SUIT_RANK, cardId, type Card, type PlayerId } from "./types";
 
-/** The other side of the duel. */
-function other(player: Player): Player {
-  return player === "human" ? "bot" : "human";
+/**
+ * The follower's alias: the trick's second player is the other side of the duel.
+ * The duel has exactly two sides today; when the engine gains more players the
+ * follower's alias becomes an explicit parameter (DEC-008 keeps that door open).
+ */
+function followerAlias(leader: PlayerId): PlayerId {
+  if (leader === HUMAN) return BOT;
+  if (leader === BOT) return HUMAN;
+  throw new RuleError(`unknown player alias "${leader}": the duel has two sides today`);
 }
 
 /**
@@ -38,25 +44,23 @@ export function compareCards(a: Card, b: Card): 1 | -1 {
  * Resolve a trick: the stronger of the two cards takes it (value first, then suit
  * rank) and its owner is returned.
  *
- * `leaderCard` is the card played by the leader and `followerCard` the card played
- * by the opposing player. `leader` names the side that played `leaderCard` — the
- * default is the human, so `resolveTrick(leaderCard, followerCard)` models a
- * human-led trick. Callers that model a trick led by the bot (the first leader
- * alternates — REQ-005) must pass the actual leader, otherwise the winner would be
- * attributed to the wrong side.
+ * `leader` is the alias of the player who played `leaderCard` first; `followerCard`
+ * is the card the opponent played after seeing it. The caller owns the sequential
+ * choice (the bot is TASK-004); the follower's alias is derived as the other side of
+ * the duel. Both players are identified by an alias (DEC-008).
  *
+ * @param leader the alias of the player who played `leaderCard`.
  * @param leaderCard the card played first (by the follower's opponent).
  * @param followerCard the card played second, after seeing `leaderCard`.
- * @param leader the player who played `leaderCard`; defaults to the human.
- * @returns the owner of the winning card.
- * @throws {RuleError} when the two cards are identical (see {@link compareCards}).
+ * @returns the **winner's alias** — `leader` when the leader's card wins, otherwise
+ *   the follower's alias.
+ * @throws {RuleError} when the two cards are identical (see {@link compareCards}), or
+ *   when `leader` is not one of the two known aliases of the duel.
  */
-export function resolveTrick(
-  leaderCard: Card,
-  followerCard: Card,
-  leader: Player = "human",
-): Player {
-  return compareCards(leaderCard, followerCard) === 1 ? leader : other(leader);
+export function resolveTrick(leader: PlayerId, leaderCard: Card, followerCard: Card): PlayerId {
+  // validate the leader's alias at the boundary, whatever the cards decide
+  const follower = followerAlias(leader);
+  return compareCards(leaderCard, followerCard) === 1 ? leader : follower;
 }
 
 /**
