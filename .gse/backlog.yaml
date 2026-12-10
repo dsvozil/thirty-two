@@ -53,7 +53,7 @@ items:
       implements: []
       derives_from: [INT-001]
     acceptance_criteria: "Table-driven: 7h vs 4c -> 7 wins (value first); 5h vs 5c -> 5c wins (equal value, higher suit); 2c vs 8h -> 8 wins."
-    status: planned
+    status: review
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -61,19 +61,19 @@ items:
     origin_ref: docs/project.md
     git:
       branch: gse/sprint-01/feat/trick-resolution
-      branch_status: planned
-      worktree: null
-      worktree_status: null
-      last_commit: null
+      branch_status: merged
+      worktree: .worktrees/sprint-01-feat-trick-resolution
+      worktree_status: active
+      last_commit: "2026-12-10T10:43:44+00:00"
       uncommitted_changes: 0
     github_issue: null
     test_evidence:
-      status: absent
+      status: pass
       campaign_ref: null
-      timestamp: null
-      pass_rate: null
+      timestamp: "2026-12-10T10:43:44+00:00"
+      pass_rate: 100
       code_coverage: null
-      summary: null
+      summary: "16 tests pass (5 new for TASK-002 + 11 pre-existing)"
     created: "2026-12-10"
     updated: "2026-12-10"
 
