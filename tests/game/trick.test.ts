@@ -126,10 +126,18 @@ describe("trick resolution (REQ-002)", () => {
     expect(hand.map(cardId)).toEqual([cardId(card(7, "H")), cardId(card(3, "S"))]);
   });
 
-  it("TST-016 trick resolution is under the 100 ms timing ceiling (REQ-101)", () => {
+  it("TST-016 trick resolution is a smoke ceiling — single call plus a 10 000-call sum — not a performance baseline (REQ-101 / RVW-034)", () => {
+    // RVW-034: the < 100 ms single-call ceiling is a tautology around a microsecond call; it
+    // is a smoke check, not a performance baseline. REQ-101's "no network round-trip" clause
+    // is enforced by TST-018 (tests/game/policy.test.ts). The amortised sum adds a cheap,
+    // non-flaky upper bound on the real work.
     const start = performance.now();
     resolveTrick(Player1, card(7, "H"), card(4, "C"));
-    const elapsed = performance.now() - start;
-    expect(elapsed).toBeLessThan(100);
+    expect(performance.now() - start).toBeLessThan(100);
+
+    const batchStart = performance.now();
+    for (let i = 0; i < 10_000; i++) resolveTrick(Player1, card(7, "H"), card(4, "C"));
+    // measured ≈ 1.5 ms locally; 1000 ms leaves a very wide, non-flaky margin
+    expect(performance.now() - batchStart).toBeLessThan(1000);
   });
 });

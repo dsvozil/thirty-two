@@ -91,7 +91,11 @@ describe("deck, shuffle and dealing (REQ-001)", () => {
     }
   });
 
-  it("TST-015 dealing is under the 100 ms timing ceiling (REQ-101)", () => {
+  it("TST-015 dealing is a smoke ceiling, not a performance baseline (REQ-101 / RVW-034)", () => {
+    // RVW-034: < 100 ms around a microsecond call is a tautology, not a performance baseline.
+    // REQ-101's substantive half ("no network round-trip at any point") is enforced by the
+    // TST-018 policy scan (tests/game/policy.test.ts). This only smoke-checks that dealing
+    // returns promptly instead of hanging or blocking.
     const deck = shuffle(createDeck(), createRng(99));
     const start = performance.now();
     dealRound(deck, 3);
