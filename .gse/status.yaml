@@ -257,7 +257,7 @@ task_status_snapshot:                  # map TASK-id → status at the end of th
   TASK-011: open
 
 # Review findings counter (used by hooks)
-review_findings_open: 1
+review_findings_open: 0
 
 # /gse:audit history — appended by /gse:audit Step 6 after each audit execution.
 # Used for trend analysis (spec §14 Methodology Audit) and /gse:audit --auto cooldown checks.

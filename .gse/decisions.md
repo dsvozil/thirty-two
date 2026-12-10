@@ -258,3 +258,30 @@
   - supersedes: []
 - **Status:** accepted
 - **Decided by:** agent (accepted by user)
+
+### DEC-011 — Accept RVW-039: keep the preview scaffold in `src/` as the TASK-005 base
+
+- **Sprint:** 1
+- **Type:** methodology-deviation
+- **Tier:** Gate
+- **Date:** 2026-12-10
+- **Activity:** /gse:fix (RVW-039 resolution)
+- **Branch:** gse/sprint-01/integration
+- **Decision:** keep the DEC-005 preview scaffold (`src/GamePreview.tsx`, `src/GamePreviewMain.tsx`, `preview.html`) in `src/` as the PRODUCE base for TASK-005, and accept RVW-039 as a **documented, bounded** deviation.
+- **Context:** the review found sprint-2 UI code (interactive React, unreferenced, untested) inside sprint 1's diff, with no owner/removal plan and an empty `coherence.scope_changes`.
+- **Options considered:** (1) keep + accept; (2) relocate under `docs/sprints/sprint-01/preview/`; (3) revert/delete.
+- **Chosen:** 1 — keep + accept.
+- **Excluded alternative:** relocate to `docs/` — set aside because the scaffold's purpose is to be the PRODUCE base for a `src/` component; a relocation adds a copy step for no real isolation benefit.
+- **Rationale:** DEC-005 already sanctioned the deviation; `coherence.scope_changes` now records it; TASK-005 owns the scaffold next and will replace the placeholders.
+- **Consequence horizon:**
+  - **Now:** `src/` carries the preview scaffold, unreferenced by the app bundle.
+  - **3 months:** TASK-005 turns it into the real play page.
+  - **1 year:** negligible — it is replaced or absorbed.
+- **Reversibility:** Low cost
+- **Review trigger:** if TASK-005 is descoped, delete the scaffold.
+- **Traces:**
+  - derives_from: [RVW-039, DEC-005]
+  - impacts: [TASK-005]
+  - supersedes: []
+- **Status:** accepted
+- **Decided by:** user

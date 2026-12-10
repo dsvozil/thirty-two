@@ -172,7 +172,8 @@ The engine itself is **sound** — no functional defect on the tested paths; no 
 - **location:** `src/GamePreview.tsx`, `src/GamePreviewMain.tsx`, `preview.html` (on `main` and the sprint branch)
 - **finding:** DEC-005 recorded the deviation correctly, but the scaffold is interactive React with view state, unreferenced by the app, untested, and has no owner/removal task — sprint-2 code inside sprint 1's diff. `plan.yaml.coherence.scope_changes` is empty despite three documented out-of-plan changes.
 - **suggestion:** decide explicitly — relocate under `docs/sprints/sprint-01/preview/` (leaves `src/`) or keep with a TASK-005-linked gate; and record the scope changes in `coherence.scope_changes`.
-- **status:** open
+- **status:** fixed
+- **fixed_by_commit:** — (accepted as a documented deviation: DEC-011; scaffold kept as the TASK-005 PRODUCE base; scope_changes recorded in plan.yaml)
 
 ## LOW
 
