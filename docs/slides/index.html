@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Thirty-Two — project presentation</title>
+    <style>
+      :root {
+        --ink: #0f172a; --muted: #64748b; --line: #e2e8f0; --bg: #ffffff;
+        --soft: #f8fafc; --accent: #2563eb; --accent2: #7c3aed;
+        --good: #16a34a; --warn: #d97706; --bad: #dc2626;
+        --dark: #0b1220; --dark2: #131c2e;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; }
+      body {
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        color: var(--ink); background: #0a0f1a;
+        display: flex; flex-direction: column; height: 100vh; overflow: hidden;
+      }
+      #stage { flex: 1; position: relative; display: grid; place-items: center; padding: 2.2vmin; }
+      .slide {
+        position: absolute; inset: 2.2vmin;
+        background: var(--bg); border-radius: 14px; overflow: hidden;
+        display: none; flex-direction: column;
+        box-shadow: 0 20px 60px rgba(0,0,0,.45);
+        width: auto;
+      }
+      .slide.active { display: flex; animation: fade .18s ease; }
+      @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; } }
+      .slide .pad { padding: clamp(1rem, 3.6vmin, 3rem) clamp(1.2rem, 4.5vmin, 4rem); overflow: auto; flex: 1; }
+      h1 { font-size: clamp(1.8rem, 5.2vmin, 3.4rem); margin: .2em 0 .3em; line-height: 1.05; letter-spacing: -.02em; }
+      h2 { font-size: clamp(1.2rem, 3.2vmin, 2rem); margin: 0 0 .1em; letter-spacing: -.01em; }
+      h3 { font-size: clamp(.85rem, 1.5vmin, 1.05rem); margin: 1em 0 .35em; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+      p { font-size: clamp(.72rem, 1.55vmin, 1rem); line-height: 1.55; margin: .45em 0; }
+      ul { margin: .3em 0; padding-left: 1.2em; }
+      li { font-size: clamp(.72rem, 1.5vmin, .98rem); line-height: 1.5; margin: .22em 0; }
+      code { background: #f1f5f9; border: 1px solid var(--line); border-radius: 5px; padding: .06em .34em; font-size: .9em; }
+      .kicker { font-size: clamp(.68rem, 1.3vmin, .85rem); letter-spacing: .16em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+      .muted { color: var(--muted); }
+      .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(.6rem, 1.6vmin, 1.2rem); }
+      .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(.6rem, 1.6vmin, 1.2rem); }
+      .card { border: 1px solid var(--line); border-radius: 11px; padding: clamp(.5rem, 1.4vmin, 1rem); background: var(--soft); }
+      .card h4 { margin: 0 0 .3em; font-size: clamp(.85rem, 1.7vmin, 1.1rem); }
+      .card p, .card li { font-size: clamp(.68rem, 1.35vmin, .9rem); }
+      table { border-collapse: collapse; width: 100%; margin: .4em 0; }
+      th, td { border: 1px solid var(--line); padding: .34em .5em; text-align: left; font-size: clamp(.66rem, 1.35vmin, .92rem); }
+      th { background: var(--soft); font-weight: 700; }
+      td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+      .pill { display: inline-block; font-size: .72em; font-weight: 700; padding: .14em .55em; border-radius: 999px; vertical-align: middle; }
+      .pill.gate { background: #eef2ff; color: #3730a3; }
+      .pill.info { background: #ecfdf5; color: #065f46; }
+      .pill.must { background: #fef2f2; color: #991b1b; }
+      .pill.should { background: #fff7ed; color: #9a3412; }
+      .pill.could { background: #f1f5f9; color: #475569; }
+      .tag { display: inline-block; font-size: .72em; color: #fff; background: #334155; border-radius: 999px; padding: .1em .6em; margin-right: .4em; }
+      /* title slide */
+      .slide.title { background: radial-gradient(1200px 600px at 20% -10%, #1d4ed8 0%, transparent 55%), linear-gradient(160deg, var(--dark) 0%, var(--dark2) 100%); color: #fff; }
+      .slide.title .pad { display: flex; flex-direction: column; justify-content: center; }
+      .slide.title h1 { color: #fff; }
+      .slide.title .kicker { color: #93c5fd; }
+      .slide.title a { color: #93c5fd; }
+      .suit { letter-spacing: .06em; }
+      .shot { border: 1px solid var(--line); border-radius: 10px; max-width: 100%; max-height: 62vh; display: block; margin: 0 auto; box-shadow: 0 8px 26px rgba(0,0,0,.15); background: #fff; }
+      .figrow { display: flex; gap: .8rem; flex-wrap: wrap; margin-top: .5rem; }
+      .figrow img { height: clamp(70px, 13vmin, 130px); border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+      .lead { font-size: clamp(.8rem, 1.8vmin, 1.15rem); color: var(--muted); }
+      .big { font-size: clamp(1.4rem, 4vmin, 2.6rem); font-weight: 800; }
+      a { color: var(--accent); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); }
+      .dec { display: grid; grid-template-columns: repeat(2, 1fr); gap: .1rem .9rem; }
+      .dec div { font-size: clamp(.62rem, 1.25vmin, .84rem); padding: .18em .4em; border-bottom: 1px dotted var(--line); }
+      .dec b { color: var(--accent2); }
+      /* footer / chrome */
+      #bar { height: 3px; background: #1e293b; }
+      #bar > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width .18s; }
+      #foot { display: flex; align-items: center; gap: 1rem; padding: .5rem 1rem; color: #94a3b8; font-size: .78rem; background: #0a0f1a; }
+      #foot .sp { flex: 1; }
+      #foot button { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 7px; padding: .3em .7em; cursor: pointer; font-size: .8rem; }
+      #foot button:hover { background: #263449; }
+      #dots { display: flex; gap: .35rem; }
+      #dots i { width: 8px; height: 8px; border-radius: 50%; background: #334155; cursor: pointer; display: inline-block; }
+      #dots i.on { background: #93c5fd; }
+      @media print {
+        body { display: block; height: auto; background: #fff; }
+        #stage { padding: 0; }
+        .slide { position: static; display: flex !important; inset: auto; box-shadow: none; border-radius: 0; page-break-after: always; min-height: 92vh; }
+        #bar, #foot { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="bar"><i></i></div>
+    <div id="stage">
+
+      <!-- 1 — TITLE -->
+      <section class="slide title active">
+        <div class="pad">
+          <div class="kicker">Course mini-project · built with GSE-One</div>
+          <h1>Thirty-Two</h1>
+          <p class="suit" style="font-size:clamp(1rem,2.4vmin,1.5rem);color:#dbeafe;margin:.1em 0 1.2em">
+            A browser card duel against a rule-based bot.<br />
+            32 cards · suits ♥ &lt; ♦ &lt; ♠ &lt; ♣ · values 1–8 · three rounds.
+          </p>
+          <p style="font-size:clamp(.8rem,1.7vmin,1rem)">
+            <span class="tag">v0.3.0</span> live at
+            <a href="https://miniproject-v07.gse.streamtex.org" target="_blank" rel="noopener">miniproject-v07.gse.streamtex.org</a>
+          </p>
+          <p class="muted" style="font-size:clamp(.7rem,1.4vmin,.85rem);margin-top:1.4em">
+            Three sprints · 12 story points · 109 tests · ~98&nbsp;% rules coverage · 20 recorded decisions
+          </p>
+        </div>
+      </section>
+
+      <!-- 2 — THE GAME -->
+      <section class="slide">
+        <div class="pad">
+          <div class="kicker">The duel</div>
+          <h2>What the game is</h2>
+          <div class="grid2">
+            <div>
+              <h3>Rules</h3>
+              <ul>
+                <li><b>32 cards</b> — values 1–8 × four suits, ranked <b>♥ &lt; ♦ &lt; ♠ &lt; ♣</b>.</li>
+                <li><b>3 rounds</b>, dealing <b>1, 2, then 3</b> cards each.</li>
+                <li><b>Sequential play</b>: the leader plays, the opponent <b>sees the card and answers</b>.</li>
+                <li>A trick is won by <b>value first, then suit</b>.</li>
+                <li><b>Turn order</b>: random first leader, alternating each round, the trick winner leads next.</li>
+                <li>Most tricks wins the round; most rounds wins the match (ties are draws).</li>
+              </ul>
+            </div>
+            <div>
+              <h3>The bot</h3>
+              <p>A <b>single pure function</b> — <code>decideCard({ hand, unseen, playedCard? }) → Card</code>.</p>
+              <ul>
+                <li><b>Plays second</b> → the lowest card that beats the one played (else its lowest).</li>
+                <li><b>Leads</b> → the lowest card whose value beats the average of the unseen set (else its lowest).</li>
+                <li><b>Local &amp; rule-based</b> — no network, no model, answers in under a second.</li>
+                <li>Sees only <b>public information</b> — the unseen set, never your hand.</li>
+              </ul>
+              <p class="muted">The whole rule set is <b>framework-free pure TypeScript</b> (<code>src/game/</code>), covered by tests — the UI holds no rule logic.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3 — PREVIEW · SPRINT 1 -->
+      <section class="slide">
+        <div class="pad">
+          <div class="kicker">Sprint previews · 1 of 3</div>
+          <h2><span class="tag">Sprint 1</span>The rules engine <span class="muted" style="font-weight:400">· v0.1.0</span></h2>
+          <p class="lead">A pure module with no UI: deck, shuffle, deal, trick resolution, turn order, scoring.</p>
+          <div class="grid2">
+            <div>
+              <div class="card">
+                <h4>Preview, in one example</h4>
+                <p>You play <b class="suit">7♥</b>; the opponent plays <b class="suit">4♣</b> → <b>7♥ wins</b> (higher value).</p>
+                <p>Equal values? The <b>higher suit</b> wins — <b class="suit">5♣ beats 5♥</b>.</p>
+                <p class="muted">A full 1–1 rounds / 3–3 tricks match is a <b>draw</b>.</p>
+              </div>
+            </div>
+            <div>
+              <div class="card">
+                <h4>Delivered</h4>
+                <p><b>44 tests</b> · <b>98.48&nbsp;%</b> coverage · a seedable RNG makes the random rules deterministic.</p>
+                <p class="muted">The scoreboard, hand and table are the <i>only</i> UI — but sprint 1 ships none: it is the engine the page will import.</p>
+              </div>
+              <div class="figrow">
+                <img src="../sprints/sprint-01/features/img/trick-resolution.svg" alt="trick resolution" />
+                <img src="../sprints/sprint-01/features/img/scoring.svg" alt="scoring" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4 — PREVIEW · SPRINT 2 (merged from preview-sprint2.html) -->
+      <section class="slide">
+        <div class="pad">
+          <div class="kicker">Sprint previews · 2 of 3</div>
+          <h2><span class="tag">Sprint 2</span>The bot opponent <span class="muted" style="font-weight:400">· v0.2.0</span></h2>
+          <p class="lead">A feature walkthrough (no UI yet): one pure function with two roles, decided by <code>playedCard</code>.</p>
+          <div class="grid2">
+            <div class="card">
+              <h4><span class="tag">Role A</span>Plays second</h4>
+              <p><b>Rule</b> — play the lowest card that beats the card just played; if none beats it, play its lowest.</p>
+              <table>
+                <tr><td>You play</td><td><b class="suit">5♥</b></td></tr>
+                <tr><td>Bot hand</td><td><b class="suit">8♠ · 6♥ · 2♦</b></td></tr>
+                <tr><td>Beats 5♥?</td><td><span style="color:var(--good)">6♥ · 8♠</span> · <span style="color:var(--bad)">2♦</span></td></tr>
+                <tr><td>Bot plays</td><td><b style="color:var(--accent)">6♥</b> ← lowest winner, keeps the 8♠</td></tr>
+              </table>
+            </div>
+            <div class="card">
+              <h4><span class="tag">Role B</span>Leads</h4>
+              <p><b>Rule</b> — play the lowest card whose value strictly beats the average of the unseen set.</p>
+              <table>
+                <tr><td>Bot hand</td><td><b class="suit">8♠ · 2♦ · 6♥</b></td></tr>
+                <tr><td>Unseen set</td><td>the other 29 cards (public — never your hand)</td></tr>
+                <tr><td>Unseen mean</td><td>≈ <b>4.4</b></td></tr>
+                <tr><td>Bot leads</td><td><b style="color:var(--accent)">6♥</b> ← lowest above the average</td></tr>
+              </table>
+            </div>
+          </div>
+          <p class="muted" style="margin-top:.7em">
+            <b>62 tests</b> · <b>v0.2.0</b> · the “remember what was played” refinement is deferred as a difficulty setting (TASK-015).
+          </p>
+        </div>
+      </section>
+
+      <!-- 5 — PREVIEW · SPRINT 3 -->
+      <section class="slide">
+        <div class="pad">
+          <div class="kicker">Sprint previews · 3 of 3</div>
+          <h2><span class="tag">Sprint 3</span>The playable page <span class="muted" style="font-weight:400">· v0.3.0</span></h2>
+          <div class="grid2">
+            <div>
+              <p class="lead">The game’s first — and only — screen: your hand, turn-by-turn play, the trick reveal, the running scoreboard, the result.</p>
+              <div class="card">
+                <h4>Design decisions that shaped it</h4>
+                <ul>
+                  <li>An <b>interactive session</b> state machine in <code>src/game/session.ts</code> — the UI stays <b>view-only</b> (all rules in the engine).</li>
+                  <li><b>One <code>role="status"</code> region</b> announces whose turn it is and the result.</li>
+                  <li>The bot’s hand is <b>face-down</b> — no card id ever reaches the DOM.</li>
+                  <li>An <b>accessible</b> page: keyboard-operable, focus ring, WCAG-AA contrast from declared tokens.</li>
+                </ul>
+              </div>
+              <p class="muted"><b>109 tests</b> · <b>~98&nbsp;%</b> coverage · the review found 29 issues, all fixed.</p>
+            </div>
+            <div>
+              <div class="figrow" style="flex-direction:column">
+                <img src="../sprints/sprint-03/features/img/play-page.svg" alt="play page layout" />
+                <img src="../sprints/sprint-03/features/img/accessibility.svg" alt="accessibility" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6 — FINAL APP SCREENSHOT -->
+      <section class="slide">
+        <div class="pad" style="display:flex;flex-direction:column">
+          <div class="kicker">The finished application</div>
+          <h2>Live in the browser <span class="muted" style="font-weight:400;font-size:.7em">— screenshot of the deployed app</span></h2>
+          <img class="shot" src="img/app-live.png" alt="Screenshot of the deployed Thirty-Two application: the player's hand, the table, and the scoreboard" />
+          <p class="muted" style="text-align:center;margin-top:.6em">
+            <a href="https://miniproject-v07.gse.streamtex.org" target="_blank" rel="noopener">https://miniproject-v07.gse.streamtex.org</a>
+            &nbsp;·&nbsp; deployed on the shared server (Node build → Node run, port 3000)
+          </p>
+        </div>
+      </section>
+
+      <!-- 7 — COST -->
+      <section class="slide">
+        <div class="pad">
+          <div class="kicker">Cost</div>
+          <h2>What it cost — in time and money</h2>
+          <div class="grid2">
+            <div>
+              <h3>Time</h3>
+              <table>
+                <tr><th>Item</th><th class="num">Value</th></tr>
+                <tr><td>Wall-clock, build day</td><td class="num">≈ 6 h 40 m</td></tr>
+                <tr><td>&nbsp;· Sprint 1 (engine)</td><td class="num">≈ 1 h 25 m</td></tr>
+                <tr><td>&nbsp;· Sprint 2 (bot)</td><td class="num">≈ 1 h 05 m</td></tr>
+                <tr><td>&nbsp;· Sprint 3 (page + a11y)</td><td class="num">≈ 2 h 40 m</td></tr>
+                <tr><td>&nbsp;· Deploy</td><td class="num">≈ 15 m</td></tr>
+                <tr><td>Sprints / story points</td><td class="num">3 / 12</td></tr>
+                <tr><td>Human decisions taken</td><td class="num">20</td></tr>
+              </table>
+            </div>
+            <div>
+              <h3>Money</h3>
+              <table>
+                <tr><th>Item</th><th class="num">Cost</th></tr>
+                <tr><td>Software stack (React&nbsp;19, Vite, TS, Vitest)</td><td class="num">$0</td></tr>
+                <tr><td>Paid services / LLM API</td><td class="num">$0 <span class="muted">(bot is local)</span></td></tr>
+                <tr><td>Hosting — shared Hetzner CAX21</td><td class="num">≈ €10.99/mo <span class="muted">(~$12)</span></td></tr>
+                <tr><td>&nbsp;· share per app on the shared server</td><td class="num">≈ $0</td></tr>
+                <tr><td>A new app deployment</td><td class="num">≈ 5 min, one command</td></tr>
+              </table>
+              <p class="muted" style="margin-top:.5em">Figures derived from the sprint timestamps and the shared-server setup; adjust to your own course/server numbers.</p>
+            </div>
+          </div>
+          <p class="big" style="margin-top:.4em">Marginal cost to build &amp; run: <span style="color:var(--good)">≈ $0</span> — time was the real budget.</p>
+        </div>
+      </section>
+
+      <!-- 8 — DECISIONS -->
+      <section class="slide">
+        <div class="pad">
+          <div class="kicker">Decisions</div>
+          <h2>The 20 recorded decisions <span class="muted" style="font-weight:400;font-size:.6em">— 14 Gates · 6 Inform</span></h2>
+          <div class="dec">
+            <div><b>DEC-001</b> Framework-free rules module</div>
+            <div><b>DEC-002</b> Injected seedable RNG</div>
+            <div><b>DEC-003</b> Card model &amp; ordering (value, then suit)</div>
+            <div><b>DEC-004</b> Diagrams: Mermaid + ASCII fallback</div>
+            <div><b>DEC-005</b> Preview the play page a sprint early</div>
+            <div><b>DEC-006</b> Sample shows the value-then-suit tie-break</div>
+            <div><b>DEC-007</b> Producer choices (Inform)</div>
+            <div><b>DEC-008</b> Players identified by an alias</div>
+            <div><b>DEC-009</b> Aliases <code>Player1…N</code>, role-agnostic</div>
+            <div><b>DEC-010</b> Producer choices (Inform)</div>
+            <div><b>DEC-011</b> Keep the preview scaffold as the page base</div>
+            <div><b>DEC-012</b> Advisor declined; bot before page</div>
+            <div><b>DEC-013</b> The bot is a stateless pure function</div>
+            <div><b>DEC-014</b> Producer choices (Inform)</div>
+            <div><b>DEC-015</b> Producer choices (Inform)</div>
+            <div><b>DEC-016</b> Push every branch at each sprint’s end</div>
+            <div><b>DEC-017</b> Interactive session as a pure module</div>
+            <div><b>DEC-018</b> No new dependency for a11y checks</div>
+            <div><b>DEC-019</b> The page replaces the starter App</div>
+            <div><b>DEC-020</b> Execute the reverse-trace check at delivery</div>
+          </div>
+          <p class="muted" style="margin-top:.7em">Every decision carries a rationale, an excluded alternative and a 3-horizon consequence analysis (Now / 3 months / 1 year) — full journal in <code>.gse/decisions.md</code>.</p>
+        </div>
+      </section>
+
+      <!-- 9 — NEXT SPRINTS -->
+      <section class="slide">
+        <div class="pad">
+          <div class="kicker">What’s next</div>
+          <h2>Candidate next sprints &amp; their cost</h2>
+          <table>
+            <tr><th>Sprint</th><th>Scope (backlog)</th><th class="num">Pts</th><th class="num">≈ time</th></tr>
+            <tr>
+              <td><b>4 · Polish &amp; discoverability</b></td>
+              <td>Main menu <span class="muted">(TASK-020)</span> · Help / how-to-play <span class="muted">(TASK-021)</span> · sprint-3 cleanup + app title <span class="muted">(TASK-022)</span></td>
+              <td class="num">3</td><td class="num">~2 h</td>
+            </tr>
+            <tr>
+              <td><b>5 · Deeper play</b></td>
+              <td>Round prediction <span class="muted">(TASK-007, 3)</span> · configurable round count <span class="muted">(TASK-008, 2)</span></td>
+              <td class="num">5</td><td class="num">~3 h</td>
+            </tr>
+            <tr>
+              <td><b>6 · Smarter opponent <span class="pill must">final</span></b></td>
+              <td>LLM opponent <span class="muted">(TASK-009, 3 — needs a key-handling security review)</span> · bot difficulty <span class="muted">(TASK-015, 2)</span></td>
+              <td class="num">5</td><td class="num">~3 h</td>
+            </tr>
+            <tr>
+              <td><b>Optional · Presentation polish</b></td>
+              <td>Common 7→A deck <span class="muted">(TASK-019 — needs a REQ change)</span> · display names <span class="muted">(TASK-011)</span> · backlog compaction <span class="muted">(TASK-018)</span></td>
+              <td class="num">5</td><td class="num">~3 h</td>
+            </tr>
+          </table>
+          <p class="muted" style="margin-top:.5em">
+            Costs are story points (1 pt ≈ 30–40 min of agent-assisted work here) — hosting stays ≈ $0 marginal; a sprint delivers a tested, reviewed increment and a tag.
+          </p>
+          <p style="margin-top:.5em">
+            <span class="pill should">must-do first</span> the sprint-3 leftovers — the starter API surface (<code>/api/items</code>) and the page title.
+          </p>
+        </div>
+      </section>
+
+      <!-- 10 — CLOSING -->
+      <section class="slide title">
+        <div class="pad">
+          <div class="kicker">Recap</div>
+          <h1 style="font-size:clamp(1.5rem,4.2vmin,2.8rem)">Three sprints, one duel.</h1>
+          <div class="grid3" style="margin-top:1em">
+            <div class="card" style="background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.15)">
+              <h4 style="color:#fff">v0.1.0 — Engine</h4>
+              <p style="color:#cbd5e1">Pure rules module · 44 tests</p>
+            </div>
+            <div class="card" style="background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.15)">
+              <h4 style="color:#fff">v0.2.0 — Bot</h4>
+              <p style="color:#cbd5e1">A rule-based opponent · 62 tests</p>
+            </div>
+            <div class="card" style="background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.15)">
+              <h4 style="color:#fff">v0.3.0 — Playable page</h4>
+              <p style="color:#cbd5e1">Playable + accessible · 109 tests</p>
+            </div>
+          </div>
+          <p style="color:#dbeafe;margin-top:1.2em;font-size:clamp(.8rem,1.7vmin,1rem)">
+            Play it now — <a href="https://miniproject-v07.gse.streamtex.org" target="_blank" rel="noopener" style="color:#93c5fd">miniproject-v07.gse.streamtex.org</a>
+            &nbsp;·&nbsp; source — <a href="https://github.com/dsvozil/thirty-two" target="_blank" rel="noopener" style="color:#93c5fd">github.com/dsvozil/thirty-two</a>
+          </p>
+        </div>
+      </section>
+
+    </div>
+
+    <footer id="foot">
+      <button id="prev" title="Previous (←)">‹ Prev</button>
+      <button id="next" title="Next (→ or Space)">Next ›</button>
+      <span id="dots"></span>
+      <span class="sp"></span>
+      <span id="counter" class="muted"></span>
+      <button onclick="window.print()" title="Print / Save as PDF">Print</button>
+    </footer>
+
+    <script>
+      (function () {
+        const slides = Array.from(document.querySelectorAll(".slide"));
+        const dots = document.getElementById("dots");
+        const bar = document.querySelector("#bar > i");
+        const counter = document.getElementById("counter");
+        let i = 0;
+
+        slides.forEach((_, n) => {
+          const d = document.createElement("i");
+          d.addEventListener("click", () => go(n));
+          dots.appendChild(d);
+        });
+
+        function render() {
+          slides.forEach((s, n) => s.classList.toggle("active", n === i));
+          Array.from(dots.children).forEach((d, n) => d.classList.toggle("on", n === i));
+          bar.style.width = ((i + 1) / slides.length) * 100 + "%";
+          counter.textContent = (i + 1) + " / " + slides.length;
+          location.hash = "" + (i + 1);
+        }
+        function go(n) { i = Math.max(0, Math.min(slides.length - 1, n)); render(); }
+        function next() { if (i < slides.length - 1) go(i + 1); }
+        function prev() { if (i > 0) go(i - 1); }
+
+        document.getElementById("next").addEventListener("click", next);
+        document.getElementById("prev").addEventListener("click", prev);
+        addEventListener("keydown", (e) => {
+          if (["ArrowRight", "ArrowDown", " ", "PageDown", "Enter"].includes(e.key)) { e.preventDefault(); next(); }
+          else if (["ArrowLeft", "ArrowUp", "PageUp"].includes(e.key)) { e.preventDefault(); prev(); }
+          else if (e.key === "Home") { e.preventDefault(); go(0); }
+          else if (e.key === "End") { e.preventDefault(); go(slides.length - 1); }
+          else if (e.key === "f") { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); }
+        });
+        // click left third / right two-thirds to navigate
+        document.getElementById("stage").addEventListener("click", (e) => {
+          if (e.target.closest("a")) return;
+          const r = e.currentTarget.getBoundingClientRect();
+          (e.clientX - r.left) / r.width < 0.28 ? prev() : next();
+        });
+        const fromHash = parseInt(location.hash.replace("#", ""), 10);
+        if (fromHash >= 1) i = Math.min(slides.length - 1, fromHash - 1);
+        render();
+      })();
+    </script>
+  </body>
+</html>
