@@ -55,16 +55,34 @@ workflow:
     - activity: tests
       completed_at: "2026-12-10T10:26:08+00:00"
       notes: "Test strategy approved: 19 TSTs (16 unit, 1 integration, 2 policy); pyramid 75/10/10/5"
-  active: produce
-  pending: [review, deliver]
+    - activity: produce
+      completed_at: "2026-12-10T11:08:58+00:00"
+      notes: "4/4 tasks produced: TASK-001/002/003 (rules engine) + TASK-010 (feature doc)"
+    - activity: review
+      completed_at: "2026-12-10T11:18:57+00:00"
+      notes: "Review: 4 HIGH + 13 MEDIUM + 16 LOW (33 findings); fix inserted into pending"
+  active: fix
+  pending: [deliver]
   skipped: []
 
 coherence:
-  last_evaluated: "2026-12-10T11:08:58+00:00"
-  scope_changes: []
+  last_evaluated: "2026-12-10T11:18:57+00:00"
+  scope_changes:
+    - timestamp: "2026-12-10T10:23:32+00:00"
+      trigger: preview-ahead
+      description: "GamePreview scaffold placed under src/ (DEC-005 deviation) — sprint-2 UI code inside sprint 1 (RVW-039)"
+      budget_impact: "0"
+    - timestamp: "2026-12-10T11:02:09+00:00"
+      trigger: design-amendment
+      description: "DEC-009 role-agnostic aliases renamed across TASK-001/002/003 files (refactor branch)"
+      budget_impact: "0"
+    - timestamp: "2026-12-10T11:18:57+00:00"
+      trigger: review
+      description: "4 HIGH + 13 MEDIUM findings → fix inserted into workflow.pending"
+      budget_impact: "0"
   alerts: []
 
 risks: []
 
 created: "2026-12-10T10:02:45+00:00"
-updated: "2026-12-10T11:08:58+00:00"
+updated: "2026-12-10T11:18:57+00:00"

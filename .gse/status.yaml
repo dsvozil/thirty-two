@@ -13,17 +13,17 @@ pause_checkpoint: ""                   # filename of the active checkpoint (e.g.
 # (active | completed | abandoned). Fallback file-existence check for pre-v0.20 projects.
 
 health:
-  score: 0.0                           # Composite score 0-10
+  score: 6.6                           # Composite score 0-10 (mean of dimensions)
   dimensions:
-    requirements_coverage: 0           # 0-10: % of REQ with linked passing tests
-    test_pass_rate: 0                  # 0-10: % of tests passing
-    design_debt: 0                     # 0-10: inverse of known shortcuts
-    review_findings: 0                 # 0-10: ratio of resolved findings
-    complexity_budget: 0               # 0-10: budget consumption ratio
-    traceability: 0                    # 0-10: % of artefacts with traces
-    git_hygiene: 0                     # 0-10: branch health
-    ai_integrity: 0                    # 0-10: unverified assertions, engagement
-  last_computed: ""                    # ISO 8601 timestamp
+    requirements_coverage: 9           # 0-10: 6/7 REQs have linked passing tests (REQ-102 floor unmeasured)
+    test_pass_rate: 10                 # 0-10: 33/33 tests passing
+    design_debt: 7                     # 0-10: design.md drift + over-claimed PlayerN generality (RVW-027/028)
+    review_findings: 0                 # 0-10: 0/33 findings resolved (1 fixed: RVW-038)
+    complexity_budget: 8               # 0-10: 4/4 pts consumed as planned
+    traceability: 7                    # 0-10: artefacts traced; REQ reverse links unpopulated (RVW-032)
+    git_hygiene: 7                     # 0-10: main clean; several feature worktrees still open
+    ai_integrity: 5                    # 0-10: claim-vs-evidence gaps found by the review (RVW-023..026)
+  last_computed: "2026-12-10T11:18:57+00:00"                    # ISO 8601 timestamp
 
 # (Sprint complexity budget lives in plan.yaml.budget, per gse-orchestrator.md Sprint Plan
 # Maintenance. Micro mode — no plan.yaml — has no budget by design.
@@ -79,7 +79,7 @@ profile_drift_signals: {}              # map of { dimension → { observations: 
 # At each sprint close, /gse:compound Axe 2 summarizes raw observations
 # into condensed trend entries (but does NOT purge them) — this keeps
 # the ledger bounded in size while preserving historical signal.
-workflow_observations: []              # list of { axis, moment, observation, evidence, severity, timestamp, sprint, summarized: bool }
+# Schema: list of { axis, moment, observation, evidence, severity, timestamp, sprint, summarized: bool }
 # First session (2026-12-10): /gse:go on a previously uninitialised project — ran HUG inline,
 # created GSE state, recorded INT-001, set mode: full. Coach axes have no cross-sprint history
 # yet, so each returns skip. Recorded here per the coach contract (skip is itself an observation).
@@ -180,9 +180,17 @@ workflow_observations:
     timestamp: "2026-12-10T11:08:58+00:00"
     sprint: 1
     summarized: false
+  - axis: quality_trends
+    moment: "activity_closure:/gse:review"
+    observation: "Review found 4 HIGH + 13 MEDIUM + 16 LOW. HIGH: Docker build breaks (TST-019 vs .dockerignore), TST-018/TST-017 declared-but-missing, REQ-102 coverage floor unmeasurable yet reported pass. Theme: artefacts overstate what is verified."
+    evidence: "docs/sprints/sprint-01/review.md (RVW-023..055)"
+    severity: medium
+    timestamp: "2026-12-10T11:18:57+00:00"
+    sprint: 1
+    summarized: false
 
-last_activity: "/gse:produce"            # e.g., /gse:produce
-last_activity_timestamp: "2026-12-10T11:08:58+00:00"            # ISO 8601 timestamp
+last_activity: "/gse:review"             # e.g., /gse:produce
+last_activity_timestamp: "2026-12-10T11:18:57+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -220,22 +228,28 @@ activity_history:                       # list of { activity, completed_at, spri
     completed_at: "2026-12-10T11:08:58+00:00"
     sprint: 1
     notes: "TASK-010 produced: sprint feature doc (Markdown + features.html + SVG per feature + no-dep renderer, TST-019); 33 tests pass. Sprint 1 fully produced (4/4 pts)."
+  - activity: /gse:review
+    completed_at: "2026-12-10T11:18:57+00:00"
+    sprint: 1
+    notes: "6 perspectives (5 + devil's advocate). 33 findings: 4 HIGH, 13 MEDIUM, 16 LOW; tasks → fixing; fix inserted. 33/33 tests, no regression."
 
 # Stale sprint detection (complexity/session-based, not calendar-based)
 sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change
 task_status_snapshot:                  # map TASK-id → status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress
-  TASK-001: open
-  TASK-002: open
-  TASK-003: open
+  TASK-001: fixing
+  TASK-002: fixing
+  TASK-003: fixing
   TASK-004: open
   TASK-005: open
   TASK-006: open
   TASK-007: open
   TASK-008: open
   TASK-009: open
+  TASK-010: fixing
+  TASK-011: open
 
 # Review findings counter (used by hooks)
-review_findings_open: 0
+review_findings_open: 17
 
 # /gse:audit history — appended by /gse:audit Step 6 after each audit execution.
 # Used for trend analysis (spec §14 Methodology Audit) and /gse:audit --auto cooldown checks.
