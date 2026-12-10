@@ -356,3 +356,38 @@ items:
       summary: null
     created: "2026-12-10"
     updated: "2026-12-10"
+
+  - id: TASK-011
+    title: "Player display names (aliases stay internal)"
+    description: "Later sprint: let each player choose a display name shown in the UI; internally the player keeps its role-agnostic alias (Player1..PlayerN, DEC-009)."
+    artefact_type: code
+    sprint: null
+    priority: could
+    complexity: 1
+    traces:
+      implements: []
+      derives_from: [DEC-009]
+    acceptance_criteria: "A player can set a display name; the UI shows it while the engine still identifies the player by its alias."
+    status: open
+    requires_review: true
+    delivered_at: null
+    completed_at: null
+    origin: user
+    origin_ref: docs/project.md
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-10"
+    updated: "2026-12-10"

@@ -211,3 +211,29 @@
   - supersedes: []
 - **Status:** accepted
 - **Decided by:** user
+
+### DEC-009 — Player aliases are `Player1`…`PlayerN` (role-agnostic); display names are a later layer
+
+- **Sprint:** 1
+- **Type:** architectural
+- **Tier:** Gate
+- **Date:** 2026-12-10
+- **Activity:** /gse:produce (TASK-003 closure)
+- **Decision:** the engine identifies players by role-agnostic aliases **`Player1`, `Player2`, … `PlayerN`** — an alias says nothing about bot vs human. The two current players are `Player1` and `Player2`. A **later feature** will let players choose their own display names while the alias stays the internal identity. (Refines DEC-008, which introduced aliases but used `human`/`bot`.)
+- **Context:** the producer used `'human'`/`'bot'` aliases and an `otherPlayer` helper; the user wants aliases that carry no role, so more players can be added (`Player3`…`PlayerN`) and so display names can be layered on later.
+- **Options considered:** (1) keep `human`/`bot`; (2) role-agnostic `PlayerN` aliases.
+- **Chosen:** 2 — `PlayerN` aliases.
+- **Excluded alternative:** keeping `human`/`bot` — bakes a role into the engine identity and blocks adding players.
+- **Rationale:** role-agnostic and extensible; a display name (later) maps to an alias without changing the engine.
+- **Consequence horizon:**
+  - **Now:** aliases are `Player1`/`Player2`; the helper returns the other alias.
+  - **3 months:** `Player3`… can be added with no signature change.
+  - **1 year:** chosen display names sit on top of stable aliases.
+- **Reversibility:** Low cost
+- **Review trigger:** when the display-name feature is planned, or a third player is added.
+- **Traces:**
+  - derives_from: [DEC-008, TASK-002, TASK-003]
+  - impacts: [DES-003, TASK-001, TASK-002, TASK-003, TASK-011]
+  - supersedes: []
+- **Status:** accepted
+- **Decided by:** user

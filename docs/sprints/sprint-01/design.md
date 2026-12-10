@@ -10,7 +10,7 @@ gse:
     derives_from: [TASK-001, TASK-002, TASK-003, TASK-010]
     implements: [REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-101, REQ-102]
     tested_by: []
-    decided_by: [DEC-001, DEC-002, DEC-003, DEC-004, DEC-008]
+    decided_by: [DEC-001, DEC-002, DEC-003, DEC-004, DEC-008, DEC-009]
 ---
 
 # Design — Sprint 1
@@ -67,7 +67,7 @@ createDeck(): Card[]                                   // the 32 distinct cards
 shuffle(deck: Card[], rng: Rng): Card[]                // deterministic given rng (DEC-002)
 dealRound(deck: Card[], round: 1|2|3): Deal            // { human: Card[], bot: Card[], remaining: Card[] }
 compareCards(a: Card, b: Card): 1 | -1                 // value, then suit rank — never equal for distinct cards
-resolveTrick(leader: PlayerId, leaderCard: Card, followerCard: Card): PlayerId   // returns the winner's alias (DEC-008)
+resolveTrick(leader: PlayerId, leaderCard: Card, followerCard: Card): PlayerId   // returns the winner's alias (DEC-008/DEC-009)
 firstLeader(state: MatchState, rng: Rng): Player       // random for the match (DEC-002)
 nextLeader(trick: Trick): Player                        // winner of the trick leads the next
 scoreRound(tricks: Trick[]): Player | 'draw'            // most tricks wins; equal tricks = drawn
@@ -86,7 +86,7 @@ scoreMatch(rounds: Round[]): MatchResult                // rounds, then tricks, 
 | `Suit` | `'H' \| 'D' \| 'S' \| 'C'` | rank: ♥=1 < ♦=2 < ♠=3 < ♣=4 |
 | `Value` | `1..8` | card value |
 | `Card` | `{ suit: Suit; value: Value }` | unique id e.g. `"7H"`; the comparison key is `(value, suitRank)` (DEC-003) |
-| `PlayerId` | `string` (alias) | a player's stable alias — currently `'human'` and `'bot'`; further players simply add an alias (DEC-008). `Player` in the signatures below denotes this alias. |
+| `PlayerId` | `string` (alias) | a player's stable, **role-agnostic** alias — `Player1`, `Player2`, … `PlayerN` (DEC-009); a later feature adds chosen display names on top. `Player` in the signatures below denotes this alias. |
 | `Deal` | `{ human: Card[]; bot: Card[]; remaining: Card[] }` | one round's hands |
 | `Trick` | `{ leader: Player; leaderCard: Card; followerCard?: Card; winner?: Player }` | sequential play |
 | `Round` | `{ number: 1\|2\|3; tricks: Trick[]; winner: Player \| 'draw' }` | |
