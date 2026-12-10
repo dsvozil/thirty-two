@@ -48,6 +48,8 @@ Perspectives (6, isolated + fresh context): code-reviewer · security-auditor ·
 - **finding:** both new Must REQs read `tested_by (—)` with empty Design/Tests cells although DES-005..009 and TST-030..045 shipped.
 - **suggestion:** REQ-007 → Design `DES-005, DES-007, DES-008`, Tests `TST-030..035, 034, 045`; REQ-103 → Design `DES-006, DES-008, DES-009`, Tests `TST-036..040`. Update both bullets and both matrix rows.
 - **task:** TASK-005
+- **status:** fixed
+- **fixed_by_commit:** 8288fcc
 
 ### RVW-109 [MEDIUM] — REQ-103 "all page text ≥ 4.5:1" is not met (placeholder glyph + disabled-opacity text)
 - **perspectives:** requirements-analyst, code-reviewer, ux-advocate, devil-advocate
@@ -55,6 +57,8 @@ Perspectives (6, isolated + fresh context): code-reviewer · security-auditor ·
 - **finding:** two rendered text pairs fall below the REQ's own 4.5:1; TST-038 verifies *declared* hex pairs only, so neither is caught.
 - **suggestion:** render the placeholder in `colors.text` (or `aria-hidden`), and dim the surface not the label (or raise the label colour); extend TST-038 to the composed/rendered pairs.
 - **task:** TASK-005
+- **status:** fixed
+- **fixed_by_commit:** e75929a
 
 ### RVW-110 [MEDIUM] — focus visibility (a Must, WCAG 2.4.7) has no recorded evidence; the REQ cites a declined tool
 - **perspectives:** requirements-analyst, devil-advocate
@@ -62,6 +66,8 @@ Perspectives (6, isolated + fresh context): code-reviewer · security-auditor ·
 - **finding:** TST-039 is manual with **no recorded outcome**; `reqs.md` still says focus is "asserted by an axe-core pass" while DEC-018 *declined* axe-core (not installed); and `colors.focusRing` is applied to the **selection** cue, not the focus ring, so TST-038 verifies the wrong element.
 - **suggestion:** reconcile REQ-103 with DEC-018 (manual-only); record the manual checklist outcome as sprint evidence; rename/apply the token correctly.
 - **task:** TASK-005
+- **status:** fixed
+- **fixed_by_commit:** e75929a
 
 ### RVW-111 [MEDIUM] — TST-031's bot-move assertion cannot fail (tautological fixture)
 - **perspectives:** test-strategist `[IMPL]`, devil-advocate
@@ -69,6 +75,8 @@ Perspectives (6, isolated + fresh context): code-reviewer · security-auditor ·
 - **finding:** the round-1 fixture deals the bot exactly **one** card, so every implementation returns it; the assertion cannot kill the mutation it claims (the LRN-002 / falsifiability lesson recurring).
 - **suggestion:** give the bot ≥ 2 cards and pin the specific choice (e.g. a round-2 fixture where `decideCard` must answer the lowest beating card); assert that card appears and the other does not.
 - **task:** TASK-005
+- **status:** fixed
+- **fixed_by_commit:** 5776515
 
 ### RVW-112 [MEDIUM] — TST-037 "keyboard activation" only dispatches a click
 - **perspectives:** test-strategist `[IMPL]`, devil-advocate
@@ -76,6 +84,8 @@ Perspectives (6, isolated + fresh context): code-reviewer · security-auditor ·
 - **finding:** `fireEvent.click` cannot distinguish a keyboard-operable control; REQ-103's keyboard *operability* is not actually proven (jsdom runs no default actions).
 - **suggestion:** add `@testing-library/user-event` and drive `keyboard('{Enter}')`/`{Space}`, or relabel TST-037 honestly and move the real key check into the TST-039 manual list.
 - **task:** TASK-005
+- **status:** fixed
+- **fixed_by_commit:** d5bf38f
 
 ### RVW-113 [MEDIUM] — rule logic in the view: the "leading" predicate is re-derived and `tricksWonBy` recomputes scoring (AC5 weaker than asserted)
 - **perspectives:** architect, code-reviewer, devil-advocate
@@ -83,6 +93,8 @@ Perspectives (6, isolated + fresh context): code-reviewer · security-auditor ·
 - **finding:** the "is a new trick being led?" predicate is duplicated (session ×2, view ×1) and `tricksWonBy` recomputes the tally `scoreMatch` owns — so AC5's "view state only" is not literally true, and TST-034 (a 3-name regex denylist) cannot see it.
 - **suggestion:** expose `isLeading(session)` + a live trick tally from the session and consume them; strengthen TST-034 (positive `../game` allowlist or an AST check) rather than a name denylist.
 - **task:** TASK-005
+- **status:** fixed
+- **fixed_by_commit:** 374ebdb
 
 ### RVW-114 [MEDIUM] — untested observable branches; `src/play/**` has no coverage measurement
 - **perspective:** test-strategist `[IMPL]`
@@ -90,6 +102,8 @@ Perspectives (6, isolated + fresh context): code-reviewer · security-auditor ·
 - **finding:** "the bot takes the trick", "You win"/"the bot wins", the non-lead turn texts and the in-progress tally have no assertions; and the coverage config scopes to `src/game/**`, so the strategy's "UI covered by component tests" is unmeasured.
 - **suggestion:** add the missing fixtures (bot-won trick; decided match; turn variants) + an `<App/>` smoke render; extend `coverage.include` to `src/play` with a modest floor.
 - **task:** TASK-005
+- **status:** fixed
+- **fixed_by_commit:** 6ee4f16
 
 ### RVW-115 [MEDIUM] — keyboard focus is lost after every card played
 - **perspective:** ux-advocate
@@ -97,6 +111,8 @@ Perspectives (6, isolated + fresh context): code-reviewer · security-auditor ·
 - **finding:** the played button unmounts (and the rest disable), so focus returns to `<body>`; the next Tab starts at `New match`. A keyboard player re-enters the hand every turn.
 - **suggestion:** after a play, move focus explicitly (first remaining card, or the status region with `tabIndex={-1}`), conditionally so focus is never stolen while disabled.
 - **task:** TASK-005
+- **status:** fixed
+- **fixed_by_commit:** 3e5efed
 
 ### RVW-116 [MEDIUM] — merely focusing a card sets `aria-pressed="true"`
 - **perspective:** ux-advocate
@@ -104,6 +120,8 @@ Perspectives (6, isolated + fresh context): code-reviewer · security-auditor ·
 - **finding:** `selectedId` is written by focus, so tabbing announces "toggle button, pressed" though nothing is chosen (the implementation form of the carried RVW-016).
 - **suggestion:** set `aria-pressed` only on a deliberate selection, or drop it and let the focus ring be the sole "where am I" cue.
 - **task:** TASK-005
+- **status:** fixed
+- **fixed_by_commit:** e25a8ab
 
 ### RVW-117 [MEDIUM] — the feature doc states a false test count ("90 tests")
 - **perspectives:** code-reviewer, devil-advocate
@@ -111,6 +129,8 @@ Perspectives (6, isolated + fresh context): code-reviewer · security-auditor ·
 - **finding:** both the Markdown and the rendered HTML say "90 tests" while the suite runs **94**; TST-019 checks structure, not numbers (the sprint-1 count-drift lesson recurring).
 - **suggestion:** correct to 94 (or drop the number from prose) and regenerate the HTML; add the count assertion to the doc-contract test.
 - **task:** TASK-017
+- **status:** fixed
+- **fixed_by_commit:** 804e173
 
 ### RVW-118 [MEDIUM] — carried component diagram names `MatchPage`; the code is `PlayPage`
 - **perspective:** architect
@@ -118,6 +138,8 @@ Perspectives (6, isolated + fresh context): code-reviewer · security-auditor ·
 - **finding:** the overview describes a component that does not exist; readers tracing the diagram find no `MatchPage`.
 - **suggestion:** rename the node to `PlayPage (src/play/)` in both diagrams.
 - **task:** TASK-005
+- **status:** fixed
+- **fixed_by_commit:** 2fbc482
 
 ### RVW-119 [MEDIUM] — `actingSide` is load-bearing but absent from the declared interface contracts
 - **perspective:** architect
@@ -125,6 +147,8 @@ Perspectives (6, isolated + fresh context): code-reviewer · security-auditor ·
 - **finding:** the selector the UI reads for "whose turn" is not in the contract block.
 - **suggestion:** add `actingSide` (with its `null`-at-matchOver semantics) to the interface block.
 - **task:** TASK-005
+- **status:** fixed
+- **fixed_by_commit:** 2fbc482
 
 ## LOW
 
