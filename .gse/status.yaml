@@ -92,14 +92,26 @@ workflow_observations:
     timestamp: "2026-12-10T09:05:29+00:00"
     sprint: 0
     summarized: false
+  - axis: workflow_health
+    moment: "activity_closure:/gse:collect"
+    observation: "LC01 inventory complete (25 project files, 1 tracked artefact, no sprint artefacts). No cross-sprint history yet — skip."
+    evidence: "docs/intent.md INT-001; .gse/backlog.yaml 9 tasks"
+    severity: info
+    timestamp: "2026-12-10T09:55:49+00:00"
+    sprint: 0
+    summarized: false
 
-last_activity: "/gse:go"                 # e.g., /gse:produce
-last_activity_timestamp: "2026-12-10T09:05:29+00:00"            # ISO 8601 timestamp
+last_activity: "/gse:collect"            # e.g., /gse:produce
+last_activity_timestamp: "2026-12-10T09:55:49+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
 # Scoped to the current sprint — reset when `/gse:plan --strategic` creates a new sprint.
-activity_history: []                   # list of { activity, completed_at, sprint, notes }
+activity_history:                       # list of { activity, completed_at, sprint, notes }
+  - activity: /gse:collect
+    completed_at: "2026-12-10T09:55:49+00:00"
+    sprint: 0
+    notes: "LC01 inventory: 25 project files, 1 tracked artefact (INT-001), no sprint artefacts yet; 0 vulns."
 
 # Stale sprint detection (complexity/session-based, not calendar-based)
 sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change
@@ -110,6 +122,9 @@ task_status_snapshot:                  # map TASK-id → status at the end of th
   TASK-004: open
   TASK-005: open
   TASK-006: open
+  TASK-007: open
+  TASK-008: open
+  TASK-009: open
 
 # Review findings counter (used by hooks)
 review_findings_open: 0
