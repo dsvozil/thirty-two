@@ -1,0 +1,217 @@
+# GSE-One Unified Backlog
+# Single source of truth for all work items (TASK).
+# Items are either in the pool (sprint: null) or assigned to a sprint.
+# Git state is tracked per-TASK — no separate worktree tracking file.
+#
+# Seeded by /gse:go Intent Capture (INT-001) on 2026-12-10. Sizing refined at /gse:plan --strategic.
+
+items:
+  - id: TASK-001
+    title: "Deck, shuffle and dealing (R1)"
+    description: "32-card deck (4 suits x values 1-8); 3 rounds; round r deals r cards each; one shuffle per match; no card repeats. Pure functions only."
+    artefact_type: code
+    sprint: null
+    priority: must
+    complexity: null
+    traces:
+      implements: []
+      derives_from: [INT-001]
+    acceptance_criteria: "Deal 1000 matches: hand sizes are (r, r) each round and zero duplicate card IDs across a match."
+    status: open
+    requires_review: true
+    delivered_at: null
+    completed_at: null
+    origin: user
+    origin_ref: docs/project.md
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-10"
+    updated: "2026-12-10"
+
+  - id: TASK-002
+    title: "Trick resolution and the tie rule (R2)"
+    description: "Both cards revealed together; higher value takes the trick; on equal values the leader takes it; both hands shrink by one."
+    artefact_type: code
+    sprint: null
+    priority: must
+    complexity: null
+    traces:
+      implements: []
+      derives_from: [INT-001]
+    acceptance_criteria: "Table-driven: 7 vs 4 -> 7 wins; 5 vs 5 human leading -> human wins; 5 vs 5 bot leading -> bot wins."
+    status: open
+    requires_review: true
+    delivered_at: null
+    completed_at: null
+    origin: user
+    origin_ref: docs/project.md
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-10"
+    updated: "2026-12-10"
+
+  - id: TASK-003
+    title: "Round and match result scoring (R3)"
+    description: "Per-round points (most tricks wins; equal tricks = drawn round, no point) and the match result (most rounds; then most tricks; then draw)."
+    artefact_type: code
+    sprint: null
+    priority: must
+    complexity: null
+    traces:
+      implements: []
+      derives_from: [INT-001]
+    acceptance_criteria: "Feed recorded trick sequences; assert per-round points and result text, including the drawn-round and drawn-match cases."
+    status: open
+    requires_review: true
+    delivered_at: null
+    completed_at: null
+    origin: user
+    origin_ref: docs/project.md
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-10"
+    updated: "2026-12-10"
+
+  - id: TASK-004
+    title: "Bot heuristic: legality, blind choice, answer time (R4)"
+    description: "Rule-based, local, no network. Plays the lowest card beating the average value of unseen cards, else its lowest card. Decides from its own hand only."
+    artefact_type: code
+    sprint: null
+    priority: must
+    complexity: null
+    traces:
+      implements: []
+      derives_from: [INT-001]
+    acceptance_criteria: "Random hands: returned card is in the hand; elapsed time < 1 s; the resolver receives the human card only after the bot has chosen."
+    status: open
+    requires_review: true
+    delivered_at: null
+    completed_at: null
+    origin: user
+    origin_ref: docs/project.md
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-10"
+    updated: "2026-12-10"
+
+  - id: TASK-005
+    title: "Playable match page (hand, blind commit, reveal, scoreboard)"
+    description: "UI: show the hand, let the player pick a card blind, reveal both simultaneously, show the trick result and the running scoreboard, and the final match result."
+    artefact_type: code
+    sprint: null
+    priority: must
+    complexity: null
+    traces:
+      implements: []
+      derives_from: [INT-001]
+    acceptance_criteria: "A full 3-round match can be played end to end in the browser against the bot, with scoreboard and result shown."
+    status: open
+    requires_review: true
+    delivered_at: null
+    completed_at: null
+    origin: user
+    origin_ref: docs/project.md
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-10"
+    updated: "2026-12-10"
+
+  - id: TASK-006
+    title: "Static build, Dockerfile and deploy to the course server"
+    description: "Two-stage image (node:22-alpine build -> nginx:1.28-alpine), port 3000, serves dist/. Deploy per the course deploy target."
+    artefact_type: config
+    sprint: null
+    priority: should
+    complexity: null
+    traces:
+      implements: []
+      derives_from: [INT-001]
+    acceptance_criteria: "Image builds; container serves / with HTTP 200 within 2 min on the course server."
+    status: open
+    requires_review: true
+    delivered_at: null
+    completed_at: null
+    origin: user
+    origin_ref: docs/project.md
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-10"
+    updated: "2026-12-10"
