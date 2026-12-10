@@ -4,7 +4,7 @@
 
 gse_version: "0.93.7"                  # filled by /gse:hug from VERSION registry at project init
 current_sprint: 2                      # promoted by /gse:plan --strategic on 2026-12-10
-current_phase: LC03                    # LC00 | LC01 | LC02 | LC03
+current_phase: LC01                    # LC00 | LC01 | LC02 | LC03 — sprint 2 opening
 
 # Session pause state (set by /gse:pause, cleared by /gse:resume)
 session_paused: false                  # true between /gse:pause and /gse:resume
