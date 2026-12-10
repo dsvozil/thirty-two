@@ -8,7 +8,7 @@
 //
 // The focus ring (the browser's default outline) and the selection cue (an inset
 // box-shadow) coexist and are distinguished by SHAPE, not colour (RVW-105).
-import type { CSSProperties } from "react";
+import type { CSSProperties, Ref } from "react";
 import { cardId, type Card } from "../game";
 import { colors } from "../theme";
 import { cardLabel } from "./labels";
@@ -21,6 +21,8 @@ export interface PlayerHandProps {
   readonly selectedId: string | null;
   readonly onSelect: (id: string | null) => void;
   readonly onPlay: (card: Card) => void;
+  /** Optional ref to the hand section — the first enabled card is the focus target (RVW-115). */
+  readonly sectionRef?: Ref<HTMLElement>;
 }
 
 const base: CSSProperties = {
@@ -35,9 +37,17 @@ const base: CSSProperties = {
   color: colors.text,
 };
 
-export function PlayerHand({ cards, interactive, selectedId, onSelect, onPlay }: PlayerHandProps) {
+export function PlayerHand({
+  cards,
+  interactive,
+  selectedId,
+  onSelect,
+  onPlay,
+  sectionRef,
+}: PlayerHandProps) {
   return (
     <section
+      ref={sectionRef}
       aria-label="Your hand"
       style={{ display: "flex", gap: "0.75rem", justifyContent: "center", margin: "1rem 0", minHeight: 92 }}
     >

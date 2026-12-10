@@ -1,7 +1,7 @@
 // The play page container (DES-005/DES-007). It owns the interactive `MatchSession` in a
 // single reducer and dispatches intents to the pure session module — it holds view state
 // only and never re-implements a rule (REQ-007 AC5).
-import { useEffect, useReducer, useState } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
 import {
   RuleError,
   actingSide,
@@ -118,6 +118,14 @@ export default function PlayPage({
   const humanTurn = actingSide(session) === session.human;
   const tallies = tricksWon(session);
 
+  // RVW-115: the played button unmounts and the rest disable, so focus would fall back to
+  // <body>. After a play we move focus deliberately — to the first remaining enabled card
+  // when the hand is interactive, otherwise to the status region (tabIndex={-1}) — and
+  // NEVER while the hand is disabled (no focus stealing).
+  const handRef = useRef<HTMLElement>(null);
+  const statusRef = useRef<HTMLDivElement>(null);
+  const pendingFocus = useRef(false);
+
   // The bot plays on its turn, after a short pause so its turn is visible (RVW-017).
   useEffect(() => {
     if (actingSide(session) !== session.bot) return undefined;
@@ -125,8 +133,17 @@ export default function PlayPage({
     return () => clearTimeout(timer);
   }, [session, botMoveDelayMs]);
 
+  useEffect(() => {
+    if (!pendingFocus.current) return;
+    pendingFocus.current = false;
+    const firstCard = handRef.current?.querySelector<HTMLButtonElement>("button:not([disabled])");
+    if (firstCard) firstCard.focus();
+    else statusRef.current?.focus();
+  }, [session]);
+
   function handlePlay(card: Card): void {
     setSelected(null);
+    pendingFocus.current = true;
     dispatch({ type: "play", card });
   }
 
@@ -151,6 +168,7 @@ export default function PlayPage({
       </header>
 
       <StatusRegion
+        regionRef={statusRef}
         turn={turnText(session)}
         result={resultText(session)}
         summary={summaryText(session)}
@@ -170,6 +188,7 @@ export default function PlayPage({
       />
 
       <PlayerHand
+        sectionRef={handRef}
         cards={session.hands[session.human] ?? []}
         interactive={humanTurn}
         selectedId={selected}

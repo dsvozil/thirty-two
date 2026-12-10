@@ -208,6 +208,38 @@ describe("REQ-007 AC4 (TST-033) — match end and New match", () => {
   });
 });
 
+/** Round 2, the bot has led 4♦; the human answers 5♥, wins, and leads the next trick. */
+const ROUND2_BOT_LEADS: MatchSession = {
+  human: Player1,
+  bot: Player2,
+  round: 2,
+  roundFirstLeader: Player2,
+  hands: { [Player1]: [card(5, "H"), card(2, "C")], [Player2]: [card(3, "H")] },
+  trick: { leader: Player2, leaderCard: card(4, "D") },
+  phase: "playerTurn",
+  history: [],
+  result: null,
+  deck: deckWithout([card(5, "H"), card(2, "C"), card(3, "H"), card(4, "D")]),
+  roundTricks: [],
+};
+
+describe("RVW-115 — focus is moved deliberately after a play (never lost to <body>)", () => {
+  it("after a play that disables the hand, focus lands on the status region", () => {
+    render(<PlayPage createSession={() => ROUND1_HUMAN_LEADS} botMoveDelayMs={0} />);
+    playCard("7♥"); // round 1 completes -> the bot leads round 2, so the hand is disabled
+
+    expect(document.activeElement).not.toBe(document.body);
+    expect(document.activeElement).toBe(statusRegion());
+  });
+
+  it("after a play that leaves the hand interactive, focus moves to the first remaining card", () => {
+    render(<PlayPage createSession={() => ROUND2_BOT_LEADS} botMoveDelayMs={0} />);
+    playCard("5♥"); // beats 4♦ -> the human leads the next trick
+
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "2♣" }));
+  });
+});
+
 describe("REQ-007 AC6 (TST-035) — the bot's hand exposes no card id", () => {
   it("TST-035 no bot card value/suit id appears in the DOM or any accessible name", () => {
     render(<PlayPage createSession={() => ROUND1_HUMAN_LEADS} botMoveDelayMs={0} />);
