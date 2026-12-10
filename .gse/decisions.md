@@ -109,3 +109,30 @@
   - supersedes: []
 - **Status:** accepted
 - **Decided by:** user
+
+### DEC-005 — Preview-ahead the sprint-2 play page during sprint 1 (methodology deviation)
+
+- **Sprint:** 1
+- **Type:** methodology-deviation
+- **Tier:** Gate
+- **Date:** 2026-12-10
+- **Activity:** /gse:preview
+- **Branch:** gse/sprint-01/integration
+- **Decision:** Preview the sprint-2 play page (TASK-005) during sprint 1, as a disposable scaffold mockup, instead of skipping PREVIEW.
+- **Context:** `/gse:preview` states "Do NOT preview-ahead": favouring just-in-time previews, because future-sprint scope can evolve and it blurs sprint boundaries. Sprint 1 is the rules engine only, with no user-visible artefact, so the standard handling is to skip PREVIEW. The user asked to validate the game-screen direction early.
+- **Options considered:** (1) skip PREVIEW (methodology-correct, recommended); (2) preview-ahead the sprint-2 UI now.
+- **Chosen:** 2 — preview-ahead, kept as a disposable scaffold (`src/GamePreview.tsx`).
+- **Excluded alternative:** a runnable UI wired to real state — set aside because the RulesEngine does not exist yet (sprint 1), so it could not be more than a mockup.
+- **Rationale:** the user wanted early feedback on the screen before sprint 2; keeping it a clearly-marked, logic-free scaffold limits the deviation and gives TASK-005 a starting point.
+- **Consequence horizon:**
+  - **Now:** a disposable preview artefact and a scaffold are on record.
+  - **3 months:** TASK-005 (sprint 2) reuses the scaffold as its PRODUCE base.
+  - **1 year:** the sprint boundary is documented, so the deviation stays visible.
+- **Reversibility:** Low cost
+- **Review trigger:** at sprint 2 PRODUCE, confirm the scaffold still matches TASK-005 scope.
+- **Traces:**
+  - derives_from: [TASK-005]
+  - impacts: [TASK-005]
+  - supersedes: []
+- **Status:** accepted
+- **Decided by:** user
