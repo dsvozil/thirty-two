@@ -136,3 +136,30 @@
   - supersedes: []
 - **Status:** accepted
 - **Decided by:** user
+
+### DEC-006 — Preview sample data shows the value-then-suit tie-break
+
+- **Sprint:** 1
+- **Type:** cosmetic
+- **Tier:** Gate
+- **Date:** 2026-12-10
+- **Activity:** /gse:preview
+- **Branch:** gse/sprint-01/integration
+- **Decision:** the preview's sample data shows the equal-value tie-break (`5♥` vs `5♣` → the higher suit, clubs, wins) and opens on the `5♣`.
+- **Context:** the mockup's sample data shapes what a reviewer validates and what TASK-005 starts from. Originally an inform-tier choice (fixed samples); the user promoted it to a Gate.
+- **Options considered:** (1) a plain mid-match sample; (2) the equal-value suit tie-break sample; (3) a round-3 three-card snapshot.
+- **Chosen:** 2 — the suit tie-break sample.
+- **Excluded alternative:** random sample data — set aside because a preview must be deterministic.
+- **Rationale:** makes REQ-002's value-then-suit rule visible at a glance, rather than showing arbitrary cards.
+- **Consequence horizon:**
+  - **Now:** the preview demonstrates the distinctive rule.
+  - **3 months:** the demo can reuse the same scenario.
+  - **1 year:** a clearer artefact for onboarding.
+- **Reversibility:** Low cost
+- **Review trigger:** at TASK-005 if the sample no longer fits the built screen.
+- **Traces:**
+  - derives_from: [REQ-002]
+  - impacts: [TASK-005]
+  - supersedes: []
+- **Status:** accepted
+- **Decided by:** user

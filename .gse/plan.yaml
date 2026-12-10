@@ -49,16 +49,19 @@ workflow:
     - activity: design
       completed_at: "2026-12-10T10:14:43+00:00"
       notes: "RulesEngine design approved; DEC-001..004; 3 LOW security findings addressed"
-  active: preview
-  pending: [tests, produce, review, deliver]
+    - activity: preview
+      completed_at: "2026-12-10T10:23:32+00:00"
+      notes: "Preview-ahead game screen (DEC-005); scaffold built (typecheck+build 0); 1 HIGH + 2 MEDIUM UX fixed; DEC-006 sample tie-break"
+  active: tests
+  pending: [produce, review, deliver]
   skipped: []
 
 coherence:
-  last_evaluated: "2026-12-10T10:14:43+00:00"
+  last_evaluated: "2026-12-10T10:23:32+00:00"
   scope_changes: []
   alerts: []
 
 risks: []
 
 created: "2026-12-10T10:02:45+00:00"
-updated: "2026-12-10T10:14:43+00:00"
+updated: "2026-12-10T10:23:32+00:00"

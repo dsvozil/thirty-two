@@ -124,9 +124,17 @@ workflow_observations:
     timestamp: "2026-12-10T10:14:43+00:00"
     sprint: 1
     summarized: false
+  - axis: process_deviation
+    moment: "activity_closure:/gse:preview"
+    observation: "Methodology deviation: preview-ahead of the sprint-2 play page (DEC-005). Recorded and visible; kept as a disposable scaffold. UX pass caught a HIGH (keyboard focus) fixed before approval."
+    evidence: "docs/sprints/sprint-01/preview.md; .gse/decisions.md DEC-005/DEC-006; RVW-013..022"
+    severity: info
+    timestamp: "2026-12-10T10:23:32+00:00"
+    sprint: 1
+    summarized: false
 
-last_activity: "/gse:design"             # e.g., /gse:produce
-last_activity_timestamp: "2026-12-10T10:14:43+00:00"            # ISO 8601 timestamp
+last_activity: "/gse:preview"            # e.g., /gse:produce
+last_activity_timestamp: "2026-12-10T10:23:32+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -140,6 +148,10 @@ activity_history:                       # list of { activity, completed_at, spri
     completed_at: "2026-12-10T10:14:43+00:00"
     sprint: 1
     notes: "RulesEngine design approved; DEC-001..004 (004 promoted from inform-tier); 3 LOW security findings addressed."
+  - activity: /gse:preview
+    completed_at: "2026-12-10T10:23:32+00:00"
+    sprint: 1
+    notes: "Preview-ahead game screen (DEC-005 deviation); scaffold built; 1 HIGH + 2 MEDIUM UX fixed; DEC-006 sample tie-break."
 
 # Stale sprint detection (complexity/session-based, not calendar-based)
 sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change
