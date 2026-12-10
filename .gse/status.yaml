@@ -331,8 +331,8 @@ workflow_observations:
     timestamp: "2026-12-10T13:29:00+00:00"
     summarized: true
 
-last_activity: "/gse:collect"            # e.g., /gse:produce
-last_activity_timestamp: "2026-12-10T13:40:52+00:00"            # ISO 8601 timestamp
+last_activity: "/gse:assess"             # e.g., /gse:produce
+last_activity_timestamp: "2026-12-10T13:41:06+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -386,6 +386,10 @@ activity_history:                       # list of { activity, completed_at, spri
     completed_at: "2026-12-10T13:40:52+00:00"
     sprint: 2
     notes: "LC01 sprint-3 opening inventory: 9 src/game files, UI scaffold present, sprint-03 seeded; backlog 568 lines (compaction candidate)."
+  - activity: /gse:assess
+    completed_at: "2026-12-10T13:41:06+00:00"
+    sprint: 2
+    notes: "Gap analysis: 6/6 delivered REQs covered; sprint-3 goals (playable page, deploy) uncovered → REQS/DESIGN/TESTS."
 
 # Stale sprint detection (complexity/session-based, not calendar-based)
 sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change
