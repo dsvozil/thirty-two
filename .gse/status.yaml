@@ -13,17 +13,17 @@ pause_checkpoint: ""                   # filename of the active checkpoint (e.g.
 # (active | completed | abandoned). Fallback file-existence check for pre-v0.20 projects.
 
 health:
-  score: 8.5                           # Composite score 0-10 (mean of dimensions) — at delivery
+  score: 6.6                           # Composite score 0-10 (mean of dimensions) — after sprint-2 review
   dimensions:
-    requirements_coverage: 10          # all 7 REQs have linked passing tests
-    test_pass_rate: 10                 # 44/44 tests passing
-    design_debt: 8                     # design.md reconciled with DEC-008/009
-    review_findings: 7                 # 17/17 HIGH+MEDIUM resolved (16 LOW open, non-blocking)
-    complexity_budget: 8               # 4/4 pts consumed as planned
-    traceability: 9                    # reverse links populated (RVW-032)
-    git_hygiene: 9                     # main clean; merged branches + worktrees pruned
-    ai_integrity: 7                    # review gaps found and fixed; no false-certainty left
-  last_computed: "2026-12-10T11:35:46+00:00"                    # ISO 8601 timestamp
+    requirements_coverage: 10          # all REQs covered
+    test_pass_rate: 10                 # 59/59 tests passing
+    design_debt: 6                     # design overview/diagram drift (RVW-072)
+    review_findings: 0                 # 0/18 findings resolved yet
+    complexity_budget: 8               # 4/4 pts consumed
+    traceability: 6                    # REQ-006 trace fields unsynced (RVW-068)
+    git_hygiene: 7                     # .gse/decisions.md divergence across branches (RVW-085)
+    ai_integrity: 6                    # a tautological test found (RVW-069); artefacts lag the code
+  last_computed: "2026-12-10T13:07:00+00:00"                    # ISO 8601 timestamp
 
 # (Sprint complexity budget lives in plan.yaml.budget, per gse-orchestrator.md Sprint Plan
 # Maintenance. Micro mode — no plan.yaml — has no budget by design.
@@ -271,9 +271,17 @@ workflow_observations:
     timestamp: "2026-12-10T13:06:14+00:00"
     sprint: 2
     summarized: false
+  - axis: quality_trends
+    moment: "activity_closure:/gse:review (sprint 2)"
+    observation: "Sprint-2 review: 0 HIGH, 9 MEDIUM, 9 LOW. The bot code is correct; the drift is in the artefacts (REQ-006 traces, design overview) and two tests (a tautological AC3 check; an unfalsifiable strict-inequality boundary). Two MEDIUMs are behavioural (Gate)."
+    evidence: "docs/sprints/sprint-02/review.md (RVW-068..085)"
+    severity: medium
+    timestamp: "2026-12-10T13:07:00+00:00"
+    sprint: 2
+    summarized: false
 
-last_activity: "/gse:produce"            # e.g., /gse:produce
-last_activity_timestamp: "2026-12-10T13:06:14+00:00"            # ISO 8601 timestamp
+last_activity: "/gse:review"             # e.g., /gse:produce
+last_activity_timestamp: "2026-12-10T13:07:00+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -303,6 +311,10 @@ activity_history:                       # list of { activity, completed_at, spri
     completed_at: "2026-12-10T13:06:14+00:00"
     sprint: 2
     notes: "TASK-014 produced: sprint-2 feature doc (bot) + SVG + doc-contract test generalised; 59 tests pass. Sprint 2 fully produced (4/4 pts)."
+  - activity: /gse:review
+    completed_at: "2026-12-10T13:07:00+00:00"
+    sprint: 2
+    notes: "6 perspectives. 18 findings: 0 HIGH, 9 MEDIUM, 9 LOW; TASK-004 → fixing, TASK-014 → reviewed; fix inserted. 59/59 tests, no regression."
 
 # Stale sprint detection (complexity/session-based, not calendar-based)
 sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change
@@ -310,7 +322,7 @@ task_status_snapshot:                  # map TASK-id → status at the end of th
   TASK-001: delivered
   TASK-002: delivered
   TASK-003: delivered
-  TASK-004: planned
+  TASK-004: fixing
   TASK-005: open
   TASK-006: open
   TASK-007: open
@@ -320,11 +332,11 @@ task_status_snapshot:                  # map TASK-id → status at the end of th
   TASK-011: open
   TASK-012: open
   TASK-013: open
-  TASK-014: planned
+  TASK-014: reviewed
   TASK-015: open
 
 # Review findings counter (used by hooks)
-review_findings_open: 0
+review_findings_open: 9
 
 # /gse:audit history — appended by /gse:audit Step 6 after each audit execution.
 # Used for trend analysis (spec §14 Methodology Audit) and /gse:audit --auto cooldown checks.

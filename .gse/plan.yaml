@@ -47,16 +47,26 @@ workflow:
     - activity: tests
       completed_at: "2026-12-10T12:58:52+00:00"
       notes: "Test strategy approved: 10 new TSTs (TST-020..029) for REQ-006; carried strategy corrected (UI = sprint 3)"
-  active: produce
-  pending: [review, deliver]
+    - activity: produce
+      completed_at: "2026-12-10T13:06:14+00:00"
+      notes: "4/4 tasks: TASK-004 (bot heuristic) + TASK-014 (sprint-2 feature doc)"
+    - activity: review
+      completed_at: "2026-12-10T13:07:00+00:00"
+      notes: "Review: 0 HIGH + 9 MEDIUM + 9 LOW (18 findings); fix inserted into pending"
+  active: fix
+  pending: [deliver]
   skipped: []
 
 coherence:
-  last_evaluated: "2026-12-10T13:06:14+00:00"
+  last_evaluated: "2026-12-10T13:07:00+00:00"
   scope_changes:
     - timestamp: "2026-12-10T12:41:48+00:00"
       trigger: advisor-ticket
       description: "DEC-012 — sprints reordered (bot in sprint 2, page in sprint 3); the card's Sprint slicing is superseded."
+      budget_impact: "0"
+    - timestamp: "2026-12-10T13:07:00+00:00"
+      trigger: review
+      description: "0 HIGH + 9 MEDIUM findings → fix inserted into workflow.pending"
       budget_impact: "0"
   alerts: []
 
@@ -66,4 +76,4 @@ risks:
     mitigation: "docs/project.md Sprint slicing to be updated when next edited; DEC-012 is the authority."
 
 created: "2026-12-10T12:41:48+00:00"
-updated: "2026-12-10T13:06:14+00:00"
+updated: "2026-12-10T13:07:00+00:00"

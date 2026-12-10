@@ -123,7 +123,7 @@ items:
       implements: []
       derives_from: [INT-001]
     acceptance_criteria: "Random hands: returned card is in the hand; playing second returns the lowest card that beats the played card when one exists (else the lowest); elapsed time < 1 s."
-    status: review
+    status: fixing
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -473,10 +473,10 @@ items:
       implements: []
       derives_from: [INT-001, TASK-010]
     acceptance_criteria: "Sprint 2 has a Markdown doc and a matching HTML page listing the features implemented, each with a small picture."
-    status: review
+    status: reviewed
     requires_review: false
     delivered_at: null
-    completed_at: null
+    completed_at: "2026-12-10T13:07:00+00:00"
     origin: user
     origin_ref: docs/project.md
     git:

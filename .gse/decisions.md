@@ -357,3 +357,21 @@
   - supersedes: []
 - **Status:** accepted
 - **Decided by:** agent (accepted by user)
+
+### DEC-015 — TASK-014 producer choices (Inform tier)
+
+- **Sprint:** 2
+- **Type:** cosmetic
+- **Tier:** Inform
+- **Date:** 2026-12-10
+- **Activity:** /gse:produce (TASK-014)
+- **Branch:** gse/sprint-02/docs/feature-doc
+- **Decision:** low-stakes choices made autonomously while producing the sprint-2 feature document, accepted as-is at closure (P16): (a) reused `tools/render-features.mjs`'s existing `[input] [output]` CLI — no script change; (b) **one** section for the bot (REQ-004: one section per *feature*, not per role); (c) tagged the section `R4` to match sprint 1's convention; (d) generalised the doc-contract test **in place** with a `SPRINTS` table rather than adding a sibling file; (e) the doc's "59 tests green" figure was verified against the final run before commit (the sprint-1 count-drift lesson applied).
+- **Context:** the recurring per-sprint doc (REQ-004) is a sprint-2 instance of the sprint-1 pattern.
+- **Reversibility:** Low cost
+- **Traces:**
+  - derives_from: [TASK-014, REQ-004]
+  - impacts: [TASK-014]
+  - supersedes: []
+- **Status:** accepted
+- **Decided by:** agent (accepted by user)
