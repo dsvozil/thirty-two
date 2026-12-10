@@ -24,7 +24,18 @@ const cardFace: CSSProperties = {
   color: colors.text,
 };
 
-const empty: CSSProperties = { ...cardFace, color: colors.cardBorder };
+// The empty slot's `—` is real text, so it keeps `colors.text` (>= 4.5:1). Using the
+// border token for it dropped the placeholder to ~3.45:1 (RVW-109).
+const empty: CSSProperties = { ...cardFace, color: colors.text };
+
+/**
+ * The rendered style of one table card slot. Exported so the contrast test (TST-038) can
+ * assert the ACTUAL composed pair (the placeholder's foreground on its surface), not only
+ * the isolated hex tokens (RVW-109).
+ */
+export function tableFaceStyle(isEmpty: boolean): CSSProperties {
+  return isEmpty ? empty : cardFace;
+}
 
 export function Table({ leaderCard, followerCard }: TableProps) {
   return (
@@ -41,11 +52,11 @@ export function Table({ leaderCard, followerCard }: TableProps) {
         margin: "1rem 0",
       }}
     >
-      <span style={leaderCard === null ? empty : cardFace}>
+      <span style={tableFaceStyle(leaderCard === null)}>
         {leaderCard === null ? "—" : cardLabel(leaderCard)}
       </span>
       <span style={{ color: colors.text }}>vs</span>
-      <span style={followerCard === null ? empty : cardFace}>
+      <span style={tableFaceStyle(followerCard === null)}>
         {followerCard === null ? "—" : cardLabel(followerCard)}
       </span>
     </section>

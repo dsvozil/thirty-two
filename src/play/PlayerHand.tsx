@@ -37,6 +37,21 @@ const base: CSSProperties = {
   color: colors.text,
 };
 
+/**
+ * The rendered style of one hand card. Exported so the contrast test (TST-038) can assert
+ * the ACTUAL composed pairs (the label on its surface) rather than only isolated hex
+ * (RVW-109). A disabled card dims its **surface**, never its label — dimming the text
+ * (the old `opacity: .5`) dropped the pair to ~3.36:1.
+ */
+export function handCardStyle(interactive: boolean, selected: boolean): CSSProperties {
+  return {
+    ...base,
+    cursor: interactive ? "pointer" : "not-allowed",
+    background: interactive ? colors.cardFace : colors.disabledSurface,
+    boxShadow: selected ? `inset 0 0 0 3px ${colors.selectionRing}` : undefined,
+  };
+}
+
 export function PlayerHand({
   cards,
   interactive,
@@ -61,13 +76,7 @@ export function PlayerHand({
             disabled={!interactive}
             aria-pressed={selected}
             onClick={() => (selected ? onPlay(card) : onSelect(id))}
-            style={{
-              ...base,
-              cursor: interactive ? "pointer" : "not-allowed",
-              opacity: interactive ? 1 : 0.5,
-              // the selection cue is an inset ring (a distinct SHAPE from the focus outline)
-              boxShadow: selected ? `inset 0 0 0 3px ${colors.focusRing}` : undefined,
-            }}
+            style={handCardStyle(interactive, selected)}
           >
             {cardLabel(card)}
           </button>

@@ -206,8 +206,8 @@ gse:
 - **Target:** every interactive control on the play page is keyboard-reachable and operable with a visible focus indicator; **all page text** contrast ≥ 4.5:1; interactive-control boundaries/indicators ≥ 3:1; no game state conveyed by colour alone.
 - **Measurement:**
   - *keyboard operability* — Testing Library (jsdom): tab order plus `Enter`/`Space` activation assert the handler fires;
-  - *contrast* — a unit test computes each **declared** colour pair's WCAG ratio from the hex values in the page's style module (named pairs: body text on background; card border on background). **DESIGN must extract the page's colours into a token module** so this test has a single artefact to read;
-  - *focus visibility* — jsdom does not compute CSS, so this is asserted by an **axe-core** pass (not `toHaveFocus`, which proves only reachability); an explicit manual checklist item is the fallback. The TST names which applies.
+  - *contrast* — a unit test computes each **declared** colour pair's WCAG ratio from the hex values in the page's style module **and the composed/rendered pairs** the components actually apply (the empty-table placeholder and the disabled-hand label) — so a pair below 4.5:1 cannot slip through (RVW-109). **DESIGN extracts the page's colours into a token module** (`src/theme.ts`) so this test has a single artefact to read;
+  - *focus visibility* — jsdom does not compute CSS, so focus **visibility** is a **manual browser check** (TST-039); the automated suite proves keyboard **reachability** (TST-036) only. **No axe-core** — DEC-018 declined that dependency for the zero-new-technology budget, and the browser's default focus outline stays untokenised.
 - **Priority:** Must
 - **Traces:** derives_from (TASK-005) | tested_by (—) | supersedes (—) | superseded_by (—)
 
@@ -245,7 +245,7 @@ _Results of the ISO 25010-inspired quality assurance checklist (Step 7 of `/gse:
 | Reliability       | —        | —            | no reliability REQ: the engine is deterministic pure functions (asserted indirectly by the REQ-001/002/003/005 tests); no uptime target applies to a client app |
 | Usability         | ✓        | REQ-007, REQ-103 | the play page (TASK-005) is this sprint; keyboard + focus required |
 | Maintainability   | ✓        | REQ-102      | coverage floor defined; docs via REQ-004 |
-| Accessibility     | ✓        | REQ-103      | WCAG 2.1 AA (SC 2.4.7 / 1.4.3 / 1.4.11 / 1.4.1); contrast proved by a declared-hex unit test, focus ring by an axe pass |
+| Accessibility     | ✓        | REQ-103      | WCAG 2.1 AA (SC 2.4.7 / 1.4.3 / 1.4.11 / 1.4.1); contrast proved by a declared-hex **and composed** unit test; focus **visibility** is a manual browser check (no axe-core — DEC-018) |
 | Compatibility     | ✓        | REQ-101      | target browsers: the course stack (Chromium/Firefox/WebKit); no responsive target this sprint |
 
 ## Open Questions

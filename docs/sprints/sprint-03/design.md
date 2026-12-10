@@ -219,7 +219,7 @@ _Sprint 3 decisions (DES-005..DES-009). Earlier sprints' DES- stay in their own 
 
 ### DES-009 — Declared colour tokens
 
-- **Decision:** the page's colours move into `src/theme.ts` as named tokens (body text on background; **card border on the page background *and* on the table surface**; focus ring; bot-card pattern) — the artefact REQ-103's contrast test reads. The card-border token must clear **≥ 3:1 against both surfaces** (the mockup's `#949494` is 3.03:1 on white but only **2.76:1** on the table grey `#f4f4f5` — RVW-101 — so the token is darkened, e.g. ≈ `#8a8a8a`).
+- **Decision:** the page's colours move into `src/theme.ts` as named tokens (body text on background; **card border on the page background *and* on the table surface**; selection cue ring [the browser's default focus outline is a UA style, left untokenised — RVW-110]; bot-card pattern) — the artefact REQ-103's contrast test reads. The card-border token must clear **≥ 3:1 against both surfaces** (the mockup's `#949494` is 3.03:1 on white but only **2.76:1** on the table grey `#f4f4f5` — RVW-101 — so the token is darkened, e.g. ≈ `#8a8a8a`).
 - **Rationale:** REQ-103's measurement needs declared pairs, not inline hex; the played cards sit on the table, so the border must be checked against that surface too.
 - **Traces:** implements REQ-103; impacts TASK-005. Inform-tier.
 

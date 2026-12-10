@@ -16,8 +16,17 @@ export const colors = {
   cardFace: "#ffffff",
   /** A card's border — >= 3:1 on the page background AND on the table surface. */
   cardBorder: "#8a8a8a",
-  /** The keyboard focus ring — independent of the selection cue (RVW-013/105). */
-  focusRing: "#1d4ed8",
+  /**
+   * The SELECTION cue drawn INSIDE a chosen card (an inset ring) — the deliberate
+   * "this card is chosen" state, not the focus ring (RVW-110). The browser's default
+   * focus OUTLINE is a user-agent style and is intentionally NOT tokenised (DES-008/DEC-018).
+   */
+  selectionRing: "#1d4ed8",
+  /**
+   * The dimmed surface of a disabled hand card (RVW-109). Only the SURFACE dims — the label
+   * keeps `colors.text`; dimming the text with opacity dropped it below 4.5:1.
+   */
+  disabledSurface: "#ececef",
   /** The face-down bot card's diagonal pattern: the two stripe colours. */
   botPatternLight: "#c9c9cf",
   botPatternDark: "#8f8f96",

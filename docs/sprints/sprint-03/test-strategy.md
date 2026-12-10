@@ -42,7 +42,7 @@ _Sprint 3 TSTs (TST-030..045). Sprint 1 TSTs (001..019) and sprint 2 (020..029) 
 
 - **Validates:** REQ-103
 - **Component:** `src/theme.ts` (the declared colour tokens, DES-009)
-- **Given:** the declared token pairs — body text on background, **card border on the page background _and_ on the table surface**, focus ring, bot-card pattern; **When:** the WCAG relative-luminance ratio is computed for each pair; **Then:** every text pair is ≥ 4.5:1 and every non-text pair is ≥ 3:1 **against its actual adjacent surface** (the card-border-on-table-surface pair guards RVW-101: `#949494` on `#f4f4f5` = 2.76:1 fails, so the token is darkened).
+- **Given:** the declared token pairs — body text on background, **card border on the page background _and_ on the table surface**, selection cue ring, bot-card pattern — **and the composed/rendered pairs the components apply** (the empty-table `—` placeholder and the disabled-hand label, read from the components' exported style helpers); **When:** the WCAG relative-luminance ratio is computed for each pair; **Then:** every text pair is ≥ 4.5:1 and every non-text pair is ≥ 3:1 **against its actual adjacent surface** (the card-border-on-table-surface pair guards RVW-101: `#949494` on `#f4f4f5` = 2.76:1 fails, so the token is darkened).
 - **Level:** unit
 
 #### TST-041 — session: `startMatch` deals the round and draws a leader

@@ -1,9 +1,16 @@
-// TST-038 — the declared colour tokens meet the WCAG contrast thresholds (REQ-103).
-// Source: docs/sprints/sprint-03/test-strategy.md (TST-038). The page's colours live in
-// one artefact (DES-009, src/theme.ts), so this test computes each named pair's WCAG 2.1
-// relative-luminance ratio from the hex values alone.
+// TST-038 — the colour tokens AND the composed/rendered pairs meet the WCAG contrast
+// thresholds (REQ-103). Source: docs/sprints/sprint-03/test-strategy.md (TST-038).
+//
+// Two layers (RVW-109): the page's colours live in one artefact (DES-009, src/theme.ts),
+// so the DECLARED token pairs are computed from their hex values; but a declared hex is
+// not what the user sees — the components compose a foreground on a surface (and, once,
+// an `opacity: .5` dim). The second block therefore reads the components' exported style
+// helpers and asserts the ACTUAL rendered pairs, so a placeholder or a disabled label can
+// no longer slip below 4.5:1 unnoticed.
 import { describe, expect, it } from "vitest";
 import { colors } from "../src/theme";
+import { handCardStyle } from "../src/play/PlayerHand";
+import { tableFaceStyle } from "../src/play/Table";
 
 /** WCAG 2.1 sRGB channel linearisation. */
 function channel(value: number): number {
@@ -28,12 +35,38 @@ function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
+/** Composite `fg` over `bg` at `alpha` — what a real `opacity: alpha` renders. */
+function composite(fg: string, bg: string, alpha: number): string {
+  const parse = (hex: string): [number, number, number] => {
+    const clean = hex.replace("#", "");
+    return [
+      parseInt(clean.slice(0, 2), 16),
+      parseInt(clean.slice(2, 4), 16),
+      parseInt(clean.slice(4, 6), 16),
+    ];
+  };
+  const [fr, fg2, fb] = parse(fg);
+  const [br, bg2, bb] = parse(bg);
+  const mix = (f: number, b: number): number => Math.round(f * alpha + b * (1 - alpha));
+  const toHex = (n: number): string => n.toString(16).padStart(2, "0");
+  return `#${toHex(mix(fr, br))}${toHex(mix(fg2, bg2))}${toHex(mix(fb, bb))}`;
+}
+
+/** The rendered foreground of a style object (fails loudly if a component omits it). */
+function foreground(style: Record<string, unknown>): string {
+  return String(style.color);
+}
+
+/** The rendered background of a style object (fails loudly if a component omits it). */
+function background(style: Record<string, unknown>): string {
+  return String(style.background);
+}
+
 const PAIRS: readonly { name: string; fg: string; bg: string; min: number }[] = [
   { name: "body text on the page background", fg: colors.text, bg: colors.background, min: 4.5 },
   { name: "card border on the page background", fg: colors.cardBorder, bg: colors.background, min: 3 },
   { name: "card border on the table surface", fg: colors.cardBorder, bg: colors.tableSurface, min: 3 },
-  { name: "focus ring on the page background", fg: colors.focusRing, bg: colors.background, min: 3 },
-  { name: "focus ring on the table surface", fg: colors.focusRing, bg: colors.tableSurface, min: 3 },
+  { name: "selection cue ring on the card face", fg: colors.selectionRing, bg: colors.cardFace, min: 3 },
   {
     name: "bot-card pattern on the page background",
     fg: colors.botPatternDark,
@@ -55,5 +88,38 @@ describe("TST-038 declared colour tokens meet the WCAG contrast thresholds (REQ-
     // the fix: the declared card-border token clears 3:1 against BOTH surfaces
     expect(contrast(colors.cardBorder, colors.tableSurface)).toBeGreaterThanOrEqual(3);
     expect(contrast(colors.cardBorder, colors.background)).toBeGreaterThanOrEqual(3);
+  });
+});
+
+// RVW-109 — the tokens are the source, but the USER sees a composed pair. These assert the
+// real rendered foreground/background the components apply (via their exported style
+// helpers), so the empty-table `—` and the disabled-hand label are actually covered.
+describe("TST-038 composed/rendered pairs meet the thresholds (RVW-109)", () => {
+  const renderedPairs: readonly { name: string; style: Record<string, unknown>; min: number }[] = [
+    { name: "empty table slot (`—`) on its card face", style: tableFaceStyle(true), min: 4.5 },
+    { name: "played table card label on its card face", style: tableFaceStyle(false), min: 4.5 },
+    { name: "interactive hand card label on its surface", style: handCardStyle(true, false), min: 4.5 },
+    {
+      name: "disabled hand card label on its (dimmed) surface",
+      style: handCardStyle(false, false),
+      min: 4.5,
+    },
+  ];
+
+  for (const { name, style, min } of renderedPairs) {
+    it(`TST-038 ${name} is >= ${min}:1`, () => {
+      const fg = foreground(style);
+      const bg = background(style);
+      expect(contrast(fg, bg), `${name}: ${fg} on ${bg}`).toBeGreaterThanOrEqual(min);
+    });
+  }
+
+  it("TST-038 a disabled card dims the SURFACE, never the label (no opacity text dimming)", () => {
+    const disabled = handCardStyle(false, false) as Record<string, unknown>;
+    // the old bug: `opacity: .5` dimmed the label over its face to ~3.36:1
+    expect(disabled.opacity).toBeUndefined();
+    expect(contrast(composite(colors.text, colors.cardFace, 0.5), colors.cardFace)).toBeLessThan(4.5);
+    // the fix: the label keeps `colors.text` and the surface is dimmed instead
+    expect(contrast(foreground(disabled), background(disabled))).toBeGreaterThanOrEqual(4.5);
   });
 });
