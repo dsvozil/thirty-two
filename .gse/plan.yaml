@@ -44,12 +44,15 @@ workflow:
     - activity: preview
       completed_at: "2026-12-10T12:56:02+00:00"
       notes: "Feature walkthrough of the bot's two roles (feature preview, no UI); UX pass skipped (no surface)"
-  active: tests
-  pending: [produce, review, deliver]
+    - activity: tests
+      completed_at: "2026-12-10T12:58:52+00:00"
+      notes: "Test strategy approved: 10 new TSTs (TST-020..029) for REQ-006; carried strategy corrected (UI = sprint 3)"
+  active: produce
+  pending: [review, deliver]
   skipped: []
 
 coherence:
-  last_evaluated: "2026-12-10T12:56:02+00:00"
+  last_evaluated: "2026-12-10T12:58:52+00:00"
   scope_changes:
     - timestamp: "2026-12-10T12:41:48+00:00"
       trigger: advisor-ticket
@@ -63,4 +66,4 @@ risks:
     mitigation: "docs/project.md Sprint slicing to be updated when next edited; DEC-012 is the authority."
 
 created: "2026-12-10T12:41:48+00:00"
-updated: "2026-12-10T12:56:02+00:00"
+updated: "2026-12-10T12:58:52+00:00"
