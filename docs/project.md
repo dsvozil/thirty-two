@@ -111,7 +111,7 @@ the server.
 | `/` answers HTTP 200 within 2 min | ✔ the server answers `/` |
 | 512 MB and half a processor | ✔ one small Node process, no compute at runtime |
 | No secret in the app's settings | ✔ no API key — this is why the bot is rule-based, not an LLM |
-| Public GitHub repository | ⬜ to create and push on day 5 |
+| Public GitHub repository | ✔ [`github.com/dsvozil/thirty-two`](https://github.com/dsvozil/thirty-two) — created and pushed on day 5 |
 
 Nothing is written on the server: match state lives in browser memory, no `localStorage`; the starter's SQLite database is left unused and no `/data` is written.
 
