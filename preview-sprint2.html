@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Thirty-Two — Sprint 2 preview (the bot)</title>
+    <style>
+      :root { --ink:#1a1a1a; --muted:#555; --line:#e4e4e7; --accent:#2563eb; --bg:#fafafa; --win:#16a34a; --lose:#dc2626; }
+      * { box-sizing: border-box; }
+      body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+      header { background:#1e293b; color:#fff; padding:1.5rem 2rem; }
+      header h1 { margin:0; font-size:1.5rem; }
+      header p { margin:.3rem 0 0; color:#cbd5e1; font-size:.95rem; }
+      main { max-width:860px; margin:0 auto; padding:2rem; }
+      .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:1.5rem; margin-bottom:1.5rem; }
+      .card h2 { margin:0 0 .4rem; font-size:1.15rem; }
+      .role { display:inline-block; font-size:.75rem; color:#fff; background:#334155; border-radius:999px; padding:.1rem .6rem; margin-right:.5rem; }
+      .rule { background:#eff6ff; border-left:3px solid var(--accent); padding:.6rem .8rem; border-radius:6px; color:#1e3a8a; font-size:.92rem; }
+      .ex { display:grid; grid-template-columns:auto 1fr; gap:.25rem 1rem; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:.9rem; margin:1rem 0; }
+      .ex .k { color:var(--muted); }
+      .ex .v { color:var(--ink); }
+      .play { color:var(--accent); font-weight:700; }
+      .beats { color:var(--win); } .nope { color:var(--lose); }
+      table.cards { border-collapse:collapse; margin:.5rem 0; }
+      table.cards td { border:1px solid #949494; border-radius:6px; padding:.5rem .7rem; font-size:1.05rem; }
+      .note { color:var(--muted); font-size:.9rem; }
+      code { background:#f1f5f9; padding:.1rem .35rem; border-radius:4px; font-size:.9em; }
+      .sketch { background:#0f172a; color:#e2e8f0; border-radius:10px; padding:1rem 1.2rem; font-family:ui-monospace, Menlo, monospace; font-size:.88rem; line-height:1.6; white-space:pre; overflow:auto; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Thirty-Two — Sprint 2 preview</h1>
+      <p>TASK-004 · the bot opponent · a pure function <code>decideCard({ hand, unseen, playedCard? }) → Card</code></p>
+    </header>
+    <main>
+      <p class="note">This is a <strong>feature walkthrough</strong>, not a UI mockup (sprint 2 has no UI — the play page is sprint 3, DEC-012). The bot's role is decided by <code>playedCard</code>: <strong>present ⇒ it plays second</strong>; <strong>absent ⇒ it leads</strong>.</p>
+
+      <section class="card">
+        <h2><span class="role">Role A</span>The bot plays second</h2>
+        <div class="rule">REQ-006 AC1 — play the <strong>lowest card that beats the card just played</strong>; if none beats it, play its lowest card.</div>
+
+        <div class="ex">
+          <div class="k">You play</div><div class="v">5♥</div>
+          <div class="k">Bot hand</div><div class="v">[ 8♠, 6♥, 2♦ ]</div>
+          <div class="k">Beats 5♥?</div><div class="v"><span class="beats">6♥ (6 &gt; 5)</span> · <span class="beats">8♠ (8 &gt; 5)</span> · <span class="nope">2♦ does not (2 &lt; 5)</span></div>
+          <div class="k">Bot plays</div><div class="v play">6♥ &nbsp;← the LOWEST card that beats you, keeping the 8♠</div>
+        </div>
+
+        <div class="ex">
+          <div class="k">You play</div><div class="v">8♣</div>
+          <div class="k">Bot hand</div><div class="v">[ 7♠, 4♦, 1♥ ]</div>
+          <div class="k">Beats 8♣?</div><div class="v"><span class="nope">nothing</span> (8 is the top value, ♣ the top suit)</div>
+          <div class="k">Bot plays</div><div class="v play">1♥ &nbsp;← its lowest card, discarding cheaply</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span class="role">Role B</span>The bot leads</h2>
+        <div class="rule">REQ-006 AC2 — play the <strong>lowest card whose value strictly beats the average value of the unseen set</strong>; if none beats it, play its lowest card. <em>Unseen = the 32 cards minus the bot's own hand.</em></div>
+
+        <div class="ex">
+          <div class="k">Bot hand</div><div class="v">[ 8♠, 2♦, 6♥ ]</div>
+          <div class="k">Unseen set</div><div class="v">the other 29 cards (public — the bot does NOT see your hand)</div>
+          <div class="k">Unseen mean</div><div class="v">≈ 4.4 &nbsp;&nbsp;(values 1–8 × their remaining copies ÷ 29)</div>
+          <div class="k">Beats 4.4?</div><div class="v"><span class="beats">6♥ (6)</span> · <span class="beats">8♠ (8)</span> · <span class="nope">2♦ does not</span></div>
+          <div class="k">Bot leads</div><div class="v play">6♥ &nbsp;← the lowest card above the average</div>
+        </div>
+        <p class="note">The <em>remember what has been played</em> refinement (also subtracting played cards) is deferred as a difficulty setting — <strong>TASK-015</strong>.</p>
+      </section>
+
+      <section class="card">
+        <h2>What the bot never sees</h2>
+        <p>It is handed the <strong>unseen set</strong>, never your hand array (REQ-006 AC3). It cannot tell which unseen cards you hold versus which are still in the deck — the design passes the <em>union</em>, not the private hand (least-information, security note RVW-066).</p>
+        <p>Because play is <strong>sequential</strong> (REQ-002/REQ-005), whoever plays second sees the first card and can beat it cheaply, so the outcome leans on turn order — the fairness cost accepted in sprint 1. The bot uses exactly the information a human would when playing second.</p>
+      </section>
+
+      <section class="card">
+        <h2>Player-facing sketch <span class="note">(what you'd see — sprint 3)</span></h2>
+        <div class="sketch">Round 1 · you lead
+  Your hand:  [7♥] [5♣] [3♦]
+  You play 7♥
+      → the bot pauses (&lt; 1 s)
+      → it answers 8♠   (lowest card beating your 7)
+  Result: the bot takes the trick.</div>
+      </section>
+
+      <p class="note">UX heuristic pass skipped — no UI surface this sprint (a walkthrough, not a mockup).</p>
+    </main>
+  </body>
+</html>
