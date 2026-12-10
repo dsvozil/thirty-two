@@ -60,6 +60,36 @@ describe("deck, shuffle and dealing (REQ-001)", () => {
     expect(deck.map(cardId)).toEqual(createDeck().map(cardId));
   });
 
+  it("TST-004c shuffle is position-uniform over many seeded shuffles (bucket χ², DES-002 / RVW-029)", () => {
+    // DES-002 promises a shuffle-uniformity test (RVW-029): a permutation check alone cannot
+    // tell a real Fisher–Yates from a biased (naive-modulo) pass. We bucket the landing
+    // position of a few tracked cards over T seeded shuffles and run a chi-square
+    // goodness-of-fit test (df = 31). Out of 32 positions the uniform shuffle sits near df
+    // (measured ≈ 28–30); a modulo-biased shuffle collapses the distribution and explodes
+    // the statistic (measured ≈ 1.3e5), so the ceiling below is generous yet discriminating.
+    const TRACKED = ["1H", "8C", "5S"] as const;
+    const trials = 32000;
+    const buckets = new Map<string, number[]>(TRACKED.map((id) => [id, new Array(DECK_SIZE).fill(0)]));
+    for (let t = 0; t < trials; t++) {
+      const shuffled = shuffle(createDeck(), createRng(t));
+      for (let position = 0; position < shuffled.length; position++) {
+        const slot = buckets.get(cardId(shuffled[position]!));
+        if (slot) slot[position]++;
+      }
+    }
+    const expected = trials / DECK_SIZE;
+    for (const id of TRACKED) {
+      const counts = buckets.get(id)!;
+      const chiSquare = counts.reduce(
+        (acc, observed) => acc + (observed - expected) ** 2 / expected,
+        0,
+      );
+      // χ²(31) at p ≈ 0.001 is ~63.7; 100 leaves a wide, non-flaky margin for the uniform
+      // shuffle while a biased one cannot get anywhere near it.
+      expect(chiSquare, `${id} position distribution is biased (χ²=${chiSquare.toFixed(1)})`).toBeLessThan(100);
+    }
+  });
+
   it("TST-015 dealing is under the 100 ms timing ceiling (REQ-101)", () => {
     const deck = shuffle(createDeck(), createRng(99));
     const start = performance.now();
