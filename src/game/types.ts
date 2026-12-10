@@ -29,6 +29,13 @@ export type PlayerId = string;
 export const Player1: PlayerId = "Player1";
 export const Player2: PlayerId = "Player2";
 
+/**
+ * The two sides of the duel, in a fixed order (DEC-009). This is the **single source of
+ * truth** for the players of the game: `match.ts` and `scoring.ts` import it rather than
+ * each re-declaring the pair, and {@link otherPlayer} walks it (RVW-028).
+ */
+export const DUEL: readonly PlayerId[] = [Player1, Player2];
+
 /** An injected random source returning a number in [0, 1) (DES-002). */
 export type Rng = () => number;
 
@@ -110,7 +117,9 @@ export class RuleError extends Error {
  * @throws {RuleError} when `alias` is not one of the two known aliases.
  */
 export function otherPlayer(alias: PlayerId): PlayerId {
-  if (alias === Player1) return Player2;
-  if (alias === Player2) return Player1;
-  throw new RuleError(`unknown player alias "${alias}": the duel has two sides today`);
+  const index = DUEL.indexOf(alias);
+  if (index === -1) {
+    throw new RuleError(`unknown player alias "${alias}": the duel has two sides today`);
+  }
+  return DUEL[(index + 1) % DUEL.length]!;
 }

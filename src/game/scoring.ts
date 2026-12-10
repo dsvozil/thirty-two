@@ -2,10 +2,7 @@
 // mutated, outputs are new values (DES-001). A round is won by the player with the
 // most tricks; an equal-tricks round is drawn. A match is won by the player with the
 // most rounds; ties break on the most tricks; a full tie is a draw.
-import { Player1, Player2, RuleError, type MatchResult, type PlayerId, type Round, type Trick } from "./types";
-
-/** The players that can win whatever the recorded outcomes (DEC-009 aliases). */
-const DUEL: readonly PlayerId[] = [Player1, Player2];
+import { DUEL, Player1, Player2, RuleError, type MatchResult, type PlayerId, type Round, type Trick } from "./types";
 
 /**
  * The players holding the maximum value in `tally`, or an empty list when the

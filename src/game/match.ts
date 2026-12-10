@@ -5,10 +5,7 @@
 //   - the first leader of the match is random (DEC-002 injected RNG);
 //   - the first leader of each round alternates between the two players;
 //   - the winner of a trick leads the next one.
-import { Player1, Player2, RuleError, otherPlayer, type MatchState, type PlayerId, type Rng, type Trick } from "./types";
-
-/** The two sides of the duel, in a fixed order for a deterministic coin flip. */
-const DUEL: readonly PlayerId[] = [Player1, Player2];
+import { DUEL, RuleError, otherPlayer, type MatchState, type PlayerId, type Rng, type Trick } from "./types";
 
 /**
  * Choose the first leader of the match at random. The result is deterministic for
