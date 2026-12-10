@@ -5,6 +5,19 @@
 import { DUEL, Player1, Player2, RuleError, type MatchResult, type PlayerId, type Round, type Trick } from "./types";
 
 /**
+ * Reject an alias that is not one of the duel's players, at the scoring boundary
+ * (RVW-030): a `Trick`/`Round` recorded for someone outside the duel is a caller
+ * error, not a silent winner.
+ * @throws {RuleError} when `alias` is not one of the two known aliases.
+ */
+function requirePlayer(alias: PlayerId, context: string): PlayerId {
+  if (!DUEL.includes(alias)) {
+    throw new RuleError(`unknown player alias "${alias}": ${context}`);
+  }
+  return alias;
+}
+
+/**
  * The players holding the maximum value in `tally`, or an empty list when the
  * tally is empty. Used to detect a tie for the top spot.
  */
@@ -39,6 +52,7 @@ export function scoreRound(tricks: Trick[]): PlayerId | "draw" {
     if (trick.winner === undefined) {
       throw new RuleError("cannot score a round that still has an unresolved trick");
     }
+    requirePlayer(trick.winner, "cannot score a round won outside the duel");
     counts[trick.winner] = (counts[trick.winner] ?? 0) + 1;
     resolved++;
   }
@@ -63,12 +77,14 @@ export function scoreMatch(rounds: Round[]): MatchResult {
 
   for (const round of rounds) {
     if (round.winner !== "draw") {
+      requirePlayer(round.winner, "cannot score a match with a round won outside the duel");
       roundsWon[round.winner] = (roundsWon[round.winner] ?? 0) + 1;
     }
     for (const trick of round.tricks) {
       if (trick.winner === undefined) {
         throw new RuleError("cannot score a match that still has an unresolved trick");
       }
+      requirePlayer(trick.winner, "cannot score a match with a trick won outside the duel");
       tricksWon[trick.winner] = (tricksWon[trick.winner] ?? 0) + 1;
     }
   }

@@ -9,6 +9,7 @@ import {
   shuffle,
   cardId,
   DECK_SIZE,
+  RuleError,
   type Card,
 } from "../../src/game";
 
@@ -96,5 +97,21 @@ describe("deck, shuffle and dealing (REQ-001)", () => {
     dealRound(deck, 3);
     const elapsed = performance.now() - start;
     expect(elapsed).toBeLessThan(100);
+  });
+});
+
+// Negative paths for the typed deal boundary (RVW-030).
+describe("dealRound boundary errors (RVW-030)", () => {
+  it("dealRound rejects a round outside the integer range 1..3 (RVW-030)", () => {
+    const deck = createDeck();
+    for (const bad of [0, 4, 3.5, -1, Number.NaN]) {
+      expect(() => dealRound(deck, bad), `round=${bad}`).toThrow(RuleError);
+    }
+  });
+
+  it("dealRound rejects an exhausted deck (RVW-030)", () => {
+    // round 3 needs 6 cards; five are not enough
+    expect(() => dealRound(createDeck().slice(0, 5), 3)).toThrow(RuleError);
+    expect(() => dealRound([], 1)).toThrow(RuleError);
   });
 });

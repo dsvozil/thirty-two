@@ -119,6 +119,13 @@ describe("trick resolution (REQ-002)", () => {
     expect(() => resolveTrick("alice", card(7, "H"), card(4, "C"))).toThrow(RuleError);
   });
 
+  it("TST-007b removeCard rejects a card that is not in the hand (RVW-030)", () => {
+    const hand = [card(7, "H"), card(3, "S")];
+    expect(() => removeCard(hand, card(5, "C"))).toThrow(RuleError);
+    // the failed removal leaves the hand untouched (pure — no partial mutation)
+    expect(hand.map(cardId)).toEqual([cardId(card(7, "H")), cardId(card(3, "S"))]);
+  });
+
   it("TST-016 trick resolution is under the 100 ms timing ceiling (REQ-101)", () => {
     const start = performance.now();
     resolveTrick(Player1, card(7, "H"), card(4, "C"));

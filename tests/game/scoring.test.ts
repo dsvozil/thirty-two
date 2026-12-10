@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   Player1,
   Player2,
+  RuleError,
   scoreMatch,
   scoreRound,
   type Card,
@@ -89,5 +90,37 @@ describe("match scoring (REQ-003)", () => {
     expect(result.roundsWon).toEqual({ Player1: 1, Player2: 1 });
     expect(result.tricksWon).toEqual({ Player1: 3, Player2: 3 });
     expect(result.result).toBe("draw");
+  });
+});
+
+// Negative paths for the typed scoring boundary (RVW-030). Rounds are built as plain
+// literals rather than through the `round()` helper so the invalid shapes can be expressed.
+describe("scoring boundary errors (RVW-030)", () => {
+  /** A trick already played but not yet resolved (no `winner`). */
+  const open = (): Trick => ({ leader: Player1, leaderCard: card(2, "C"), followerCard: card(4, "D") });
+
+  it("scoreRound rejects a trick that is not resolved (RVW-030)", () => {
+    expect(() => scoreRound([open()])).toThrow(RuleError);
+    expect(() => scoreRound([won(Player1), open()])).toThrow(RuleError);
+  });
+
+  it("scoreRound rejects a winner outside the duel — the fixed defect (RVW-030)", () => {
+    // before the fix this returned "alice" (an alias outside the duel)
+    expect(() => scoreRound([won("alice")])).toThrow(RuleError);
+    expect(() => scoreRound([won(Player1), won("alice")])).toThrow(RuleError);
+  });
+
+  it("scoreMatch rejects an unresolved trick, a round won outside the duel, and a trick won outside the duel (RVW-030)", () => {
+    const unresolved: Round[] = [
+      { number: 1, winner: Player1, tricks: [won(Player1)] },
+      { number: 2, winner: Player2, tricks: [open()] },
+    ];
+    expect(() => scoreMatch(unresolved)).toThrow(RuleError);
+
+    const alienRound: Round[] = [{ number: 1, winner: "alice", tricks: [won(Player1)] }];
+    expect(() => scoreMatch(alienRound)).toThrow(RuleError);
+
+    const alienTrick: Round[] = [{ number: 1, winner: Player1, tricks: [won("alice")] }];
+    expect(() => scoreMatch(alienTrick)).toThrow(RuleError);
   });
 });
