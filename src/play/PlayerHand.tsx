@@ -1,6 +1,10 @@
 // The player's hand: each card is a real <button> (keyboard-operable) with an accessible
-// name (`7♥`), `aria-pressed` for the selected card (DES-008) and disabled while it is not
+// name (`7♥`), `aria-pressed` for the SELECTED card (DES-008) and disabled while it is not
 // the player's turn (sequential play — REQ-007 AC3, guarded until the bot has led).
+//
+// Playing is a **deliberate two-step**: the first activation selects the card (the
+// `aria-pressed` "toggle" state), the second plays it. Focus alone never sets the pressed
+// state — that was RVW-116 (merely focusing a card announced "toggle button, pressed").
 //
 // The focus ring (the browser's default outline) and the selection cue (an inset
 // box-shadow) coexist and are distinguished by SHAPE, not colour (RVW-105).
@@ -46,8 +50,7 @@ export function PlayerHand({ cards, interactive, selectedId, onSelect, onPlay }:
             type="button"
             disabled={!interactive}
             aria-pressed={selected}
-            onClick={() => onPlay(card)}
-            onFocus={() => onSelect(id)}
+            onClick={() => (selected ? onPlay(card) : onSelect(id))}
             style={{
               ...base,
               cursor: interactive ? "pointer" : "not-allowed",

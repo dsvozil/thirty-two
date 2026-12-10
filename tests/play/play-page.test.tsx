@@ -60,6 +60,16 @@ async function flushBot(): Promise<void> {
   });
 }
 
+/**
+ * Play a card through the deliberate two-step interaction (RVW-116): the first
+ * activation selects it (`aria-pressed`), the second plays it.
+ */
+function playCard(name: string): void {
+  const button = screen.getByRole("button", { name });
+  fireEvent.click(button); // select
+  fireEvent.click(button); // play
+}
+
 afterEach(cleanup);
 
 // ---------------------------------------------------------------------------
@@ -145,7 +155,7 @@ describe("REQ-007 AC2 (TST-031) — the player leads and the bot answers", () =>
   it("TST-031 plays 7♥, the bot answers 3♥, the result line appears and Tricks increments", async () => {
     render(<PlayPage createSession={() => ROUND1_HUMAN_LEADS} botMoveDelayMs={0} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "7♥" }));
+    playCard("7♥");
     await flushBot(); // the bot answers with decideCard's card (3♥ — it cannot beat 7)
 
     // the played card appears on the table and the bot's answer is the fixture's card
@@ -226,10 +236,12 @@ describe("REQ-007 AC7 / REQ-103 (TST-036, TST-037) — keyboard operability", ()
   it("TST-037 activating a focused card plays it (Enter/Space -> the play handler)", async () => {
     render(<PlayPage createSession={() => ROUND1_HUMAN_LEADS} botMoveDelayMs={0} />);
 
+    // A native <button> turns Enter/Space into a click; jsdom runs no default actions, so
+    // this drives the click handler the platform would fire. Two activations: select, then
+    // play (the deliberate two-step, RVW-116).
     const handCard = screen.getByRole("button", { name: "7♥" });
     handCard.focus();
-    // a native <button> turns Enter/Space into a click; jsdom does not run default actions,
-    // so we dispatch the resulting activation event the platform would fire (TST-037).
+    fireEvent.click(handCard);
     fireEvent.click(handCard);
     await flushBot();
 
@@ -244,12 +256,16 @@ describe("REQ-103 (TST-040) — no game state is conveyed by colour alone", () =
     // whose turn — by text
     expect(statusRegion().textContent).toMatch(/you lead/i);
 
-    // the selected card — by attribute (aria-pressed), not colour
+    // focus alone does NOT select — aria-pressed must mean a deliberate choice (RVW-116)
     const handCard = screen.getByRole("button", { name: "7♥" });
     fireEvent.focus(handCard);
+    expect(handCard.getAttribute("aria-pressed")).not.toBe("true");
+
+    // the deliberate selection — by attribute (aria-pressed), not colour
+    fireEvent.click(handCard);
     expect(handCard.getAttribute("aria-pressed")).toBe("true");
 
-    // the result — by text
+    // the second activation plays the card; the result — by text
     fireEvent.click(handCard);
     await flushBot();
     expect(resultLine().textContent).toMatch(/beats/i);
