@@ -70,10 +70,10 @@ items:
     test_evidence:
       status: pass
       campaign_ref: null
-      timestamp: "2026-12-10T10:43:44+00:00"
+      timestamp: "2026-12-10T10:51:01+00:00"
       pass_rate: 100
       code_coverage: null
-      summary: "16 tests pass (5 new for TASK-002 + 11 pre-existing)"
+      summary: "18 tests pass (7 for TASK-002 + 11 pre-existing) after DEC-008 aliases"
     created: "2026-12-10"
     updated: "2026-12-10"
 
