@@ -219,15 +219,15 @@ items:
 
   - id: TASK-007
     title: "Round prediction (bid before each round)"
-    description: "Later sprint: before each round, each player guesses how many tricks they will win in that round. Scoring impact to be decided when the sprint is planned."
+    description: "Before each round, each player predicts how many tricks they will win in that round (idea #4 in docs/moreideas.md). The round's leader does NOT predict first — the opponent predicts first; the last player to predict may not choose a number that would make the sum of all predictions equal the number of tricks available (a 'no-total-hits' constraint, as in Oh Hell / Wizard). Scoring: a correct prediction scores 10 points + the tricks won; an incorrect one scores only the tricks won. This extends the scoring model beyond REQ-003 — settle the scoring change when the sprint is planned."
     artefact_type: code
     sprint: null
     priority: could
-    complexity: 2
+    complexity: 3
     traces:
       implements: []
       derives_from: [INT-001]
-    acceptance_criteria: "Before a round starts, both players submit a prediction; the round result reports each prediction against the tricks actually won."
+    acceptance_criteria: "Before a round starts, each player predicts their trick count (the opponent of the leader predicts first; the final predictor cannot make the predictions sum to the tricks available); the round result reports each prediction against the tricks actually won; a correct prediction scores 10 + tricks won, otherwise only the tricks won."
     status: open
     requires_review: true
     delivered_at: null
@@ -619,6 +619,111 @@ items:
     completed_at: null
     origin: user
     origin_ref: docs/ideas.md
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-10"
+    updated: "2026-12-10"
+
+  - id: TASK-019
+    title: "Common playing-card deck (7 8 9 10 J Q K A) instead of the 1–8 deck"
+    description: "Idea #1 in docs/moreideas.md: replace the project's custom 32-card deck (values 1–8, suits H D S C) with a common playing-card deck — ranks 7,8,9,10,J,Q,K,A across the four suits (32 cards). WARNING: this CONTRADICTS the delivered REQ-001 (cards are values 1–8) and the comparison/scoring model — it needs a REQ supersession (a replacement REQ carrying supersedes: REQ-001, with the old one retired) before it can be built, then an engine change (Card/Value model, deck, comparison, the bot's mean rule, docs) and re-tests."
+    artefact_type: code
+    sprint: null
+    priority: could
+    complexity: 3
+    traces:
+      implements: []
+      derives_from: [INT-001]
+    acceptance_criteria: "The deck is the 32 common cards (ranks 7..A × four suits), comparison is by rank then suit, and every affected REQ (REQ-001/002/006) is superseded and re-tested; the UI shows the standard ranks."
+    status: open
+    requires_review: true
+    delivered_at: null
+    completed_at: null
+    origin: user
+    origin_ref: docs/moreideas.md
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-10"
+    updated: "2026-12-10"
+
+  - id: TASK-020
+    title: "Main menu"
+    description: "Idea #2 in docs/moreideas.md: a start screen shown before a match — controls to start a game, open the help/how-to-play screen, and (later) pick opponent/difficulty. UI-only; no engine change."
+    artefact_type: code
+    sprint: null
+    priority: could
+    complexity: 1
+    traces:
+      implements: []
+      derives_from: [INT-001]
+    acceptance_criteria: "The app opens on a menu offering 'Start match' (leading to the play page) and a link to the help screen; every control is keyboard operable."
+    status: open
+    requires_review: true
+    delivered_at: null
+    completed_at: null
+    origin: user
+    origin_ref: docs/moreideas.md
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-10"
+    updated: "2026-12-10"
+
+  - id: TASK-021
+    title: "Help screen (how to play, suit and card values, worked examples)"
+    description: "Idea #3 in docs/moreideas.md: a help frame explaining how to play — the suit ordering and card values, how many rounds a match has, who takes a trick, and who wins a round — with worked examples."
+    artefact_type: code
+    sprint: null
+    priority: could
+    complexity: 1
+    traces:
+      implements: []
+      derives_from: [INT-001]
+    acceptance_criteria: "A help screen documents the rules — suit order, card values, rounds per match, the trick winner and the round winner — with at least one worked example; it is reachable from the menu and keyboard operable."
+    status: open
+    requires_review: true
+    delivered_at: null
+    completed_at: null
+    origin: user
+    origin_ref: docs/moreideas.md
     git:
       branch: null
       branch_status: null
