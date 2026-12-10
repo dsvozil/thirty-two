@@ -473,7 +473,7 @@ items:
       implements: []
       derives_from: [INT-001, TASK-010]
     acceptance_criteria: "Sprint 2 has a Markdown doc and a matching HTML page listing the features implemented, each with a small picture."
-    status: planned
+    status: review
     requires_review: false
     delivered_at: null
     completed_at: null
@@ -481,19 +481,19 @@ items:
     origin_ref: docs/project.md
     git:
       branch: gse/sprint-02/docs/feature-doc
-      branch_status: planned
-      worktree: null
-      worktree_status: null
-      last_commit: null
+      branch_status: merged
+      worktree: .worktrees/sprint-02-docs-feature-doc
+      worktree_status: active
+      last_commit: "2026-12-10T13:06:14+00:00"
       uncommitted_changes: 0
     github_issue: null
     test_evidence:
-      status: absent
+      status: pass
       campaign_ref: null
-      timestamp: null
-      pass_rate: null
+      timestamp: "2026-12-10T13:06:14+00:00"
+      pass_rate: 100
       code_coverage: null
-      summary: null
+      summary: "59 tests pass (4 sprint-2 doc-contract instances + 55 pre-existing)"
     created: "2026-12-10"
     updated: "2026-12-10"
 

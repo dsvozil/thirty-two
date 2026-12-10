@@ -339,3 +339,21 @@
   - supersedes: []
 - **Status:** accepted
 - **Decided by:** user
+
+### DEC-014 — TASK-004 producer choices (Inform tier)
+
+- **Sprint:** 2
+- **Type:** architectural
+- **Tier:** Inform
+- **Date:** 2026-12-10
+- **Activity:** /gse:produce (TASK-004)
+- **Branch:** gse/sprint-02/feat/bot
+- **Decision:** low-stakes choices made autonomously while implementing the bot, accepted as-is at closure (P16): (a) a local `lowestOf` helper in `bot.ts` rather than importing `play.ts`'s `lowestCard` — keeps the module coupled only to `types` + `trick`; (b) `meanValue([])` returns `0` with a documented rationale (the branch is unreachable in play, per REQ-006 AC5, and is the module's one uncovered line).
+- **Context:** the bot needed a minimum-card helper and a mean over a possibly-empty set (never empty when leading, per REQ-006).
+- **Reversibility:** Low cost
+- **Traces:**
+  - derives_from: [TASK-004, REQ-006]
+  - impacts: [TASK-004]
+  - supersedes: []
+- **Status:** accepted
+- **Decided by:** agent (accepted by user)

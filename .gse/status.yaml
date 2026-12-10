@@ -263,9 +263,17 @@ workflow_observations:
     timestamp: "2026-12-10T13:03:04+00:00"
     sprint: 2
     summarized: false
+  - axis: workflow_health
+    moment: "activity_closure:/gse:produce (TASK-014)"
+    observation: "TASK-014 produced (59 tests). Sprint 2 fully produced at 4/4 points; the doc-contract test now covers both sprints."
+    evidence: "commit 246f61c; docs/sprints/sprint-02/features.{md,html}"
+    severity: info
+    timestamp: "2026-12-10T13:06:14+00:00"
+    sprint: 2
+    summarized: false
 
 last_activity: "/gse:produce"            # e.g., /gse:produce
-last_activity_timestamp: "2026-12-10T13:03:04+00:00"            # ISO 8601 timestamp
+last_activity_timestamp: "2026-12-10T13:06:14+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -291,6 +299,10 @@ activity_history:                       # list of { activity, completed_at, spri
     completed_at: "2026-12-10T13:03:04+00:00"
     sprint: 2
     notes: "TASK-004 produced: src/game/bot.ts (atdd); 55 tests pass; coverage 98.65%; fast-forwarded into integration."
+  - activity: /gse:produce
+    completed_at: "2026-12-10T13:06:14+00:00"
+    sprint: 2
+    notes: "TASK-014 produced: sprint-2 feature doc (bot) + SVG + doc-contract test generalised; 59 tests pass. Sprint 2 fully produced (4/4 pts)."
 
 # Stale sprint detection (complexity/session-based, not calendar-based)
 sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change
