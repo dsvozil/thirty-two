@@ -285,3 +285,30 @@
   - supersedes: []
 - **Status:** accepted
 - **Decided by:** user
+
+### DEC-012 — Advisor ticket #1 declined; sprint order swapped (bot before the page)
+
+- **Sprint:** 2
+- **Type:** scope-shaping
+- **Tier:** Gate
+- **Date:** 2026-12-10
+- **Activity:** /gse:plan
+- **Branch:** gse/sprint-02/integration
+- **Decision:** decline advisor ticket #1 and **swap the sprint order** — the **bot (TASK-004) is built in sprint 2**, the **playable page (TASK-005) in sprint 3** — so the page has its opponent when it is built. This supersedes the card's Sprint slicing (which had the page in sprint 2 and the bot in sprint 3).
+- **Context:** advisor ticket #1 observed that TASK-005's acceptance criterion ("a full match played end to end against the bot") cannot be met while the bot is a later sprint.
+- **Options considered:** (1) decline + reorder (bot first); (2) build the page against a placeholder opponent in sprint 2; (3) pull the bot into sprint 2 alongside the page (over budget).
+- **Chosen:** 1 — decline + reorder.
+- **Excluded alternative:** a placeholder opponent — set aside because the user prefers the real rule-based bot before the UI, so the page is genuinely testable end-to-end when it lands.
+- **Rationale:** ordering the dependency first removes the gap without a throwaway stub and keeps each sprint within budget.
+- **Consequence horizon:**
+  - **Now:** sprint 2 delivers the bot heuristic; the page moves to sprint 3.
+  - **3 months:** the page plays the real bot from day one.
+  - **1 year:** no lasting effect.
+- **Reversibility:** Low cost
+- **Review trigger:** if the demo needs the page earlier, the sprints can be re-ordered again.
+- **Traces:**
+  - derives_from: [TASK-004, TASK-005]
+  - impacts: [TASK-004, TASK-005]
+  - supersedes: []
+- **Status:** accepted
+- **Decided by:** user

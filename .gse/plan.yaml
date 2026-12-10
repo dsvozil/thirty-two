@@ -2,90 +2,56 @@
 # Created by /gse:plan --strategic. Maintained by orchestrator throughout sprint.
 
 version: 1
-id: "PLN-001"                             # PLN-NNN — artefact ID for traceability
-sprint: 1                                 # Sprint number (integer, 1+)
+id: "PLN-002"                             # PLN-NNN — artefact ID for traceability
+sprint: 2                                 # Sprint number (integer, 1+)
 mode: full                                # full | lightweight (micro has no plan.yaml)
-status: completed                         # active | completed | abandoned — sprint delivered 2026-12-10
-goal: "Rules engine only — deck, deal, trick, round, result as pure functions with tests; no UI."
+status: active                            # active | completed | abandoned — approved 2026-12-10
+goal: "Bot heuristic — a rule-based opponent (R4): plays second by beating the played card, leads by the average-of-unseen rule; legal and under one second."
 
 tasks:
-  - id: TASK-001
+  - id: TASK-004
     order: 1
-    complexity: 1
-    branch: gse/sprint-01/feat/deck-deal
-  - id: TASK-002
+    complexity: 3
+    branch: gse/sprint-02/feat/bot
+  - id: TASK-014
     order: 2
     complexity: 1
-    branch: gse/sprint-01/feat/trick-resolution
-  - id: TASK-003
-    order: 3
-    complexity: 1
-    branch: gse/sprint-01/feat/scoring
-  - id: TASK-010
-    order: 4
-    complexity: 1
-    branch: gse/sprint-01/docs/feature-doc
+    branch: gse/sprint-02/docs/feature-doc
 
 budget:
-  total: 4                                # from config.yaml complexity.budget_per_sprint (raised from 3 for the mandatory docs task)
-  consumed: 4                             # sum of completed task complexity
-  remaining: 0                            # total - consumed
+  total: 4                                # from config.yaml complexity.budget_per_sprint
+  consumed: 0                             # sum of completed task complexity
+  remaining: 4                            # total - consumed
 
 workflow:
   expected: [collect, assess, plan, reqs, design, preview, tests, produce, review, deliver]
   completed:
     - activity: collect
-      completed_at: "2026-12-10T09:55:49+00:00"
-      notes: "LC01 inventory (sprint 0 baseline)"
+      completed_at: "2026-12-10T12:35:59+00:00"
+      notes: "LC01 sprint-2 opening inventory (60 files; rules engine + tests present)"
     - activity: assess
-      completed_at: "2026-12-10T09:57:17+00:00"
-      notes: "Gap analysis: 0 covered, 1 partial, 8 uncovered"
+      completed_at: "2026-12-10T12:36:21+00:00"
+      notes: "Gap analysis: 7/7 delivered REQs covered; sprint-2 goal uncovered → REQS"
     - activity: plan
-      completed_at: "2026-12-10T10:02:45+00:00"
-      notes: "Sprint 1 planned: TASK-001/002/003 + TASK-010, budget 4"
-    - activity: reqs
-      completed_at: "2026-12-10T10:08:28+00:00"
-      notes: "REQ-001..005, REQ-101/102 approved (7 REQs); 9 requirements-analyst findings resolved"
-    - activity: design
-      completed_at: "2026-12-10T10:14:43+00:00"
-      notes: "RulesEngine design approved; DEC-001..004; 3 LOW security findings addressed"
-    - activity: preview
-      completed_at: "2026-12-10T10:23:32+00:00"
-      notes: "Preview-ahead game screen (DEC-005); scaffold built (typecheck+build 0); 1 HIGH + 2 MEDIUM UX fixed; DEC-006 sample tie-break"
-    - activity: tests
-      completed_at: "2026-12-10T10:26:08+00:00"
-      notes: "Test strategy approved: 19 TSTs (16 unit, 1 integration, 2 policy); pyramid 75/10/10/5"
-    - activity: produce
-      completed_at: "2026-12-10T11:08:58+00:00"
-      notes: "4/4 tasks produced: TASK-001/002/003 (rules engine) + TASK-010 (feature doc)"
-    - activity: review
-      completed_at: "2026-12-10T11:18:57+00:00"
-      notes: "Review: 4 HIGH + 13 MEDIUM + 16 LOW (33 findings); fix inserted into pending"
-    - activity: fix
-      completed_at: "2026-12-10T11:30:46+00:00"
-      notes: "FIX: 4 HIGH + 12 MEDIUM fixed (RVW-039 remains open — sprint-2 scope); 44 tests, src/game coverage 98.48% lines"
-  active: deliver
-  pending: []
+      completed_at: "2026-12-10T12:41:48+00:00"
+      notes: "Sprint 2 planned: TASK-004 (bot, 3) + TASK-014 (docs, 1); advisor #1 declined, sprints reordered (DEC-012)"
+  active: reqs
+  pending: [design, preview, tests, produce, review, deliver]
   skipped: []
 
 coherence:
-  last_evaluated: "2026-12-10T11:30:46+00:00"
+  last_evaluated: "2026-12-10T12:41:48+00:00"
   scope_changes:
-    - timestamp: "2026-12-10T10:23:32+00:00"
-      trigger: preview-ahead
-      description: "GamePreview scaffold placed under src/ (DEC-005 deviation) — sprint-2 UI code inside sprint 1 (RVW-039)"
-      budget_impact: "0"
-    - timestamp: "2026-12-10T11:02:09+00:00"
-      trigger: design-amendment
-      description: "DEC-009 role-agnostic aliases renamed across TASK-001/002/003 files (refactor branch)"
-      budget_impact: "0"
-    - timestamp: "2026-12-10T11:18:57+00:00"
-      trigger: review
-      description: "4 HIGH + 13 MEDIUM findings → fix inserted into workflow.pending"
+    - timestamp: "2026-12-10T12:41:48+00:00"
+      trigger: advisor-ticket
+      description: "DEC-012 — sprints reordered (bot in sprint 2, page in sprint 3); the card's Sprint slicing is superseded."
       budget_impact: "0"
   alerts: []
 
-risks: []
+risks:
+  - description: "The course card's Sprint slicing (page in sprint 2) no longer matches the plan after DEC-012."
+    likelihood: low
+    mitigation: "docs/project.md Sprint slicing to be updated when next edited; DEC-012 is the authority."
 
-created: "2026-12-10T10:02:45+00:00"
-updated: "2026-12-10T11:35:46+00:00"
+created: "2026-12-10T12:41:48+00:00"
+updated: "2026-12-10T12:41:48+00:00"

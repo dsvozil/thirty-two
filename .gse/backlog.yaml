@@ -116,22 +116,22 @@ items:
     title: "Bot heuristic — two roles, legality, answer time (R4)"
     description: "Rule-based, local, no network. Playing second: lowest card that beats the card just played, else its lowest. Leading: lowest card that beats the average value of the unseen cards, else its lowest."
     artefact_type: code
-    sprint: null
+    sprint: 2
     priority: must
     complexity: 3
     traces:
       implements: []
       derives_from: [INT-001]
     acceptance_criteria: "Random hands: returned card is in the hand; playing second returns the lowest card that beats the played card when one exists (else the lowest); elapsed time < 1 s."
-    status: open
+    status: planned
     requires_review: true
     delivered_at: null
     completed_at: null
     origin: user
     origin_ref: docs/project.md
     git:
-      branch: null
-      branch_status: null
+      branch: gse/sprint-02/feat/bot
+      branch_status: planned
       worktree: null
       worktree_status: null
       last_commit: null
@@ -447,6 +447,41 @@ items:
     git:
       branch: null
       branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-10"
+    updated: "2026-12-10"
+
+  - id: TASK-014
+    title: "Sprint 2 feature documentation (Markdown + HTML, a picture per feature)"
+    description: "Recurring: the sprint-2 instance of the per-sprint feature document. Write a Markdown file describing the features implemented in sprint 2 (the bot heuristic) and render it to a styled HTML page, one small picture per feature."
+    artefact_type: doc
+    sprint: 2
+    priority: must
+    complexity: 1
+    traces:
+      implements: []
+      derives_from: [INT-001, TASK-010]
+    acceptance_criteria: "Sprint 2 has a Markdown doc and a matching HTML page listing the features implemented, each with a small picture."
+    status: planned
+    requires_review: false
+    delivered_at: null
+    completed_at: null
+    origin: user
+    origin_ref: docs/project.md
+    git:
+      branch: gse/sprint-02/docs/feature-doc
+      branch_status: planned
       worktree: null
       worktree_status: null
       last_commit: null
