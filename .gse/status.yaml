@@ -347,7 +347,7 @@ task_status_snapshot:                  # map TASK-id → status at the end of th
   TASK-003: delivered
   TASK-004: delivered
   TASK-005: planned
-  TASK-006: planned
+  TASK-006: open
   TASK-007: open
   TASK-008: open
   TASK-009: open
