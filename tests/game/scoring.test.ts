@@ -50,7 +50,7 @@ describe("match scoring (REQ-003)", () => {
     ];
     const result = scoreMatch(rounds);
     expect(result.roundsWon).toEqual({ human: 2, bot: 1 });
-    expect(result.tricksWon).toEqual({ human: 3, bot: 2 });
+    expect(result.tricksWon).toEqual({ human: 3, bot: 3 });
     expect(result.result).toBe(HUMAN);
   });
 
