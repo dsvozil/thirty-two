@@ -77,77 +77,88 @@ The engine itself is **sound** — no functional defect on the tested paths; no 
 - **location:** `design.md` Interface Contracts (line 68) and Data Model (`Deal` row) vs `src/game/types.ts`
 - **finding:** the alias rename reached the prose but not the two contract lines sprint 2 will copy — a sprint-2 producer could legitimately write `deal.human`.
 - **suggestion:** update the `Deal` contract + data-model row to `{ Player1, Player2, remaining }`; reconcile `roundFirstLeader`/`otherPlayer`/`removeCard`/`cardId`/`createRng` into the contract.
-- **status:** open
+- **status:** fixed
+- **fixed_by_commit:** 8f6882a
 
 ### RVW-028 [MEDIUM] — `DUEL` duplicated 3×; DEC-009's "add PlayerN with no signature change" is over-claimed
 - **perspective:** architect + code-reviewer + devil-advocate · **task:** TASK-003
 - **location:** `src/game/match.ts`, `src/game/scoring.ts`, `src/game/types.ts` (`otherPlayer`); `Deal` hardcodes two keys
 - **finding:** the two-player assumption is baked into three places (duplicated `DUEL` + `otherPlayer` + `Deal`), so adding `Player3` is a signature change — contradicting DEC-009's rationale.
 - **suggestion:** export a single `PLAYERS`/`DUEL` from `types.ts`; either generalise `Deal` to `Record<PlayerId, Card[]>` or narrow DEC-009's claim.
-- **status:** open
+- **status:** fixed
+- **fixed_by_commit:** b34de89
 
 ### RVW-029 [MEDIUM] — DES-002's promised shuffle-uniformity test is absent
 - **perspective:** test-strategist · **task:** TASK-001
 - **location:** `design.md` DES-002 ("A uniformity property test covers it under REQ-102") vs `tests/`
 - **finding:** no distribution/bias test exists; a naive-modulo regression would still pass the current permutation checks.
 - **suggestion:** add a bucket-distribution/χ² test over many seeded shuffles, or remove the claim.
-- **status:** open
+- **status:** fixed
+- **fixed_by_commit:** 93ddd58
 
 ### RVW-030 [MEDIUM] — `RuleError` boundary error-paths only partially tested
 - **perspective:** test-strategist + devil-advocate · **task:** TASK-001/002/003
 - **location:** `deck.ts` (round out of range, short deck), `trick.ts` (`removeCard` missing card), `scoring.ts` (unresolved trick)
 - **finding:** the design's typed-boundary contract (RVW-011) is exercised only for `compareCards` identical pair + unknown alias; five throwing branches are untested. `scoreRound([won("alice")])` currently returns `"alice"` — an alias outside the duel.
 - **suggestion:** add negative-path tests for each throw; consider rejecting unknown aliases in `scoreRound`/`scoreMatch`.
-- **status:** open
+- **status:** fixed
+- **fixed_by_commit:** d7e3091
 
 ### RVW-031 [MEDIUM] — `OQ-003` left `pending` after DESIGN completed (orphaned)
 - **perspective:** requirements-analyst + devil-advocate · **task:** —
 - **location:** `docs/intent.md` OQ-003 (`resolves_in: DESIGN`) vs `plan.yaml` (design completed)
 - **finding:** DESIGN's Step-0 scan must resolve or explicitly defer `resolves_in: DESIGN` questions; the user *chose* to defer, but the entry still reads `pending` with no `resolved_in`/`answer`, so it is orphaned and cannot be re-consumed.
 - **suggestion:** record the deferral on the entry (`resolved_in: DESIGN`, `answer: deferred to the LLM sprint …`) and/or re-tag `resolves_in` so a future DESIGN scan consumes it.
-- **status:** open
+- **status:** fixed
+- **fixed_by_commit:** 8f6882a
 
 ### RVW-032 [MEDIUM] — `reqs.md` reverse traceability unpopulated
 - **perspective:** requirements-analyst · **task:** TASK-001/002/003/010
 - **location:** `reqs.md` — every `tested_by (—)` and the Traceability Matrix Design/Tests columns
 - **finding:** `design.md`/`test-strategy.md` link upward to the REQs, but the REQ document shows no downward links — one-directional traceability.
 - **suggestion:** populate `tested_by` and the matrix columns at COMPOUND/alignment.
-- **status:** open
+- **status:** fixed
+- **fixed_by_commit:** 8f6882a
 
 ### RVW-033 [MEDIUM] — Scoring fixtures are internally invalid; `scoreMatch` trusts `Round.winner`
 - **perspective:** devil-advocate · **task:** TASK-003
 - **location:** `tests/game/scoring.test.ts` TST-010/010b
 - **finding:** two fixtures label a round with a `winner` its own tricks contradict (a 1–1 round labelled a `Player1` win; a 2–1 round labelled `draw`) — the same object `scoreRound` would score differently. It also exposes that `scoreMatch` never cross-checks `Round.winner` against `Round.tricks`.
 - **suggestion:** derive fixture winners via `scoreRound`; decide whether `scoreMatch` should reject an inconsistent `Round` (`RuleError`) and test it.
-- **status:** open
+- **status:** fixed
+- **fixed_by_commit:** c81bba0
 
 ### RVW-034 [MEDIUM] — REQ-101's timing tests cannot fail; the "no network" clause is untested
 - **perspective:** test-strategist + code-reviewer + devil-advocate · **task:** TASK-001/002
 - **location:** `tests/game/deck.test.ts` TST-015, `tests/game/trick.test.ts` TST-016
 - **finding:** `< 100 ms` around a microsecond call is a tautology, and the substantive half of REQ-101 ("no network round-trip at any point") is asserted nowhere.
 - **suggestion:** relabel the timing asserts as smoke ceilings; enforce the offline claim in the TST-018 policy scan (no `fetch`/`XMLHttpRequest`/`http` in `src/game/**`).
-- **status:** open
+- **status:** fixed
+- **fixed_by_commit:** 0360b3a
 
 ### RVW-035 [MEDIUM] — "fresh entropy-seeded RNG per match" asserted as fact, not implemented
 - **perspective:** devil-advocate · **task:** TASK-001/002
 - **location:** `src/game/rng.ts:1-2`, `design.md` DES-002 / RVW-010 resolution
 - **finding:** the accepted security mitigation is written in the present tense, but no entropy entry point exists (`createRng(seed: number)` only) and there is no consumer yet; a future `createRng(1)` would make every match identical with no failing test.
 - **suggestion:** add `createRngFromEntropy()` + a test that two calls differ, or reword to future tense and carry the requirement into TASK-004/005 acceptance criteria.
-- **status:** open
+- **status:** fixed
+- **fixed_by_commit:** 32b0f63
 
 ### RVW-036 [MEDIUM] — `features.md` headline count "29 tests green" is wrong
 - **perspective:** code-reviewer + devil-advocate · **task:** TASK-010
 - **location:** `docs/sprints/sprint-01/features.md:3` (+ `features.html`)
 - **finding:** the suite has 33 tests (28 sprint + 5 pre-existing); "29" is the post-TASK-003 count carried into the doc. Nothing checks it, so it drifts each sprint.
 - **suggestion:** remove the number or make it machine-checked (e.g. TST-019 against a vitest-reported count).
-- **status:** open
+- **status:** fixed
+- **fixed_by_commit:** 3ab4a8a
 
 ### RVW-037 [MEDIUM] — `test-strategy.md` states aspirational facts in the present tense
 - **perspective:** test-strategist + devil-advocate · **task:** TASK-010
 - **location:** `test-strategy.md:28` (CI "on every push"), `:171-177` (fixtures "to add in PRODUCE"), `:126` (TST-014 component), `:149` (TST-017 component "matching")
 - **finding:** there is no CI config in the repo; the fixtures were never added; `matching` is not a module; the pyramid is presented as achieved when it is ~96% unit / 0% integration / 0% E2E.
 - **suggestion:** add an "Actual (sprint 1)" status per TST; fix component names; note "no CI yet"; register the sub-test ids used in code but undeclared (TST-004b/005b/008b-c/009b/010b-c/014b).
-- **status:** open
+- **status:** fixed
+- **fixed_by_commit:** 8f6882a
 
 ### RVW-038 [MEDIUM] — `status.yaml` had a duplicate key (fixed) + stale freshness fields
 - **perspective:** devil-advocate · **task:** —

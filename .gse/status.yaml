@@ -244,20 +244,20 @@ activity_history:                       # list of { activity, completed_at, spri
 # Stale sprint detection (complexity/session-based, not calendar-based)
 sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change
 task_status_snapshot:                  # map TASK-id → status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress
-  TASK-001: fixing
-  TASK-002: fixing
-  TASK-003: fixing
+  TASK-001: done
+  TASK-002: done
+  TASK-003: done
   TASK-004: open
   TASK-005: open
   TASK-006: open
   TASK-007: open
   TASK-008: open
   TASK-009: open
-  TASK-010: fixing
+  TASK-010: done
   TASK-011: open
 
 # Review findings counter (used by hooks)
-review_findings_open: 13
+review_findings_open: 1
 
 # /gse:audit history — appended by /gse:audit Step 6 after each audit execution.
 # Used for trend analysis (spec §14 Methodology Audit) and /gse:audit --auto cooldown checks.

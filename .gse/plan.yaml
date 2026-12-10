@@ -61,12 +61,15 @@ workflow:
     - activity: review
       completed_at: "2026-12-10T11:18:57+00:00"
       notes: "Review: 4 HIGH + 13 MEDIUM + 16 LOW (33 findings); fix inserted into pending"
-  active: fix
-  pending: [deliver]
+    - activity: fix
+      completed_at: "2026-12-10T11:30:46+00:00"
+      notes: "FIX: 4 HIGH + 12 MEDIUM fixed (RVW-039 remains open — sprint-2 scope); 44 tests, src/game coverage 98.48% lines"
+  active: deliver
+  pending: []
   skipped: []
 
 coherence:
-  last_evaluated: "2026-12-10T11:18:57+00:00"
+  last_evaluated: "2026-12-10T11:30:46+00:00"
   scope_changes:
     - timestamp: "2026-12-10T10:23:32+00:00"
       trigger: preview-ahead
@@ -85,4 +88,4 @@ coherence:
 risks: []
 
 created: "2026-12-10T10:02:45+00:00"
-updated: "2026-12-10T11:18:57+00:00"
+updated: "2026-12-10T11:30:46+00:00"
