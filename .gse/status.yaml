@@ -354,9 +354,17 @@ workflow_observations:
     timestamp: "2026-12-10T14:35:57+00:00"
     sprint: 3
     summarized: false
+  - axis: workflow_health
+    moment: "activity_closure:/gse:tests"
+    observation: "Sprint 3 test strategy approved: 16 TSTs (TST-030..045) — the session state machine (unit), the page↔engine wiring (integration), the import-graph + no-network policy tests, and the contrast/keyboard checks; focus visibility recorded as a manual check. Both review passes skipped (no trigger). This is the first strategy to add an integration layer."
+    evidence: "docs/sprints/sprint-03/test-strategy.md"
+    severity: info
+    timestamp: "2026-12-10T14:37:57+00:00"
+    sprint: 3
+    summarized: false
 
-last_activity: "/gse:preview"               # e.g., /gse:produce
-last_activity_timestamp: "2026-12-10T14:35:57+00:00"            # ISO 8601 timestamp
+last_activity: "/gse:tests"               # e.g., /gse:produce
+last_activity_timestamp: "2026-12-10T14:37:57+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -374,6 +382,10 @@ activity_history:
     completed_at: "2026-12-10T14:35:57+00:00"
     sprint: 3
     notes: "Preview approved (scaffold-as-preview re-validated; build exit 0); UX pass folded 3 a11y MEDIUMs into DES-008/009; rules legend deferred to TASK-021."
+  - activity: /gse:tests
+    completed_at: "2026-12-10T14:37:57+00:00"
+    sprint: 3
+    notes: "Test strategy approved: 16 TSTs (TST-030..045) — session unit tests, UI integration tests, import-graph + no-network policy, manual focus check; review passes skipped (no trigger)."
 
 # Stale sprint detection (complexity/session-based, not calendar-based)
 sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change
