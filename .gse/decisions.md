@@ -163,3 +163,24 @@
   - supersedes: []
 - **Status:** accepted
 - **Decided by:** user
+
+### DEC-007 — TASK-001 producer choices (Inform tier)
+
+- **Sprint:** 1
+- **Type:** architectural
+- **Tier:** Inform
+- **Date:** 2026-12-10
+- **Activity:** /gse:produce (TASK-001)
+- **Branch:** gse/sprint-01/feat/deck-deal
+- **Decision:** low-stakes choices made autonomously by the producer while implementing TASK-001, accepted as-is at closure (P16 Inform-tier summary): (a) seedable PRNG = **mulberry32** (DEC-002 required only "seedable"); (b) module file split `types.ts · rng.ts · deck.ts · index.ts`; (c) a typed **`RuleError`** thrown at the boundary for a bad round / short deck (the RVW-011 contract); (d) test file split `deck.test.ts` / `match.test.ts`.
+- **Context:** DEC-002 named the mechanism (injected seedable RNG) but not the algorithm; the design left the intra-module file split to the producer.
+- **Options considered:** not applicable (Inform tier).
+- **Chosen:** as listed above.
+- **Rationale:** smallest deterministic PRNG that fits; one concern per file; typed boundary errors match the design's hardening decision.
+- **Reversibility:** Low cost
+- **Traces:**
+  - derives_from: [TASK-001, DEC-002]
+  - impacts: [TASK-001]
+  - supersedes: []
+- **Status:** accepted
+- **Decided by:** agent (accepted by user)
