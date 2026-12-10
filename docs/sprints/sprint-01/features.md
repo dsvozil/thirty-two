@@ -1,6 +1,6 @@
 # Thirty-Two — Sprint 1 features
 
-> Rules engine only (no UI) · pure functions in `src/game/` · 29 tests green
+> Rules engine only (no UI) · pure functions in `src/game/` · 44 tests green
 
 This page describes the features built in **sprint 1** of *Thirty-Two*, a browser card duel
 against a rule-based bot. Sprint 1 delivered the **rules engine only** — a pure, framework-free
