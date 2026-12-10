@@ -209,15 +209,15 @@ _Sprint 3 decisions (DES-005..DES-009). Earlier sprints' DES- stay in their own 
 
 ### DES-008 — Accessibility structure of the play page
 
-- **Decision:** the status/result line is a `role="status"` element; the scoreboard is a `<table>` with row headers (`You` / `Bot`) and a `Tricks` column; each card is a `<button>` with an accessible name (`7♥`, or `face-down card` for the bot); the bot's face-down cards expose only a **count** (no value/suit id in the DOM or any accessible name); selection uses `aria-pressed`; the focus ring is independent of the selection highlight (RVW-013).
-- **Rationale:** gives every REQ-007/REQ-103 assertion a stable role/name to query; keeps hidden information out of the DOM.
-- **Error path (RVW-097):** the UI catches a `RuleError` and renders a **fixed generic message**; session/hand state is never interpolated into user-visible text, so a caught error cannot leak a card id and violate AC6.
-- **Traces:** implements REQ-007 AC1/AC6/AC7, REQ-103; impacts TASK-005. Inform-tier.
+- **Decision:** a **single polite `role="status"` region** carries the live match status — **whose turn it is** (REQ-007 AC1) and then the trick **result** (AC2) — so turn and result never double-announce (RVW-100); the scoreboard is a `<table>` with an accessible name and `You`/`Bot` as `<th scope="row">` row headers plus a `Tricks` column (RVW-102); each card is a `<button>` with an accessible name (`7♥`, or `face-down card` for the bot); the bot's face-down cards expose only a **count** (no value/suit id in the DOM or any accessible name); selection uses `aria-pressed`; the focus ring is independent of the selection highlight (RVW-013) and **coexists** with the selection cue, distinguished by shape not colour (RVW-105).
+- **Rationale:** gives every REQ-007/REQ-103 assertion a stable role/name to query; keeps hidden information out of the DOM; one live region avoids duplicate announcements.
+- **Error path (RVW-097):** the UI catches a `RuleError` and renders a **fixed generic message** in a `role="alert"` region (RVW-104); session/hand state is never interpolated into user-visible text, so a caught error cannot leak a card id and violate AC6.
+- **Traces:** implements REQ-007 AC1/AC2/AC6/AC7, REQ-103; impacts TASK-005. Inform-tier.
 
 ### DES-009 — Declared colour tokens
 
-- **Decision:** the page's colours move into `src/theme.ts` as named tokens (body text on background; card border on background; focus ring; bot-card pattern) — the artefact REQ-103's contrast test reads.
-- **Rationale:** REQ-103's measurement needs declared pairs, not inline hex.
+- **Decision:** the page's colours move into `src/theme.ts` as named tokens (body text on background; **card border on the page background *and* on the table surface**; focus ring; bot-card pattern) — the artefact REQ-103's contrast test reads. The card-border token must clear **≥ 3:1 against both surfaces** (the mockup's `#949494` is 3.03:1 on white but only **2.76:1** on the table grey `#f4f4f5` — RVW-101 — so the token is darkened, e.g. ≈ `#8a8a8a`).
+- **Rationale:** REQ-103's measurement needs declared pairs, not inline hex; the played cards sit on the table, so the border must be checked against that surface too.
 - **Traces:** implements REQ-103; impacts TASK-005. Inform-tier.
 
 ## Security Notes

@@ -346,9 +346,17 @@ workflow_observations:
     timestamp: "2026-12-10T14:30:16+00:00"
     sprint: 3
     summarized: false
+  - axis: workflow_health
+    moment: "activity_closure:/gse:preview"
+    observation: "Sprint 3 preview closed (scaffold re-validated against REQ-007/REQ-103; build exit 0). UX heuristic pass 0 HIGH / 4 MEDIUM / 3 LOW — the two accessible MEDIUMs (turn live-region; table-surface card-border contrast) were folded into DES-008/DES-009; the missing-rules affordance deferred to TASK-021. No id leak; text contrast clean."
+    evidence: "docs/sprints/sprint-03/preview.md; RVW-100..106"
+    severity: info
+    timestamp: "2026-12-10T14:35:57+00:00"
+    sprint: 3
+    summarized: false
 
-last_activity: "/gse:design"               # e.g., /gse:produce
-last_activity_timestamp: "2026-12-10T14:30:16+00:00"            # ISO 8601 timestamp
+last_activity: "/gse:preview"               # e.g., /gse:produce
+last_activity_timestamp: "2026-12-10T14:35:57+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -362,6 +370,10 @@ activity_history:
     completed_at: "2026-12-10T14:30:16+00:00"
     sprint: 3
     notes: "Sprint 3 design approved: DES-005..009 + DEC-017..019; security design pass 0 HIGH/0 MED, 4 LOW routed."
+  - activity: /gse:preview
+    completed_at: "2026-12-10T14:35:57+00:00"
+    sprint: 3
+    notes: "Preview approved (scaffold-as-preview re-validated; build exit 0); UX pass folded 3 a11y MEDIUMs into DES-008/009; rules legend deferred to TASK-021."
 
 # Stale sprint detection (complexity/session-based, not calendar-based)
 sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change
