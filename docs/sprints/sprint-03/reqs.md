@@ -160,7 +160,7 @@ gse:
   5. Given the page, when it renders, then **all rule logic comes from `src/game/`**: an import-graph policy test asserts the play-page modules import game behaviour only from `src/game/` and contain no local `compareCards`, `resolveTrick` or `decideCard` reimplementation (DEC-001/DES-001); the page holds view state only.
   6. Given the bot's hand is rendered face-down, then **no bot card value or suit id appears anywhere in the rendered DOM or in any accessible name** — only the card *count* is exposed (the bot must rely on public information, REQ-006 AC3).
   7. Given the player uses only the **keyboard**, when they navigate the hand and the buttons, then every interactive control is reachable and operable — per **REQ-103** (this AC states the functional requirement; the accessibility detail is single-sourced in REQ-103).
-- **Traces:** derives_from (TASK-005) | tested_by (—) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-005) | tested_by (TST-030..035, 034, 045) | supersedes (—) | superseded_by (—)
 
 ## Non-Functional Requirements
 
@@ -209,7 +209,7 @@ gse:
   - *contrast* — a unit test computes each **declared** colour pair's WCAG ratio from the hex values in the page's style module **and the composed/rendered pairs** the components actually apply (the empty-table placeholder and the disabled-hand label) — so a pair below 4.5:1 cannot slip through (RVW-109). **DESIGN extracts the page's colours into a token module** (`src/theme.ts`) so this test has a single artefact to read;
   - *focus visibility* — jsdom does not compute CSS, so focus **visibility** is a **manual browser check** (TST-039); the automated suite proves keyboard **reachability** (TST-036) only. **No axe-core** — DEC-018 declined that dependency for the zero-new-technology budget, and the browser's default focus outline stays untokenised.
 - **Priority:** Must
-- **Traces:** derives_from (TASK-005) | tested_by (—) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-005) | tested_by (TST-036..040) | supersedes (—) | superseded_by (—)
 
 ## Retired Requirements
 
@@ -227,12 +227,12 @@ _None yet._
 | REQ-004 | documentation     | sprint 1 | —      | TST-019 | approved | — |
 | REQ-005 | turn-order        | sprint 1 | DES-002 | TST-012, TST-013, TST-014, TST-017 | approved | — |
 | REQ-006 | bot-opponent      | sprint 2 | DES-004 | TST-020, TST-021, TST-022, TST-023, TST-024, TST-025, TST-026, TST-027, TST-028, TST-029 | approved | — |
-| REQ-007 | play-page         | sprint 3 |        |       | approved | — |
+| REQ-007 | play-page         | sprint 3 | DES-005, DES-007, DES-008 | TST-030..035, 034, 045 | approved | — |
 | REQ-101 | game-rules        | sprint 1 | DES-002 | TST-015, TST-016, TST-018 | approved | — |
 | REQ-102 | game-rules        | sprint 1 | DES-001 | TST-018 + coverage report (src/game 98.48% lines) | approved | — |
-| REQ-103 | play-page         | sprint 3 |        |       | approved | — |
+| REQ-103 | play-page         | sprint 3 | DES-006, DES-008, DES-009 | TST-036..040 | approved | — |
 
-> REQ-007 and REQ-103 are `approved`: their **Design** and **Tests** cells are filled by DESIGN and TESTS later this sprint, and each REQ's `tested_by` **and** its matrix row must be synced before DELIVER (RVW-092 — the sprint-2 reverse-trace lesson).
+> REQ-007 and REQ-103 are `approved`: their **Design** and **Tests** cells are now filled (DESIGN and TESTS completed earlier this sprint) and each REQ's `tested_by` **and** its matrix row are synced (RVW-092 — the sprint-2 reverse-trace lesson; synced at FIX under RVW-108).
 
 ## Quality Coverage Matrix
 
