@@ -1,0 +1,27 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permission": {
+    "skill": {
+      "*": "allow"
+    },
+    "question": "allow",
+    "bash": {
+      "git push --force *": "deny",
+      "rm -rf / *": "deny"
+    },
+    "task": {
+      "*": "deny",
+      "architect": "allow",
+      "coach": "allow",
+      "code-reviewer": "allow",
+      "deploy-operator": "allow",
+      "devil-advocate": "allow",
+      "guardrail-enforcer": "allow",
+      "requirements-analyst": "allow",
+      "security-auditor": "allow",
+      "test-strategist": "allow",
+      "ux-advocate": "allow",
+      "general": "allow"
+    }
+  }
+}
