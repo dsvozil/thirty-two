@@ -28,8 +28,8 @@ tasks:
 
 budget:
   total: 4                                # from config.yaml complexity.budget_per_sprint (raised from 3 for the mandatory docs task)
-  consumed: 0                             # sum of completed task complexity
-  remaining: 4                            # total - consumed
+  consumed: 1                             # sum of completed task complexity
+  remaining: 3                            # total - consumed
 
 workflow:
   expected: [collect, assess, plan, reqs, design, preview, tests, produce, review, deliver]
@@ -60,11 +60,11 @@ workflow:
   skipped: []
 
 coherence:
-  last_evaluated: "2026-12-10T10:26:08+00:00"
+  last_evaluated: "2026-12-10T10:29:08+00:00"
   scope_changes: []
   alerts: []
 
 risks: []
 
 created: "2026-12-10T10:02:45+00:00"
-updated: "2026-12-10T10:26:08+00:00"
+updated: "2026-12-10T10:29:08+00:00"

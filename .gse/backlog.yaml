@@ -18,7 +18,7 @@ items:
       implements: []
       derives_from: [INT-001]
     acceptance_criteria: "Deal 1000 matches: hand sizes are (r, r) each round and zero duplicate card IDs across a match."
-    status: planned
+    status: review
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -26,19 +26,19 @@ items:
     origin_ref: docs/project.md
     git:
       branch: gse/sprint-01/feat/deck-deal
-      branch_status: planned
-      worktree: null
-      worktree_status: null
-      last_commit: null
+      branch_status: merged
+      worktree: .worktrees/sprint-01-feat-deck-deal
+      worktree_status: active
+      last_commit: "2026-12-10T10:29:08+00:00"
       uncommitted_changes: 0
     github_issue: null
     test_evidence:
-      status: absent
+      status: pass
       campaign_ref: null
-      timestamp: null
-      pass_rate: null
+      timestamp: "2026-12-10T10:29:08+00:00"
+      pass_rate: 100
       code_coverage: null
-      summary: null
+      summary: "11 tests pass (6 new for TASK-001 + 5 pre-existing)"
     created: "2026-12-10"
     updated: "2026-12-10"
 
