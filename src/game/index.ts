@@ -5,3 +5,5 @@ export * from "./types";
 export * from "./rng";
 export * from "./deck";
 export * from "./trick";
+export * from "./scoring";
+export * from "./match";

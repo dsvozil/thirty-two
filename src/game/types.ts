@@ -37,6 +37,39 @@ export interface Deal {
   remaining: Card[];
 }
 
+/**
+ * One trick, played sequentially: the leader plays `leaderCard`, the opponent
+ * answers with `followerCard` after seeing it, and `winner` records who took it
+ * (set once the trick is resolved). `winner` is absent while the trick is open.
+ */
+export interface Trick {
+  leader: PlayerId;
+  leaderCard: Card;
+  followerCard?: Card;
+  winner?: PlayerId;
+}
+
+/** One finished round: its number (1..3), its tricks, and who won it (or `draw`). */
+export interface Round {
+  number: 1 | 2 | 3;
+  tricks: Trick[];
+  winner: PlayerId | "draw";
+}
+
+/** The state of a match in progress: the deck, the current round, the finished rounds. */
+export interface MatchState {
+  deck: Card[];
+  round: number;
+  history: Round[];
+}
+
+/** The full result of a match: rounds won, tricks won, and the overall outcome. */
+export interface MatchResult {
+  roundsWon: Record<PlayerId, number>;
+  tricksWon: Record<PlayerId, number>;
+  result: PlayerId | "draw";
+}
+
 export const SUITS: readonly Suit[] = ["H", "D", "S", "C"];
 export const VALUES: readonly CardValue[] = [1, 2, 3, 4, 5, 6, 7, 8];
 
@@ -63,4 +96,19 @@ export class RuleError extends Error {
     super(message);
     this.name = "RuleError";
   }
+}
+
+/**
+ * The other side of the duel: the follower of a trick, the non-leading player of
+ * round 2, etc. The duel has exactly two sides today (DEC-008 keeps aliases open);
+ * an unknown alias is a caller error.
+ *
+ * @param alias a known player alias.
+ * @returns the other player's alias.
+ * @throws {RuleError} when `alias` is not one of the two known aliases.
+ */
+export function otherPlayer(alias: PlayerId): PlayerId {
+  if (alias === HUMAN) return BOT;
+  if (alias === BOT) return HUMAN;
+  throw new RuleError(`unknown player alias "${alias}": the duel has two sides today`);
 }

@@ -6,18 +6,7 @@
 // engine receives both cards (the caller models "the opponent chooses after seeing");
 // this module only compares them and provides the per-trick bookkeeping that shrinks
 // the two hands by one card. The bot's own choice is TASK-004, scoring is TASK-003.
-import { BOT, HUMAN, RuleError, SUIT_RANK, cardId, type Card, type PlayerId } from "./types";
-
-/**
- * The follower's alias: the trick's second player is the other side of the duel.
- * The duel has exactly two sides today; when the engine gains more players the
- * follower's alias becomes an explicit parameter (DEC-008 keeps that door open).
- */
-function followerAlias(leader: PlayerId): PlayerId {
-  if (leader === HUMAN) return BOT;
-  if (leader === BOT) return HUMAN;
-  throw new RuleError(`unknown player alias "${leader}": the duel has two sides today`);
-}
+import { RuleError, SUIT_RANK, cardId, otherPlayer, type Card, type PlayerId } from "./types";
 
 /**
  * Compare two distinct cards: the higher value wins; between equal values, the
@@ -59,7 +48,7 @@ export function compareCards(a: Card, b: Card): 1 | -1 {
  */
 export function resolveTrick(leader: PlayerId, leaderCard: Card, followerCard: Card): PlayerId {
   // validate the leader's alias at the boundary, whatever the cards decide
-  const follower = followerAlias(leader);
+  const follower = otherPlayer(leader);
   return compareCards(leaderCard, followerCard) === 1 ? leader : follower;
 }
 
