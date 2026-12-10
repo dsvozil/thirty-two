@@ -4,7 +4,7 @@
 
 gse_version: "0.93.7"                  # filled by /gse:hug from VERSION registry at project init
 current_sprint: 1                      # 1 = first GSE-managed sprint (promoted by /gse:plan --strategic on 2026-12-10)
-current_phase: LC02                    # LC00 | LC01 | LC02 | LC03
+current_phase: LC03                    # LC00 | LC01 | LC02 | LC03
 
 # Session pause state (set by /gse:pause, cleared by /gse:resume)
 session_paused: false                  # true between /gse:pause and /gse:resume
@@ -13,17 +13,17 @@ pause_checkpoint: ""                   # filename of the active checkpoint (e.g.
 # (active | completed | abandoned). Fallback file-existence check for pre-v0.20 projects.
 
 health:
-  score: 6.6                           # Composite score 0-10 (mean of dimensions)
+  score: 8.5                           # Composite score 0-10 (mean of dimensions) — at delivery
   dimensions:
-    requirements_coverage: 9           # 0-10: 6/7 REQs have linked passing tests (REQ-102 floor unmeasured)
-    test_pass_rate: 10                 # 0-10: 33/33 tests passing
-    design_debt: 7                     # 0-10: design.md drift + over-claimed PlayerN generality (RVW-027/028)
-    review_findings: 0                 # 0-10: 0/33 findings resolved (1 fixed: RVW-038)
-    complexity_budget: 8               # 0-10: 4/4 pts consumed as planned
-    traceability: 7                    # 0-10: artefacts traced; REQ reverse links unpopulated (RVW-032)
-    git_hygiene: 7                     # 0-10: main clean; several feature worktrees still open
-    ai_integrity: 5                    # 0-10: claim-vs-evidence gaps found by the review (RVW-023..026)
-  last_computed: "2026-12-10T11:18:57+00:00"                    # ISO 8601 timestamp
+    requirements_coverage: 10          # all 7 REQs have linked passing tests
+    test_pass_rate: 10                 # 44/44 tests passing
+    design_debt: 8                     # design.md reconciled with DEC-008/009
+    review_findings: 7                 # 17/17 HIGH+MEDIUM resolved (16 LOW open, non-blocking)
+    complexity_budget: 8               # 4/4 pts consumed as planned
+    traceability: 9                    # reverse links populated (RVW-032)
+    git_hygiene: 9                     # main clean; merged branches + worktrees pruned
+    ai_integrity: 7                    # review gaps found and fixed; no false-certainty left
+  last_computed: "2026-12-10T11:35:46+00:00"                    # ISO 8601 timestamp
 
 # (Sprint complexity budget lives in plan.yaml.budget, per gse-orchestrator.md Sprint Plan
 # Maintenance. Micro mode — no plan.yaml — has no budget by design.
@@ -197,8 +197,8 @@ workflow_observations:
     sprint: 1
     summarized: false
 
-last_activity: "/gse:review"             # e.g., /gse:produce
-last_activity_timestamp: "2026-12-10T11:18:57+00:00"            # ISO 8601 timestamp
+last_activity: "/gse:deliver"            # e.g., /gse:produce
+last_activity_timestamp: "2026-12-10T11:35:46+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -240,6 +240,14 @@ activity_history:                       # list of { activity, completed_at, spri
     completed_at: "2026-12-10T11:18:57+00:00"
     sprint: 1
     notes: "6 perspectives (5 + devil's advocate). 33 findings: 4 HIGH, 13 MEDIUM, 16 LOW; tasks → fixing; fix inserted. 33/33 tests, no regression."
+  - activity: /gse:fix
+    completed_at: "2026-12-10T11:30:46+00:00"
+    sprint: 1
+    notes: "4 HIGH + 12 MEDIUM fixed; RVW-039 accepted (DEC-011); 44 tests; src/game coverage 98.48%."
+  - activity: /gse:deliver
+    completed_at: "2026-12-10T11:35:46+00:00"
+    sprint: 1
+    notes: "Sprint 1 delivered to main (--no-ff), tagged v0.1.0; branches + worktrees pruned; release notes + plan-summary written."
 
 # Stale sprint detection (complexity/session-based, not calendar-based)
 sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change

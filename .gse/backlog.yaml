@@ -18,17 +18,17 @@ items:
       implements: []
       derives_from: [INT-001]
     acceptance_criteria: "Deal 1000 matches: hand sizes are (r, r) each round and zero duplicate card IDs across a match."
-    status: done
+    status: delivered
     requires_review: true
-    delivered_at: null
+    delivered_at: "2026-12-10T11:35:46+00:00"
     completed_at: "2026-12-10T11:30:46+00:00"
     origin: user
     origin_ref: docs/project.md
     git:
       branch: gse/sprint-01/feat/deck-deal
-      branch_status: merged
+      branch_status: deleted
       worktree: .worktrees/sprint-01-feat-deck-deal
-      worktree_status: active
+      worktree_status: removed
       last_commit: "2026-12-10T10:29:08+00:00"
       uncommitted_changes: 0
     github_issue: null
@@ -53,17 +53,17 @@ items:
       implements: []
       derives_from: [INT-001]
     acceptance_criteria: "Table-driven: 7h vs 4c -> 7 wins (value first); 5h vs 5c -> 5c wins (equal value, higher suit); 2c vs 8h -> 8 wins."
-    status: done
+    status: delivered
     requires_review: true
-    delivered_at: null
+    delivered_at: "2026-12-10T11:35:46+00:00"
     completed_at: "2026-12-10T11:30:46+00:00"
     origin: user
     origin_ref: docs/project.md
     git:
       branch: gse/sprint-01/feat/trick-resolution
-      branch_status: merged
+      branch_status: deleted
       worktree: .worktrees/sprint-01-feat-trick-resolution
-      worktree_status: active
+      worktree_status: removed
       last_commit: "2026-12-10T10:43:44+00:00"
       uncommitted_changes: 0
     github_issue: null
@@ -88,17 +88,17 @@ items:
       implements: []
       derives_from: [INT-001]
     acceptance_criteria: "Feed recorded trick sequences; assert per-round points and result text, including the drawn-round and drawn-match cases."
-    status: done
+    status: delivered
     requires_review: true
-    delivered_at: null
+    delivered_at: "2026-12-10T11:35:46+00:00"
     completed_at: "2026-12-10T11:30:46+00:00"
     origin: user
     origin_ref: docs/project.md
     git:
       branch: gse/sprint-01/feat/scoring
-      branch_status: merged
+      branch_status: deleted
       worktree: .worktrees/sprint-01-feat-scoring
-      worktree_status: active
+      worktree_status: removed
       last_commit: "2026-12-10T10:54:37+00:00"
       uncommitted_changes: 0
     github_issue: null
@@ -333,17 +333,17 @@ items:
       implements: []
       derives_from: [INT-001]
     acceptance_criteria: "Each sprint has a Markdown doc and a matching HTML page listing the features implemented, each with a small picture."
-    status: done
+    status: delivered
     requires_review: false
-    delivered_at: null
+    delivered_at: "2026-12-10T11:35:46+00:00"
     completed_at: "2026-12-10T11:30:46+00:00"
     origin: user
     origin_ref: docs/project.md
     git:
       branch: gse/sprint-01/docs/feature-doc
-      branch_status: merged
+      branch_status: deleted
       worktree: .worktrees/sprint-01-docs-feature-doc
-      worktree_status: active
+      worktree_status: removed
       last_commit: "2026-12-10T11:08:58+00:00"
       uncommitted_changes: 0
     github_issue: null
