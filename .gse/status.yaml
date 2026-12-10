@@ -4,7 +4,7 @@
 
 gse_version: "0.93.7"                  # filled by /gse:hug from VERSION registry at project init
 current_sprint: 3                      # promoted by /gse:plan --strategic on 2026-12-10
-current_phase: LC01                    # LC00 | LC01 | LC02 | LC03 — sprint 3 opening
+current_phase: LC02                    # LC00 | LC01 | LC02 | LC03 — sprint 3 engineering (REQS closed)
 
 # Session pause state (set by /gse:pause, cleared by /gse:resume)
 session_paused: false                  # true between /gse:pause and /gse:resume
@@ -331,13 +331,17 @@ workflow_observations:
     timestamp: "2026-12-10T13:29:00+00:00"
     summarized: true
 
-last_activity: "/gse:plan"               # e.g., /gse:produce
-last_activity_timestamp: "2026-12-10T13:49:22+00:00"            # ISO 8601 timestamp
+last_activity: "/gse:reqs"               # e.g., /gse:produce
+last_activity_timestamp: "2026-12-10T14:09:19+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
 # Scoped to the current sprint — reset when `/gse:plan --strategic` creates a new sprint.
-activity_history: []                   # reset at sprint promotion (sprint-2 history archived in sprint-02/plan-summary.md)
+activity_history:
+  - activity: /gse:reqs
+    completed_at: "2026-12-10T14:09:19+00:00"
+    sprint: 3
+    notes: "Sprint 3 requirements: REQ-007 (playable page) + REQ-103 (WCAG 2.1 AA, Must) added; requirements-analyst pass found 10 issues (RVW-086..095), all resolved; REQ-007/103 approved."
 
 # Stale sprint detection (complexity/session-based, not calendar-based)
 sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change

@@ -6,9 +6,9 @@ gse:
   carried_from: 2
   elicitation_summary: "User wants a browser card duel vs a rule-based bot: 32 cards (values 1-8, suits rank H<D<S<C), 3 rounds dealing 1/2/3 cards, sequential play (leader plays, opponent exploits what it sees), value-then-suit comparison, round/match scoring with draws, and turn order (random first leader, alternating rounds, winner leads next). Sprint 1 = rules engine only (pure functions + tests), no UI. Quality expectations: immediate, offline play (no network round-trip) and automated test coverage of every rule. Plus a recurring per-sprint feature document (Markdown -> HTML, a picture per feature). [Carried from sprint 1 — the elicitation summary describes the overall intent; sprint 2 added the bot (REQ-006); sprint 3's additions will be captured by /gse:reqs.]"
   traces:
-    derives_from: [PLN-001, PLN-002]
+    derives_from: [PLN-001, PLN-002, PLN-003]
     decided_by: []
-  status: seeded
+  status: approved
   created: "2026-12-10"
   updated: "2026-12-10"
 ---
@@ -135,6 +135,33 @@ gse:
   7. Given the bot used as a player's policy, when a seeded 3-round match runs, then it leads and plays second correctly and a valid `MatchResult` is produced.
 - **Traces:** derives_from (TASK-004) | tested_by (TST-020, TST-021, TST-022, TST-023, TST-024, TST-025, TST-026, TST-027, TST-028, TST-029) | supersedes (—) | superseded_by (—)
 
+### REQ-007 — Play a match against the bot in the browser
+
+- **Feature:** play-page
+- **Status:** approved
+- **Since:** sprint 3
+- **Changed:** — (revised during REQS after the requirements-analyst pass — RVW-086..094)
+- **Type:** functional
+- **Actor:** player
+- **Capability:** play a full 3-round match against the bot in the browser, on one screen
+- **Rationale:** the duel must be startable, playable and finishable in a coffee break; this is the game's only user interface
+- **Priority:** Must
+- **Test layer:** Vitest + **Testing Library** (jsdom) component tests — the page is rendered with a fixture deal and asserted by role/accessible name; the bot's move is pinned by the fixture. Playwright/E2E is deferred (`testing.visual.enabled: false`) and revisited when that switch is enabled.
+- **Acceptance Criteria:**
+  1. Given the page loads, when a match starts, then the player sees **their hand** as playable cards, the **bot's hand face-down** as exactly *r* face-down cards (*r* = the round number, REQ-001), and a `role="status"` line naming whose turn it is (the leader).
+     - *Example:* round 1, the player leads → status reads `You lead`; the bot shows 1 face-down card.
+  2. Given the player leads, when they play a card, then it appears on the table, the **bot answers** with the card the engine's `decideCard` returns for that fixture input (the rendered bot card equals the fixture's expected card), a `role="status"` result line matching `^\d+[HDSC] beats \d+[HDSC]` (or the draw form) appears, and the scoreboard's **Tricks** cell for the winner increments by exactly 1.
+     - *Example:* player hand `[7♥, 2♣]`, player leads `7♥`; the bot cannot beat 7, so it plays `3♥` → status `7♥ beats 3♥ — you take the trick`, Tricks shows You 1 / Bot 0.
+  3. Given the bot leads, when it plays, then the player **sees the bot's played card** and the player's hand becomes interactive to answer.
+     - *Guarded:* before the bot has led, the player's hand is **non-interactive** (not focusable, not clickable) — sequential play, REQ-002.
+  4. Given the match ends, when it finishes, then the **final result** (rounds won, tricks, winner or draw) is shown in a `role="status"` summary, and a `New match` button (`role="button"`, accessible name `New match`) starts a fresh match from a new shuffle with a newly drawn first leader (REQ-005).
+     - *Example:* the sprint-1 drawn match (1–1 rounds, 3–3 tricks, REQ-003 AC3) shows `Draw`.
+     - The `New match` button is available at any time (the preview scaffold's persistent button); invoking it mid-match discards the current match and reshuffles.
+  5. Given the page, when it renders, then **all rule logic comes from `src/game/`**: an import-graph policy test asserts the play-page modules import game behaviour only from `src/game/` and contain no local `compareCards`, `resolveTrick` or `decideCard` reimplementation (DEC-001/DES-001); the page holds view state only.
+  6. Given the bot's hand is rendered face-down, then **no bot card value or suit id appears anywhere in the rendered DOM or in any accessible name** — only the card *count* is exposed (the bot must rely on public information, REQ-006 AC3).
+  7. Given the player uses only the **keyboard**, when they navigate the hand and the buttons, then every interactive control is reachable and operable — per **REQ-103** (this AC states the functional requirement; the accessibility detail is single-sourced in REQ-103).
+- **Traces:** derives_from (TASK-005) | tested_by (—) | supersedes (—) | superseded_by (—)
+
 ## Non-Functional Requirements
 
 ### REQ-101 — Immediate, offline play
@@ -165,6 +192,25 @@ gse:
 - **Priority:** Must
 - **Traces:** derives_from (TASK-001, TASK-002, TASK-003) | tested_by (TST-001..018; coverage report — src/game 98.48% lines) | supersedes (—) | superseded_by (—)
 
+### REQ-103 — The play page is keyboard- and contrast-accessible
+
+- **Feature:** play-page
+- **Status:** approved
+- **Since:** sprint 3
+- **Changed:** — (revised during REQS after the requirements-analyst pass — RVW-090, RVW-091, RVW-095)
+- **Type:** non-functional
+- **Category:** usability (accessibility)
+- **Rationale:** a **product-quality choice** (not a course mandate): the page is the project's only UI, must be usable without a mouse, and stays credible under an accessibility-aware review.
+- **Standard:** WCAG 2.1 AA — success criteria **2.4.7** (focus visible), **1.4.3** (contrast, minimum), **1.4.11** (non-text contrast) and **1.4.1** (use of colour).
+- **Metric:** keyboard operability; focus visibility; text and non-text contrast; colour-independence of state
+- **Target:** every interactive control on the play page is keyboard-reachable and operable with a visible focus indicator; **all page text** contrast ≥ 4.5:1; interactive-control boundaries/indicators ≥ 3:1; no game state conveyed by colour alone.
+- **Measurement:**
+  - *keyboard operability* — Testing Library (jsdom): tab order plus `Enter`/`Space` activation assert the handler fires;
+  - *contrast* — a unit test computes each **declared** colour pair's WCAG ratio from the hex values in the page's style module (named pairs: body text on background; card border on background). **DESIGN must extract the page's colours into a token module** so this test has a single artefact to read;
+  - *focus visibility* — jsdom does not compute CSS, so this is asserted by an **axe-core** pass (not `toHaveFocus`, which proves only reachability); an explicit manual checklist item is the fallback. The TST names which applies.
+- **Priority:** Must
+- **Traces:** derives_from (TASK-005) | tested_by (—) | supersedes (—) | superseded_by (—)
+
 ## Retired Requirements
 
 _REQs that no longer apply. Kept here (never deleted) so their ids stay reserved._
@@ -181,8 +227,12 @@ _None yet._
 | REQ-004 | documentation     | sprint 1 | —      | TST-019 | approved | — |
 | REQ-005 | turn-order        | sprint 1 | DES-002 | TST-012, TST-013, TST-014, TST-017 | approved | — |
 | REQ-006 | bot-opponent      | sprint 2 | DES-004 | TST-020, TST-021, TST-022, TST-023, TST-024, TST-025, TST-026, TST-027, TST-028, TST-029 | approved | — |
+| REQ-007 | play-page         | sprint 3 |        |       | approved | — |
 | REQ-101 | game-rules        | sprint 1 | DES-002 | TST-015, TST-016, TST-018 | approved | — |
 | REQ-102 | game-rules        | sprint 1 | DES-001 | TST-018 + coverage report (src/game 98.48% lines) | approved | — |
+| REQ-103 | play-page         | sprint 3 |        |       | approved | — |
+
+> REQ-007 and REQ-103 are `approved`: their **Design** and **Tests** cells are filled by DESIGN and TESTS later this sprint, and each REQ's `tested_by` **and** its matrix row must be synced before DELIVER (RVW-092 — the sprint-2 reverse-trace lesson).
 
 ## Quality Coverage Matrix
 
@@ -193,9 +243,9 @@ _Results of the ISO 25010-inspired quality assurance checklist (Step 7 of `/gse:
 | Performance       | ✓ partial | REQ-101, REQ-006 | load/stress conditions N/A for a local rules engine; the bot decision is folded into REQ-101's metric |
 | Security          | —        | —            | no auth/data in the rules engine; the LLM key (last sprint) is handled in-browser (OQ-003) |
 | Reliability       | —        | —            | no reliability REQ: the engine is deterministic pure functions (asserted indirectly by the REQ-001/002/003/005 tests); no uptime target applies to a client app |
-| Usability         | —        | —            | no UI yet — the play page (TASK-005) is sprint 3 per DEC-012 |
+| Usability         | ✓        | REQ-007, REQ-103 | the play page (TASK-005) is this sprint; keyboard + focus required |
 | Maintainability   | ✓        | REQ-102      | coverage floor defined; docs via REQ-004 |
-| Accessibility     | —        | —            | deferred to the UI sprint (sprint 3) |
+| Accessibility     | ✓        | REQ-103      | WCAG 2.1 AA (SC 2.4.7 / 1.4.3 / 1.4.11 / 1.4.1); contrast proved by a declared-hex unit test, focus ring by an axe pass |
 | Compatibility     | ✓        | REQ-101      | target browsers: the course stack (Chromium/Firefox/WebKit); no responsive target this sprint |
 
 ## Open Questions

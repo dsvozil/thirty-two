@@ -35,12 +35,15 @@ workflow:
     - activity: plan
       completed_at: "2026-12-10T13:49:22+00:00"
       notes: "Sprint 3 planned: TASK-005 (page, 3) + TASK-006 (deploy, 1) + TASK-017 (docs, 1); budget 5; advisor #2 accepted (DEC-016, push branches at sprint end)"
-  active: reqs
-  pending: [design, preview, tests, produce, review, deliver]
+    - activity: reqs
+      completed_at: "2026-12-10T14:09:19+00:00"
+      notes: "REQ-007 (playable page) + REQ-103 (WCAG 2.1 AA, Must) added; requirements-analyst pass found 10 issues (RVW-086..095, 1 HIGH/6 MED/3 LOW), all resolved; both approved"
+  active: design
+  pending: [preview, tests, produce, review, deliver]
   skipped: []
 
 coherence:
-  last_evaluated: "2026-12-10T13:52:00+00:00"
+  last_evaluated: "2026-12-10T14:09:19+00:00"
   scope_changes:
     - timestamp: "2026-12-10T13:52:00+00:00"
       trigger: user-replan
@@ -51,4 +54,4 @@ coherence:
 risks: []
 
 created: "2026-12-10T13:49:22+00:00"
-updated: "2026-12-10T13:49:22+00:00"
+updated: "2026-12-10T14:09:19+00:00"
