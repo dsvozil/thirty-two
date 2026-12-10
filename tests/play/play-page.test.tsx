@@ -292,16 +292,16 @@ describe("REQ-007 AC7 / REQ-103 (TST-036, TST-037) — keyboard operability", ()
     expect(document.activeElement).toBe(newMatch);
   });
 
-  it("TST-037 activating a focused card plays it (Enter/Space -> the play handler)", async () => {
+  // RVW-112 — relabelled honestly: jsdom runs no default actions and the suite adds no
+  // keyboard-event dependency (DEC-018), so this verifies the CLICK handler / activation
+  // wiring, not a real Enter/Space. The genuine key check lives in the TST-039 manual list.
+  it("TST-037 (click-handler regression) a focused card's activation runs the handler: select, then play", async () => {
     render(<PlayPage createSession={() => ROUND1_HUMAN_LEADS} botMoveDelayMs={0} />);
 
-    // A native <button> turns Enter/Space into a click; jsdom runs no default actions, so
-    // this drives the click handler the platform would fire. Two activations: select, then
-    // play (the deliberate two-step, RVW-116).
     const handCard = screen.getByRole("button", { name: "7♥" });
     handCard.focus();
-    fireEvent.click(handCard);
-    fireEvent.click(handCard);
+    fireEvent.click(handCard); // select (see the two-step interaction, RVW-116)
+    fireEvent.click(handCard); // play
     await flushBot();
 
     expect(resultLine()).toBeTruthy();

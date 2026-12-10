@@ -107,16 +107,17 @@ _Sprint 3 TSTs (TST-030..045). Sprint 1 TSTs (001..019) and sprint 2 (020..029) 
 - **Given:** a rendered match; **When:** the DOM and every accessible name are inspected; **Then:** no bot card **value or suit id** appears anywhere (only the card **count**) — the bot relies on public information (REQ-006 AC3).
 - **Level:** integration
 
-#### TST-036 — the hand and controls are keyboard-reachable and operable (REQ-007 AC7 / REQ-103)
+#### TST-036 — the hand and controls are keyboard-reachable (REQ-007 AC7 / REQ-103)
 
 - **Validates:** REQ-007
-- **Given:** the page rendered; **When:** the user navigates with the keyboard only (tab order through `New match` and the hand) and activates a card with `Enter`/`Space`; **Then:** every interactive control is reachable and operable and the play handler fires.
+- **Given:** the page rendered; **When:** the user navigates with the keyboard only (tab order through `New match` and the hand); **Then:** every interactive control is reachable (focusable). Operability (the activation handler) is TST-037; the real `Enter`/`Space` check is the TST-039 manual list (RVW-112).
 - **Level:** integration
 
-#### TST-037 — keyboard activation of the play action (REQ-103)
+#### TST-037 — the play action's activation handler (regression) (REQ-103)
 
 - **Validates:** REQ-103
-- **Given:** focus on a hand card; **When:** `Enter` or `Space` is pressed; **Then:** the card is played (the handler fires) — operability, distinct from reachability (TST-036).
+- **Given:** a focused hand card; **When:** its activation is dispatched (the deliberate two-step select-then-play); **Then:** the play handler fires — the activation wiring, distinct from reachability (TST-036).
+- **Note (RVW-112):** jsdom runs no default actions and the suite adds **no** keyboard-event dependency (DEC-018), so this proves the **click/activation handler**, not a real `Enter`/`Space`. The genuine keyboard check is the **TST-039 manual checklist** (below).
 - **Level:** integration
 
 #### TST-040 — game state is not conveyed by colour alone (REQ-103, WCAG 1.4.1)
@@ -148,7 +149,7 @@ _Sprint 3 TSTs (TST-030..045). Sprint 1 TSTs (001..019) and sprint 2 (020..029) 
 #### TST-039 — focus **visibility** (manual checklist) (REQ-103, WCAG 2.4.7)
 
 - **Validates:** REQ-103
-- **Given:** the page in a browser; **When:** the player tabs through the controls; **Then:** a visible focus indicator is present on each focused control — **checked manually** because jsdom does not compute CSS (DES-006/DEC-018); the automated suite asserts reachability (TST-036) only.
+- **Given:** the page in a browser; **When:** the player tabs through the controls and activates a card with `Enter`/`Space`; **Then:** a visible focus indicator is present on each focused control **and** `Enter`/`Space` plays the card — **checked manually** because jsdom does not compute CSS and the suite adds no keyboard-event dependency (DES-006/DEC-018, RVW-112); the automated suite asserts keyboard **reachability** (TST-036) and the activation **handler** (TST-037) only.
 - **Level:** visual (manual — recorded, not automated)
 
 ## Test Data
