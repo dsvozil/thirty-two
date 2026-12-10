@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Thirty-Two — Sprint 3 features</title>
+    <style>
+      :root { --ink:#1a1a1a; --muted:#555; --line:#e4e4e7; --accent:#2563eb; --bg:#fafafa; }
+      * { box-sizing: border-box; }
+      body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+      header { background:#1e293b; color:#fff; padding:1.5rem 2rem; }
+      header h1 { margin:0; font-size:1.5rem; }
+      header p { margin:.3rem 0 0; color:#cbd5e1; font-size:.95rem; }
+      main { max-width:820px; margin:0 auto; padding:2rem; }
+      main > p { color:var(--muted); line-height:1.5; }
+      .feature { background:#fff; border:1px solid var(--line); border-radius:12px; padding:1.5rem; margin-bottom:1.5rem; }
+      .feature h2 { margin:0 0 .3rem; font-size:1.2rem; }
+      .tag { display:inline-block; font-size:.75rem; color:#fff; background:var(--accent); border-radius:999px; padding:.1rem .6rem; vertical-align:middle; margin-left:.5rem; }
+      .feature p { color:var(--muted); line-height:1.5; }
+      .pic { display:block; margin:1rem auto .2rem; max-width:100%; }
+      .cap { text-align:center; color:var(--muted); font-size:.85rem; margin:0 0 .5rem; }
+      code { background:#f1f5f9; padding:.1rem .35rem; border-radius:4px; font-size:.9em; }
+      header p code { background:#334155; color:#e2e8f0; }
+      table.at-a-glance { border-collapse:collapse; width:100%; margin:1rem 0; }
+      table.at-a-glance th, table.at-a-glance td { border:1px solid var(--line); padding:.4rem .6rem; text-align:left; font-size:.9rem; }
+      table.at-a-glance th { background:#f1f5f9; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Thirty-Two — Sprint 3 features</h1>
+      <p>The playable page and its accessibility story · React over the pure <code>src/game/</code> session · 90 tests green</p>
+    </header>
+    <main>
+      <p>This page describes the features added in <strong>sprint 3</strong> of <em>Thirty-Two</em>, a browser card duel against a rule-based bot. Sprint 3 puts the sprint-1 engine and the sprint-2 bot behind a <strong>single browser screen</strong>: the playable match page, and the accessibility work that makes it usable without a mouse. Both features sit on the pure, framework-free TypeScript in <code>src/game/</code> — the page is a <strong>view-only</strong> layer that dispatches intents to the new <code>session.ts</code> state machine and never holds a rule of its own (REQ-007 AC5, DEC-001).</p>
+      <table class="at-a-glance">
+        <thead><tr><th>Feature</th><th>Rule</th><th>Requirement</th><th>Module</th></tr></thead>
+        <tbody><tr><td>Playable match page</td><td>U1</td><td>REQ-007</td><td><code>src/play/</code>, <code>src/game/session.ts</code></td></tr>
+        <tr><td>Accessible, keyboard-first play</td><td>U2</td><td>REQ-103</td><td><code>src/play/</code>, <code>src/theme.ts</code></td></tr></tbody>
+      </table>
+      <section class="feature">
+        <h2>Playable match page (U1)</h2>
+        <p>The page is a <strong>single browser screen</strong> and the project&#39;s only UI, built as a one-way chain <strong>UI → session → engine</strong>. <code>PlayPage.tsx</code> owns the match in one <code>useReducer</code> and dispatches intents; <code>src/game/session.ts</code> (DES-005/DEC-017) is the pure state machine (<code>startMatch</code> / <code>playerPlay</code> / <code>botStep</code>) assembled from the engine&#39;s <code>deck</code>, <code>trick</code>, <code>turn</code> and <code>scoring</code> functions and the bot&#39;s <code>decideCard</code>; the React components only render it. Top to bottom the screen shows the header with <code>New match</code>, the turn/result line, the bot&#39;s hand, the table, your hand and the scoreboard.</p>
+        <p>Play is <strong>sequential</strong>: the leader opens the trick, the follower answers <strong>after seeing the leader&#39;s card</strong>, <code>resolveTrick</code> names the winner and the trick winner leads the next (REQ-002, REQ-005). Your cards are real <code>&lt;button&gt;</code>s — clicking or activating one plays it — and the bot then plays automatically on its turn, after a short pause, through <code>botStep</code> → <code>decideCard</code>, deciding from public information only.</p>
+        <p>The bot&#39;s hand is drawn <strong>face-down</strong> by <code>BotHand</code> as exactly <em>r</em> patterned cards, each a <code>role=&quot;img&quot;</code> labelled <code>face-down card</code>. Only the <strong>count</strong> is exposed — never a value or suit — so no bot card id reaches the DOM or any accessible name (REQ-007 AC6). The page therefore cannot leak hidden information, and the bot&#39;s own decisions already respect the same public-information rule (REQ-006 AC3).</p>
+        <p>The trick is <strong>revealed</strong> on the <code>Table</code> — the leader&#39;s card and, once the follower has answered, the follower&#39;s card — and the result is printed by the single <code>role=&quot;status&quot;</code> region, e.g. <code>7♥ beats 3♥ — you take the trick</code>. The <strong>running scoreboard</strong> is a real <code>&lt;table&gt;</code> (<code>aria-label=&quot;Scoreboard&quot;</code>, row headers <code>You</code>/<code>Bot</code>, an <code>R1 R2 R3 Tricks</code> record); the winner&#39;s <code>Tricks</code> cell increments by one. At the last trick of round 3 the session sets <code>phase: &quot;matchOver&quot;</code> and the summary shows the <strong>final result</strong> — for instance <code>Draw — rounds 1–1, tricks 3–3</code>, the drawn example of REQ-003. <code>New match</code> (a real <code>&lt;button&gt;</code>, accessible name <code>New match</code>) starts a fresh match from a new shuffle with a newly drawn first leader (REQ-005), and is available at any time.</p>
+        <p>The page holds <strong>no rule logic</strong> (REQ-007 AC5): an import-graph policy test (TST-034, extending the sprint-1 framework-free scan TST-018) asserts that the play-page modules import game behaviour only from <code>src/game/</code> and reimplement no <code>compareCards</code> / <code>resolveTrick</code> / <code>decideCard</code>. The UI is view-only over the pure session. All of this runs on the existing suite — <strong>90 tests pass</strong>, and <code>src/game/</code> (engine, bot and the new <code>session.ts</code>) sits at <strong>98.03 % line coverage</strong>.</p>
+        <img class="pic" src="features/img/play-page.svg" alt="The play page, top to bottom: the New match header, a status line saying You lead, the bot&#39;s hand drawn face-down as a count of cards, the table with the trick&#39;s two cards and its result, your hand as playable cards, and the scoreboard with rounds and tricks" />
+        <p class="cap">One screen: bot hand face-down, the table, your hand, the scoreboard.</p>
+      </section>
+      <section class="feature">
+        <h2>Accessible, keyboard-first play (U2)</h2>
+        <p>Accessibility here is a <strong>product-quality choice</strong> (REQ-103, WCAG 2.1 AA) — the page is the project&#39;s only UI and must be usable without a mouse. Four success criteria are in scope: <strong>2.4.7</strong> focus visible, <strong>1.4.3</strong> contrast, <strong>1.4.11</strong> non-text contrast and <strong>1.4.1</strong> use of colour.</p>
+        <p><strong>Keyboard operability.</strong> Every control is a native element: each card is a <code>&lt;button&gt;</code>, <code>New match</code> is a <code>&lt;button&gt;</code>. Tab reaches them and <code>Enter</code> / <code>Space</code> activates them (reachability TST-036, activation TST-037). While it is not your turn the hand is <strong>disabled</strong> — non-focusable and non-clickable — which also enforces sequential play (REQ-007 AC3).</p>
+        <p><strong>Visible focus.</strong> A focused card shows an outline <strong>independent</strong> of the selection cue; the focus ring and the selected-card inset ring coexist and are told apart by <strong>shape</strong>, not colour (RVW-105). Because jsdom does not compute CSS, focus <strong>visibility</strong> is a recorded <strong>manual</strong> checklist item (TST-039/DES-006) — the automated suite proves reachability only.</p>
+        <p><strong>Contrast from declared tokens.</strong> The colours live in <code>src/theme.ts</code> as <strong>named tokens</strong> (DES-009), the single artefact the contrast test reads. A unit test (TST-038) computes the WCAG relative-luminance ratio from those hex values: body <strong>text ≥ 4.5:1</strong> on the background, and the <strong>card border ≥ 3:1 against both surfaces</strong> a played card touches — the page background <strong>and</strong> the grey table. That two-surface check is why the border token is the darkened <code>#8a8a8a</code>: the preview&#39;s <code>#949494</code> passed on white (3.03:1) but failed on the table grey (2.76:1, RVW-101).</p>
+        <p><strong>State not by colour alone.</strong> Whose turn it is, the trick result, the match summary and the selected card are all carried by <strong>text, labels and attributes</strong> — the <code>role=&quot;status&quot;</code> line and <code>aria-pressed</code> — never by colour alone (WCAG 1.4.1, TST-040).</p>
+        <p><strong>One live region.</strong> A <strong>single polite `role=&quot;status&quot;` region</strong> (<code>StatusRegion</code>, DES-008/RVW-100) announces whose turn it is and then the trick result and the final summary — one region, so turn and result never double-announce. On an illegal move the page catches the engine&#39;s <code>RuleError</code> and shows a <strong>fixed generic message</strong> in a <code>role=&quot;alert&quot;</code> region, never interpolating session or hand state, so an error can never leak a card id (RVW-097/RVW-104). The scoreboard is named, uses <code>&lt;th scope=&quot;row&quot;&gt;</code> row headers, and the bot&#39;s face-down cards expose their <strong>count</strong> — all part of the same accessible structure.</p>
+        <img class="pic" src="features/img/accessibility.svg" alt="The accessibility story in three parts: a card as a keyboard-operable button with a visible focus ring; contrast verified from declared colour tokens (text at least 4.5 to 1, card border at least 3 to 1 on both surfaces); a single role=status live region for the turn and the result" />
+        <p class="cap">Keyboard, contrast, one live region — WCAG 2.1 AA.</p>
+      </section>
+    </main>
+  </body>
+</html>

@@ -51,6 +51,14 @@ const SPRINTS: readonly SprintDoc[] = [
     dir: "docs/sprints/sprint-02",
     features: [{ key: "R4", headingIncludes: "bot opponent" }],
   },
+  {
+    sprint: 3,
+    dir: "docs/sprints/sprint-03",
+    features: [
+      { key: "U1", headingIncludes: "Playable match page" },
+      { key: "U2", headingIncludes: "keyboard" },
+    ],
+  },
 ];
 
 interface Section {

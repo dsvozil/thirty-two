@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360" role="img" aria-label="The play page, top to bottom: the New match header, a status line saying You lead, the bot's hand drawn face-down as a count of cards, the table with the trick's two cards and its result, your hand as playable cards, and the scoreboard with rounds and tricks">
+  <g font-family="system-ui">
+    <defs>
+      <pattern id="back" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="10" height="10" fill="#c9c9cf"/>
+        <line x1="0" y1="0" x2="0" y2="10" stroke="#8f8f96" stroke-width="3"/>
+      </pattern>
+    </defs>
+
+    <text x="16" y="32" font-size="15" font-weight="600" fill="#1a1a1a">Thirty-Two</text>
+    <rect x="392" y="16" width="72" height="24" rx="6" fill="#fff" stroke="#2563eb"/>
+    <text x="428" y="32" text-anchor="middle" font-size="11" fill="#2563eb">New match</text>
+
+    <text x="240" y="55" text-anchor="middle" font-size="12" fill="#1a1a1a">You lead</text>
+
+    <rect x="183" y="66" width="30" height="44" rx="5" fill="url(#back)" stroke="#8a8a8a"/>
+    <rect x="225" y="66" width="30" height="44" rx="5" fill="url(#back)" stroke="#8a8a8a"/>
+    <rect x="267" y="66" width="30" height="44" rx="5" fill="url(#back)" stroke="#8a8a8a"/>
+    <text x="240" y="124" text-anchor="middle" font-size="10" fill="#555">bot hand · face-down (count only)</text>
+
+    <rect x="130" y="134" width="220" height="60" rx="10" fill="#f4f4f5" stroke="#e4e4e7"/>
+    <rect x="180" y="142" width="36" height="44" rx="5" fill="#fff" stroke="#8a8a8a"/>
+    <text x="198" y="170" text-anchor="middle" font-size="13" fill="#1a1a1a">5♥</text>
+    <text x="240" y="170" text-anchor="middle" font-size="12" fill="#555">vs</text>
+    <rect x="264" y="142" width="36" height="44" rx="5" fill="#fff" stroke="#8a8a8a"/>
+    <text x="282" y="170" text-anchor="middle" font-size="13" fill="#1a1a1a">5♣</text>
+    <text x="240" y="210" text-anchor="middle" font-size="11" fill="#2563eb">5♣ beats 5♥ — the bot takes the trick</text>
+
+    <rect x="176" y="220" width="36" height="48" rx="5" fill="#fff" stroke="#8a8a8a"/>
+    <text x="194" y="250" text-anchor="middle" font-size="13" fill="#1a1a1a">7♥</text>
+    <rect x="222" y="220" width="36" height="48" rx="5" fill="#fff" stroke="#8a8a8a"/>
+    <text x="240" y="250" text-anchor="middle" font-size="13" fill="#1a1a1a">3♦</text>
+    <rect x="268" y="220" width="36" height="48" rx="5" fill="#fff" stroke="#8a8a8a"/>
+    <text x="286" y="250" text-anchor="middle" font-size="13" fill="#1a1a1a">2♣</text>
+    <text x="240" y="284" text-anchor="middle" font-size="10" fill="#555">your hand · playable</text>
+
+    <g font-size="11" fill="#1a1a1a" text-anchor="middle">
+      <rect x="120" y="294" width="70" height="19" fill="#f1f5f9" stroke="#8a8a8a"/>
+      <rect x="190" y="294" width="38" height="19" fill="#f1f5f9" stroke="#8a8a8a"/>
+      <rect x="228" y="294" width="38" height="19" fill="#f1f5f9" stroke="#8a8a8a"/>
+      <rect x="266" y="294" width="38" height="19" fill="#f1f5f9" stroke="#8a8a8a"/>
+      <rect x="304" y="294" width="56" height="19" fill="#f1f5f9" stroke="#8a8a8a"/>
+      <text x="155" y="308">Player</text>
+      <text x="209" y="308">R1</text>
+      <text x="247" y="308">R2</text>
+      <text x="285" y="308">R3</text>
+      <text x="332" y="308">Tricks</text>
+      <rect x="120" y="313" width="70" height="19" fill="#fff" stroke="#8a8a8a"/>
+      <rect x="190" y="313" width="38" height="19" fill="#fff" stroke="#8a8a8a"/>
+      <rect x="228" y="313" width="38" height="19" fill="#fff" stroke="#8a8a8a"/>
+      <rect x="266" y="313" width="38" height="19" fill="#fff" stroke="#8a8a8a"/>
+      <rect x="304" y="313" width="56" height="19" fill="#fff" stroke="#8a8a8a"/>
+      <text x="155" y="327">You</text>
+      <text x="209" y="327">1</text>
+      <text x="247" y="327">–</text>
+      <text x="285" y="327">–</text>
+      <text x="332" y="327">1</text>
+      <rect x="120" y="332" width="70" height="19" fill="#fff" stroke="#8a8a8a"/>
+      <rect x="190" y="332" width="38" height="19" fill="#fff" stroke="#8a8a8a"/>
+      <rect x="228" y="332" width="38" height="19" fill="#fff" stroke="#8a8a8a"/>
+      <rect x="266" y="332" width="38" height="19" fill="#fff" stroke="#8a8a8a"/>
+      <rect x="304" y="332" width="56" height="19" fill="#fff" stroke="#8a8a8a"/>
+      <text x="155" y="346">Bot</text>
+      <text x="209" y="346">0</text>
+      <text x="247" y="346">–</text>
+      <text x="285" y="346">–</text>
+      <text x="332" y="346">0</text>
+    </g>
+  </g>
+</svg>

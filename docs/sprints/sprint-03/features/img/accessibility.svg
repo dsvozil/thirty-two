@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="224" viewBox="0 0 480 224" role="img" aria-label="The accessibility story in three parts: each card is a keyboard-operable button with a visible focus ring; contrast is verified from declared colour tokens (text at least 4.5 to 1, card border at least 3 to 1 on both surfaces); a single role=status live region announces whose turn it is and the result">
+  <g font-family="system-ui">
+    <rect x="12" y="16" width="144" height="192" rx="10" fill="#fff" stroke="#94a3b8"/>
+    <text x="84" y="40" text-anchor="middle" font-size="13" font-weight="600" fill="#1a1a1a">Keyboard</text>
+    <rect x="52" y="56" width="64" height="84" rx="8" fill="none" stroke="#1d4ed8" stroke-width="2"/>
+    <rect x="56" y="60" width="56" height="76" rx="6" fill="#fff" stroke="#8a8a8a"/>
+    <text x="84" y="104" text-anchor="middle" font-size="14" fill="#1a1a1a">7♥</text>
+    <text x="84" y="158" text-anchor="middle" font-size="10" fill="#555">Tab → visible focus ring</text>
+    <text x="84" y="174" text-anchor="middle" font-size="10" fill="#555">Enter / Space → play</text>
+
+    <rect x="168" y="16" width="144" height="192" rx="10" fill="#fff" stroke="#94a3b8"/>
+    <text x="240" y="40" text-anchor="middle" font-size="13" font-weight="600" fill="#1a1a1a">Contrast</text>
+    <rect x="184" y="54" width="112" height="48" rx="6" fill="#f4f4f5" stroke="#e4e4e7"/>
+    <rect x="222" y="60" width="36" height="44" rx="5" fill="#fff" stroke="#8a8a8a"/>
+    <text x="240" y="88" text-anchor="middle" font-size="13" fill="#1a1a1a">5♣</text>
+    <text x="240" y="124" text-anchor="middle" font-size="10" fill="#555">text ≥ 4.5:1</text>
+    <text x="240" y="140" text-anchor="middle" font-size="10" fill="#555">border ≥ 3:1 on</text>
+    <text x="240" y="156" text-anchor="middle" font-size="10" fill="#555">both surfaces</text>
+    <text x="240" y="184" text-anchor="middle" font-size="15" fill="#16a34a">✓</text>
+
+    <rect x="324" y="16" width="144" height="192" rx="10" fill="#fff" stroke="#94a3b8"/>
+    <text x="396" y="40" text-anchor="middle" font-size="13" font-weight="600" fill="#1a1a1a">Live region</text>
+    <rect x="340" y="54" width="112" height="40" rx="6" fill="#f1f5f9" stroke="#2563eb"/>
+    <text x="396" y="79" text-anchor="middle" font-size="12" fill="#1a1a1a">You lead</text>
+    <text x="396" y="118" text-anchor="middle" font-size="10" fill="#555">role="status"</text>
+    <text x="396" y="138" text-anchor="middle" font-size="10" fill="#555">one region:</text>
+    <text x="396" y="154" text-anchor="middle" font-size="10" fill="#555">turn + result</text>
+    <text x="396" y="178" text-anchor="middle" font-size="10" fill="#2563eb">never colour alone</text>
+  </g>
+</svg>
