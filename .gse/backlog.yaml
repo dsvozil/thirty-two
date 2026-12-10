@@ -123,17 +123,17 @@ items:
       implements: []
       derives_from: [INT-001]
     acceptance_criteria: "Random hands: returned card is in the hand; playing second returns the lowest card that beats the played card when one exists (else the lowest); elapsed time < 1 s."
-    status: done
+    status: delivered
     requires_review: true
-    delivered_at: null
+    delivered_at: "2026-12-10T13:28:34+00:00"
     completed_at: "2026-12-10T13:25:15+00:00"
     origin: user
     origin_ref: docs/project.md
     git:
       branch: gse/sprint-02/feat/bot
-      branch_status: merged
+      branch_status: deleted
       worktree: .worktrees/sprint-02-feat-bot
-      worktree_status: active
+      worktree_status: removed
       last_commit: "2026-12-10T13:03:04+00:00"
       uncommitted_changes: 0
     github_issue: null
@@ -473,17 +473,17 @@ items:
       implements: []
       derives_from: [INT-001, TASK-010]
     acceptance_criteria: "Sprint 2 has a Markdown doc and a matching HTML page listing the features implemented, each with a small picture."
-    status: reviewed
+    status: delivered
     requires_review: false
-    delivered_at: null
+    delivered_at: "2026-12-10T13:28:34+00:00"
     completed_at: "2026-12-10T13:07:00+00:00"
     origin: user
     origin_ref: docs/project.md
     git:
       branch: gse/sprint-02/docs/feature-doc
-      branch_status: merged
+      branch_status: deleted
       worktree: .worktrees/sprint-02-docs-feature-doc
-      worktree_status: active
+      worktree_status: removed
       last_commit: "2026-12-10T13:06:14+00:00"
       uncommitted_changes: 0
     github_issue: null

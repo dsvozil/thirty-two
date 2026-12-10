@@ -5,7 +5,7 @@ version: 1
 id: "PLN-002"                             # PLN-NNN — artefact ID for traceability
 sprint: 2                                 # Sprint number (integer, 1+)
 mode: full                                # full | lightweight (micro has no plan.yaml)
-status: active                            # active | completed | abandoned — approved 2026-12-10
+status: completed                         # active | completed | abandoned — sprint delivered 2026-12-10
 goal: "Bot heuristic — a rule-based opponent (R4): plays second by beating the played card, leads by the average-of-unseen rule; legal and under one second."
 
 tasks:
@@ -79,4 +79,4 @@ risks:
     mitigation: "docs/project.md Sprint slicing to be updated when next edited; DEC-012 is the authority."
 
 created: "2026-12-10T12:41:48+00:00"
-updated: "2026-12-10T13:25:15+00:00"
+updated: "2026-12-10T13:28:34+00:00"
