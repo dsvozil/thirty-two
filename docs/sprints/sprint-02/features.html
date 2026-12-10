@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Thirty-Two — Sprint 2 features</title>
+    <style>
+      :root { --ink:#1a1a1a; --muted:#555; --line:#e4e4e7; --accent:#2563eb; --bg:#fafafa; }
+      * { box-sizing: border-box; }
+      body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+      header { background:#1e293b; color:#fff; padding:1.5rem 2rem; }
+      header h1 { margin:0; font-size:1.5rem; }
+      header p { margin:.3rem 0 0; color:#cbd5e1; font-size:.95rem; }
+      main { max-width:820px; margin:0 auto; padding:2rem; }
+      main > p { color:var(--muted); line-height:1.5; }
+      .feature { background:#fff; border:1px solid var(--line); border-radius:12px; padding:1.5rem; margin-bottom:1.5rem; }
+      .feature h2 { margin:0 0 .3rem; font-size:1.2rem; }
+      .tag { display:inline-block; font-size:.75rem; color:#fff; background:var(--accent); border-radius:999px; padding:.1rem .6rem; vertical-align:middle; margin-left:.5rem; }
+      .feature p { color:var(--muted); line-height:1.5; }
+      .pic { display:block; margin:1rem auto .2rem; max-width:100%; }
+      .cap { text-align:center; color:var(--muted); font-size:.85rem; margin:0 0 .5rem; }
+      code { background:#f1f5f9; padding:.1rem .35rem; border-radius:4px; font-size:.9em; }
+      header p code { background:#334155; color:#e2e8f0; }
+      table.at-a-glance { border-collapse:collapse; width:100%; margin:1rem 0; }
+      table.at-a-glance th, table.at-a-glance td { border:1px solid var(--line); padding:.4rem .6rem; text-align:left; font-size:.9rem; }
+      table.at-a-glance th { background:#f1f5f9; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Thirty-Two — Sprint 2 features</h1>
+      <p>One new feature: the rule-based bot opponent · a pure function in <code>src/game/</code> · 59 tests green</p>
+    </header>
+    <main>
+      <p>This page describes the feature added in <strong>sprint 2</strong> of <em>Thirty-Two</em>, a browser card duel against a rule-based bot. Sprint 2 puts the <strong>opponent</strong> on top of the sprint-1 rules engine — still pure, framework-free TypeScript in <code>src/game/</code>, with no UI, no DOM and no network — so the bot is a small function covered by an automated test. The play page that shows the duel arrives in sprint 3.</p>
+      <table class="at-a-glance">
+        <thead><tr><th>Feature</th><th>Rule</th><th>Requirement</th><th>Module</th></tr></thead>
+        <tbody><tr><td>The bot opponent</td><td>R4</td><td>REQ-006</td><td><code>src/game/bot.ts</code></td></tr></tbody>
+      </table>
+      <section class="feature">
+        <h2>The bot opponent <span class="tag">R4</span></h2>
+        <p><code>decideCard({ hand, unseen, playedCard? })</code> is the bot — a <strong>single pure function</strong>: no state, no randomness, no network and no model, so it answers in-process and always returns a card from its own hand. Its role is decided by <code>playedCard</code>. When it is <strong>present</strong> the bot <strong>plays second</strong> and returns the <strong>lowest card that beats the card just played</strong> (by <code>compareCards</code> — value first, then suit). When it is <strong>absent</strong> the bot <strong>leads</strong> and returns the <strong>lowest card whose value strictly beats the average value of the unseen set</strong> (<code>meanValue</code>). If nothing clears the bar in either role it falls back to its <strong>lowest card</strong> — a cheap discard. The <code>unseen</code> set is the 32 cards minus the bot&#39;s own hand, the <em>public</em> set; the bot is never handed the opponent&#39;s hand, so it decides from public information only — exactly what a human sees at the table. An empty hand has no legal move and raises the engine&#39;s <code>RuleError</code>. Legality and speed are the point: the returned card is always in the bot&#39;s hand, and 10 000 decisions run in well under a second.</p>
+        <img class="pic" src="features/img/bot-opponent.svg" alt="The bot&#39;s two roles: playing second it returns the lowest card that beats the card just played; leading it returns the lowest card whose value beats the average of the unseen set" />
+        <p class="cap">Two roles, one rule — beat what you can see, else play lowest.</p>
+      </section>
+    </main>
+  </body>
+</html>
