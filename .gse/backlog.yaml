@@ -578,7 +578,7 @@ items:
       implements: []
       derives_from: [INT-001, TASK-014]
     acceptance_criteria: "Sprint 3 has a Markdown doc and a matching HTML page listing the features implemented, each with a small picture."
-    status: in-progress
+    status: review
     requires_review: false
     delivered_at: null
     completed_at: null
@@ -589,16 +589,16 @@ items:
       branch_status: active
       worktree: .worktrees/sprint-03-docs-feature-doc
       worktree_status: active
-      last_commit: null
+      last_commit: "908f223"
       uncommitted_changes: 0
     github_issue: null
     test_evidence:
-      status: absent
-      campaign_ref: null
-      timestamp: null
-      pass_rate: null
+      status: pass
+      campaign_ref: TCP-004
+      timestamp: "2026-12-10T14:59:10+00:00"
+      pass_rate: 100
       code_coverage: null
-      summary: null
+      summary: "94/94 tests pass; TST-019 doc contract green for the sprint-3 instance (2 features, 1 SVG each); build exit 0."
     created: "2026-12-10"
     updated: "2026-12-10"
 

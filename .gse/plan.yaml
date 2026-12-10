@@ -20,8 +20,8 @@ tasks:
 
 budget:
   total: 4                                # page 3 + docs 1 (deploy deferred to a later sprint — docs/ideas.md)
-  consumed: 3                             # sum of completed task complexity (TASK-005)
-  remaining: 1                            # total - consumed
+  consumed: 4                             # sum of completed task complexity (TASK-005 + TASK-017)
+  remaining: 0                            # total - consumed
 
 workflow:
   expected: [collect, assess, plan, reqs, design, preview, tests, produce, review, deliver]
@@ -47,12 +47,15 @@ workflow:
     - activity: tests
       completed_at: "2026-12-10T14:37:57+00:00"
       notes: "Test strategy approved: 16 TSTs (TST-030..045) — session unit tests, page↔engine integration, import-graph + no-network policy, manual focus check; review passes skipped (no trigger)"
-  active: produce
-  pending: [review, deliver]
+    - activity: produce
+      completed_at: "2026-12-10T14:59:17+00:00"
+      notes: "TASK-005 (play page, TCP-003) + TASK-017 (feature doc, TCP-004) produced; 94 tests pass; budget 4/4"
+  active: review
+  pending: [deliver]
   skipped: []
 
 coherence:
-  last_evaluated: "2026-12-10T14:54:48+00:00"
+  last_evaluated: "2026-12-10T14:59:17+00:00"
   scope_changes:
     - timestamp: "2026-12-10T13:52:00+00:00"
       trigger: user-replan
@@ -63,4 +66,4 @@ coherence:
 risks: []
 
 created: "2026-12-10T13:49:22+00:00"
-updated: "2026-12-10T14:54:48+00:00"
+updated: "2026-12-10T14:59:17+00:00"

@@ -13,17 +13,17 @@ pause_checkpoint: ""                   # filename of the active checkpoint (e.g.
 # (active | completed | abandoned). Fallback file-existence check for pre-v0.20 projects.
 
 health:
-  score: 9.0                           # Composite score 0-10 (mean of dimensions) — mid-sprint 3 (TASK-005 produced)
+  score: 9.1                           # Composite score 0-10 (mean of dimensions) — sprint 3 all tasks produced, pre-review
   dimensions:
     requirements_coverage: 10          # all REQs covered; REQ-007 AC1–AC7 + REQ-103 tested
-    test_pass_rate: 10                 # 90/90 tests passing (TCP-003)
+    test_pass_rate: 10                 # 94/94 tests passing (TCP-003 + TCP-004)
     design_debt: 9                     # design reconciled with the delivered session shape (DES-005)
     review_findings: 8                 # no sprint-3 review yet; 3 sprint-1 LOW + 3 sprint-2 LOW carried
-    complexity_budget: 9               # 3/4 pts consumed (TASK-005)
-    traceability: 9                    # TASK-005 ↔ REQ-007 / REQ-103 linked both ways
+    complexity_budget: 10              # 4/4 pts consumed (TASK-005 + TASK-017)
+    traceability: 9                    # TASK-005 ↔ REQ-007 / REQ-103; TASK-017 ↔ REQ-004
     git_hygiene: 9                     # main clean; integration fast-forwarded (freshness preflight)
     ai_integrity: 8                    # design under-specified vs the code → reconciled at PRODUCE
-  last_computed: "2026-12-10T14:54:48+00:00"                    # ISO 8601 timestamp
+  last_computed: "2026-12-10T14:59:17+00:00"                    # ISO 8601 timestamp
 
 # (Sprint complexity budget lives in plan.yaml.budget, per gse-orchestrator.md Sprint Plan
 # Maintenance. Micro mode — no plan.yaml — has no budget by design.
@@ -50,7 +50,7 @@ counters_last_write: ""                # ISO 8601 — last integrity-counter wri
 # P6 scope reconciliation — recorded at start of creator activities (produce, task)
 # Used at closure to compute `git diff --name-status <sha>..HEAD` and detect scope drift
 # Cleared at activity closure; empty when not in a creator activity
-activity_start_sha: "e6de675d5f675f3dc20feabadc6d93976f923259"                 # HEAD SHA at the start of the current creator activity (cleared at closure)
+activity_start_sha: ""                 # HEAD SHA at the start of the current creator activity (cleared at closure)
 
 # P14 coach agent — pedagogy-axis history (spec P14 + agents/coach.md)
 # Each entry records a preamble offered by the coach and the user's response.
@@ -370,9 +370,17 @@ workflow_observations:
     timestamp: "2026-12-10T14:54:48+00:00"
     sprint: 3
     summarized: false
+  - axis: workflow_health
+    moment: "activity_closure:/gse:produce (TASK-017)"
+    observation: "TASK-017 (sprint-3 feature doc) produced: features.md + rendered features.html + 2 hand-authored SVGs; the shared TST-019 doc-contract test was extended IN PLACE (DEC-015) with a sprint-3 entry. 94/94 tests pass; build exit 0. All sprint-3 tasks now produced (budget 4/4)."
+    evidence: "docs/sprints/sprint-03/features.* ; tests/docs/features.test.ts"
+    severity: info
+    timestamp: "2026-12-10T14:59:17+00:00"
+    sprint: 3
+    summarized: false
 
 last_activity: "/gse:produce"               # e.g., /gse:produce
-last_activity_timestamp: "2026-12-10T14:54:48+00:00"            # ISO 8601 timestamp
+last_activity_timestamp: "2026-12-10T14:59:17+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -398,6 +406,10 @@ activity_history:
     completed_at: "2026-12-10T14:54:48+00:00"
     sprint: 3
     notes: "TASK-005 (play page) produced ATDD; 90/90 tests pass; src/game coverage 98.03%; build exit 0. DES-005 shape reconciled. TASK-005 → review."
+  - activity: /gse:produce
+    completed_at: "2026-12-10T14:59:17+00:00"
+    sprint: 3
+    notes: "TASK-017 (sprint-3 feature doc) produced; 94/94 tests pass; TST-019 extended in place. All sprint-3 tasks produced (4/4). TASK-017 → review."
 
 # Stale sprint detection (complexity/session-based, not calendar-based)
 sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change
