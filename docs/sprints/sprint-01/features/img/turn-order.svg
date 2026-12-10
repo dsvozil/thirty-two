@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="120" viewBox="0 0 480 120" role="img" aria-label="Leaders alternate by round: round 1 random, round 2 the other player, round 3 back">
+  <g font-family="system-ui" font-size="12" text-anchor="middle">
+    <circle cx="70" cy="45" r="26" fill="#fff" stroke="#949494"/><text x="70" y="50">P1</text>
+    <circle cx="200" cy="45" r="26" fill="#fff" stroke="#2563eb" stroke-width="2"/><text x="200" y="50">P2</text>
+    <circle cx="330" cy="45" r="26" fill="#fff" stroke="#949494"/><text x="330" y="50">P1</text>
+    <path d="M96,45 q37,-30 78,0" fill="none" stroke="#94a3b8" marker-end="url(#b)"/>
+    <path d="M226,45 q37,-30 78,0" fill="none" stroke="#94a3b8" marker-end="url(#b)"/>
+    <text x="70" y="96" fill="#555">round 1 (random)</text>
+    <text x="200" y="96" fill="#555">round 2</text>
+    <text x="330" y="96" fill="#555">round 3</text>
+  </g>
+  <defs><marker id="b" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="none" stroke="#94a3b8"/></marker></defs>
+</svg>
