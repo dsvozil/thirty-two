@@ -312,3 +312,30 @@
   - supersedes: []
 - **Status:** accepted
 - **Decided by:** user
+
+### DEC-013 — The bot is a stateless pure strategy function
+
+- **Sprint:** 2
+- **Type:** architectural
+- **Tier:** Gate
+- **Date:** 2026-12-10
+- **Activity:** /gse:design
+- **Branch:** gse/sprint-02/integration
+- **Decision:** the bot is a **pure, stateless function** `decideCard(input: BotInput): Card` (framework-free, public-information only); the played-card *memory* refinement is deferred to TASK-015 (difficulty).
+- **Context:** sprint 2 builds the opponent (REQ-006); it must be deterministic, testable, legal, and must never read the opponent's hand.
+- **Options considered:** (1) a stateful bot object/class; (2) a pure function over `{ hand, unseen, playedCard? }`.
+- **Chosen:** 2 — a pure function.
+- **Excluded alternative:** a stateful bot object — set aside: the baseline needs no state, and a pure function is trivially testable (matches REQ-006 AC3 and DEC-001).
+- **Rationale:** public-information-only is enforced by the *input shape* (the bot receives the unseen set, not the opponent's hand); the function is framework-free.
+- **Consequence horizon:**
+  - **Now:** one pure function + `meanValue`.
+  - **3 months:** the difficulty parameter (TASK-015) adds data, not state.
+  - **1 year:** the bot stays swappable behind the same contract (e.g. the LLM opponent, TASK-009).
+- **Reversibility:** Low cost
+- **Review trigger:** if the bot ever needs memory (difficulty) or the LLM opponent lands.
+- **Traces:**
+  - derives_from: [REQ-006]
+  - impacts: [DES-004, TASK-004]
+  - supersedes: []
+- **Status:** accepted
+- **Decided by:** user

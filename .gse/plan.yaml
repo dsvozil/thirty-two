@@ -38,12 +38,15 @@ workflow:
     - activity: reqs
       completed_at: "2026-12-10T12:47:38+00:00"
       notes: "REQ-006 (bot) approved; 10 review findings resolved (2 HIGH: unseen set, beats-the-average); difficulty refinement deferred (TASK-015)"
-  active: design
-  pending: [preview, tests, produce, review, deliver]
+    - activity: design
+      completed_at: "2026-12-10T12:51:47+00:00"
+      notes: "DES-004 (DEC-013): pure stateless bot decideCard(BotInput)→Card; diagram labels fixed (DEC-012); 2 LOW security notes"
+  active: preview
+  pending: [tests, produce, review, deliver]
   skipped: []
 
 coherence:
-  last_evaluated: "2026-12-10T12:47:38+00:00"
+  last_evaluated: "2026-12-10T12:51:47+00:00"
   scope_changes:
     - timestamp: "2026-12-10T12:41:48+00:00"
       trigger: advisor-ticket
@@ -57,4 +60,4 @@ risks:
     mitigation: "docs/project.md Sprint slicing to be updated when next edited; DEC-012 is the authority."
 
 created: "2026-12-10T12:41:48+00:00"
-updated: "2026-12-10T12:47:38+00:00"
+updated: "2026-12-10T12:51:47+00:00"

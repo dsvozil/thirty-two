@@ -5,11 +5,11 @@ gse:
   branch: gse/sprint-02/integration
   carried_from: 1
   traces:
-    derives_from: []                   # e.g., [TASK-005] — task that triggered this design work
-    implements: [REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-101, REQ-102]
+    derives_from: [TASK-004]
+    implements: [REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006, REQ-101, REQ-102]
     tested_by: []
-    decided_by: []
-  status: seeded
+    decided_by: [DEC-013]
+  status: approved
   created: "2026-12-10"
   updated: "2026-12-10"
 ---
@@ -36,8 +36,8 @@ Primary (Mermaid — renders on GitHub and in the REQ-004 HTML page):
 
 ```mermaid
 graph TD
-  UI["Play page (React/UI) — sprint 2"] --> RE
-  BOT["Bot (rule-based) — sprint 3"] --> RE
+  UI["Play page (React/UI) — sprint 3"] --> RE
+  BOT["Bot (rule-based) — sprint 2"] --> RE
   T["Sprint 1 tests"] --> RE
   RE["RulesEngine (src/game/) — pure, framework-free — sprint 1"]
 ```
@@ -45,7 +45,7 @@ graph TD
 Fallback (ASCII — renders anywhere, including plain terminals):
 
 ```
-                       (sprint 2)                (sprint 3)
+                       (sprint 3)                (sprint 2)
                      ┌──────────────┐          ┌──────────────┐
                      │  Play page   │          │     Bot      │
                      │  (React/UI)  │          │ (rule-based) │
@@ -84,6 +84,10 @@ scoreMatch(rounds: Round[]): MatchResult               // rounds, then tricks, t
 playRound(deck, round, matchFirstLeader, policy?): RoundPlay   // full-round composition (added in FIX, RVW-025)
 playMatch(rng, policy?): MatchOutcome                  // full-match composition (added in FIX, RVW-025)
 
+// --- sprint 2: the bot (REQ-006, DES-004/DEC-013) ---
+meanValue(cards: readonly Card[]): number              // arithmetic mean of card values (leading rule, REQ-006 AC2)
+decideCard(input: BotInput): Card                      // the bot's move: legal, public information only, < 1 s
+
 // Errors (RVW-011): functions are total over valid inputs; invalid inputs are rejected at the
 // boundary with a typed `RuleError` thrown, rather than producing silent wrong state — e.g.
 // dealRound with roundNumber outside 1..3 or an exhausted deck, and compareCards given two cards
@@ -107,12 +111,13 @@ _Carried over from sprint 1. Reconciled with DEC-009 (role-agnostic aliases) at 
 | `MatchState` | `{ deck: Card[]; round: number; history: Round[] }` | prospective — reserved for the match context; `firstLeader` takes it but does not yet consume it |
 | `MatchResult` | `{ roundsWon: Record<PlayerId, number>; tricksWon: Record<PlayerId, number>; result: PlayerId \| 'draw' }` | |
 | `Rng` | `() => number` in `[0,1)` | injected; seedable (DEC-002) |
+| `BotInput` | `{ hand: Card[]; unseen: readonly Card[]; playedCard?: Card }` | the bot's view — its hand, the public unseen set, and (when playing second) the card just played; `playedCard` absent ⇒ the bot leads (REQ-006, DEC-013) |
 
 ## Shared State
 
 _Carried over from sprint 1._
 
-No shared state identified — the rules engine is a pure module with no cross-component state. (Match state held by the play page is a sprint-2 concern; the engine takes and returns immutable values.)
+No shared state identified — the rules engine is a pure module with no cross-component state. (Match state held by the play page is a sprint-3 concern; the bot is a stateless pure function — DEC-013. The engine takes and returns immutable values.)
 
 ## Technology Choices
 
@@ -122,6 +127,36 @@ _Carried over from sprint 1._
 - The module is **framework-free** (DEC-001); a policy test asserts no `react`/DOM import inside `src/game/` (TST-018).
 - Coverage: `@vitest/coverage-v8`, `npm run test:coverage`, floor ≥ 60 % lines scoped to `src/game/**` (REQ-102).
 - The sprint feature doc renders Markdown→HTML with a dependency-free pure-Node script (`tools/render-features.mjs`, DEC-010).
+
+## Design Decisions
+
+### DES-004 — The bot is a stateless pure strategy function
+
+- Reference: DEC-013
+- `decideCard(input: BotInput): Card` is a **pure function** of `{ hand, unseen, playedCard? }` — no shared state, no randomness, no I/O. It is framework-free (DEC-001) and **public-information only** (REQ-006 AC3): it is handed the unseen **set**, never the opponent's hand.
+- `playedCard` **present** ⇒ the bot plays second (beat it, else lowest); **absent** ⇒ it leads (beat the unseen average, else lowest). `meanValue` implements the average.
+- The played-card *memory* refinement (difficulty) is deferred to TASK-015 — the baseline does not subtract played cards from the unseen set.
+- Implements: REQ-006.
+
+## Security Notes
+
+_The `security-auditor` design-layer pass (Step 5.5) returned **no HIGH or MEDIUM** findings — `decideCard` is a pure, in-process function with no network, storage, secrets, or untrusted input. Two LOW hardening notes are recorded._
+
+| Finding | Severity | Resolution |
+|---------|----------|------------|
+| RVW-066 — public-information-only is enforced by test convention, not at the boundary | LOW | AC3 (legality + non-cheating) remains the enforcement; the invariant is documented on `BotInput`. No design change. |
+| RVW-067 — `decideCard` boundary behaviour unspecified | LOW | DES-004 records the contract: a well-formed input ⇒ a card ∈ the bot's hand; an empty hand ⇒ `RuleError` (REQ-006 AC5); malformed input is the caller's contract. |
+
+_Forward note (not this sprint): the client-side LLM key (TASK-009) is the only future secret; that sprint needs the real key-handling security pass. This sprint adds nothing to that risk surface._
+
+## Inform-tier Decisions
+
+Decisions made autonomously during this design (P7, low-stakes), accepted as-is at closure (Step 7):
+
+- One function `decideCard(input)` rather than separate `decideSecond`/`decideLead` functions.
+- The input type named `BotInput` (not `BotView`).
+- `meanValue` lives in the bot module, not in scoring.
+- `playedCard?` optional — its **presence** signals "playing second".
 
 ## Open Questions
 
