@@ -80,9 +80,21 @@ profile_drift_signals: {}              # map of { dimension → { observations: 
 # into condensed trend entries (but does NOT purge them) — this keeps
 # the ledger bounded in size while preserving historical signal.
 workflow_observations: []              # list of { axis, moment, observation, evidence, severity, timestamp, sprint, summarized: bool }
+# First session (2026-12-10): /gse:go on a previously uninitialised project — ran HUG inline,
+# created GSE state, recorded INT-001, set mode: full. Coach axes have no cross-sprint history
+# yet, so each returns skip. Recorded here per the coach contract (skip is itself an observation).
+workflow_observations:
+  - axis: workflow_health
+    moment: "activity_closure:/gse:go"
+    observation: "Project initialised (HUG inline, state created, INT-001 recorded, mode=full). No prior history to compare against."
+    evidence: "git 6ee14da; .gse/config.yaml mode=full; docs/intent.md INT-001"
+    severity: info
+    timestamp: "2026-12-10T09:05:29+00:00"
+    sprint: 0
+    summarized: false
 
-last_activity: ""                      # e.g., /gse:produce
-last_activity_timestamp: ""            # ISO 8601 timestamp
+last_activity: "/gse:go"                 # e.g., /gse:produce
+last_activity_timestamp: "2026-12-10T09:05:29+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -91,7 +103,13 @@ activity_history: []                   # list of { activity, completed_at, sprin
 
 # Stale sprint detection (complexity/session-based, not calendar-based)
 sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change
-task_status_snapshot: {}               # map TASK-id → status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress
+task_status_snapshot:                  # map TASK-id → status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress
+  TASK-001: open
+  TASK-002: open
+  TASK-003: open
+  TASK-004: open
+  TASK-005: open
+  TASK-006: open
 
 # Review findings counter (used by hooks)
 review_findings_open: 0
