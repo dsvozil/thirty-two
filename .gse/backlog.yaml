@@ -391,3 +391,73 @@ items:
       summary: null
     created: "2026-12-10"
     updated: "2026-12-10"
+
+  - id: TASK-012
+    title: "Clear the 16 LOW review findings from sprint 1"
+    description: "Cosmetic/upkeep: redundant non-null assertions, a duplicated card() test fixture, index.ts export * breadth, comment nits (scoring.leaders), dealRound signature doc, renderer src-scheme guard, shuffle rng range check, R-numbering divergence, etc."
+    artefact_type: code
+    sprint: null
+    priority: could
+    complexity: 1
+    traces:
+      implements: []
+      derives_from: [RVW-040, RVW-041, RVW-042, RVW-043, RVW-044, RVW-045, RVW-046, RVW-047, RVW-048, RVW-049, RVW-050, RVW-051, RVW-052, RVW-053, RVW-054, RVW-055]
+    acceptance_criteria: "The 16 LOW findings listed in docs/sprints/sprint-01/review.md are resolved or explicitly closed."
+    status: open
+    requires_review: false
+    delivered_at: null
+    completed_at: null
+    origin: review
+    origin_ref: docs/sprints/sprint-01/review.md
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-10"
+    updated: "2026-12-10"
+
+  - id: TASK-013
+    title: "scoreMatch: cross-check Round.winner against its tricks"
+    description: "RVW-033 exposed that scoreMatch trusts Round.winner and never recomputes it from Round.tricks, so a mislabelled round silently corrupts the match result. Decide whether scoreMatch should reject an inconsistent Round (RuleError) and test it."
+    artefact_type: code
+    sprint: null
+    priority: should
+    complexity: 1
+    traces:
+      implements: []
+      derives_from: [RVW-033]
+    acceptance_criteria: "A Round whose winner contradicts its tricks is either rejected with RuleError or recomputed from the tricks; a test covers it."
+    status: open
+    requires_review: true
+    delivered_at: null
+    completed_at: null
+    origin: review
+    origin_ref: docs/sprints/sprint-01/review.md
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-10"
+    updated: "2026-12-10"
