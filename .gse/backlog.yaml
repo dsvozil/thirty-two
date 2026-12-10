@@ -88,7 +88,7 @@ items:
       implements: []
       derives_from: [INT-001]
     acceptance_criteria: "Feed recorded trick sequences; assert per-round points and result text, including the drawn-round and drawn-match cases."
-    status: planned
+    status: review
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -96,19 +96,19 @@ items:
     origin_ref: docs/project.md
     git:
       branch: gse/sprint-01/feat/scoring
-      branch_status: planned
-      worktree: null
-      worktree_status: null
-      last_commit: null
+      branch_status: merged
+      worktree: .worktrees/sprint-01-feat-scoring
+      worktree_status: active
+      last_commit: "2026-12-10T10:54:37+00:00"
       uncommitted_changes: 0
     github_issue: null
     test_evidence:
-      status: absent
+      status: pass
       campaign_ref: null
-      timestamp: null
-      pass_rate: null
+      timestamp: "2026-12-10T10:54:37+00:00"
+      pass_rate: 100
       code_coverage: null
-      summary: null
+      summary: "29 tests pass (11 for TASK-003 + 18 pre-existing)"
     created: "2026-12-10"
     updated: "2026-12-10"
 
