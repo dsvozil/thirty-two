@@ -54,6 +54,16 @@ function htmlSections(html: string): string[] {
   return [...html.matchAll(/<section\b[^>]*>([\s\S]*?)<\/section>/g)].map((m) => m[1]!);
 }
 
+/** Decode the entities the renderer emits, so heading text can be matched in the HTML. */
+function decodeEntities(html: string): string {
+  return html
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, "&");
+}
+
 /** True for a repository-relative image path (no scheme, no absolute root). */
 function isRelativePath(src: string): boolean {
   return !/^[a-z][a-z0-9+.-]*:/i.test(src) && !src.startsWith("//") && !src.startsWith("/");
@@ -97,7 +107,7 @@ describe("sprint feature document (TST-019 / REQ-004)", () => {
     expect(sections).toHaveLength(EXPECTED_FEATURES.length);
 
     for (const feature of EXPECTED_FEATURES) {
-      const withHeading = sections.filter((s) => new RegExp(feature.headingIncludes, "i").test(s));
+      const withHeading = sections.filter((s) => new RegExp(feature.headingIncludes, "i").test(decodeEntities(s)));
       expect(withHeading, `expected the HTML to render the ${feature.key} section`).toHaveLength(1);
     }
 
