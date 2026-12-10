@@ -10,7 +10,6 @@ import {
   Player1,
   Player2,
   ROUNDS,
-  RuleError,
   otherPlayer,
   type Card,
   type MatchResult,
@@ -22,7 +21,7 @@ import {
 } from "./types";
 import { createDeck, dealRound, shuffle } from "./deck";
 import { firstLeader, nextLeader, roundFirstLeader } from "./match";
-import { compareCards, removeCard, resolveTrick } from "./trick";
+import { lowestCardOf, removeCard, resolveTrick } from "./trick";
 import { scoreMatch, scoreRound } from "./scoring";
 
 /**
@@ -41,12 +40,7 @@ export type ChooseCard = (
  * rank). Deterministic, and independent of the leader's card — a valid baseline.
  * @throws {RuleError} when the hand is empty (no card to play).
  */
-export const lowestCard: ChooseCard = (hand) => {
-  if (hand.length === 0) {
-    throw new RuleError("cannot choose a card from an empty hand");
-  }
-  return [...hand].sort((a, b) => compareCards(a, b))[0]!;
-};
+export const lowestCard: ChooseCard = (hand) => lowestCardOf(hand);
 
 /** One round played through the engine: the finished `Round` and the cards left. */
 export interface RoundPlay {

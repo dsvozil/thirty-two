@@ -73,3 +73,26 @@ export function removeCard(hand: readonly Card[], card: Card): Card[] {
   }
   return [...hand.slice(0, index), ...hand.slice(index + 1)];
 }
+
+/**
+ * The lowest card of a hand under the engine's `compareCards` order (value first,
+ * then suit rank) — the **single source** of the "lowest" rule, co-located with the
+ * comparison it is built on. It is shared by the play policy ({@link lowestCard} in
+ * `play.ts`) and the bot's baseline move (`bot.ts`), so the two never drift apart
+ * (RVW-070 / DEC-003).
+ *
+ * @param hand the hand to inspect (not modified, may be a readonly view).
+ * @returns the lowest card, by `compareCards`.
+ * @throws {RuleError} when the hand is empty — there is no card to choose (RVW-011).
+ */
+export function lowestCardOf(hand: readonly Card[]): Card {
+  if (hand.length === 0) {
+    throw new RuleError("cannot choose the lowest card of an empty hand");
+  }
+  let lowest = hand[0]!;
+  for (let i = 1; i < hand.length; i++) {
+    const card = hand[i]!;
+    if (compareCards(card, lowest) === -1) lowest = card;
+  }
+  return lowest;
+}

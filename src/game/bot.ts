@@ -11,7 +11,7 @@
 //   * leading (`playedCard` absent) — the lowest card whose value strictly beats the
 //     average value of the unseen set, else the lowest card.
 import { RuleError, type Card } from "./types";
-import { compareCards } from "./trick";
+import { compareCards, lowestCardOf } from "./trick";
 
 /**
  * The bot's view of the table (REQ-006, DEC-013): its own `hand`, the public `unseen`
@@ -24,21 +24,9 @@ import { compareCards } from "./trick";
  * is the deferred difficulty refinement, TASK-015).
  */
 export interface BotInput {
-  hand: Card[];
+  hand: readonly Card[];
   unseen: readonly Card[];
   playedCard?: Card;
-}
-
-/**
- * The lowest card of a hand under the engine's `compareCards` order (value first, then
- * suit rank) — `undefined` only for an empty hand.
- */
-function lowestOf(hand: readonly Card[]): Card | undefined {
-  let lowest: Card | undefined;
-  for (const card of hand) {
-    if (lowest === undefined || compareCards(card, lowest) === -1) lowest = card;
-  }
-  return lowest;
 }
 
 /**
@@ -47,13 +35,17 @@ function lowestOf(hand: readonly Card[]): Card | undefined {
  * strictly greater than this mean (`card.value > mean(unseen values)`).
  *
  * @param cards the cards to average (the unseen set when the bot leads).
- * @returns the mean of the card values. An empty set has no defined mean; this
- *   cannot happen in play (when leading, the opponent holds at least one card, so
- *   the unseen set is never empty — REQ-006 AC5), and `0` keeps the rule total: the
- *   bot would simply lead its lowest card.
+ * @returns the mean of the card values.
+ * @throws {RuleError} when `cards` is empty — an empty set has no defined mean, and
+ *   returning a silent `0` would mask the boundary (RVW-071 / RVW-011). This cannot
+ *   happen in play: when the bot leads, the opponent holds at least one card, so the
+ *   unseen set is never empty (REQ-006 AC5) — `decideCard` guards that invariant
+ *   explicitly before calling this.
  */
 export function meanValue(cards: readonly Card[]): number {
-  if (cards.length === 0) return 0;
+  if (cards.length === 0) {
+    throw new RuleError("cannot average an empty set of cards");
+  }
   let sum = 0;
   for (const card of cards) sum += card.value;
   return sum / cards.length;
@@ -78,7 +70,15 @@ export function decideCard(input: BotInput): Card {
   if (hand.length === 0) {
     throw new RuleError("cannot choose a card from an empty hand");
   }
-  const lowest = lowestOf(hand)!;
+  const lowest = lowestCardOf(hand);
+  // When leading, the unseen set is the opponent's hand plus the deck: the opponent
+  // holds at least one card, so it is never empty (REQ-006 AC5). Guard it explicitly
+  // rather than letting `meanValue` (or a silent 0) hide the invariant.
+  if (playedCard === undefined && unseen.length === 0) {
+    throw new RuleError(
+      "cannot lead with an empty unseen set: the opponent holds at least one card (REQ-006 AC5)",
+    );
+  }
   const average = playedCard === undefined ? meanValue(unseen) : 0;
 
   let best: Card | undefined;
