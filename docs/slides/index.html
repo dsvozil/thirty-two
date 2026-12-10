@@ -81,9 +81,11 @@
       #dots i { width: 8px; height: 8px; border-radius: 50%; background: #334155; cursor: pointer; display: inline-block; }
       #dots i.on { background: #93c5fd; }
       @media print {
-        body { display: block; height: auto; background: #fff; }
-        #stage { padding: 0; }
-        .slide { position: static; display: flex !important; inset: auto; box-shadow: none; border-radius: 0; page-break-after: always; min-height: 92vh; }
+        @page { size: landscape; margin: 8mm; }
+        html, body { display: block; height: auto; overflow: visible; background: #fff; }
+        #stage { display: block; padding: 0; }
+        .slide { position: static; display: flex !important; inset: auto; box-shadow: none; border-radius: 0; page-break-after: always; break-after: page; min-height: 176mm; }
+        .slide.title, .card, .pill, #bar > i { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         #bar, #foot { display: none; }
       }
     </style>
@@ -236,7 +238,83 @@
         </div>
       </section>
 
-      <!-- 6 — FINAL APP SCREENSHOT -->
+      <!-- 6 — FEATURE DOCS · SPRINT 1 -->
+      <section class="slide">
+        <div class="pad">
+          <div class="kicker">Feature documentation · sprint 1</div>
+          <h2>Four features, one module <span class="muted" style="font-weight:400;font-size:.62em">— <a href="../sprints/sprint-01/features.html" target="_blank" rel="noopener">full feature doc ↗</a></span></h2>
+          <div class="grid2" style="grid-template-columns:1fr 1fr;gap:.7rem">
+            <div class="card">
+              <h4>R1 · Deck, shuffle &amp; deal</h4>
+              <p>The 32 cards (values 1–8 × ♥ ♦ ♠ ♣); a Fisher–Yates shuffle driven by a <b>seedable RNG</b>; deal 1, 2 then 3 cards per round.</p>
+              <img src="../sprints/sprint-01/features/img/deck-deal.svg" alt="deck and deal" style="height:74px;border:1px solid var(--line);border-radius:8px;background:#fff" />
+            </div>
+            <div class="card">
+              <h4>R2 · Trick resolution</h4>
+              <p>Compare by <b>value first, then suit</b> (♥ &lt; ♦ &lt; ♠ &lt; ♣); the winner takes the trick and leads the next.</p>
+              <img src="../sprints/sprint-01/features/img/trick-resolution.svg" alt="trick resolution" style="height:74px;border:1px solid var(--line);border-radius:8px;background:#fff" />
+            </div>
+            <div class="card">
+              <h4>R3 · Round &amp; match scoring</h4>
+              <p>Most tricks wins the round; most rounds wins the match; a 1–1 rounds / 3–3 tricks match is a <b>draw</b>.</p>
+              <img src="../sprints/sprint-01/features/img/scoring.svg" alt="scoring" style="height:74px;border:1px solid var(--line);border-radius:8px;background:#fff" />
+            </div>
+            <div class="card">
+              <h4>R5 · Turn order</h4>
+              <p>A <b>random first leader</b>; each round alternates the lead; the trick winner leads the next.</p>
+              <img src="../sprints/sprint-01/features/img/turn-order.svg" alt="turn order" style="height:74px;border:1px solid var(--line);border-radius:8px;background:#fff" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7 — FEATURE DOCS · SPRINT 2 -->
+      <section class="slide">
+        <div class="pad">
+          <div class="kicker">Feature documentation · sprint 2</div>
+          <h2>R4 · The bot opponent <span class="muted" style="font-weight:400;font-size:.62em">— <a href="../sprints/sprint-02/features.html" target="_blank" rel="noopener">full feature doc ↗</a></span></h2>
+          <div class="grid2">
+            <div>
+              <p class="lead">One pure function, two roles — decided by whether it holds the card just played.</p>
+              <ul>
+                <li><b>Plays second</b> → the lowest card that beats the played card (else its lowest).</li>
+                <li><b>Leads</b> → the lowest card whose value beats the unseen-set average (else its lowest).</li>
+                <li>Legal, <b>public information only</b>, and under a second — no network, no model.</li>
+              </ul>
+              <p class="muted">Worked examples, the unseen-set maths and the “what it never sees” note live in the full feature doc.</p>
+            </div>
+            <div class="figrow" style="flex-direction:column">
+              <img src="../sprints/sprint-02/features/img/bot-opponent.svg" alt="the bot's two roles" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8 — FEATURE DOCS · SPRINT 3 -->
+      <section class="slide">
+        <div class="pad">
+          <div class="kicker">Feature documentation · sprint 3</div>
+          <h2>U1 · The playable page &nbsp;·&nbsp; U2 · Accessible play <span class="muted" style="font-weight:400;font-size:.55em">— <a href="../sprints/sprint-03/features.html" target="_blank" rel="noopener">full feature doc ↗</a></span></h2>
+          <div class="grid2">
+            <div class="card">
+              <h4>U1 · Playable match page</h4>
+              <p>Hand, turn-by-turn play, the trick reveal, the running scoreboard, the final result and <code>New match</code> — over a pure <b>session</b> module; the UI holds no rule logic.</p>
+              <p class="muted">The bot’s face-down hand exposes only its count (no card id in the DOM).</p>
+            </div>
+            <div class="card">
+              <h4>U2 · Accessible, keyboard-first play</h4>
+              <p>Keyboard-operable, a focus ring distinct from the selection cue, WCAG-AA contrast from declared tokens, and state never conveyed by colour alone.</p>
+              <p class="muted">One <code>role="status"</code> live region announces turn and result.</p>
+            </div>
+          </div>
+          <div class="figrow">
+            <img src="../sprints/sprint-03/features/img/play-page.svg" alt="play page" />
+            <img src="../sprints/sprint-03/features/img/accessibility.svg" alt="accessibility" />
+          </div>
+        </div>
+      </section>
+
+      <!-- 9 — FINAL APP SCREENSHOT -->
       <section class="slide">
         <div class="pad" style="display:flex;flex-direction:column">
           <div class="kicker">The finished application</div>
