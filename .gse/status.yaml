@@ -224,8 +224,8 @@ workflow_observations:
     timestamp: "2026-12-10T11:37:00+00:00"
     summarized: true
 
-last_activity: "/gse:integrate"          # e.g., /gse:produce
-last_activity_timestamp: "2026-12-10T11:39:00+00:00"            # ISO 8601 timestamp
+last_activity: "/gse:collect"            # e.g., /gse:produce
+last_activity_timestamp: "2026-12-10T12:35:59+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -283,6 +283,10 @@ activity_history:                       # list of { activity, completed_at, spri
     completed_at: "2026-12-10T11:39:00+00:00"
     sprint: 1
     notes: "Axe 1: tech-debt → TASK-012/013, lessons → 4 review custom_checks in config. Axe 2: skipped (github.enabled false — local export preserved). Axe 3: LRN-001 + competency map. Sprint 1 cycle complete."
+  - activity: /gse:collect
+    completed_at: "2026-12-10T12:35:59+00:00"
+    sprint: 1
+    notes: "LC01 sprint-2 opening inventory: 60 files, rules engine + tests present, sprint-02 seeded; 0 vulns."
 
 # Stale sprint detection (complexity/session-based, not calendar-based)
 sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change
