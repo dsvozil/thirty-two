@@ -43,16 +43,19 @@ workflow:
     - activity: plan
       completed_at: "2026-12-10T10:02:45+00:00"
       notes: "Sprint 1 planned: TASK-001/002/003 + TASK-010, budget 4"
-  active: reqs
-  pending: [design, preview, tests, produce, review, deliver]
+    - activity: reqs
+      completed_at: "2026-12-10T10:08:28+00:00"
+      notes: "REQ-001..005, REQ-101/102 approved (7 REQs); 9 requirements-analyst findings resolved"
+  active: design
+  pending: [preview, tests, produce, review, deliver]
   skipped: []
 
 coherence:
-  last_evaluated: "2026-12-10T10:02:45+00:00"
+  last_evaluated: "2026-12-10T10:08:28+00:00"
   scope_changes: []
   alerts: []
 
 risks: []
 
 created: "2026-12-10T10:02:45+00:00"
-updated: "2026-12-10T10:02:45+00:00"
+updated: "2026-12-10T10:08:28+00:00"
