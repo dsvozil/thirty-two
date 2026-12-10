@@ -1,0 +1,257 @@
+// @vitest-environment jsdom
+// Acceptance tests for TASK-005 / REQ-007 (playable match page) and REQ-103 (accessibility).
+// Derived from REQ-007 AC1..AC7, REQ-103, and the TST-030..037 + TST-040 definitions in
+// docs/sprints/sprint-03/test-strategy.md.
+//
+// These are written BEFORE the play page exists (atdd, Step 3.1): they exercise the real
+// engine/session through the UI, asserting by role / accessible name, over deterministic
+// fixture deals. The bot's move is pinned by the fixture (the engine's decideCard output).
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+import PlayPage from "../../src/play/PlayPage";
+import {
+  Player1,
+  Player2,
+  cardId,
+  createDeck,
+  resolveTrick,
+  scoreMatch,
+  scoreRound,
+  type Card,
+  type CardValue,
+  type MatchSession,
+  type PlayerId,
+  type Round,
+  type Suit,
+  type Trick,
+} from "../../src/game";
+
+const card = (value: CardValue, suit: Suit): Card => ({ value, suit });
+
+/** The 32 cards minus the given cards — a valid remaining deck for later rounds. */
+function deckWithout(cards: readonly Card[]): Card[] {
+  const used = new Set(cards.map(cardId));
+  return createDeck().filter((c) => !used.has(cardId(c)));
+}
+
+/**
+ * The single role="status" region (DES-008 / RVW-100): there must be exactly one, and it
+ * carries whose turn it is, the trick result and (at match end) the summary.
+ */
+function statusRegion(): HTMLElement {
+  const regions = screen.getAllByRole("status");
+  expect(regions).toHaveLength(1);
+  return regions[0]!;
+}
+
+/**
+ * The result line of REQ-007 AC2. The AC's pattern is `^\d+[HDSC] beats \d+[HDSC]` (the
+ * engine's letter form); the UI renders the suit SYMBOL (DES-008 names cards `7♥`), so the
+ * pattern below accepts both notations and pins the same card notation.
+ */
+function resultLine(): HTMLElement {
+  return within(statusRegion()).getByText(/^\d+[HDSC♥♦♠♣] beats \d+[HDSC♥♦♠♣]/);
+}
+
+/** The bot "thinks" then plays; flush its pending timer (tests pass botMoveDelayMs=0). */
+async function flushBot(): Promise<void> {
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 5));
+  });
+}
+
+afterEach(cleanup);
+
+// ---------------------------------------------------------------------------
+// Fixture deals (inline, per the Test Data section of the sprint strategy)
+// ---------------------------------------------------------------------------
+
+const HUMAN_CARD = card(7, "H");
+const BOT_CARD = card(3, "H");
+
+/** Round 1, the player leads; the bot cannot beat 7♥ so it answers 3♥ (REQ-007 AC2). */
+const ROUND1_HUMAN_LEADS: MatchSession = {
+  human: Player1,
+  bot: Player2,
+  round: 1,
+  roundFirstLeader: Player1,
+  hands: { [Player1]: [HUMAN_CARD], [Player2]: [BOT_CARD] },
+  trick: null,
+  phase: "playerTurn",
+  history: [],
+  result: null,
+  deck: deckWithout([HUMAN_CARD, BOT_CARD]),
+  roundTricks: [],
+};
+
+/** Round 1, the bot leads 3♥; the player answers — the hand is guarded until then (AC3). */
+const ROUND1_BOT_LEADS: MatchSession = {
+  ...ROUND1_HUMAN_LEADS,
+  roundFirstLeader: Player2,
+  phase: "botTurn",
+};
+
+/** A resolved trick helper for the hand-built drawn match (REQ-003 AC3). */
+function trick(leader: PlayerId, leaderCard: Card, followerCard: Card): Trick {
+  return { leader, leaderCard, followerCard, winner: resolveTrick(leader, leaderCard, followerCard) };
+}
+
+function finishedRound(number: 1 | 2 | 3, tricks: Trick[]): Round {
+  return { number, tricks, winner: scoreRound(tricks) };
+}
+
+// The REQ-003 AC3 example, played with real cards: human wins round 1, round 2 drawn 1-1,
+// human loses round 3 1-2 -> rounds 1-1, tricks 3-3, result "draw".
+const DRAWN_ROUND1 = finishedRound(1, [trick(Player1, card(7, "H"), card(2, "D"))]);
+const DRAWN_ROUND2 = finishedRound(2, [
+  trick(Player2, card(4, "C"), card(4, "H")),
+  trick(Player2, card(1, "H"), card(8, "D")),
+]);
+const DRAWN_ROUND3 = finishedRound(3, [
+  trick(Player1, card(5, "S"), card(6, "H")),
+  trick(Player2, card(3, "S"), card(3, "D")),
+  trick(Player2, card(2, "H"), card(5, "D")),
+]);
+const DRAWN_HISTORY = [DRAWN_ROUND1, DRAWN_ROUND2, DRAWN_ROUND3];
+
+const DRAW_MATCH: MatchSession = {
+  human: Player1,
+  bot: Player2,
+  round: 3,
+  roundFirstLeader: Player1,
+  hands: { [Player1]: [], [Player2]: [] },
+  trick: DRAWN_ROUND3.tricks[2]!,
+  phase: "matchOver",
+  history: DRAWN_HISTORY,
+  result: scoreMatch(DRAWN_HISTORY),
+  deck: [],
+  roundTricks: [],
+};
+
+describe("REQ-007 AC1 (TST-030) — initial render: hand, face-down bot hand, whose turn", () => {
+  it("TST-030 shows the player's hand, r face-down bot cards, and one role=status turn line", () => {
+    render(<PlayPage createSession={() => ROUND1_HUMAN_LEADS} botMoveDelayMs={0} />);
+
+    // the player's hand is playable
+    expect(screen.getByRole("button", { name: "7♥" })).toBeTruthy();
+    // the bot's hand is exactly r = 1 face-down card (REQ-001: round r deals r cards)
+    expect(screen.getAllByLabelText("face-down card")).toHaveLength(1);
+    // the single role="status" region names whose turn it is (the leader)
+    expect(statusRegion().textContent).toMatch(/you lead/i);
+  });
+});
+
+describe("REQ-007 AC2 (TST-031) — the player leads and the bot answers", () => {
+  it("TST-031 plays 7♥, the bot answers 3♥, the result line appears and Tricks increments", async () => {
+    render(<PlayPage createSession={() => ROUND1_HUMAN_LEADS} botMoveDelayMs={0} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "7♥" }));
+    await flushBot(); // the bot answers with decideCard's card (3♥ — it cannot beat 7)
+
+    // the played card appears on the table and the bot's answer is the fixture's card
+    expect(screen.getAllByText("7♥").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText("3♥").length).toBeGreaterThanOrEqual(1);
+
+    // the result line reads `7♥ beats 3♥ — ...`
+    expect(resultLine().textContent).toMatch(/^7♥ beats 3♥/);
+
+    // the scoreboard's Tricks cell for the winner increments by exactly 1
+    const scoreboard = screen.getByRole("table", { name: /score/i });
+    const youRow = within(scoreboard).getByRole("rowheader", { name: "You" }).closest("tr")!;
+    const cells = within(youRow).getAllByRole("cell");
+    expect(cells[cells.length - 1]!.textContent).toBe("1"); // Tricks column
+  });
+});
+
+describe("REQ-007 AC3 (TST-032) — the bot leads and the player answers; the hand is guarded", () => {
+  it("TST-032 the hand is non-interactive until the bot has led, then becomes interactive", async () => {
+    render(<PlayPage createSession={() => ROUND1_BOT_LEADS} botMoveDelayMs={0} />);
+
+    // before the bot has led, the player's cards are non-interactive
+    const before = screen.getByRole("button", { name: "7♥" }) as HTMLButtonElement;
+    expect(before.disabled).toBe(true);
+
+    await flushBot(); // the bot leads 3♥
+
+    // the player sees the bot's played card and the hand becomes interactive to answer
+    expect(screen.getAllByText("3♥").length).toBeGreaterThanOrEqual(1);
+    const after = screen.getByRole("button", { name: "7♥" }) as HTMLButtonElement;
+    expect(after.disabled).toBe(false);
+  });
+});
+
+describe("REQ-007 AC4 (TST-033) — match end and New match", () => {
+  it("TST-033 shows the drawn result in the status summary, then New match restarts", () => {
+    let call = 0;
+    const createSession = (): MatchSession => (call++ === 0 ? DRAW_MATCH : ROUND1_HUMAN_LEADS);
+    render(<PlayPage createSession={createSession} botMoveDelayMs={0} />);
+
+    // the final result (rounds won, tricks, draw) is shown in the role="status" summary
+    expect(statusRegion().textContent).toMatch(/draw/i);
+    expect(statusRegion().textContent).toMatch(/1–1|1-1/);
+    expect(statusRegion().textContent).toMatch(/3–3|3-3/);
+
+    // New match starts a fresh match (a new deal / newly drawn leader)
+    fireEvent.click(screen.getByRole("button", { name: "New match" }));
+    expect(statusRegion().textContent).toMatch(/you lead/i);
+    expect(screen.getByRole("button", { name: "7♥" })).toBeTruthy();
+  });
+});
+
+describe("REQ-007 AC6 (TST-035) — the bot's hand exposes no card id", () => {
+  it("TST-035 no bot card value/suit id appears in the DOM or any accessible name", () => {
+    render(<PlayPage createSession={() => ROUND1_HUMAN_LEADS} botMoveDelayMs={0} />);
+
+    // the bot holds 3♥; neither its symbol label nor its engine id may appear anywhere
+    expect(document.body.textContent).not.toContain("3♥");
+    expect(document.body.innerHTML).not.toContain("3H");
+    // only the count is exposed
+    expect(screen.getAllByLabelText("face-down card")).toHaveLength(1);
+  });
+});
+
+describe("REQ-007 AC7 / REQ-103 (TST-036, TST-037) — keyboard operability", () => {
+  it("TST-036 every interactive control is keyboard-reachable", () => {
+    render(<PlayPage createSession={() => ROUND1_HUMAN_LEADS} botMoveDelayMs={0} />);
+
+    const handCard = screen.getByRole("button", { name: "7♥" });
+    handCard.focus();
+    expect(document.activeElement).toBe(handCard);
+
+    const newMatch = screen.getByRole("button", { name: "New match" });
+    newMatch.focus();
+    expect(document.activeElement).toBe(newMatch);
+  });
+
+  it("TST-037 activating a focused card plays it (Enter/Space -> the play handler)", async () => {
+    render(<PlayPage createSession={() => ROUND1_HUMAN_LEADS} botMoveDelayMs={0} />);
+
+    const handCard = screen.getByRole("button", { name: "7♥" });
+    handCard.focus();
+    // a native <button> turns Enter/Space into a click; jsdom does not run default actions,
+    // so we dispatch the resulting activation event the platform would fire (TST-037).
+    fireEvent.click(handCard);
+    await flushBot();
+
+    expect(resultLine()).toBeTruthy();
+  });
+});
+
+describe("REQ-103 (TST-040) — no game state is conveyed by colour alone", () => {
+  it("TST-040 turn, result and the selected card are expressed by text/label/attribute", async () => {
+    render(<PlayPage createSession={() => ROUND1_HUMAN_LEADS} botMoveDelayMs={0} />);
+
+    // whose turn — by text
+    expect(statusRegion().textContent).toMatch(/you lead/i);
+
+    // the selected card — by attribute (aria-pressed), not colour
+    const handCard = screen.getByRole("button", { name: "7♥" });
+    fireEvent.focus(handCard);
+    expect(handCard.getAttribute("aria-pressed")).toBe("true");
+
+    // the result — by text
+    fireEvent.click(handCard);
+    await flushBot();
+    expect(resultLine().textContent).toMatch(/beats/i);
+  });
+});
