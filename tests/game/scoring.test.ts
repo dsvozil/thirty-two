@@ -22,9 +22,14 @@ function won(winner: string): Trick {
   return { leader: Player1, leaderCard: card(1, "H"), followerCard: card(1, "D"), winner };
 }
 
-/** A finished round with its recorded trick outcomes. */
-function round(number: 1 | 2 | 3, winner: string, tricks: Trick[]): Round {
-  return { number, winner, tricks };
+/**
+ * A finished round whose recorded `winner` is **derived from its own tricks** with
+ * `scoreRound` (RVW-033) — so a fixture can never label a round with a winner its tricks
+ * contradict. (Note: `scoreMatch` trusts `Round.winner` and does not cross-check it against
+ * `Round.tricks`; deriving here keeps the fixtures honest without changing that contract.)
+ */
+function round(number: 1 | 2 | 3, tricks: Trick[]): Round {
+  return { number, winner: scoreRound(tricks), tricks };
 }
 
 describe("round scoring (REQ-003)", () => {
@@ -45,9 +50,9 @@ describe("round scoring (REQ-003)", () => {
 describe("match scoring (REQ-003)", () => {
   it("TST-010 the player with the most rounds wins the match (REQ-003 AC2)", () => {
     const rounds = [
-      round(1, Player1, [won(Player1)]),
-      round(2, Player1, [won(Player1), won(Player2)]),
-      round(3, Player2, [won(Player2), won(Player2), won(Player1)]),
+      round(1, [won(Player1)]),
+      round(2, [won(Player1), won(Player2), won(Player1)]),
+      round(3, [won(Player2), won(Player2)]),
     ];
     const result = scoreMatch(rounds);
     expect(result.roundsWon).toEqual({ Player1: 2, Player2: 1 });
@@ -57,9 +62,9 @@ describe("match scoring (REQ-003)", () => {
 
   it("TST-010b equal rounds are broken by the most tricks (REQ-003 AC2)", () => {
     const rounds = [
-      round(1, Player1, [won(Player1)]),
-      round(2, Player2, [won(Player2)]),
-      round(3, "draw", [won(Player1), won(Player1), won(Player2)]),
+      round(1, [won(Player1), won(Player1)]),
+      round(2, [won(Player2)]),
+      round(3, [won(Player1), won(Player2)]),
     ];
     const result = scoreMatch(rounds);
     expect(result.roundsWon).toEqual({ Player1: 1, Player2: 1 });
@@ -69,9 +74,9 @@ describe("match scoring (REQ-003)", () => {
 
   it("TST-010c equal rounds and equal tricks is a drawn match (REQ-003 AC2)", () => {
     const rounds = [
-      round(1, "draw", [won(Player1), won(Player2)]),
-      round(2, Player1, [won(Player1), won(Player1)]),
-      round(3, Player2, [won(Player2), won(Player2)]),
+      round(1, [won(Player1), won(Player2)]),
+      round(2, [won(Player1), won(Player1)]),
+      round(3, [won(Player2), won(Player2)]),
     ];
     const result = scoreMatch(rounds);
     expect(result.roundsWon).toEqual({ Player1: 1, Player2: 1 });
@@ -82,9 +87,9 @@ describe("match scoring (REQ-003)", () => {
   it("TST-011 the worked example is a drawn match (REQ-003 AC3)", () => {
     // Player1 wins round 1, round 2 is drawn 1–1, Player1 loses round 3 1–2
     const rounds = [
-      round(1, Player1, [won(Player1)]),
-      round(2, "draw", [won(Player1), won(Player2)]),
-      round(3, Player2, [won(Player1), won(Player2), won(Player2)]),
+      round(1, [won(Player1)]),
+      round(2, [won(Player1), won(Player2)]),
+      round(3, [won(Player1), won(Player2), won(Player2)]),
     ];
     const result = scoreMatch(rounds);
     expect(result.roundsWon).toEqual({ Player1: 1, Player2: 1 });
