@@ -39,6 +39,8 @@ Perspectives (6, isolated + fresh context): code-reviewer · security-auditor ·
 - **finding:** the sprint-2 compound promised a "pre-DELIVER check for reverse REQ links" and a full carried-artefact amendment; `reqs.md:235` of *this* sprint repeats the reminder — yet REQ-007/REQ-103 shipped with empty `tested_by` + matrix cells, and the design `MatchSession` contract shipped stale. The recorded lesson is being treated as if it were the implemented one.
 - **suggestion:** engineer the check, don't re-record it: a deterministic step (hook or `/gse:deliver` preflight) asserting every active REQ's `tested_by` + matrix row are non-empty and every carried design section matches the code. Then sync `reqs.md` now.
 - **task:** TASK-005
+- **status:** fixed
+- **fixed_by_commit:** 8288fcc (reverse-link sync, on the fix branch) + 8a549ec (DEC-020 — the check is now EXECUTED at `/gse:deliver`, not merely recorded)
 
 ## MEDIUM
 
@@ -68,6 +70,7 @@ Perspectives (6, isolated + fresh context): code-reviewer · security-auditor ·
 - **task:** TASK-005
 - **status:** fixed
 - **fixed_by_commit:** e75929a
+- **note:** the code/doc reconciliation is fixed (REQ-103 / DES-009 aligned to DEC-018; the misnamed token renamed to `selectionRing`). The **manual browser check** (TST-039: a visible focus ring) remains a **human action** — no automated evidence is claimed (honest per P15).
 
 ### RVW-111 [MEDIUM] — TST-031's bot-move assertion cannot fail (tautological fixture)
 - **perspectives:** test-strategist `[IMPL]`, devil-advocate
