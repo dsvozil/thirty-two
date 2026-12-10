@@ -80,22 +80,25 @@ beats the played card when one exists (else the lowest), and measure elapsed tim
 | Cut | Why | Where it goes |
 |---|---|---|
 | **8 rounds** as first described | Needs 2 × (1+…+8) = **72 cards** from a 32-card deck; 36 tricks is several times the demo | backlog, with the arithmetic |
-| **5 rounds** (the deck's maximum: 2 × 15 = 30 cards) | 15 tricks and a longer match than a 6-minute demo needs; only the `ROUNDS` constant changes | backlog — first candidate if time remains |
+| **A configurable round count** (e.g. 5, the deck's maximum: 2 × 15 = 30 cards) | 15 tricks and a longer match than a 6-minute demo needs; only the `ROUNDS` constant changes | backlog — planned for a later sprint (TASK-008) |
 | **Trumps** (a suit that beats every value) | Suits only break equal values; a trump rank would add a rule for little gain | backlog |
 | **Tie rule / "war" on ties** | Not applicable — every card is unique (value, then suit), so there are no ties | removed |
-| **LLM / "AI" opponent** | The server passes no API key; a local model fits neither 512 MB nor the 1-second answer | backlog, permanently |
+| **LLM / "AI" opponent** in this version | The server passes no API key; the rule-based bot keeps the demo under 512 MB and one second | **planned for the last sprint** — reached with a key the player types in (mechanism to settle; TASK-009) |
 | Difficulty levels, animations, sound | Cosmetic; no requirement depends on them | backlog |
 | Accounts, persistence, leaderboard, online play | Turns one app into a service | backlog, out of the course rules |
 | Mobile-first layout | A desktop window and a narrow browser window are enough for the demo | backlog |
 
 ## Open questions
 
-1. **3 rounds or 5?** Three rounds is the safe demo; five is the most a 32-card deck can deal. This changes
-   match length only, not the technology.
+1. **Rounds** — *resolved:* implement the 3-round match now; a configurable round count (and other
+   round-related features) is planned for a later sprint.
 2. **Sequential play and fairness.** The card originally used a blind, simultaneous reveal so that neither
    player could see the other's card. The revised rules play in turn: the opponent sees the card played, and
    the second player exploits it. The consequence — the second player usually wins the trick, so the match
    turns on *who plays second* rather than on skill — should be confirmed by the trainer.
+3. **LLM opponent.** Planned for the last sprint: a smarter opponent reached with a key the player types in
+   (e.g. a text box). How it reaches the model, which model, and how the 1-second budget and 512 MB hold are
+   still to be settled.
 
 ## Technology
 
@@ -114,7 +117,7 @@ the server.
 | One HTTP port, listening on `0.0.0.0` | ✔ port 3000 |
 | `/` answers HTTP 200 within 2 min | ✔ the server answers `/` |
 | 512 MB and half a processor | ✔ one small Node process, no compute at runtime |
-| No secret in the app's settings | ✔ no API key — this is why the bot is rule-based, not an LLM |
+| No secret in the app's settings | ✔ no server secret — the bot is rule-based; the planned LLM opponent (last sprint) would use a key the player types in, never stored on the server |
 | Public GitHub repository | ✔ [`github.com/dsvozil/thirty-two`](https://github.com/dsvozil/thirty-two) — created and pushed on day 5 |
 
 Nothing is written on the server: match state lives in browser memory, no `localStorage`; the starter's SQLite database is left unused and no `/data` is written.
@@ -136,7 +139,9 @@ Nothing is written on the server: match state lives in browser memory, no `local
 | 1 | Rules engine only — deck, deal, trick, round, result, pure functions with tests. No UI. | 3 |
 | 2 | Playable page: hand, bot hand, turn play, reveal, scoreboard. | 3 |
 | 3 | Bot heuristic, drawn-round and drawn-match handling, deploy, demo rehearsal. | 3 |
+| Later | A configurable round count and other round-related features (TASK-008). | backlog |
 | Later | Round prediction: before each round, each player predicts how many tricks they will win (TASK-007). | backlog |
+| Last | An LLM opponent, reached with a key the player types in (TASK-009). | backlog |
 
 If sprint 3 runs short, the bot keeps the trivial heuristic and the polish moves to the backlog; the match
 stays playable and deployable.
@@ -151,11 +156,11 @@ stays playable and deployable.
    card is unique, so the tie rule ("the leader keeps the stack") is gone.
 3. **A drawn round was undefined** → no round point; the match falls back to tricks, then to a draw.
 4. **Why 32 cards when a 3-round match uses 12?** → the deck is the game's identity, and `ROUNDS` should be
-   able to grow to 5 without touching the deal. The deck costs nothing; it is data.
+   able to grow (a configurable count is planned) without touching the deal. The deck costs nothing; it is data.
 5. **Why a bot and not a second human?** → the problem is "no opponent available now". Hot-seat would solve a
    different, cheaper problem — but not this one.
-6. **Why no model, given the interest in AI?** → no API key and 512 MB on the target. The interesting
-   engineering is the game rules, not the opponent's intelligence.
+6. **Why no model in this version?** → no API key and 512 MB on the target. An LLM opponent is planned for the
+   last sprint, reached with a key the player types in.
 7. **The name "Thirty-Two" is provisional** — it comes from the deck, not from you; change it freely.
 
 ## Change log
@@ -165,3 +170,4 @@ stays playable and deployable.
 | 2026-12-10 | Card created. 8 rounds reduced to 3 after the 72-card arithmetic; blind-commit reveal replaces sequential turns; tie and drawn-round rules pinned; headings aligned with the trainer's check list. |
 | 2026-12-10 | Technology reconciled with the course `webapp-ts` starter: one container where a Node (Express) server serves the built React client; the starter's SQLite is left unused (no persistence). |
 | 2026-12-10 | Rules revised during Intent Capture: suits now rank (♥ < ♦ < ♠ < ♣; value first, then suit) so ties no longer exist; play is sequential and the second player exploits what it sees; round leaders alternate (first leader random); the bot gains a two-role rule; the tie rule is removed; round prediction added for a later sprint. The earlier blind-reveal decision is reversed, with the fairness cost recorded as an open question. |
+| 2026-12-10 | Scope update: rounds confirmed at 3 (a configurable count and round-related features planned for a later sprint); an LLM opponent added for the last sprint, reached with a player-entered API key (mechanism to settle). |
