@@ -118,4 +118,11 @@ describe("trick resolution (REQ-002)", () => {
   it("TST-008c only a known player alias can lead a trick (DEC-008)", () => {
     expect(() => resolveTrick("alice", card(7, "H"), card(4, "C"))).toThrow(RuleError);
   });
+
+  it("TST-016 trick resolution is under the 100 ms timing ceiling (REQ-101)", () => {
+    const start = performance.now();
+    resolveTrick(HUMAN, card(7, "H"), card(4, "C"));
+    const elapsed = performance.now() - start;
+    expect(elapsed).toBeLessThan(100);
+  });
 });
