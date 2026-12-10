@@ -483,3 +483,30 @@
   - supersedes: []
 - **Status:** accepted
 - **Decided by:** agent
+
+### DEC-020 — Execute the reverse-trace check at DELIVER, don't just record it (fix for RVW-107)
+
+- **Sprint:** 3
+- **Type:** methodology-deviation
+- **Tier:** Inform
+- **Date:** 2026-12-10
+- **Activity:** /gse:fix
+- **Branch:** gse/sprint-03/fix/rvw-107
+- **Decision:** the reverse-trace requirement (every active REQ's `tested_by` bullet + Traceability-Matrix row non-empty, and every carried design section matching the code) becomes an **executed pre-DELIVER preflight**: at `/gse:deliver` Step 1 the orchestrator runs `python3 tools/project-audit.py --check traceability` plus a reverse-link scan, and blocks on any active REQ with an empty reverse link. `config.yaml → review.custom_checks` now names this check as executed, not merely recorded.
+- **Context:** RVW-107 (HIGH) — the sprint-2 compound recorded this corrective action, `reqs.md:235` repeated it, and `config.yaml` even carried the custom_check — yet REQ-007/REQ-103 shipped with empty reverse links for a **third** sprint. The defect was not a missing rule; it was that a recorded rule was never run. The methodology treats "recorded" as if it were "implemented".
+- **Options considered:** (A) record the lesson again; (B) make the existing check an executed DELIVER preflight (project-audit + reverse-link scan); (C) a git pre-push hook.
+- **Chosen:** B — execute the check that already existed.
+- **Excluded alternative:** C (a git hook) — heavier for a course project and fires at the wrong moment (push, not delivery); B runs exactly when traceability matters.
+- **Rationale:** a step that runs cannot be forgotten; the check is cheap, read-only and already partially built (`project-audit.py`).
+- **Consequence horizon:**
+  - **Now:** REQ-007/REQ-103 reverse links are synced; the check runs at DELIVER.
+  - **3 months:** reverse-trace drift is caught at delivery, not discovered after.
+  - **1 year:** the traceability guarantee is mechanical rather than aspirational.
+- **Reversibility:** Low cost
+- **Review trigger:** if the check proves noisy or slow, refine it.
+- **Traces:**
+  - derives_from: [RVW-107, RVW-108]
+  - impacts: []
+  - supersedes: []
+- **Status:** accepted
+- **Decided by:** agent
