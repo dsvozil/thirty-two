@@ -1,6 +1,6 @@
 # Thirty-Two — Sprint 3 features
 
-> The playable page and its accessibility story · React over the pure `src/game/` session · 90 tests green
+> The playable page and its accessibility story · React over the pure `src/game/` session · 109 tests green
 
 This page describes the features added in **sprint 3** of *Thirty-Two*, a browser card duel against a
 rule-based bot. Sprint 3 puts the sprint-1 engine and the sprint-2 bot behind a **single browser
@@ -47,8 +47,8 @@ drawn first leader (REQ-005), and is available at any time.
 The page holds **no rule logic** (REQ-007 AC5): an import-graph policy test (TST-034, extending the
 sprint-1 framework-free scan TST-018) asserts that the play-page modules import game behaviour only
 from `src/game/` and reimplement no `compareCards` / `resolveTrick` / `decideCard`. The UI is
-view-only over the pure session. All of this runs on the existing suite — **90 tests pass**, and
-`src/game/` (engine, bot and the new `session.ts`) sits at **98.03 % line coverage**.
+view-only over the pure session. All of this runs on the existing suite — **109 tests pass**, and
+`src/game/` (engine, bot and the new `session.ts`) sits at **98.13 % line coverage**.
 
 ![The play page, top to bottom: the New match header, a status line saying You lead, the bot's hand drawn face-down as a count of cards, the table with the trick's two cards and its result, your hand as playable cards, and the scoreboard with rounds and tricks](features/img/play-page.svg)
 
