@@ -237,3 +237,24 @@
   - supersedes: []
 - **Status:** accepted
 - **Decided by:** user
+
+### DEC-010 — TASK-010 producer choices (Inform tier)
+
+- **Sprint:** 1
+- **Type:** cosmetic
+- **Tier:** Inform
+- **Date:** 2026-12-10
+- **Activity:** /gse:produce (TASK-010)
+- **Branch:** gse/sprint-01/docs/feature-doc
+- **Decision:** low-stakes choices made autonomously for the sprint feature document, accepted as-is at closure (P16 Inform-tier summary): (a) **no new dependency** — the Markdown→HTML renderer is a pure-JS Node script (`tools/render-features.mjs`), `package.json` unchanged; (b) feature diagrams are **SVG**, not PNG; (c) a `(R#)` heading suffix renders as a tag pill so the source Markdown stays free of raw HTML; (d) a **TST-019 correction** decoding HTML entities (`&amp;`→`&`) in the heading check — the assertion strength is unchanged.
+- **Context:** REQ-004 requires a Markdown source, a rendered HTML page with one `<img>` per feature, and committed SVG/PNG images. The project's "zero new technology" stance pushed the renderer to be dependency-free.
+- **Options considered:** not applicable (Inform tier). (Considered implicitly: a dev-only markdown library vs a pure-JS constrained renderer.)
+- **Chosen:** as listed above (dependency-free renderer; SVG).
+- **Rationale:** keeps the module dependency-free and the artefact portable; SVG is text-diffable and renders anywhere.
+- **Reversibility:** Low cost
+- **Traces:**
+  - derives_from: [TASK-010, REQ-004]
+  - impacts: [TASK-010]
+  - supersedes: []
+- **Status:** accepted
+- **Decided by:** agent (accepted by user)
