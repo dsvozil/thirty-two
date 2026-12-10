@@ -9,3 +9,4 @@ export * from "./scoring";
 export * from "./match";
 export * from "./play";
 export * from "./bot";
+export * from "./session";
