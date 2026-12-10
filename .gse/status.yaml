@@ -164,6 +164,14 @@ workflow_observations:
     timestamp: "2026-12-10T10:54:37+00:00"
     sprint: 1
     summarized: false
+  - axis: process_deviation
+    moment: "activity_closure:/gse:produce (TASK-003) — decision applied"
+    observation: "Closure items promoted to discussion; outcome: keep the shared helper but rename player aliases to role-agnostic Player1/Player2 (DEC-009). Applied via a refactor branch (TASK-001/002/003 files) and merged into integration."
+    evidence: "commit cc66162; .gse/decisions.md DEC-009"
+    severity: info
+    timestamp: "2026-12-10T11:02:09+00:00"
+    sprint: 1
+    summarized: false
 
 last_activity: "/gse:produce"            # e.g., /gse:produce
 last_activity_timestamp: "2026-12-10T10:54:37+00:00"            # ISO 8601 timestamp
