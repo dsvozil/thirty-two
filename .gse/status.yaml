@@ -437,9 +437,17 @@ workflow_observations:
     timestamp: "2026-12-10T15:22:30+00:00"
     sprint: 3
     summarized: false
+  - axis: workflow_health
+    moment: "activity_closure:/gse:integrate (sprint 3)"
+    observation: "INTEGRATE closed LC03: Axe 1 routed the sprint-3 lessons into 3 new review custom_checks (truth-in-measurement; no-rule-logic-in-the-view; reconcile-before-branching) and the 16 LOWs + the manual focus check into TASK-022. Axe 2 skipped (github.enabled false — local export preserved). Axe 3 already done (LRN-003..005). Sprint 3 cycle complete."
+    evidence: ".gse/config.yaml review.custom_checks; TASK-022"
+    severity: info
+    timestamp: "2026-12-10T15:24:00+00:00"
+    sprint: 3
+    summarized: false
 
-last_activity: "/gse:compound"               # e.g., /gse:produce
-last_activity_timestamp: "2026-12-10T15:22:30+00:00"            # ISO 8601 timestamp
+last_activity: "/gse:integrate"               # e.g., /gse:produce
+last_activity_timestamp: "2026-12-10T15:24:00+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -485,6 +493,10 @@ activity_history:
     completed_at: "2026-12-10T15:22:30+00:00"
     sprint: 3
     notes: "Capitalization: 6 patterns, 14 observations → 6 themes (local export), 3 LRN notes; sprint-04 seeded (10 REQs carried); alignment written (REQ id guard OK; AUD-001 = carried REQ-102, TASK-016)."
+  - activity: /gse:integrate
+    completed_at: "2026-12-10T15:24:00+00:00"
+    sprint: 3
+    notes: "Axe 1: 3 new review custom_checks + TASK-022 (16 LOWs + manual focus check). Axe 2: skipped (local). Axe 3: done (LRN-003..005). Sprint 3 cycle complete."
 
 # Stale sprint detection (complexity/session-based, not calendar-based)
 sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change
@@ -510,6 +522,7 @@ task_status_snapshot:                  # map TASK-id → status at the end of th
   TASK-019: open
   TASK-020: open
   TASK-021: open
+  TASK-022: open
 
 # Review findings counter (used by hooks)
 review_findings_open: 0

@@ -164,3 +164,6 @@ review:
     - "Falsifiable tests: every assertion can name the mutation it must kill (RVW-069/073) [sprint 2]"
     - "Reverse traces: every REQ's tested_by + matrix row are synced before DELIVER (RVW-068/RVW-107) — now EXECUTED at /gse:deliver Step 1 by running `python3 tools/project-audit.py --check traceability` + the reverse-link scan, not just recorded [sprint 3]"
     - "Architecture rule as a test, not a comment (RVW-070) [sprint 2]"
+    - "Truth-in-measurement: a test or token names exactly what it verifies (the focus ring vs the selection cue; declared hex vs rendered colour) (RVW-109/110) [sprint 3]"
+    - "No rule logic in the view: the UI derives nothing — the 'leading' predicate and the live tally live in src/game selectors, not the page (REQ-007 AC5; RVW-113) [sprint 3]"
+    - "Reconcile before branching: fast-forward the sprint integration branch to main before creating a feature branch (RVW-085/RVW-107) [sprint 3]"

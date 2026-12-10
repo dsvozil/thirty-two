@@ -743,3 +743,38 @@ items:
       summary: null
     created: "2026-12-10"
     updated: "2026-12-10"
+
+  - id: TASK-022
+    title: "Clear the sprint-3 LOW findings; record the manual focus check"
+    description: "The 16 LOW findings from the sprint-3 review (RVW-120..135): doc-consistency and minor-upkeep items — AC2's notation, REQ-102's stale coverage figure, the unused exports, style.css starter residue, the missing round indicator, the index.html title, New match without confirmation, the magic numbers, and the dangling comment. Plus record the manual TST-039 focus-visibility browser check as sprint evidence."
+    artefact_type: code
+    sprint: null
+    priority: could
+    complexity: 1
+    traces:
+      implements: []
+      derives_from: [RVW-120, RVW-135]
+    acceptance_criteria: "The 16 sprint-3 LOW findings are resolved or explicitly closed, and the TST-039 focus check is recorded."
+    status: open
+    requires_review: false
+    delivered_at: null
+    completed_at: null
+    origin: review
+    origin_ref: docs/sprints/sprint-03/review.md
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-10"
+    updated: "2026-12-10"
