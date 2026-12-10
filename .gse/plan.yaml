@@ -41,12 +41,15 @@ workflow:
     - activity: design
       completed_at: "2026-12-10T12:51:47+00:00"
       notes: "DES-004 (DEC-013): pure stateless bot decideCard(BotInput)→Card; diagram labels fixed (DEC-012); 2 LOW security notes"
-  active: preview
-  pending: [tests, produce, review, deliver]
+    - activity: preview
+      completed_at: "2026-12-10T12:56:02+00:00"
+      notes: "Feature walkthrough of the bot's two roles (feature preview, no UI); UX pass skipped (no surface)"
+  active: tests
+  pending: [produce, review, deliver]
   skipped: []
 
 coherence:
-  last_evaluated: "2026-12-10T12:51:47+00:00"
+  last_evaluated: "2026-12-10T12:56:02+00:00"
   scope_changes:
     - timestamp: "2026-12-10T12:41:48+00:00"
       trigger: advisor-ticket
@@ -60,4 +63,4 @@ risks:
     mitigation: "docs/project.md Sprint slicing to be updated when next edited; DEC-012 is the authority."
 
 created: "2026-12-10T12:41:48+00:00"
-updated: "2026-12-10T12:51:47+00:00"
+updated: "2026-12-10T12:56:02+00:00"

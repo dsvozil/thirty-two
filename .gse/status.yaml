@@ -239,9 +239,17 @@ workflow_observations:
     timestamp: "2026-12-10T12:51:47+00:00"
     sprint: 2
     summarized: false
+  - axis: workflow_health
+    moment: "activity_closure:/gse:preview (sprint 2)"
+    observation: "A bot feature walkthrough (feature preview, no UI). The user reviewed it as a rendered HTML page; approved."
+    evidence: "docs/sprints/sprint-02/preview.md; preview-sprint2.html"
+    severity: info
+    timestamp: "2026-12-10T12:56:02+00:00"
+    sprint: 2
+    summarized: false
 
-last_activity: "/gse:design"             # e.g., /gse:produce
-last_activity_timestamp: "2026-12-10T12:51:47+00:00"            # ISO 8601 timestamp
+last_activity: "/gse:preview"            # e.g., /gse:produce
+last_activity_timestamp: "2026-12-10T12:56:02+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -255,6 +263,10 @@ activity_history:                       # list of { activity, completed_at, spri
     completed_at: "2026-12-10T12:51:47+00:00"
     sprint: 2
     notes: "DES-004 + DEC-013 (pure bot decideCard); carried diagram labels fixed (DEC-012); 2 LOW security notes."
+  - activity: /gse:preview
+    completed_at: "2026-12-10T12:56:02+00:00"
+    sprint: 2
+    notes: "Bot feature walkthrough (no UI surface; UX pass skipped); preview-sprint2.html served for review."
 
 # Stale sprint detection (complexity/session-based, not calendar-based)
 sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change
