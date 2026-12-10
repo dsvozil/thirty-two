@@ -215,3 +215,38 @@ items:
       summary: null
     created: "2026-12-10"
     updated: "2026-12-10"
+
+  - id: TASK-007
+    title: "Round prediction (bid before each round)"
+    description: "Later sprint: before each round, each player guesses how many tricks they will win in that round. Scoring impact to be decided when the sprint is planned."
+    artefact_type: code
+    sprint: null
+    priority: could
+    complexity: null
+    traces:
+      implements: []
+      derives_from: [INT-001]
+    acceptance_criteria: "Before a round starts, both players submit a prediction; the round result reports each prediction against the tricks actually won."
+    status: open
+    requires_review: true
+    delivered_at: null
+    completed_at: null
+    origin: user
+    origin_ref: docs/project.md
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-10"
+    updated: "2026-12-10"
