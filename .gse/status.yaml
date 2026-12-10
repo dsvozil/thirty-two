@@ -3,7 +3,7 @@
 # Schema aligned with current spec (see VERSION file at repository root)
 
 gse_version: "0.93.7"                  # filled by /gse:hug from VERSION registry at project init
-current_sprint: 0                      # 0 = pre-first-sprint baseline (just after /gse:hug); PLAN promotes to 1 (first GSE-managed sprint) — see go.md Adopt Step 5 — Set baseline
+current_sprint: 1                      # 1 = first GSE-managed sprint (promoted by /gse:plan --strategic on 2026-12-10)
 current_phase: LC01                    # LC00 | LC01 | LC02 | LC03
 
 # Session pause state (set by /gse:pause, cleared by /gse:resume)
@@ -109,21 +109,13 @@ workflow_observations:
     sprint: 0
     summarized: false
 
-last_activity: "/gse:assess"             # e.g., /gse:produce
-last_activity_timestamp: "2026-12-10T09:57:17+00:00"            # ISO 8601 timestamp
+last_activity: "/gse:plan"               # e.g., /gse:produce
+last_activity_timestamp: "2026-12-10T10:02:45+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
 # Scoped to the current sprint — reset when `/gse:plan --strategic` creates a new sprint.
-activity_history:                       # list of { activity, completed_at, sprint, notes }
-  - activity: /gse:collect
-    completed_at: "2026-12-10T09:55:49+00:00"
-    sprint: 0
-    notes: "LC01 inventory: 25 project files, 1 tracked artefact (INT-001), no sprint artefacts yet; 0 vulns."
-  - activity: /gse:assess
-    completed_at: "2026-12-10T09:57:17+00:00"
-    sprint: 0
-    notes: "Gap analysis: 0 covered, 1 partial, 8 uncovered; no new pool tasks (existing TASK-001..009 cover the gaps)."
+activity_history: []                   # list of { activity, completed_at, sprint, notes } — reset at sprint promotion (prior history archived in plan.yaml.workflow.completed)
 
 # Stale sprint detection (complexity/session-based, not calendar-based)
 sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change

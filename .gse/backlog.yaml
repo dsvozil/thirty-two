@@ -4,29 +4,29 @@
 # Git state is tracked per-TASK — no separate worktree tracking file.
 #
 # Seeded by /gse:go Intent Capture (INT-001) on 2026-12-10, revised after the rules update.
-# Sizing refined at /gse:plan --strategic.
+# Sprint 1 selection made by /gse:plan --strategic on 2026-12-10 (budget 4: rules engine + docs).
 
 items:
   - id: TASK-001
     title: "Deck, shuffle and dealing (R1)"
     description: "32-card deck (4 suits x values 1-8); 3 rounds; round r deals r cards each; one shuffle per match; no card repeats. Pure functions only."
     artefact_type: code
-    sprint: null
+    sprint: 1
     priority: must
-    complexity: null
+    complexity: 1
     traces:
       implements: []
       derives_from: [INT-001]
     acceptance_criteria: "Deal 1000 matches: hand sizes are (r, r) each round and zero duplicate card IDs across a match."
-    status: open
+    status: planned
     requires_review: true
     delivered_at: null
     completed_at: null
     origin: user
     origin_ref: docs/project.md
     git:
-      branch: null
-      branch_status: null
+      branch: gse/sprint-01/feat/deck-deal
+      branch_status: planned
       worktree: null
       worktree_status: null
       last_commit: null
@@ -46,22 +46,22 @@ items:
     title: "Trick resolution — value first, then suit rank (R2)"
     description: "Sequential play: the leader plays a card, the opponent sees it and then plays. Higher value wins; between equal values the higher suit wins (clubs > spades > diamonds > hearts). Every card is unique, so there is no tie."
     artefact_type: code
-    sprint: null
+    sprint: 1
     priority: must
-    complexity: null
+    complexity: 1
     traces:
       implements: []
       derives_from: [INT-001]
     acceptance_criteria: "Table-driven: 7h vs 4c -> 7 wins (value first); 5h vs 5c -> 5c wins (equal value, higher suit); 2c vs 8h -> 8 wins."
-    status: open
+    status: planned
     requires_review: true
     delivered_at: null
     completed_at: null
     origin: user
     origin_ref: docs/project.md
     git:
-      branch: null
-      branch_status: null
+      branch: gse/sprint-01/feat/trick-resolution
+      branch_status: planned
       worktree: null
       worktree_status: null
       last_commit: null
@@ -81,22 +81,22 @@ items:
     title: "Round and match result scoring (R3)"
     description: "Per-round points (most tricks wins; equal tricks = drawn round, no point) and the match result (most rounds; then most tricks; then draw)."
     artefact_type: code
-    sprint: null
+    sprint: 1
     priority: must
-    complexity: null
+    complexity: 1
     traces:
       implements: []
       derives_from: [INT-001]
     acceptance_criteria: "Feed recorded trick sequences; assert per-round points and result text, including the drawn-round and drawn-match cases."
-    status: open
+    status: planned
     requires_review: true
     delivered_at: null
     completed_at: null
     origin: user
     origin_ref: docs/project.md
     git:
-      branch: null
-      branch_status: null
+      branch: gse/sprint-01/feat/scoring
+      branch_status: planned
       worktree: null
       worktree_status: null
       last_commit: null
@@ -118,7 +118,7 @@ items:
     artefact_type: code
     sprint: null
     priority: must
-    complexity: null
+    complexity: 3
     traces:
       implements: []
       derives_from: [INT-001]
@@ -153,7 +153,7 @@ items:
     artefact_type: code
     sprint: null
     priority: must
-    complexity: null
+    complexity: 3
     traces:
       implements: []
       derives_from: [INT-001]
@@ -188,7 +188,7 @@ items:
     artefact_type: config
     sprint: null
     priority: should
-    complexity: null
+    complexity: 1
     traces:
       implements: []
       derives_from: [INT-001]
@@ -223,7 +223,7 @@ items:
     artefact_type: code
     sprint: null
     priority: could
-    complexity: null
+    complexity: 2
     traces:
       implements: []
       derives_from: [INT-001]
@@ -258,7 +258,7 @@ items:
     artefact_type: code
     sprint: null
     priority: could
-    complexity: null
+    complexity: 2
     traces:
       implements: []
       derives_from: [INT-001]
@@ -293,7 +293,7 @@ items:
     artefact_type: code
     sprint: null
     priority: could
-    complexity: null
+    complexity: 3
     traces:
       implements: []
       derives_from: [INT-001]
@@ -326,22 +326,22 @@ items:
     title: "Sprint feature documentation (Markdown + HTML, a picture per feature)"
     description: "Recurring: one instance per sprint. Write a Markdown file describing the features implemented in the sprint and how they work, render it to a nicely styled HTML page, and add a small picture for each feature."
     artefact_type: doc
-    sprint: null
+    sprint: 1
     priority: must
-    complexity: null
+    complexity: 1
     traces:
       implements: []
       derives_from: [INT-001]
     acceptance_criteria: "Each sprint has a Markdown doc and a matching HTML page listing the features implemented, each with a small picture."
-    status: open
+    status: planned
     requires_review: false
     delivered_at: null
     completed_at: null
     origin: user
     origin_ref: docs/project.md
     git:
-      branch: null
-      branch_status: null
+      branch: gse/sprint-01/docs/feature-doc
+      branch_status: planned
       worktree: null
       worktree_status: null
       last_commit: null
