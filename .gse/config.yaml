@@ -161,3 +161,6 @@ review:
     - "Unmeasurable metric: no test_evidence.status is pass while the metric it reads is null (RVW-026)"
     - "Build context: files the test suite reads are not excluded by .dockerignore (RVW-023)"
     - "Contract drift: design.md interface/data-model matches the code before the next PRODUCE (RVW-027)"
+    - "Falsifiable tests: every assertion can name the mutation it must kill (RVW-069/073) [sprint 2]"
+    - "Reverse traces: every REQ's tested_by + matrix row are synced before DELIVER (RVW-068) [sprint 2]"
+    - "Architecture rule as a test, not a comment (RVW-070) [sprint 2]"
