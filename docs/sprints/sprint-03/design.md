@@ -129,6 +129,8 @@ type MatchSession = {
   readonly phase: Phase
   readonly history: readonly Round[]           // completed rounds
   readonly result: MatchResult | null           // set when phase = 'matchOver'
+  readonly deck: readonly Card[]               // undealt cards for rounds 2–3  (added at PRODUCE — DES-005 shape amendment)
+  readonly roundTricks: readonly Trick[]       // the in-progress round's tricks (added at PRODUCE)
 }
 
 startMatch(rng: Rng, human?: PlayerId): MatchSession       // shuffle, deal round 1, draw the match first leader
@@ -193,6 +195,7 @@ _Sprint 3 decisions (DES-005..DES-009). Earlier sprints' DES- stay in their own 
 
 - **Decision:** `src/game/session.ts` holds the interactive state machine (`startMatch` / `playerPlay` / `botStep`), built on the existing engine functions; the React page is view-only and dispatches intents.
 - **Rationale:** keeps the DEC-001 boundary (UI → engine only); the interactive path is unit-testable without the DOM; the import-graph policy test enforces REQ-007 AC5 structurally.
+- **Shape amendment (PRODUCE, TASK-005):** `MatchSession` carries two more fields than first drafted — `deck` (undealt cards for rounds 2–3) and `roundTricks` (the in-progress round's tricks). The declared shape could not deal later rounds or score a round without them; the Interface Contracts block above is updated to match (reconciled at PRODUCE closure — the "artefacts lag the code" check).
 - **Traces:** implements REQ-007 AC5; decided_by DEC-017; impacts TASK-005.
 
 ### DES-006 — No new dependency for the accessibility checks (DEC-018)

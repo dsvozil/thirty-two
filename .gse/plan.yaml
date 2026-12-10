@@ -20,8 +20,8 @@ tasks:
 
 budget:
   total: 4                                # page 3 + docs 1 (deploy deferred to a later sprint — docs/ideas.md)
-  consumed: 0                             # sum of completed task complexity
-  remaining: 4                            # total - consumed
+  consumed: 3                             # sum of completed task complexity (TASK-005)
+  remaining: 1                            # total - consumed
 
 workflow:
   expected: [collect, assess, plan, reqs, design, preview, tests, produce, review, deliver]
@@ -52,7 +52,7 @@ workflow:
   skipped: []
 
 coherence:
-  last_evaluated: "2026-12-10T14:37:57+00:00"
+  last_evaluated: "2026-12-10T14:54:48+00:00"
   scope_changes:
     - timestamp: "2026-12-10T13:52:00+00:00"
       trigger: user-replan
@@ -63,4 +63,4 @@ coherence:
 risks: []
 
 created: "2026-12-10T13:49:22+00:00"
-updated: "2026-12-10T14:37:57+00:00"
+updated: "2026-12-10T14:54:48+00:00"
