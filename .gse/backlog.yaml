@@ -155,10 +155,10 @@ items:
     priority: must
     complexity: 3
     traces:
-      implements: []
+      implements: [REQ-007, REQ-103]
       derives_from: [INT-001]
     acceptance_criteria: "A full 3-round match can be played end to end in the browser against the bot, with scoreboard and result shown."
-    status: planned
+    status: in-progress
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -166,9 +166,9 @@ items:
     origin_ref: docs/project.md
     git:
       branch: gse/sprint-03/feat/play-page
-      branch_status: planned
-      worktree: null
-      worktree_status: null
+      branch_status: active
+      worktree: .worktrees/sprint-03-feat-play-page
+      worktree_status: active
       last_commit: null
       uncommitted_changes: 0
     github_issue: null
