@@ -20,8 +20,8 @@ tasks:
 
 budget:
   total: 4                                # page 3 + docs 1 (deploy deferred to a later sprint — docs/ideas.md)
-  consumed: 0                             # sum of completed task complexity
-  remaining: 4                            # total - consumed
+  consumed: 4                             # sum of completed task complexity (TASK-005 + TASK-017)
+  remaining: 0                            # total - consumed
 
 workflow:
   expected: [collect, assess, plan, reqs, design, preview, tests, produce, review, deliver]
@@ -47,20 +47,30 @@ workflow:
     - activity: tests
       completed_at: "2026-12-10T14:37:57+00:00"
       notes: "Test strategy approved: 16 TSTs (TST-030..045) — session unit tests, page↔engine integration, import-graph + no-network policy, manual focus check; review passes skipped (no trigger)"
-  active: produce
-  pending: [review, deliver]
+    - activity: produce
+      completed_at: "2026-12-10T14:59:17+00:00"
+      notes: "TASK-005 (play page, TCP-003) + TASK-017 (feature doc, TCP-004) produced; 94 tests pass; budget 4/4"
+    - activity: review
+      completed_at: "2026-12-10T15:07:34+00:00"
+      notes: "Review: 29 findings (1 HIGH, 12 MEDIUM, 16 LOW) via 6 isolated perspectives + devil's advocate; fix inserted. TASK-005/017 → fixing."
+  active: fix
+  pending: [deliver]
   skipped: []
 
 coherence:
-  last_evaluated: "2026-12-10T14:37:57+00:00"
+  last_evaluated: "2026-12-10T15:07:34+00:00"
   scope_changes:
     - timestamp: "2026-12-10T13:52:00+00:00"
       trigger: user-replan
       description: "Deploy (TASK-006) deferred from sprint 3 to a later sprint; budget 5 → 4. Recorded in docs/ideas.md."
       budget_impact: "-1"
+    - timestamp: "2026-12-10T15:07:34+00:00"
+      trigger: review
+      description: "13 findings (1 HIGH, 12 MEDIUM) → fix inserted at the head of workflow.pending; TASK-005/017 → fixing."
+      budget_impact: "0"
   alerts: []
 
 risks: []
 
 created: "2026-12-10T13:49:22+00:00"
-updated: "2026-12-10T14:37:57+00:00"
+updated: "2026-12-10T15:07:34+00:00"

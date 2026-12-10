@@ -155,10 +155,10 @@ items:
     priority: must
     complexity: 3
     traces:
-      implements: []
+      implements: [REQ-007, REQ-103]
       derives_from: [INT-001]
     acceptance_criteria: "A full 3-round match can be played end to end in the browser against the bot, with scoreboard and result shown."
-    status: planned
+    status: fixing
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -166,19 +166,19 @@ items:
     origin_ref: docs/project.md
     git:
       branch: gse/sprint-03/feat/play-page
-      branch_status: planned
-      worktree: null
-      worktree_status: null
-      last_commit: null
+      branch_status: active
+      worktree: .worktrees/sprint-03-feat-play-page
+      worktree_status: active
+      last_commit: "e6de675"
       uncommitted_changes: 0
     github_issue: null
     test_evidence:
-      status: absent
-      campaign_ref: null
-      timestamp: null
-      pass_rate: null
-      code_coverage: null
-      summary: null
+      status: pass
+      campaign_ref: TCP-003
+      timestamp: "2026-12-10T14:54:26+00:00"
+      pass_rate: 100
+      code_coverage: 98.03
+      summary: "90/90 tests pass (14 files); src/game coverage 98.03% lines (session.ts 96.07%); build exit 0."
     created: "2026-12-10"
     updated: "2026-12-10"
 
@@ -578,7 +578,7 @@ items:
       implements: []
       derives_from: [INT-001, TASK-014]
     acceptance_criteria: "Sprint 3 has a Markdown doc and a matching HTML page listing the features implemented, each with a small picture."
-    status: planned
+    status: fixing
     requires_review: false
     delivered_at: null
     completed_at: null
@@ -586,19 +586,19 @@ items:
     origin_ref: docs/project.md
     git:
       branch: gse/sprint-03/docs/feature-doc
-      branch_status: planned
-      worktree: null
-      worktree_status: null
-      last_commit: null
+      branch_status: active
+      worktree: .worktrees/sprint-03-docs-feature-doc
+      worktree_status: active
+      last_commit: "908f223"
       uncommitted_changes: 0
     github_issue: null
     test_evidence:
-      status: absent
-      campaign_ref: null
-      timestamp: null
-      pass_rate: null
+      status: pass
+      campaign_ref: TCP-004
+      timestamp: "2026-12-10T14:59:10+00:00"
+      pass_rate: 100
       code_coverage: null
-      summary: null
+      summary: "94/94 tests pass; TST-019 doc contract green for the sprint-3 instance (2 features, 1 SVG each); build exit 0."
     created: "2026-12-10"
     updated: "2026-12-10"
 

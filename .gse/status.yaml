@@ -13,17 +13,17 @@ pause_checkpoint: ""                   # filename of the active checkpoint (e.g.
 # (active | completed | abandoned). Fallback file-existence check for pre-v0.20 projects.
 
 health:
-  score: 8.8                           # Composite score 0-10 (mean of dimensions) — sprint 2 delivered
+  score: 7.8                           # Composite score 0-10 (mean of dimensions) — after the sprint-3 review
   dimensions:
-    requirements_coverage: 10          # all REQs covered; REQ-006 AC1–AC7 tested
-    test_pass_rate: 10                 # 62/62 tests passing
-    design_debt: 8                     # design overview reconciled with the delivered layout
-    review_findings: 8                 # 15/18 findings fixed (3 LOW open, non-blocking)
-    complexity_budget: 8               # 4/4 pts consumed
-    traceability: 9                    # REQ-006 reverse links synced (RVW-068)
-    git_hygiene: 9                     # main clean; sprint-2 branches + worktrees pruned
-    ai_integrity: 8                    # a tautological test found and fixed; artefacts reconciled
-  last_computed: "2026-12-10T13:28:34+00:00"                    # ISO 8601 timestamp
+    requirements_coverage: 10          # all REQs covered; REQ-007 AC1–AC7 + REQ-103 tested
+    test_pass_rate: 10                 # 94/94 tests passing (TCP-003 + TCP-004)
+    design_debt: 8                     # drift found: MatchPage vs PlayPage; actingSide undeclared; MatchSession was stale
+    review_findings: 4                 # 13 open HIGH+MEDIUM findings (1 HIGH, 12 MEDIUM)
+    complexity_budget: 10              # 4/4 pts consumed
+    traceability: 6                    # REQ-007/REQ-103 reverse links unsynced (the recurring regression)
+    git_hygiene: 9                     # main clean; integration fast-forwarded (freshness preflight)
+    ai_integrity: 5                    # recurring unimplemented corrective actions; unfalsifiable tests; unmeasured claims
+  last_computed: "2026-12-10T15:07:34+00:00"                    # ISO 8601 timestamp
 
 # (Sprint complexity budget lives in plan.yaml.budget, per gse-orchestrator.md Sprint Plan
 # Maintenance. Micro mode — no plan.yaml — has no budget by design.
@@ -362,9 +362,33 @@ workflow_observations:
     timestamp: "2026-12-10T14:37:57+00:00"
     sprint: 3
     summarized: false
+  - axis: quality_trends
+    moment: "activity_closure:/gse:produce (TASK-005)"
+    observation: "TASK-005 (play page) produced ATDD — acceptance tests committed failing first, then the session module, the page and the colour tokens. 90/90 tests pass; src/game coverage 98.03%; build exit 0. The design under-specified the MatchSession shape (deck, roundTricks) — reconciled in design.md at closure. The integration-freshness preflight was applied for the first time (fast-forward before branching)."
+    evidence: "docs/sprints/sprint-03/test-reports/TCP-003-2026-12-10.md; branch gse/sprint-03/feat/play-page"
+    severity: info
+    timestamp: "2026-12-10T14:54:48+00:00"
+    sprint: 3
+    summarized: false
+  - axis: workflow_health
+    moment: "activity_closure:/gse:produce (TASK-017)"
+    observation: "TASK-017 (sprint-3 feature doc) produced: features.md + rendered features.html + 2 hand-authored SVGs; the shared TST-019 doc-contract test was extended IN PLACE (DEC-015) with a sprint-3 entry. 94/94 tests pass; build exit 0. All sprint-3 tasks now produced (budget 4/4)."
+    evidence: "docs/sprints/sprint-03/features.* ; tests/docs/features.test.ts"
+    severity: info
+    timestamp: "2026-12-10T14:59:17+00:00"
+    sprint: 3
+    summarized: false
+  - axis: quality_trends
+    moment: "activity_closure:/gse:review (sprint 3)"
+    observation: "Review of TASK-005/017: 29 findings (1 HIGH, 12 MEDIUM, 16 LOW) across 6 isolated perspectives + devil's advocate; security pass clean. HEADLINE: the recurring corrective actions recurred — the reverse-trace sync and the carried-artefact amendment shipped unimplemented for a 3rd sprint (RVW-107, HIGH). The code is honest (94 tests, 98.03%, no new dependency) but the ARTEFACTS lag it again. Two unfalsifiable tests (RVW-111/112), AC5 weaker than asserted (RVW-113), REQ-103's measurement misnamed (RVW-109/110)."
+    evidence: "docs/sprints/sprint-03/review.md"
+    severity: medium
+    timestamp: "2026-12-10T15:07:34+00:00"
+    sprint: 3
+    summarized: false
 
-last_activity: "/gse:tests"               # e.g., /gse:produce
-last_activity_timestamp: "2026-12-10T14:37:57+00:00"            # ISO 8601 timestamp
+last_activity: "/gse:review"               # e.g., /gse:produce
+last_activity_timestamp: "2026-12-10T15:07:34+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -386,6 +410,18 @@ activity_history:
     completed_at: "2026-12-10T14:37:57+00:00"
     sprint: 3
     notes: "Test strategy approved: 16 TSTs (TST-030..045) — session unit tests, UI integration tests, import-graph + no-network policy, manual focus check; review passes skipped (no trigger)."
+  - activity: /gse:produce
+    completed_at: "2026-12-10T14:54:48+00:00"
+    sprint: 3
+    notes: "TASK-005 (play page) produced ATDD; 90/90 tests pass; src/game coverage 98.03%; build exit 0. DES-005 shape reconciled. TASK-005 → review."
+  - activity: /gse:produce
+    completed_at: "2026-12-10T14:59:17+00:00"
+    sprint: 3
+    notes: "TASK-017 (sprint-3 feature doc) produced; 94/94 tests pass; TST-019 extended in place. All sprint-3 tasks produced (4/4). TASK-017 → review."
+  - activity: /gse:review
+    completed_at: "2026-12-10T15:07:34+00:00"
+    sprint: 3
+    notes: "Review: 29 findings (1 HIGH/12 MEDIUM/16 LOW) via 7 isolated perspectives; fix inserted; TASK-005/017 → fixing."
 
 # Stale sprint detection (complexity/session-based, not calendar-based)
 sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change
@@ -413,7 +449,7 @@ task_status_snapshot:                  # map TASK-id → status at the end of th
   TASK-021: open
 
 # Review findings counter (used by hooks)
-review_findings_open: 0
+review_findings_open: 13
 
 # /gse:audit history — appended by /gse:audit Step 6 after each audit execution.
 # Used for trend analysis (spec §14 Methodology Audit) and /gse:audit --auto cooldown checks.
