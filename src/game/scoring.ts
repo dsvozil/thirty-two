@@ -2,10 +2,10 @@
 // mutated, outputs are new values (DES-001). A round is won by the player with the
 // most tricks; an equal-tricks round is drawn. A match is won by the player with the
 // most rounds; ties break on the most tricks; a full tie is a draw.
-import { BOT, HUMAN, RuleError, type MatchResult, type PlayerId, type Round, type Trick } from "./types";
+import { Player1, Player2, RuleError, type MatchResult, type PlayerId, type Round, type Trick } from "./types";
 
-/** The players that can win whatever the recorded outcomes (DEC-008 aliases). */
-const DUEL: readonly PlayerId[] = [HUMAN, BOT];
+/** The players that can win whatever the recorded outcomes (DEC-009 aliases). */
+const DUEL: readonly PlayerId[] = [Player1, Player2];
 
 /**
  * The players holding the maximum value in `tally`, or an empty list when the
@@ -61,8 +61,8 @@ export function scoreRound(tricks: Trick[]): PlayerId | "draw" {
  * @throws {RuleError} when a trick has no recorded winner.
  */
 export function scoreMatch(rounds: Round[]): MatchResult {
-  const roundsWon: Record<PlayerId, number> = { [HUMAN]: 0, [BOT]: 0 };
-  const tricksWon: Record<PlayerId, number> = { [HUMAN]: 0, [BOT]: 0 };
+  const roundsWon: Record<PlayerId, number> = { [Player1]: 0, [Player2]: 0 };
+  const tricksWon: Record<PlayerId, number> = { [Player1]: 0, [Player2]: 0 };
 
   for (const round of rounds) {
     if (round.winner !== "draw") {

@@ -5,8 +5,8 @@
 // r tricks, so all r cards are played). Winner/trick resolution is deliberately out of scope.
 import { describe, expect, it } from "vitest";
 import {
-  BOT,
-  HUMAN,
+  Player1,
+  Player2,
   RuleError,
   cardId,
   createDeck,
@@ -22,26 +22,26 @@ import {
   type Trick,
 } from "../../src/game";
 
-function playMatch(deck: readonly Card[]): { humanPlayed: Card[]; botPlayed: Card[] } {
+function playMatch(deck: readonly Card[]): { player1Played: Card[]; player2Played: Card[] } {
   let remaining = deck;
-  const humanPlayed: Card[] = [];
-  const botPlayed: Card[] = [];
+  const player1Played: Card[] = [];
+  const player2Played: Card[] = [];
   for (const r of [1, 2, 3] as const) {
     const deal = dealRound(remaining, r);
-    humanPlayed.push(...deal.human);
-    botPlayed.push(...deal.bot);
+    player1Played.push(...deal.Player1);
+    player2Played.push(...deal.Player2);
     remaining = deal.remaining;
   }
-  return { humanPlayed, botPlayed };
+  return { player1Played, player2Played };
 }
 
 describe("a full match (REQ-001)", () => {
   it("TST-003 each player plays exactly 6 distinct cards over a match (REQ-001 AC3)", () => {
-    const { humanPlayed, botPlayed } = playMatch(shuffle(createDeck(), createRng(7)));
-    expect(humanPlayed).toHaveLength(6);
-    expect(botPlayed).toHaveLength(6);
-    expect(new Set(humanPlayed.map(cardId)).size).toBe(6);
-    expect(new Set(botPlayed.map(cardId)).size).toBe(6);
+    const { player1Played, player2Played } = playMatch(shuffle(createDeck(), createRng(7)));
+    expect(player1Played).toHaveLength(6);
+    expect(player2Played).toHaveLength(6);
+    expect(new Set(player1Played.map(cardId)).size).toBe(6);
+    expect(new Set(player2Played.map(cardId)).size).toBe(6);
   });
 });
 
@@ -57,7 +57,7 @@ describe("turn order (REQ-005)", () => {
       const first = firstLeader(freshState(), createRng(seed));
       // deterministic for a fixed seed: the same seed always yields the same leader
       expect(firstLeader(freshState(), createRng(seed))).toBe(first);
-      expect([HUMAN, BOT]).toContain(first);
+      expect([Player1, Player2]).toContain(first);
       leaders.add(first);
     }
     // randomness is real: across seeds both players lead sometimes
@@ -65,36 +65,36 @@ describe("turn order (REQ-005)", () => {
   });
 
   it("TST-013 the first leader alternates each round (REQ-005 AC2)", () => {
-    expect(roundFirstLeader(1, HUMAN)).toBe(HUMAN);
-    expect(roundFirstLeader(2, HUMAN)).toBe(BOT);
-    expect(roundFirstLeader(3, HUMAN)).toBe(HUMAN);
-    expect(roundFirstLeader(4, HUMAN)).toBe(BOT);
-    expect(roundFirstLeader(1, BOT)).toBe(BOT);
-    expect(roundFirstLeader(2, BOT)).toBe(HUMAN);
-    expect(roundFirstLeader(3, BOT)).toBe(BOT);
-    expect(roundFirstLeader(4, BOT)).toBe(HUMAN);
+    expect(roundFirstLeader(1, Player1)).toBe(Player1);
+    expect(roundFirstLeader(2, Player1)).toBe(Player2);
+    expect(roundFirstLeader(3, Player1)).toBe(Player1);
+    expect(roundFirstLeader(4, Player1)).toBe(Player2);
+    expect(roundFirstLeader(1, Player2)).toBe(Player2);
+    expect(roundFirstLeader(2, Player2)).toBe(Player1);
+    expect(roundFirstLeader(3, Player2)).toBe(Player2);
+    expect(roundFirstLeader(4, Player2)).toBe(Player1);
   });
 
   it("TST-014 the winner of a trick leads the next trick (REQ-005 AC3)", () => {
-    const humanWon: Trick = {
-      leader: HUMAN,
+    const player1Won: Trick = {
+      leader: Player1,
       leaderCard: { value: 7, suit: "H" },
       followerCard: { value: 4, suit: "C" },
-      winner: HUMAN,
+      winner: Player1,
     };
-    expect(nextLeader(humanWon)).toBe(HUMAN);
+    expect(nextLeader(player1Won)).toBe(Player1);
 
-    const botWon: Trick = {
-      leader: HUMAN,
+    const player2Won: Trick = {
+      leader: Player1,
       leaderCard: { value: 2, suit: "C" },
       followerCard: { value: 8, suit: "H" },
-      winner: BOT,
+      winner: Player2,
     };
-    expect(nextLeader(botWon)).toBe(BOT);
+    expect(nextLeader(player2Won)).toBe(Player2);
   });
 
   it("TST-014b an unresolved trick has no next leader; an unknown alias cannot lead a round (boundary)", () => {
-    const unresolved: Trick = { leader: HUMAN, leaderCard: { value: 3, suit: "S" } };
+    const unresolved: Trick = { leader: Player1, leaderCard: { value: 3, suit: "S" } };
     expect(() => nextLeader(unresolved)).toThrow(RuleError);
     expect(() => roundFirstLeader(1, "alice")).toThrow(RuleError);
     expect(() => roundFirstLeader(2, "alice")).toThrow(RuleError);

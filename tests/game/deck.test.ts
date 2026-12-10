@@ -17,8 +17,8 @@ describe("deck, shuffle and dealing (REQ-001)", () => {
     const deck = createDeck();
     for (const r of [1, 2, 3] as const) {
       const deal = dealRound(deck, r);
-      expect(deal.human).toHaveLength(r);
-      expect(deal.bot).toHaveLength(r);
+      expect(deal.Player1).toHaveLength(r);
+      expect(deal.Player2).toHaveLength(r);
       expect(deal.remaining).toHaveLength(DECK_SIZE - 2 * r);
     }
   });
@@ -28,7 +28,7 @@ describe("deck, shuffle and dealing (REQ-001)", () => {
     const dealt: Card[] = [];
     for (const r of [1, 2, 3] as const) {
       const deal = dealRound(remaining, r);
-      dealt.push(...deal.human, ...deal.bot);
+      dealt.push(...deal.Player1, ...deal.Player2);
       remaining = deal.remaining;
     }
     expect(dealt).toHaveLength(12);
@@ -42,9 +42,9 @@ describe("deck, shuffle and dealing (REQ-001)", () => {
       const dealtIds: string[] = [];
       for (const r of [1, 2, 3] as const) {
         const deal = dealRound(remaining, r);
-        expect(deal.human).toHaveLength(r);
-        expect(deal.bot).toHaveLength(r);
-        dealtIds.push(...deal.human.map(cardId), ...deal.bot.map(cardId));
+        expect(deal.Player1).toHaveLength(r);
+        expect(deal.Player2).toHaveLength(r);
+        dealtIds.push(...deal.Player1.map(cardId), ...deal.Player2.map(cardId));
         remaining = deal.remaining;
       }
       expect(dealtIds).toHaveLength(12);

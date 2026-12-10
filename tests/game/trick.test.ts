@@ -3,8 +3,8 @@
 // definitions in docs/sprints/sprint-01/test-strategy.md.
 import { describe, expect, it } from "vitest";
 import {
-  BOT,
-  HUMAN,
+  Player1,
+  Player2,
   RuleError,
   SUITS,
   SUIT_RANK,
@@ -36,18 +36,18 @@ describe("trick resolution (REQ-002)", () => {
     const leader = card(7, "H");
     const opponent = card(4, "C");
     expect(compareCards(leader, opponent)).toBe(1);
-    // the human leads this trick: the owner of 7♥ takes it
-    expect(resolveTrick(HUMAN, leader, opponent)).toBe(HUMAN);
+    // Player1 leads this trick: the owner of 7♥ takes it
+    expect(resolveTrick(Player1, leader, opponent)).toBe(Player1);
     // value beats suit: 8♥ beats 2♣ even though clubs rank above hearts
     expect(compareCards(card(2, "C"), card(8, "H"))).toBe(-1);
-    // the same trick led by the bot: the follower's 8♥ takes it, so the human's alias comes back
-    expect(resolveTrick(BOT, card(2, "C"), card(8, "H"))).toBe(HUMAN);
+    // the same trick led by Player2: the follower's 8♥ takes it, so Player1's alias comes back
+    expect(resolveTrick(Player2, card(2, "C"), card(8, "H"))).toBe(Player1);
   });
 
-  it("TST-005b a bot-led trick the bot wins returns the bot's alias (DEC-008 / REQ-005)", () => {
-    // 7♥ beats 4♣, and the bot led: the winner's alias is the bot's
-    expect(resolveTrick(BOT, card(7, "H"), card(4, "C"))).toBe(BOT);
-    expect(resolveTrick(BOT, card(7, "H"), card(4, "C"))).toBe("bot");
+  it("TST-005b a Player2-led trick Player2 wins returns Player2's alias (DEC-008 / REQ-005)", () => {
+    // 7♥ beats 4♣, and Player2 led: the winner's alias is Player2's
+    expect(resolveTrick(Player2, card(7, "H"), card(4, "C"))).toBe(Player2);
+    expect(resolveTrick(Player2, card(7, "H"), card(4, "C"))).toBe("Player2");
   });
 
   it("TST-006 equal values: the higher suit wins for every suit pair (REQ-002 AC2)", () => {
@@ -71,25 +71,25 @@ describe("trick resolution (REQ-002)", () => {
   });
 
   it("TST-007 the opponent answers knowing the leader's card; both hands shrink by one (REQ-002 AC3)", () => {
-    const humanHand = [card(7, "H"), card(3, "S")];
-    const botHand = [card(4, "C"), card(8, "D")];
-    const leaderCard = humanHand[0]!;
+    const player1Hand = [card(7, "H"), card(3, "S")];
+    const player2Hand = [card(4, "C"), card(8, "D")];
+    const leaderCard = player1Hand[0]!;
 
     // the follower chooses after seeing the leader's card: the lowest card that beats it
-    const reply = chooseLowestThatBeats(leaderCard, botHand);
+    const reply = chooseLowestThatBeats(leaderCard, player2Hand);
     expect(reply).toEqual(card(8, "D")); // 4♣ cannot beat 7♥; 8♦ can — the leader's card drove the choice
-    expect(resolveTrick(HUMAN, leaderCard, reply)).toBe(BOT);
+    expect(resolveTrick(Player1, leaderCard, reply)).toBe(Player2);
 
     // per-trick bookkeeping: both hands have exactly one card fewer
-    const humanAfter = removeCard(humanHand, leaderCard);
-    const botAfter = removeCard(botHand, reply);
-    expect(humanAfter.map(cardId)).not.toContain(cardId(leaderCard));
-    expect(botAfter.map(cardId)).not.toContain(cardId(reply));
-    expect(humanAfter).toHaveLength(humanHand.length - 1);
-    expect(botAfter).toHaveLength(botHand.length - 1);
+    const player1After = removeCard(player1Hand, leaderCard);
+    const player2After = removeCard(player2Hand, reply);
+    expect(player1After.map(cardId)).not.toContain(cardId(leaderCard));
+    expect(player2After.map(cardId)).not.toContain(cardId(reply));
+    expect(player1After).toHaveLength(player1Hand.length - 1);
+    expect(player2After).toHaveLength(player2Hand.length - 1);
     // pure: the hands passed in are untouched
-    expect(humanHand).toHaveLength(2);
-    expect(botHand).toHaveLength(2);
+    expect(player1Hand).toHaveLength(2);
+    expect(player2Hand).toHaveLength(2);
   });
 
   it("TST-008 a trick is never a tie: any two distinct cards have exactly one winner (REQ-002 AC4)", () => {
@@ -103,8 +103,8 @@ describe("trick resolution (REQ-002)", () => {
         expect([1, -1]).toContain(ab); // never 0
         expect(compareCards(b, a)).toBe(-ab); // exactly one of the two is the winner
         const firstWins = ab === 1;
-        expect(resolveTrick(HUMAN, a, b)).toBe(firstWins ? HUMAN : BOT);
-        expect(resolveTrick(BOT, b, a)).toBe(firstWins ? HUMAN : BOT);
+        expect(resolveTrick(Player1, a, b)).toBe(firstWins ? Player1 : Player2);
+        expect(resolveTrick(Player2, b, a)).toBe(firstWins ? Player1 : Player2);
         pairs++;
       }
     }
@@ -121,7 +121,7 @@ describe("trick resolution (REQ-002)", () => {
 
   it("TST-016 trick resolution is under the 100 ms timing ceiling (REQ-101)", () => {
     const start = performance.now();
-    resolveTrick(HUMAN, card(7, "H"), card(4, "C"));
+    resolveTrick(Player1, card(7, "H"), card(4, "C"));
     const elapsed = performance.now() - start;
     expect(elapsed).toBeLessThan(100);
   });

@@ -14,26 +14,28 @@ export interface Card {
 }
 
 /**
- * A player is identified by a stable **alias** (DEC-008). Keeping the alias a plain
- * string — rather than a closed union — is what leaves the rules engine open to more
- * players later without changing the trick-resolution signatures.
+ * A player is identified by a stable **alias** (DEC-008, DEC-009). Keeping the alias a
+ * plain string — rather than a closed union — is what leaves the rules engine open to
+ * more players later (`Player3`…`PlayerN`) without changing the trick-resolution
+ * signatures.
  */
 export type PlayerId = string;
 
-/** The two concrete sides of the duel. */
-export type Player = "human" | "bot";
-
-/** The player aliases of the duel (DEC-008). Pass these, not bare literals. */
-export const HUMAN: Player = "human";
-export const BOT: Player = "bot";
+/**
+ * The player aliases of the duel (DEC-009): role-agnostic — an alias says nothing about
+ * bot vs human. A later feature maps chosen display names onto these stable aliases; the
+ * alias stays the internal identity. Pass these constants, not bare literals.
+ */
+export const Player1: PlayerId = "Player1";
+export const Player2: PlayerId = "Player2";
 
 /** An injected random source returning a number in [0, 1) (DES-002). */
 export type Rng = () => number;
 
-/** One round's hands plus the cards left in the deck. */
+/** One round's hands, keyed by player alias, plus the cards left in the deck. */
 export interface Deal {
-  human: Card[];
-  bot: Card[];
+  Player1: Card[];
+  Player2: Card[];
   remaining: Card[];
 }
 
@@ -100,15 +102,15 @@ export class RuleError extends Error {
 
 /**
  * The other side of the duel: the follower of a trick, the non-leading player of
- * round 2, etc. The duel has exactly two sides today (DEC-008 keeps aliases open);
- * an unknown alias is a caller error.
+ * round 2, etc. The duel has exactly two sides today (DEC-009 keeps the aliases open
+ * to `PlayerN`); an unknown alias is a caller error.
  *
  * @param alias a known player alias.
- * @returns the other player's alias.
+ * @returns the other player's alias (`Player2` when given `Player1`, and vice versa).
  * @throws {RuleError} when `alias` is not one of the two known aliases.
  */
 export function otherPlayer(alias: PlayerId): PlayerId {
-  if (alias === HUMAN) return BOT;
-  if (alias === BOT) return HUMAN;
+  if (alias === Player1) return Player2;
+  if (alias === Player2) return Player1;
   throw new RuleError(`unknown player alias "${alias}": the duel has two sides today`);
 }

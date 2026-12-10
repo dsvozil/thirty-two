@@ -35,7 +35,7 @@ export function shuffle(deck: readonly Card[], rng: Rng): Card[] {
 }
 
 /**
- * Deal one round: `round` cards to the human, the next `round` to the bot,
+ * Deal one round: `round` cards to `Player1`, the next `round` to `Player2`,
  * the rest stay in the deck. Round r has r tricks, so it deals r cards each.
  * @param deck the current deck order (not modified).
  * @param round the round number, 1..3.
@@ -52,8 +52,8 @@ export function dealRound(deck: readonly Card[], round: number): Deal {
     );
   }
   return {
-    human: deck.slice(0, round),
-    bot: deck.slice(round, needed),
+    Player1: deck.slice(0, round),
+    Player2: deck.slice(round, needed),
     remaining: deck.slice(needed),
   };
 }
