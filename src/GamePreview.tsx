@@ -13,7 +13,10 @@ const HUMAN_HAND: PreviewCard[] = [{ label: '7♥' }, { label: '5♣' }, { label
 
 export default function GamePreview() {
   // PREVIEW: local selection only — the real turn uses the engine's compareCards/resolveTrick.
-  const [selected, setSelected] = useState<number | null>(null)
+  // Sample opens on the 5♣ (index 1) so the preview shows the value-then-suit tie-break
+  // (5♥ vs 5♣ → equal value, higher suit wins) — DES-003, REQ-002.
+  const [selected, setSelected] = useState<number | null>(1)
+  const [focused, setFocused] = useState<number | null>(null)
 
   return (
     <div style={{ maxWidth: 720, margin: '2rem auto', fontFamily: 'system-ui, sans-serif', color: '#1a1a1a' }}>
@@ -42,14 +45,16 @@ export default function GamePreview() {
         aria-label="Table"
         style={{ display: 'flex', gap: '2rem', justifyContent: 'center', alignItems: 'center', minHeight: 120, background: '#f4f4f5', borderRadius: 12 }}
       >
-        <div style={cardStyle(false)}>5♠</div>
+        <div style={cardStyle(false)}>5♥</div>
         <span style={{ color: '#555' }}>vs</span>
         <div style={cardStyle(false)}>{selected !== null ? HUMAN_HAND[selected].label : '—'}</div>
       </section>
 
-      <p style={{ textAlign: 'center', color: '#555' }}>
-        {/* PREVIEW: the result line — will read the engine's resolveTrick() winner. */}
-        {selected === null ? 'Choose a card to play' : 'You win the trick (5♠ beats 4♥ by value)'}
+      <p role="status" style={{ textAlign: 'center', color: '#555' }}>
+        {/* PREVIEW: the result line — will read the engine's resolveTrick() winner.
+            RVW-015 (MEDIUM): role="status" announces the outcome to assistive tech (WCAG 4.1.3);
+            RVW-021 (LOW): the sample text is deliberately generic so it no longer contradicts the cards shown. */}
+        {selected === null ? 'Choose a card to play' : '5♣ beats 5♥ — equal value, the higher suit wins (placeholder example)'}
       </p>
 
       {/* PREVIEW: the player's hand — clicking plays the card (sequential play, REQ-002). */}
@@ -58,7 +63,16 @@ export default function GamePreview() {
           <button
             key={i}
             onClick={() => setSelected(i)}
-            style={{ ...cardStyle(false), cursor: 'pointer', outline: selected === i ? '3px solid #2563eb' : 'none' }}
+            onFocus={() => setFocused(i)}
+            onBlur={() => setFocused(null)}
+            style={{
+              ...cardStyle(false),
+              cursor: 'pointer',
+              // RVW-013 (HIGH): the focus ring is independent of the selection highlight,
+              // so a keyboard user can always see which card is focused (WCAG 2.4.7).
+              outline: focused === i ? '2px solid #1d4ed8' : selected === i ? '3px solid #2563eb' : 'none',
+              outlineOffset: focused === i ? '2px' : undefined,
+            }}
             aria-pressed={selected === i}
           >
             {c.label}
@@ -106,8 +120,9 @@ function cardStyle(faceDown: boolean): CSSProperties {
     placeItems: 'center',
     fontSize: '1.4rem',
     borderRadius: 8,
-    border: '1px solid #d4d4d8',
-    background: faceDown ? 'repeating-linear-gradient(45deg,#e4e4e7,#e4e4e7 6px,#d4d4d8 6px,#d4d4d8 12px)' : '#fff',
+    // RVW-014 (MEDIUM): card border/pattern darkened to >=3:1 non-text contrast (WCAG 1.4.11).
+    border: '1px solid #949494',
+    background: faceDown ? 'repeating-linear-gradient(45deg,#c9c9cf,#c9c9cf 6px,#8f8f96 6px,#8f8f96 12px)' : '#fff',
     color: '#111',
   }
 }
