@@ -36,7 +36,7 @@ gse:
   2. Given a full match, when all three rounds have been dealt, then the 12 cards dealt across the match are distinct (12 out of 32) — no card id is dealt twice.
   3. Given a full match played to the end, when it finishes, then each player has played exactly 6 distinct cards.
   4. Given 1 000 simulated matches, when dealt and played, then every hand size is (*r*, *r*) and zero duplicate card ids occur.
-- **Traces:** derives_from (TASK-001) | tested_by (—) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-001) | tested_by (TST-001, TST-002, TST-003, TST-004, TST-015, TST-017) | supersedes (—) | superseded_by (—)
 
 ### REQ-002 — Resolve a trick (value, then suit)
 
@@ -54,7 +54,7 @@ gse:
   2. Given two cards of equal value, when their suits are compared, then the higher suit wins for **every** suit pair (♥<♦<♠<♣) — checked table-driven over all equal-value pairs, not only the extremes.
   3. Given a trick, when the opponent chooses, then its card is chosen **with the leader's played card known**, and afterwards both hands have shrunk by exactly one card.
   4. Given any two distinct cards, when compared, then exactly one of them takes the trick — a trick is never a tie.
-- **Traces:** derives_from (TASK-002) | tested_by (—) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-002) | tested_by (TST-005, TST-006, TST-007, TST-008, TST-016, TST-017) | supersedes (—) | superseded_by (—)
 
 ### REQ-003 — Score the round and the match
 
@@ -71,7 +71,7 @@ gse:
   1. Given a round ends, when scored, then the player with the most tricks wins it; an equal-tricks round is drawn and awards no point.
   2. Given a match ends, when scored, then the winner has the most rounds; if rounds are equal, the most tricks; if both are equal, the match is a draw.
   3. Given recorded trick sequences (human wins round 1, round 2 drawn 1–1, human loses round 3 1–2), when scored, then rounds are 1–1, tricks 3–3, and the result is "draw".
-- **Traces:** derives_from (TASK-003) | tested_by (—) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-003) | tested_by (TST-009, TST-010, TST-011, TST-017) | supersedes (—) | superseded_by (—)
 
 ### REQ-004 — Per-sprint feature document
 
@@ -88,7 +88,7 @@ gse:
   1. Given a completed sprint, when the document is produced, then a Markdown file contains one named section per feature implemented in that sprint, each explaining how the feature works.
   2. Given that Markdown, when rendered to HTML, then the HTML page contains those same sections and **exactly one `<img>` element per feature**.
   3. Given the images, when inspected, then each is a PNG or SVG file committed in the repository and referenced with a relative path.
-- **Traces:** derives_from (TASK-010) | tested_by (—) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-010) | tested_by (TST-019) | supersedes (—) | superseded_by (—)
 
 ### REQ-005 — Determine the leader (turn order)
 
@@ -105,7 +105,7 @@ gse:
   1. Given a new match, when it starts, then the first leader of the match is chosen at random.
   2. Given a new round, when it starts, then the first leader alternates between the two players (round 2 the other player than round 1, round 3 back, …).
   3. Given a trick, when it ends, then the winner of that trick leads the next trick.
-- **Traces:** derives_from (TASK-002, TASK-003) | tested_by (—) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-002, TASK-003) | tested_by (TST-012, TST-013, TST-014, TST-017) | supersedes (—) | superseded_by (—)
 
 ## Non-Functional Requirements
 
@@ -121,7 +121,7 @@ gse:
 - **Target:** each < 100 ms on the reference environment (the course Node 22 container), and no network round-trip at any point — a generous ceiling against the intent's < 1 s budget
 - **Measurement:** two separate timing assertions in the rules-engine unit tests (deal; trick), using a generous ceiling to avoid flakiness
 - **Priority:** Must
-- **Traces:** derives_from (TASK-001, TASK-002) | tested_by (—) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-001, TASK-002) | tested_by (TST-015, TST-016, TST-018) | supersedes (—) | superseded_by (—)
 
 ### REQ-102 — Every rule is covered by an automated test
 
@@ -135,7 +135,7 @@ gse:
 - **Target:** every acceptance criterion of REQ-001, REQ-002, REQ-003 and REQ-005 has at least one passing Vitest test, and the rules module meets the project coverage floor (≥ 60 % lines — the `testing.coverage.minimum` in config, chosen as a floor for a small greenfield module)
 - **Measurement:** `npm run test:run` plus a line-coverage report
 - **Priority:** Must
-- **Traces:** derives_from (TASK-001, TASK-002, TASK-003) | tested_by (—) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-001, TASK-002, TASK-003) | tested_by (TST-001..018; coverage report — src/game 94.44% lines) | supersedes (—) | superseded_by (—)
 
 ## Retired Requirements
 
@@ -147,13 +147,13 @@ _None yet._
 
 | Req ID  | Feature           | Since    | Design | Tests | Status | Superseded by |
 |---------|-------------------|----------|--------|-------|--------|---------------|
-| REQ-001 | game-setup        | sprint 1 |        |       | approved | —             |
-| REQ-002 | trick-resolution  | sprint 1 |        |       | approved | —             |
-| REQ-003 | scoring           | sprint 1 |        |       | approved | —             |
-| REQ-004 | documentation     | sprint 1 |        |       | approved | —             |
-| REQ-005 | turn-order        | sprint 1 |        |       | approved | —             |
-| REQ-101 | game-rules        | sprint 1 |        |       | approved | —             |
-| REQ-102 | game-rules        | sprint 1 |        |       | approved | —             |
+| REQ-001 | game-setup        | sprint 1 | DES-001, DES-002 | TST-001, TST-002, TST-003, TST-004, TST-015, TST-017 | approved | — |
+| REQ-002 | trick-resolution  | sprint 1 | DES-003 | TST-005, TST-006, TST-007, TST-008, TST-016, TST-017 | approved | — |
+| REQ-003 | scoring           | sprint 1 | DES-003 | TST-009, TST-010, TST-011, TST-017 | approved | — |
+| REQ-004 | documentation     | sprint 1 | —      | TST-019 | approved | — |
+| REQ-005 | turn-order        | sprint 1 | DES-002 | TST-012, TST-013, TST-014, TST-017 | approved | — |
+| REQ-101 | game-rules        | sprint 1 | DES-002 | TST-015, TST-016, TST-018 | approved | — |
+| REQ-102 | game-rules        | sprint 1 | DES-001 | TST-018 + coverage report (src/game 94.44% lines) | approved | — |
 
 ## Quality Coverage Matrix
 
@@ -173,7 +173,7 @@ _Results of the ISO 25010-inspired quality assurance checklist (Step 7 of `/gse:
 
 _Structured entries auto-consumed by the activity-entry scan (spec P6)._
 
-_None pending. (OQ-002 resolved at REQS 2026-12-10; OQ-003 resolves at DESIGN.)_
+_None pending. (OQ-002 resolved at REQS 2026-12-10; OQ-003 resolved at DESIGN 2026-12-10 — deferred to the TASK-009 sprint.)_
 
 ## Review Findings Applied (Step 7.5)
 

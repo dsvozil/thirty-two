@@ -64,14 +64,16 @@ Module `src/game/` (re-exported from `index.ts`):
 
 ```
 createDeck(): Card[]                                   // the 32 distinct cards
-shuffle(deck: Card[], rng: Rng): Card[]                // deterministic given rng (DEC-002)
-dealRound(deck: Card[], round: 1|2|3): Deal            // { human: Card[], bot: Card[], remaining: Card[] }
+shuffle(deck: readonly Card[], rng: Rng): Card[]       // Fisher–Yates, deterministic given rng (DEC-002)
+dealRound(deck: readonly Card[], round: number): Deal  // { Player1: Card[], Player2: Card[], remaining: Card[] } (DEC-009); round validated at runtime
 compareCards(a: Card, b: Card): 1 | -1                 // value, then suit rank — never equal for distinct cards
 resolveTrick(leader: PlayerId, leaderCard: Card, followerCard: Card): PlayerId   // returns the winner's alias (DEC-008/DEC-009)
-firstLeader(state: MatchState, rng: Rng): Player       // random for the match (DEC-002)
-nextLeader(trick: Trick): Player                        // winner of the trick leads the next
-scoreRound(tricks: Trick[]): Player | 'draw'            // most tricks wins; equal tricks = drawn
-scoreMatch(rounds: Round[]): MatchResult                // rounds, then tricks, then draw
+removeCard(hand: Card[], card: Card): Card[]           // pure per-trick bookkeeping (hand shrinks by one)
+firstLeader(state: MatchState, rng: Rng): PlayerId     // random for the match (DEC-002)
+roundFirstLeader(round: number, matchFirstLeader: PlayerId): PlayerId  // first leader of each round ALTERNATES (REQ-005 AC2)
+nextLeader(trick: Trick): PlayerId                     // winner of the trick leads the next
+scoreRound(tricks: Trick[]): PlayerId | 'draw'         // most tricks wins; equal tricks = drawn
+scoreMatch(rounds: Round[]): MatchResult               // rounds, then tricks, then draw
 
 // Errors (RVW-011): functions are total over valid inputs; invalid inputs are rejected at the
 // boundary with a typed `RuleError` thrown, rather than producing silent wrong state — e.g.
@@ -87,11 +89,11 @@ scoreMatch(rounds: Round[]): MatchResult                // rounds, then tricks, 
 | `Value` | `1..8` | card value |
 | `Card` | `{ suit: Suit; value: Value }` | unique id e.g. `"7H"`; the comparison key is `(value, suitRank)` (DEC-003) |
 | `PlayerId` | `string` (alias) | a player's stable, **role-agnostic** alias — `Player1`, `Player2`, … `PlayerN` (DEC-009); a later feature adds chosen display names on top. `Player` in the signatures below denotes this alias. |
-| `Deal` | `{ human: Card[]; bot: Card[]; remaining: Card[] }` | one round's hands |
-| `Trick` | `{ leader: Player; leaderCard: Card; followerCard?: Card; winner?: Player }` | sequential play |
-| `Round` | `{ number: 1\|2\|3; tricks: Trick[]; winner: Player \| 'draw' }` | |
-| `MatchState` | `{ deck: Card[]; round: number; history: Round[] }` | |
-| `MatchResult` | `{ roundsWon: Record<Player, number>; tricksWon: Record<Player, number>; result: Player \| 'draw' }` | |
+| `Deal` | `{ Player1: Card[]; Player2: Card[]; remaining: Card[] }` | one round's hands (DEC-009) |
+| `Trick` | `{ leader: PlayerId; leaderCard: Card; followerCard?: Card; winner?: PlayerId }` | sequential play |
+| `Round` | `{ number: 1\|2\|3; tricks: Trick[]; winner: PlayerId \| 'draw' }` | |
+| `MatchState` | `{ deck: Card[]; round: number; history: Round[] }` | prospective — reserved for the match context; `firstLeader` takes it but does not yet consume it |
+| `MatchResult` | `{ roundsWon: Record<PlayerId, number>; tricksWon: Record<PlayerId, number>; result: PlayerId \| 'draw' }` | |
 | `Rng` | `() => number` in `[0,1)` | injected; seedable (DEC-002) |
 
 ## Shared State

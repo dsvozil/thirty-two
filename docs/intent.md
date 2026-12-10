@@ -79,5 +79,11 @@ _Structured ambiguities auto-consumed by the **activity-entry scan** (spec P6). 
 - **OQ-003** — LLM opponent (last sprint). How does it reach a model? A player-entered API key (e.g. typed into a text box) is the current idea; open are the provider/model choice, where the key is kept, whether the <1-second budget and the 512 MB / no-secret server rule still hold, and whether it is an alternative to or a replacement of the rule-based bot.
   - resolves_in: DESIGN
   - impact: architectural
-  - status: pending
+  - status: resolved
+  - resolved_at: "2026-12-10"
+  - resolved_in: DESIGN
+  - answer: "Deferred by the user to the sprint that implements TASK-009 (LLM opponent) — no architectural commitment now. That sprint must run a dedicated key-handling security review (see design.md Security Notes)."
+  - answered_by: user
+  - confidence: verified
+  - traces: [TASK-009]
   - raised_at: INT-001

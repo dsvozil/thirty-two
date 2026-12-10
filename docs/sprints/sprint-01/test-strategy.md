@@ -15,6 +15,8 @@ gse:
 # Test Definitions — Sprint 1
 
 > TST ids are project-unique and never reused; each TST names the REQ it checks in its `**Validates:**` bullet.
+>
+> **Implementation status (sprint 1):** implemented — TST-001…016, TST-018, TST-019; **TST-017** implemented during FIX (RVW-025). The pyramid below is the **target**; the achieved sprint-1 shape was unit-dominant (the integration + policy tests were added during REVIEW/FIX).
 
 ## Test Strategy
 
@@ -25,7 +27,7 @@ gse:
 - **Rationale:** (1) sprint 1 is a **pure rules module** — nearly all behaviour is unit-testable, so unit dominates; (2) two **quality gaps** demand measurable tests — REQ-101 (timing, no network) and REQ-102 (coverage floor); (3) all must-priority REQs (REQ-001..005) carry Given/When/Then, so each criterion maps to a direct validation test. The random rules (shuffle, first leader) are tested through the **injected seedable RNG** (DEC-002), keeping them deterministic.
 - **Alternative considered:** UI-driven end-to-end testing of the whole game. *Now* — slow and flaky, and the UI does not exist in sprint 1; *3 months* — a large maintenance surface for little extra signal; *1 year* — brittle. Chosen instead: unit-test the pure engine, add E2E when the play page arrives (sprint 2).
 - **Revisit when:** the UI (sprint 2) or the bot (sprint 3) is added, a security-sensitive module appears (the LLM key, last sprint), or a new HIGH quality gap is found.
-- **CI:** unit + policy on every push (fast, deterministic); integration/E2E run on demand via `/gse:tests --run` until a CI pipeline exists.
+- **CI:** *no CI pipeline exists yet* — the suite runs manually (`npm run test:run`). When CI is added: unit + policy on every push; integration/E2E on demand.
 
 ## Unit Tests
 
@@ -123,7 +125,7 @@ gse:
 ### TST-014 — the trick winner leads the next trick
 
 - **Validates:** REQ-005
-- **Component:** `src/game/trick.ts`
+- **Component:** `src/game/match.ts`
 - **Given:** a resolved trick; **When:** the next trick begins; **Then:** its winner is the leader.
 - **Level:** unit
 
@@ -146,7 +148,7 @@ gse:
 ### TST-017 — a full match runs end-to-end through the engine
 
 - **Validates:** REQ-001, REQ-002, REQ-003, REQ-005
-- **Components:** `deck` + `trick` + `matching` + `scoring` (`src/game/`)
+- **Components:** `deck` + `trick` + `match` + `scoring` (`src/game/`)
 - **Given:** a seeded RNG and a scripted policy for both sides; **When:** a whole 3-round match is played; **Then:** a valid `MatchResult` is produced and every intermediate invariant (hand sizes, no repeats, leader rules) holds.
 - **Level:** integration
 
