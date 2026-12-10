@@ -8,3 +8,4 @@ export * from "./trick";
 export * from "./scoring";
 export * from "./match";
 export * from "./play";
+export * from "./bot";
