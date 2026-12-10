@@ -3,8 +3,8 @@
 # Schema aligned with current spec (see VERSION file at repository root)
 
 gse_version: "0.93.7"                  # filled by /gse:hug from VERSION registry at project init
-current_sprint: 2                      # promoted by /gse:plan --strategic on 2026-12-10
-current_phase: LC03                    # LC00 | LC01 | LC02 | LC03 — sprint 2 delivered
+current_sprint: 3                      # promoted by /gse:plan --strategic on 2026-12-10
+current_phase: LC01                    # LC00 | LC01 | LC02 | LC03 — sprint 3 opening
 
 # Session pause state (set by /gse:pause, cleared by /gse:resume)
 session_paused: false                  # true between /gse:pause and /gse:resume
@@ -331,65 +331,13 @@ workflow_observations:
     timestamp: "2026-12-10T13:29:00+00:00"
     summarized: true
 
-last_activity: "/gse:assess"             # e.g., /gse:produce
-last_activity_timestamp: "2026-12-10T13:41:06+00:00"            # ISO 8601 timestamp
+last_activity: "/gse:plan"               # e.g., /gse:produce
+last_activity_timestamp: "2026-12-10T13:49:22+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
 # Scoped to the current sprint — reset when `/gse:plan --strategic` creates a new sprint.
-activity_history:                       # list of { activity, completed_at, sprint, notes }
-  - activity: /gse:reqs
-    completed_at: "2026-12-10T12:47:38+00:00"
-    sprint: 2
-    notes: "REQ-006 (bot) approved; 10 findings resolved; difficulty deferred (TASK-015)."
-  - activity: /gse:design
-    completed_at: "2026-12-10T12:51:47+00:00"
-    sprint: 2
-    notes: "DES-004 + DEC-013 (pure bot decideCard); carried diagram labels fixed (DEC-012); 2 LOW security notes."
-  - activity: /gse:preview
-    completed_at: "2026-12-10T12:56:02+00:00"
-    sprint: 2
-    notes: "Bot feature walkthrough (no UI surface; UX pass skipped); preview-sprint2.html served for review."
-  - activity: /gse:tests
-    completed_at: "2026-12-10T12:58:52+00:00"
-    sprint: 2
-    notes: "Sprint-2 strategy approved: 10 TSTs (TST-020..029) for REQ-006; carried strategy corrected for DEC-012."
-  - activity: /gse:produce
-    completed_at: "2026-12-10T13:03:04+00:00"
-    sprint: 2
-    notes: "TASK-004 produced: src/game/bot.ts (atdd); 55 tests pass; coverage 98.65%; fast-forwarded into integration."
-  - activity: /gse:produce
-    completed_at: "2026-12-10T13:06:14+00:00"
-    sprint: 2
-    notes: "TASK-014 produced: sprint-2 feature doc (bot) + SVG + doc-contract test generalised; 59 tests pass. Sprint 2 fully produced (4/4 pts)."
-  - activity: /gse:review
-    completed_at: "2026-12-10T13:07:00+00:00"
-    sprint: 2
-    notes: "6 perspectives. 18 findings: 0 HIGH, 9 MEDIUM, 9 LOW; TASK-004 → fixing, TASK-014 → reviewed; fix inserted. 59/59 tests, no regression."
-  - activity: /gse:fix
-    completed_at: "2026-12-10T13:25:15+00:00"
-    sprint: 2
-    notes: "9 MEDIUM + 6 LOW fixed (RVW-068..078, 082/083/085); 3 LOW remain; TASK-004 → done; 62 tests, coverage 98.69%."
-  - activity: /gse:deliver
-    completed_at: "2026-12-10T13:28:34+00:00"
-    sprint: 2
-    notes: "Sprint 2 delivered to main (--no-ff), tagged v0.2.0; branches + worktrees pruned; release notes + plan-summary written."
-  - activity: /gse:compound
-    completed_at: "2026-12-10T13:29:00+00:00"
-    sprint: 2
-    notes: "Capitalization: 6 patterns, 9 lessons, 6 methodology themes (local export), 1 LRN note; sprint-03 seeded (8 REQs carried); alignment written (REQ id guard OK)."
-  - activity: /gse:integrate
-    completed_at: "2026-12-10T13:30:00+00:00"
-    sprint: 2
-    notes: "Axe 1: tech-debt → TASK-016, 3 new review custom_checks. Axe 2: skipped (github.enabled false — local export preserved). Axe 3: LRN-002 + competency map. Sprint 2 cycle complete."
-  - activity: /gse:collect
-    completed_at: "2026-12-10T13:40:52+00:00"
-    sprint: 2
-    notes: "LC01 sprint-3 opening inventory: 9 src/game files, UI scaffold present, sprint-03 seeded; backlog 568 lines (compaction candidate)."
-  - activity: /gse:assess
-    completed_at: "2026-12-10T13:41:06+00:00"
-    sprint: 2
-    notes: "Gap analysis: 6/6 delivered REQs covered; sprint-3 goals (playable page, deploy) uncovered → REQS/DESIGN/TESTS."
+activity_history: []                   # reset at sprint promotion (sprint-2 history archived in sprint-02/plan-summary.md)
 
 # Stale sprint detection (complexity/session-based, not calendar-based)
 sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change
@@ -398,8 +346,8 @@ task_status_snapshot:                  # map TASK-id → status at the end of th
   TASK-002: delivered
   TASK-003: delivered
   TASK-004: delivered
-  TASK-005: open
-  TASK-006: open
+  TASK-005: planned
+  TASK-006: planned
   TASK-007: open
   TASK-008: open
   TASK-009: open
@@ -410,6 +358,7 @@ task_status_snapshot:                  # map TASK-id → status at the end of th
   TASK-014: delivered
   TASK-015: open
   TASK-016: open
+  TASK-017: planned
 
 # Review findings counter (used by hooks)
 review_findings_open: 0

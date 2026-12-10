@@ -375,3 +375,30 @@
   - supersedes: []
 - **Status:** accepted
 - **Decided by:** agent (accepted by user)
+
+### DEC-016 — Accept advisor #2: push every branch at each sprint's end
+
+- **Sprint:** 3
+- **Type:** methodology-deviation
+- **Tier:** Gate
+- **Date:** 2026-12-10
+- **Activity:** /gse:plan
+- **Branch:** gse/sprint-03/integration
+- **Decision:** adopt `git push --all origin` **at each sprint's end** — run at `/gse:deliver` after the merge into `main` and **before** the branch/worktree cleanup — so the sprint's branches, `main` and the tags are all backed up on `origin`. Also push every branch now.
+- **Context:** advisor ticket #2 observed that during a sprint the code and tests live only on local `integration`/feature branches and reach GitHub only at delivery, so there is no mid-sprint backup. The course brief (step 6) says the same ("push every branch … after each sprint").
+- **Options considered:** (1) push branches during the sprint at every activity close; (2) push all branches at each sprint's end (**chosen**); (3) decline.
+- **Chosen:** 2 — push all branches at each sprint's end.
+- **Excluded alternative:** pushing at every activity close — set aside as noisy; one push per sprint end matches the course and the advisor's concern.
+- **Rationale:** delivers the backup benefit without per-activity churn; the branches still exist at that moment (cleanup is after).
+- **Consequence horizon:**
+  - **Now:** sprint branches are pushed before cleanup.
+  - **3 months:** GitHub always holds the latest sprint's work.
+  - **1 year:** no lasting effect.
+- **Reversibility:** Low cost
+- **Review trigger:** if push churn becomes noisy, revisit.
+- **Traces:**
+  - derives_from: [TASK-006]
+  - impacts: []
+  - supersedes: []
+- **Status:** accepted
+- **Decided by:** user

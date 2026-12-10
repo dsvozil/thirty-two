@@ -41,7 +41,7 @@ guardrails:
 
 # --- Section 6: Complexity ---
 complexity:
-  budget_per_sprint: 4                 # Raised from the template default of 10 for the course's short sprints; 3 for the rules engine + 1 for the mandatory sprint docs task
+  budget_per_sprint: 5                 # Raised for the course's short sprints; sprint 3 = page (3) + deploy (1) + docs (1)
                                        # One point measures coupled effort + complexity for
                                        # the AI + user pair (code added + AI generation +
                                        # human review). Indicative anchor: 1 pt ≈ 1

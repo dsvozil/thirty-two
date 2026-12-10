@@ -151,22 +151,22 @@ items:
     title: "Playable match page (hand, turn play, reveal, scoreboard)"
     description: "UI: show the hand, let the leader play a card, reveal it to the opponent who then plays, show the trick result and the running scoreboard, and the final match result."
     artefact_type: code
-    sprint: null
+    sprint: 3
     priority: must
     complexity: 3
     traces:
       implements: []
       derives_from: [INT-001]
     acceptance_criteria: "A full 3-round match can be played end to end in the browser against the bot, with scoreboard and result shown."
-    status: open
+    status: planned
     requires_review: true
     delivered_at: null
     completed_at: null
     origin: user
     origin_ref: docs/project.md
     git:
-      branch: null
-      branch_status: null
+      branch: gse/sprint-03/feat/play-page
+      branch_status: planned
       worktree: null
       worktree_status: null
       last_commit: null
@@ -186,22 +186,22 @@ items:
     title: "Static build, Dockerfile and deploy to the course server"
     description: "Course webapp-ts container (Node build -> Node run), port 3000. Deploy per the course deploy target."
     artefact_type: config
-    sprint: null
+    sprint: 3
     priority: should
     complexity: 1
     traces:
       implements: []
       derives_from: [INT-001]
     acceptance_criteria: "Image builds; container serves / with HTTP 200 within 2 min on the course server."
-    status: open
+    status: planned
     requires_review: true
     delivered_at: null
     completed_at: null
     origin: user
     origin_ref: docs/project.md
     git:
-      branch: null
-      branch_status: null
+      branch: gse/sprint-03/chore/deploy
+      branch_status: planned
       worktree: null
       worktree_status: null
       last_commit: null
@@ -552,6 +552,41 @@ items:
     git:
       branch: null
       branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-10"
+    updated: "2026-12-10"
+
+  - id: TASK-017
+    title: "Sprint 3 feature documentation (Markdown + HTML, a picture per feature)"
+    description: "Recurring: the sprint-3 instance of the per-sprint feature document. Describe the playable page (hand, turn play vs the bot, reveal, scoreboard) and the deployment."
+    artefact_type: doc
+    sprint: 3
+    priority: must
+    complexity: 1
+    traces:
+      implements: []
+      derives_from: [INT-001, TASK-014]
+    acceptance_criteria: "Sprint 3 has a Markdown doc and a matching HTML page listing the features implemented, each with a small picture."
+    status: planned
+    requires_review: false
+    delivered_at: null
+    completed_at: null
+    origin: user
+    origin_ref: docs/project.md
+    git:
+      branch: gse/sprint-03/docs/feature-doc
+      branch_status: planned
       worktree: null
       worktree_status: null
       last_commit: null
