@@ -86,7 +86,7 @@ _Sprint 3 TSTs (TST-030..045). Sprint 1 TSTs (001..019) and sprint 2 (020..029) 
 
 - **Validates:** REQ-007
 - **Components:** the play page + `session.ts` + `bot.ts`
-- **Given:** a fixture deal where the player leads; **When:** the player plays a card (e.g. hand `[7♥, 2♣]`, plays `7♥`, and the bot cannot beat 7 so returns `3♥`); **Then:** the played card appears on the table, the **bot answers with the card `decideCard` returns** for the fixture, a `role="status"` result line matching `^\d+[HDSC] beats \d+[HDSC]` reads `7♥ beats 3♥ — you take the trick`, and the `Tricks` cell for the winner increments by exactly 1.
+- **Given:** a fixture deal where the player leads and the **bot holds ≥ 2 cards** (e.g. round 2: player `[8♥, 1♦]` plays `8♥`; bot `[3♥, 5♣]` — neither beats 8, so `decideCard` must **choose** its lowest, `3♥`); **When:** the player plays; **Then:** the played card appears on the table, the **bot answers with the card `decideCard` returns** and the **non-chosen card never appears** (the fixture is falsifiable — RVW-111), a `role="status"` result line matching `^\d+[HDSC] beats \d+[HDSC]` reads `8♥ beats 3♥ — you take the trick`, and the `Tricks` cell for the winner increments by exactly 1.
 - **Level:** integration
 
 #### TST-032 — the bot leads and the player answers; the hand is guarded until then (REQ-007 AC3)

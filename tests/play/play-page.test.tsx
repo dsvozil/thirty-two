@@ -101,6 +101,26 @@ const ROUND1_BOT_LEADS: MatchSession = {
   phase: "botTurn",
 };
 
+/**
+ * Round 2, the player leads 8♥; the bot holds **two** cards (3♥ and 5♣), so `decideCard`
+ * must actually choose (RVW-111). Neither beats 8, so it returns its **lowest** (3♥) — and
+ * `5♣`, the non-chosen card, must never appear. The human wins the trick and leads on, so
+ * the hand stays interactive and no bot cascade follows.
+ */
+const ROUND2_HUMAN_LEADS: MatchSession = {
+  human: Player1,
+  bot: Player2,
+  round: 2,
+  roundFirstLeader: Player1,
+  hands: { [Player1]: [card(8, "H"), card(1, "D")], [Player2]: [card(3, "H"), card(5, "C")] },
+  trick: null,
+  phase: "playerTurn",
+  history: [],
+  result: null,
+  deck: deckWithout([card(8, "H"), card(1, "D"), card(3, "H"), card(5, "C")]),
+  roundTricks: [],
+};
+
 /** A resolved trick helper for the hand-built drawn match (REQ-003 AC3). */
 function trick(leader: PlayerId, leaderCard: Card, followerCard: Card): Trick {
   return { leader, leaderCard, followerCard, winner: resolveTrick(leader, leaderCard, followerCard) };
@@ -152,18 +172,24 @@ describe("REQ-007 AC1 (TST-030) — initial render: hand, face-down bot hand, wh
 });
 
 describe("REQ-007 AC2 (TST-031) — the player leads and the bot answers", () => {
-  it("TST-031 plays 7♥, the bot answers 3♥, the result line appears and Tricks increments", async () => {
-    render(<PlayPage createSession={() => ROUND1_HUMAN_LEADS} botMoveDelayMs={0} />);
+  it("TST-031 the bot must CHOOSE from two cards: it answers with decideCard's card (3♥), not the other (5♣)", async () => {
+    render(<PlayPage createSession={() => ROUND2_HUMAN_LEADS} botMoveDelayMs={0} />);
 
-    playCard("7♥");
-    await flushBot(); // the bot answers with decideCard's card (3♥ — it cannot beat 7)
+    // the bot holds TWO face-down cards, so this assertion is not tautological (RVW-111)
+    expect(screen.getAllByLabelText("face-down card")).toHaveLength(2);
 
-    // the played card appears on the table and the bot's answer is the fixture's card
-    expect(screen.getAllByText("7♥").length).toBeGreaterThanOrEqual(1);
+    playCard("8♥");
+    await flushBot(); // the bot cannot beat 8, so decideCard returns its lowest card (3♥)
+
+    // the played card and the bot's CHOSEN card appear on the table
+    expect(screen.getAllByText("8♥").length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText("3♥").length).toBeGreaterThanOrEqual(1);
+    // the bot's OTHER card is neither played nor leaked anywhere in the DOM
+    expect(document.body.textContent).not.toContain("5♣");
+    expect(document.body.innerHTML).not.toContain("5C");
 
-    // the result line reads `7♥ beats 3♥ — ...`
-    expect(resultLine().textContent).toMatch(/^7♥ beats 3♥/);
+    // the result line reads `8♥ beats 3♥ — ...`
+    expect(resultLine().textContent).toMatch(/^8♥ beats 3♥/);
 
     // the scoreboard's Tricks cell for the winner increments by exactly 1
     const scoreboard = screen.getByRole("table", { name: /score/i });
