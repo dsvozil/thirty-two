@@ -18,7 +18,10 @@ randomness, no network and no model, so it answers in-process and always returns
 hand. Its role is decided by `playedCard`. When it is **present** the bot **plays second** and
 returns the **lowest card that beats the card just played** (by `compareCards` — value first, then
 suit). When it is **absent** the bot **leads** and returns the **lowest card whose value strictly
-beats the average value of the unseen set** (`meanValue`). If nothing clears the bar in either role
+beats the average value of the unseen set** (`meanValue`). In practice that average always sits
+between about 4.1 and 4.9 — the whole deck averages 4.5 — so the leading rule collapses to *lead a
+5 or higher if you hold one, otherwise your lowest card*, and round 1 holds a single card where the
+rule has no effect at all (it only bites from round 2 on). If nothing clears the bar in either role
 it falls back to its **lowest card** — a cheap discard. The `unseen` set is the 32 cards minus the
 bot's own hand, the *public* set; the bot is never handed the opponent's hand, so it decides from
 public information only — exactly what a human sees at the table. An empty hand has no legal move and
