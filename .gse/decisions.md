@@ -184,3 +184,30 @@
   - supersedes: []
 - **Status:** accepted
 - **Decided by:** agent (accepted by user)
+
+### DEC-008 — Players are identified by an alias; `resolveTrick` signs on the alias
+
+- **Sprint:** 1
+- **Type:** architectural
+- **Tier:** Gate
+- **Date:** 2026-12-10
+- **Activity:** /gse:produce (TASK-002 closure)
+- **Branch:** gse/sprint-01/feat/trick-resolution
+- **Decision:** every player has an **alias** (a stable identifier); `resolveTrick(leader, leaderCard, followerCard)` takes the leader's alias and returns the **winner's alias**. Adding a player later means adding its alias — the engine does not assume exactly two fixed players.
+- **Context:** the producer's `resolveTrick(leaderCard, followerCard, leader = "human")` worked but kept a silent default; the user asked for a general alias-based identity so further players can be added in later sprints.
+- **Options considered:** (1) keep the optional `leader` default; (2) make the leader a required fixed `Player` union; (3) return the winning card; (chosen) an alias-based identity.
+- **Chosen:** alias-based identity — `PlayerId` alias; `resolveTrick` takes and returns an alias.
+- **Excluded alternative:** the optional `leader = "human"` default — set aside because a 2-arg call on a bot-led trick silently attributes the win to the human.
+- **Rationale:** removes the silent default, matches REQ-005 (the leader varies), and keeps the engine open to more players later.
+- **Consequence horizon:**
+  - **Now:** `resolveTrick` uses aliases; the two current players use aliases `human` and `bot`.
+  - **3 months:** a new player only needs a new alias — no signature change.
+  - **1 year:** the engine stays player-count agnostic.
+- **Reversibility:** Low cost
+- **Review trigger:** when a third player is actually added (the deal/round structure will then need its own decision).
+- **Traces:**
+  - derives_from: [TASK-002, REQ-005]
+  - impacts: [DES-003, TASK-002, TASK-003]
+  - supersedes: []
+- **Status:** accepted
+- **Decided by:** user
