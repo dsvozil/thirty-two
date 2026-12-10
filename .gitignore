@@ -16,6 +16,7 @@ data/
 .env
 .env.*
 !.env.example
+env.training*
 *.log
 # Course material, not project content — ignored at GSE-One pause
 mini-project-commands.md

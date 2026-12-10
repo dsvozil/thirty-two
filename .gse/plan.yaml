@@ -38,12 +38,15 @@ workflow:
     - activity: reqs
       completed_at: "2026-12-10T14:09:19+00:00"
       notes: "REQ-007 (playable page) + REQ-103 (WCAG 2.1 AA, Must) added; requirements-analyst pass found 10 issues (RVW-086..095, 1 HIGH/6 MED/3 LOW), all resolved; both approved"
-  active: design
-  pending: [preview, tests, produce, review, deliver]
+    - activity: design
+      completed_at: "2026-12-10T14:30:16+00:00"
+      notes: "Design approved: DES-005..009 (interactive session module; no new dep; page replaces starter App; a11y structure; colour tokens) + DEC-017..019; security pass 0 HIGH/0 MED (4 LOW routed)"
+  active: preview
+  pending: [tests, produce, review, deliver]
   skipped: []
 
 coherence:
-  last_evaluated: "2026-12-10T14:09:19+00:00"
+  last_evaluated: "2026-12-10T14:30:16+00:00"
   scope_changes:
     - timestamp: "2026-12-10T13:52:00+00:00"
       trigger: user-replan
@@ -54,4 +57,4 @@ coherence:
 risks: []
 
 created: "2026-12-10T13:49:22+00:00"
-updated: "2026-12-10T14:09:19+00:00"
+updated: "2026-12-10T14:30:16+00:00"
