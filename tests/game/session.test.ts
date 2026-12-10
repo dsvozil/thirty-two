@@ -11,6 +11,8 @@ import {
   cardId,
   createDeck,
   createRng,
+  isLeading,
+  lastResolvedTrick,
   lowestCardOf,
   otherPlayer,
   playerPlay,
@@ -18,6 +20,7 @@ import {
   scoreMatch,
   scoreRound,
   startMatch,
+  tricksWon,
   type Card,
   type MatchSession,
 } from "../../src/game";
@@ -135,6 +138,41 @@ describe("TST-043 — round and match roll-up (DES-005, REQ-003, REQ-005 AC2)", 
     expect(session.phase).toBe("matchOver");
     expect(session.result!.roundsWon[session.human]).toBe(session.result!.roundsWon[session.bot]);
     expect(session.result!.tricksWon[session.human]).toBe(session.result!.tricksWon[session.bot]);
+  });
+});
+
+describe("TST-041d — the session's pure selectors (RVW-113)", () => {
+  it("isLeading is true when a new trick is being led and false while a trick is open", () => {
+    const session = startMatch(createRng(42));
+    // start: no trick on the table -> the acting side leads a new trick
+    expect(session.trick).toBeNull();
+    expect(isLeading(session)).toBe(true);
+
+    // after the leader opens the trick it is open (winner undefined) -> not leading
+    const opened = step(session);
+    expect(opened.trick).not.toBeNull();
+    expect(opened.trick!.winner).toBeUndefined();
+    expect(isLeading(opened)).toBe(false);
+
+    // once the trick is answered and resolved, the next trick is led again
+    const resolved = step(opened);
+    if (resolved.trick!.winner !== undefined) expect(isLeading(resolved)).toBe(true);
+  });
+
+  it("tricksWon reflects the live tally (history + the round in progress) and lastResolvedTrick names the visible trick", () => {
+    let session = startMatch(createRng(2026));
+    expect(tricksWon(session)).toEqual({ [Player1]: 0, [Player2]: 0 });
+
+    session = step(session); // leader opens
+    session = step(session); // follower answers -> one trick resolved
+    const live = tricksWon(session);
+    expect(live[Player1]! + live[Player2]!).toBe(1);
+    expect(lastResolvedTrick(session)).toEqual(session.trick);
+
+    const finished = drive(2026);
+    const final = tricksWon(finished);
+    expect(final[Player1]! + final[Player2]!).toBe(6);
+    expect(final).toEqual(finished.result!.tricksWon);
   });
 });
 

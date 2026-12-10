@@ -6,12 +6,13 @@ import {
   RuleError,
   actingSide,
   botStep,
+  isLeading,
+  lastResolvedTrick,
   playerPlay,
   startMatch,
+  tricksWon,
   type Card,
   type MatchSession,
-  type PlayerId,
-  type Trick,
 } from "../game";
 import { colors } from "../theme";
 import { BotHand } from "./BotHand";
@@ -64,20 +65,11 @@ function applyAction(state: PlayState, run: () => MatchSession): PlayState {
   }
 }
 
-/** The last resolved trick of the match, if any (drives the result line). */
-function lastResolvedTrick(session: MatchSession): Trick | null {
-  if (session.trick !== null && session.trick.winner !== undefined) return session.trick;
-  const fromRound = session.roundTricks[session.roundTricks.length - 1];
-  if (fromRound !== undefined && fromRound.winner !== undefined) return fromRound;
-  const lastRound = session.history[session.history.length - 1];
-  return lastRound?.tricks[lastRound.tricks.length - 1] ?? null;
-}
-
 /** Whose turn it is, as display text (null once the match is over). */
 export function turnText(session: MatchSession): string | null {
   const actor = actingSide(session);
   if (actor === null) return null;
-  const leading = session.trick === null || session.trick.winner !== undefined;
+  const leading = isLeading(session);
   if (actor === session.human) return leading ? "You lead" : "Your turn";
   return leading ? "The bot leads" : "The bot's turn";
 }
@@ -105,16 +97,6 @@ export function summaryText(session: MatchSession): string | null {
   return `${outcome} — rounds ${youRounds}–${botRounds}, tricks ${youTricks}–${botTricks}`;
 }
 
-/** The tricks a side has won: the completed rounds plus the round in progress. */
-function tricksWonBy(session: MatchSession, player: PlayerId): number {
-  let count = 0;
-  for (const round of session.history) {
-    for (const trick of round.tricks) if (trick.winner === player) count++;
-  }
-  for (const trick of session.roundTricks) if (trick.winner === player) count++;
-  return count;
-}
-
 export interface PlayPageProps {
   /** How a fresh match is created. Defaults to a real shuffle with fresh entropy. */
   readonly createSession?: () => MatchSession;
@@ -134,6 +116,7 @@ export default function PlayPage({
   const [selected, setSelected] = useState<string | null>(null);
   const { session, error } = state;
   const humanTurn = actingSide(session) === session.human;
+  const tallies = tricksWon(session);
 
   // The bot plays on its turn, after a short pause so its turn is visible (RVW-017).
   useEffect(() => {
@@ -198,8 +181,8 @@ export default function PlayPage({
         human={session.human}
         bot={session.bot}
         rounds={session.history}
-        tricksHuman={tricksWonBy(session, session.human)}
-        tricksBot={tricksWonBy(session, session.bot)}
+        tricksHuman={tallies[session.human] ?? 0}
+        tricksBot={tallies[session.bot] ?? 0}
       />
     </main>
   );

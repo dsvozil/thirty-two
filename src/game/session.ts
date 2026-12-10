@@ -98,6 +98,47 @@ export function actingSide(session: MatchSession): PlayerId | null {
 }
 
 /**
+ * True when a **new trick is being led** (there is no open trick, or the last one is
+ * already resolved) — the acting side opens the next trick rather than answering one.
+ * The single home for this predicate (RVW-113): the session uses it to pick the bot's
+ * role and the UI reads it instead of re-deriving it from `session.trick`.
+ */
+export function isLeading(session: MatchSession): boolean {
+  return session.trick === null || session.trick.winner !== undefined;
+}
+
+/**
+ * The **live trick tally** — the completed rounds plus the round in progress (RVW-113),
+ * keyed by player alias. It is derived from the session, not recomputed by the view, so
+ * REQ-007 AC5 ("the page holds view state only") holds literally.
+ */
+export function tricksWon(session: MatchSession): Record<PlayerId, number> {
+  const tally: Record<PlayerId, number> = { [session.human]: 0, [session.bot]: 0 };
+  for (const round of session.history) {
+    for (const trick of round.tricks) {
+      if (trick.winner !== undefined) tally[trick.winner] = (tally[trick.winner] ?? 0) + 1;
+    }
+  }
+  for (const trick of session.roundTricks) {
+    if (trick.winner !== undefined) tally[trick.winner] = (tally[trick.winner] ?? 0) + 1;
+  }
+  return tally;
+}
+
+/**
+ * The **last resolved trick** of the match (drives the result line), or `null` before the
+ * first trick has been answered. A session selector (RVW-113) so the view never reaches
+ * into `session.trick.winner` itself.
+ */
+export function lastResolvedTrick(session: MatchSession): Trick | null {
+  if (session.trick !== null && session.trick.winner !== undefined) return session.trick;
+  const fromRound = session.roundTricks[session.roundTricks.length - 1];
+  if (fromRound !== undefined && fromRound.winner !== undefined) return fromRound;
+  const lastRound = session.history[session.history.length - 1];
+  return lastRound?.tricks[lastRound.tricks.length - 1] ?? null;
+}
+
+/**
  * Start a fresh match: shuffle a 32-card deck, draw the match's first leader at random
  * (REQ-005 AC1), deal round 1 (one card each) and put the session in the leader's turn.
  *
@@ -150,8 +191,7 @@ export function botStep(session: MatchSession): MatchSession {
   }
   const hand = session.hands[session.bot] ?? [];
   const unseen = unseenFor(hand);
-  const leading = session.trick === null || session.trick.winner !== undefined;
-  const card = leading
+  const card = isLeading(session)
     ? decideCard({ hand, unseen })
     : decideCard({ hand, unseen, playedCard: session.trick!.leaderCard });
   return playCard(session, session.bot, card);
@@ -171,9 +211,8 @@ function playCard(session: MatchSession, actor: PlayerId, card: Card): MatchSess
     throw new RuleError(`card ${cardId(card)} is not in the hand`);
   }
   const newHand = removeCard(hand, card);
-  const leading = session.trick === null || session.trick.winner !== undefined;
 
-  if (leading) {
+  if (isLeading(session)) {
     // open a new trick: the follower (the other side) plays next
     const trick: Trick = { leader: actor, leaderCard: card };
     return {

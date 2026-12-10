@@ -57,6 +57,38 @@ describe("TST-034 the play page imports game behaviour only from src/game/ (REQ-
     // the page really does import the game surface (not vacuously clean)
     expect(pageSources().some(({ text }) => /from\s+["']\.\.\/game["']/.test(text))).toBe(true);
   });
+
+  // RVW-113 — the earlier 3-name denylist was too weak to see rule logic creeping into the
+  // view. Strengthened with a POSITIVE import allowlist and a check that the page consumes
+  // the session's selectors instead of reaching into the session shape.
+  it("TST-034 every play-page import is on the allowed surface (positive allowlist)", () => {
+    const ALLOWED = /^(react|react-dom|react\/jsx-runtime|\.\.\/game|\.\.\/theme|\.\/[A-Za-z0-9_./-]+)$/;
+    const violations: string[] = [];
+    for (const { file, text } of pageSources()) {
+      for (const match of text.matchAll(/from\s+["']([^"']+)["']/g)) {
+        const specifier = match[1]!;
+        if (!ALLOWED.test(specifier)) {
+          violations.push(`${file}: unexpected import "${specifier}" (rules come from ../game only)`);
+        }
+      }
+    }
+    expect(violations, `unexpected play-page imports:\n${violations.join("\n")}`).toEqual([]);
+  });
+
+  it("TST-034 the play page reads no rule field (session.trick.winner) — it uses the selectors", () => {
+    const violations: string[] = [];
+    for (const { file, text } of pageSources()) {
+      if (/\.trick\??\.winner\b/.test(text)) {
+        violations.push(`${file}: reads trick.winner (consume isLeading/lastResolvedTrick)`);
+      }
+    }
+    expect(violations, `rule-field reads in the view:\n${violations.join("\n")}`).toEqual([]);
+    // not vacuously clean: the page really consumes the session's selectors
+    const page = pageSources().find(({ file }) => file === "src/play/PlayPage.tsx")!;
+    expect(page.text).toMatch(/\bactingSide\b/);
+    expect(page.text).toMatch(/\bisLeading\b/);
+    expect(page.text).toMatch(/\btricksWon\b/);
+  });
 });
 
 describe("TST-045 the play page makes no network call and uses no raw HTML injection (REQ-101 / RVW-099)", () => {
