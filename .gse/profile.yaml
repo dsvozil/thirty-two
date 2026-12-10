@@ -83,3 +83,18 @@ competency_map:
       level: mentioned
       last_session: "2026-12-10"
       mode: contextual
+    engineering-checks:
+      level: explained
+      last_session: "2026-12-10"
+      mode: deep
+      note: LRN-003
+    truth-in-measurement:
+      level: explained
+      last_session: "2026-12-10"
+      mode: deep
+      note: LRN-004
+    ui-domain-seam:
+      level: explained
+      last_session: "2026-12-10"
+      mode: deep
+      note: LRN-005

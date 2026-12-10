@@ -402,9 +402,44 @@ workflow_observations:
     timestamp: "2026-12-10T15:21:54+00:00"
     sprint: 3
     summarized: false
+  - axis: workflow_health
+    moment: "sprint_close (compound, sprint 3): condensed"
+    observation: "Full-mode flow collect→deliver with a review-driven fix; nothing silently skipped. The sprint's own review produced the only HIGH (RVW-107, the recurrence), fixed before delivery."
+    summary_text: "Sprint 3 ran the full lifecycle; the review caught the recurrence and it was root-fixed (DEC-020)."
+    severity_trend: stable
+    count_raw_entries: 9
+    sprint: 3
+    timestamp: "2026-12-10T15:22:30+00:00"
+    summarized: true
+  - axis: quality_trends
+    moment: "sprint_close (compound, sprint 3): condensed"
+    observation: "HIGH findings 4→0→1 (the 1 is the recurrence, not a new defect class); tests 44→62→109; coverage ~98% flat. Residual drift is artefacts/tests, not build/coverage."
+    summary_text: "Quality is high and rising; the recurring weakness is methodology-adherence (artefacts/tests), not code."
+    severity_trend: improving
+    count_raw_entries: 5
+    sprint: 3
+    timestamp: "2026-12-10T15:22:30+00:00"
+    summarized: true
+  - axis: process_deviation
+    moment: "sprint_close (compound, sprint 3): condensed"
+    observation: "Two process gaps closed: the git-topology divergence stopped (integration-freshness preflight, first application) and the reverse-trace check is now EXECUTED (DEC-020), not merely recorded. The 'recorded ≠ implemented' mode still drives the remaining prose-only lessons."
+    summary_text: "Process improved for two classes (git topology, reverse traces); the rest of the recorded lessons are still not engineered."
+    severity_trend: improving
+    count_raw_entries: 3
+    sprint: 3
+    timestamp: "2026-12-10T15:22:30+00:00"
+    summarized: true
+  - axis: quality_trends
+    moment: "activity_closure:/gse:compound (sprint 3)"
+    observation: "Capitalization done; sprint-04 seeded (10 REQs carried). Verdict is blunt: the recurrence was root-fixed for two classes (reverse-trace check executed; integration freshness) but the artefact-lag and test-falsifiability families recurred. 3 new LRN notes (engineering-checks, truth-in-measurement, ui-domain-seam). The coach now has 3/3 history — trends meaningful: the recurring failure is methodology-adherence, not code."
+    evidence: "docs/sprints/sprint-03/{compound,methodology-feedback,alignment}.md; LRN-003..005"
+    severity: medium
+    timestamp: "2026-12-10T15:22:30+00:00"
+    sprint: 3
+    summarized: false
 
-last_activity: "/gse:deliver"               # e.g., /gse:produce
-last_activity_timestamp: "2026-12-10T15:21:54+00:00"            # ISO 8601 timestamp
+last_activity: "/gse:compound"               # e.g., /gse:produce
+last_activity_timestamp: "2026-12-10T15:22:30+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -446,6 +481,10 @@ activity_history:
     completed_at: "2026-12-10T15:21:54+00:00"
     sprint: 3
     notes: "Sprint 3 delivered as v0.3.0 (merge 87aa486, --no-ff); TASK-005/017 → delivered; branches + worktrees cleaned (backup tags); plan completed."
+  - activity: /gse:compound
+    completed_at: "2026-12-10T15:22:30+00:00"
+    sprint: 3
+    notes: "Capitalization: 6 patterns, 14 observations → 6 themes (local export), 3 LRN notes; sprint-04 seeded (10 REQs carried); alignment written (REQ id guard OK; AUD-001 = carried REQ-102, TASK-016)."
 
 # Stale sprint detection (complexity/session-based, not calendar-based)
 sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change
