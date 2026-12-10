@@ -330,6 +330,14 @@ workflow_observations:
     sprint: 2
     timestamp: "2026-12-10T13:29:00+00:00"
     summarized: true
+  - axis: workflow_health
+    moment: "activity_closure:/gse:reqs"
+    observation: "Sprint 3 requirements approved (REQ-007 play page; REQ-103 accessibility promoted to Must by the user). The requirements-analyst pass caught 10 issues — 1 HIGH (ACs named no assertion or test level), 6 MEDIUM, 3 LOW — all resolved within REQS; no outcome-relevant Gate skipped."
+    evidence: "docs/sprints/sprint-03/reqs.md; RVW-086..095"
+    severity: info
+    timestamp: "2026-12-10T14:09:19+00:00"
+    sprint: 3
+    summarized: false
 
 last_activity: "/gse:reqs"               # e.g., /gse:produce
 last_activity_timestamp: "2026-12-10T14:09:19+00:00"            # ISO 8601 timestamp
