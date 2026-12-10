@@ -402,3 +402,84 @@
   - supersedes: []
 - **Status:** accepted
 - **Decided by:** user
+
+### DEC-017 — Interactive match orchestration as a pure session module
+
+- **Sprint:** 3
+- **Type:** architectural
+- **Tier:** Gate
+- **Date:** 2026-12-10
+- **Activity:** /gse:design
+- **Branch:** gse/sprint-03/integration
+- **Decision:** the interactive match (start, player plays, bot answers, round/score roll-ups) lives in a new **pure, framework-free** module `src/game/session.ts` (`startMatch` / `playerPlay` / `botStep`); the React page is view-only and dispatches intents to it.
+- **Context:** `src/game/` ships `playRound`/`playMatch` — auto-players that run a whole round/match to completion — but an interactive page must **step** the match. REQ-007 AC5 forbids any rule logic in the UI, so the stepping must live in `src/game/`. Where it lives was the key sprint-3 architectural choice.
+- **Options considered:** (A) a new pure `src/game/session.ts`; (B) a React reducer/hook in `src/` calling engine primitives; (C) extend `play.ts` with a step-wise driver.
+- **Chosen:** A — a new pure `src/game/session.ts`.
+- **Excluded alternative:** B (UI-side reducer) — the turn/round sequencing is game logic; placing it in the UI would satisfy AC5 by review only, not by structure, and would re-open the DEC-001 boundary.
+- **Rationale:** keeps the DEC-001 boundary intact (UI → engine only), makes the interactive path unit-testable like the engine, and lets the import-graph policy test enforce it.
+- **Consequence horizon:**
+  - **Now:** one small pure module + tests; the UI stays thin.
+  - **3 months:** the interactive path is testable without the DOM; the bot/LLM swap (TASK-009) touches only the session's policy seam.
+  - **1 year:** the same session shape could drive another front end.
+- **Reversibility:** Medium cost
+- **Review trigger:** if the session duplicates logic already in `play.ts` (candidate for a shared core), revisit.
+- **Traces:**
+  - derives_from: [REQ-007, DEC-001]
+  - impacts: [DES-005, TASK-005]
+  - supersedes: []
+- **Status:** accepted
+- **Decided by:** user
+
+### DEC-018 — No new dependency for the play page's accessibility checks
+
+- **Sprint:** 3
+- **Type:** technology
+- **Tier:** Gate
+- **Date:** 2026-12-10
+- **Activity:** /gse:design
+- **Branch:** gse/sprint-03/integration
+- **Decision:** REQ-103 is verified **without a new dependency** — keyboard reachability via Testing Library; contrast via an in-repo WCAG-luminance unit test over the declared token pairs; focus **visibility** recorded as a documented manual checklist item (jsdom cannot compute CSS).
+- **Context:** REQ-103 (Must) requires keyboard operability, a visible focus ring and contrast ratios. jsdom cannot observe a CSS focus ring; the obvious remedy is axe-core, but the course stack is "zero new technology" and the sprint budget is 4/4.
+- **Options considered:** (A) no new dependency (in-repo contrast test + manual focus-visibility check); (B) add axe-core (+ a vitest adapter) as a dev dependency.
+- **Chosen:** A — no new dependency.
+- **Excluded alternative:** B (axe-core) — a genuinely broader automated scan, set aside for the zero-new-technology constraint and the budget; revisit if accessibility grows beyond this single page.
+- **Rationale:** honest scope — the design states what is automated (keys, contrast) and what is manual (focus visibility), rather than claiming jsdom asserts what it cannot.
+- **Consequence horizon:**
+  - **Now:** no dependency, budget unchanged; a small manual step in the review.
+  - **3 months:** if more pages appear, reconsider axe-core.
+  - **1 year:** no lasting effect.
+- **Reversibility:** Low cost
+- **Review trigger:** a second UI page, or a course requirement for automated a11y.
+- **Traces:**
+  - derives_from: [REQ-103]
+  - impacts: [DES-006, TASK-005, TASK-017]
+  - supersedes: []
+- **Status:** accepted
+- **Decided by:** user
+
+### DEC-019 — The play page replaces the starter App entry
+
+- **Sprint:** 3
+- **Type:** scope-shaping
+- **Tier:** Inform
+- **Date:** 2026-12-10
+- **Activity:** /gse:design
+- **Branch:** gse/sprint-03/integration
+- **Decision:** `src/App.tsx` renders the play page (the `GamePreview` scaffold retires); the starter "Items" screen and its `api.ts`/server are left in place but unreferenced, pending the deploy sprint (TASK-006).
+- **Context:** the course starter ships an example "Items" page wired to an express API; the project is an offline in-browser game (REQ-101) and needs the game to be the app.
+- **Options considered:** (A) repurpose `App.tsx` for the play page, leave the starter files; (B) repurpose App and delete the unused starter api/server now.
+- **Chosen:** A — repurpose App, leave the starter files.
+- **Excluded alternative:** B — deleting the server now is out of sprint-3 scope (deploy is deferred to TASK-006) and risks breaking the build script.
+- **Rationale:** smallest change that makes the game the app; starter cleanup folds into the deploy task.
+- **Consequence horizon:**
+  - **Now:** the app shows the game.
+  - **3 months:** the starter files are removed at the deploy sprint.
+  - **1 year:** no lasting effect.
+- **Reversibility:** Low cost
+- **Review trigger:** at TASK-006 (deploy), remove the unused starter files.
+- **Traces:**
+  - derives_from: [REQ-007]
+  - impacts: [DES-007, TASK-005, TASK-006]
+  - supersedes: []
+- **Status:** accepted
+- **Decided by:** agent

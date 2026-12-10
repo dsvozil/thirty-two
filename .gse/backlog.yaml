@@ -191,8 +191,8 @@ items:
     complexity: 1
     traces:
       implements: []
-      derives_from: [INT-001]
-    acceptance_criteria: "Image builds; container serves / with HTTP 200 within 2 min on the course server."
+      derives_from: [INT-001, RVW-096]
+    acceptance_criteria: "Image builds; container serves / with HTTP 200 within 2 min on the course server. Also (RVW-096, [DESIGN-SECURITY]): the unused starter server is removed — delete server/, src/api.ts and the build's server step (or document that they are never built, started or exposed) — so the shipped artefact carries no unauthenticated write endpoint."
     status: open
     requires_review: true
     delivered_at: null
@@ -296,8 +296,8 @@ items:
     complexity: 3
     traces:
       implements: []
-      derives_from: [INT-001]
-    acceptance_criteria: "With a valid player-supplied key, the opponent is driven by an LLM; without a key, the game falls back to the rule-based bot."
+      derives_from: [INT-001, RVW-098]
+    acceptance_criteria: "With a valid player-supplied key, the opponent is driven by an LLM; without a key, the game falls back to the rule-based bot. Before PRODUCE: run the dedicated key-handling security review (OQ-003; RVW-098) — the key stays in memory only (no localStorage/sessionStorage), is never logged, never placed in error text or the URL, and is never forwarded through the project's own server (browser→provider directly); the outgoing prompt carries public information only (never the human player's hand)."
     status: open
     requires_review: true
     delivered_at: null
