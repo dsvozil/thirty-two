@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Thirty-Two — Final Demo</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --text: #1a1a1a;
+    --muted: #5b5b5b;
+    --surface: #f4f4f5;
+    --line: #d8d8dc;
+    --accent: #237a3b;
+    --accent-soft: #dff3e4;
+    --link: #1d4ed8;
+    --radius: 14px;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(1200px 600px at 50% -120px, var(--accent-soft), transparent 60%),
+      var(--bg);
+    min-height: 100vh;
+  }
+  a { color: var(--link); }
+  h1, h2, h3 { line-height: 1.2; }
+
+  /* ---------- Front page ---------- */
+  .front {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 3.5rem 1.25rem 4rem;
+  }
+  .hero { text-align: center; }
+  .suits {
+    font-size: 1.6rem;
+    letter-spacing: 0.5rem;
+    color: var(--accent);
+    margin-bottom: 0.4rem;
+  }
+  .hero h1 {
+    font-size: clamp(2.4rem, 7vw, 4rem);
+    margin: 0;
+    letter-spacing: -0.02em;
+  }
+  .hero .tag {
+    font-size: clamp(1rem, 2.4vw, 1.25rem);
+    color: var(--muted);
+    margin: 0.6rem 0 0;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: center;
+    margin: 1.25rem 0 0;
+  }
+  .chip {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.35rem 0.8rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .chip strong { color: var(--text); }
+
+  .links-label {
+    text-align: center;
+    margin: 2.75rem 0 1rem;
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .links {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 0.9rem;
+  }
+  .link-card {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 1.05rem 1.15rem;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    text-decoration: none;
+    color: var(--text);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+  }
+  .link-card:hover,
+  .link-card:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+    border-color: var(--accent);
+    outline: none;
+  }
+  .link-card .num {
+    flex: 0 0 auto;
+    width: 2.1rem;
+    height: 2.1rem;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .link-card .lc-title { font-weight: 650; }
+  .link-card .lc-sub { font-size: 0.85rem; color: var(--muted); }
+
+  footer.foot {
+    text-align: center;
+    margin-top: 3rem;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  /* ---------- Overlays ---------- */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    display: none;
+    z-index: 10;
+  }
+  .overlay.open { display: grid; }
+  .scrim {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+  }
+  .panel {
+    position: relative;
+    place-self: center;
+    width: min(1000px, 94vw);
+    max-height: 88vh;
+    overflow: auto;
+    background: #fff;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin: 4vh auto;
+  }
+  .panel-head {
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    background: #fff;
+    border-bottom: 1px solid var(--line);
+  }
+  .panel-head h2 { margin: 0; font-size: 1.35rem; }
+  .panel-head .kicker {
+    display: block;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .close {
+    flex: 0 0 auto;
+    min-height: 44px;
+    min-width: 44px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    border-radius: 10px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    color: var(--text);
+  }
+  .close:hover { background: var(--accent-soft); border-color: var(--accent); }
+  .panel-body { padding: 1.25rem 1.25rem 2rem; }
+  .panel-body > h3 {
+    margin: 1.6rem 0 0.6rem;
+    font-size: 1.05rem;
+  }
+  .panel-body > h3:first-child { margin-top: 0; }
+  p { line-height: 1.55; }
+
+  .grid3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.9rem;
+    margin: 0.5rem 0 1rem;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 0.9rem 1rem;
+  }
+  .card h3 { margin: 0 0 0.4rem; font-size: 0.95rem; color: var(--accent); }
+  .card p { margin: 0; font-size: 0.92rem; }
+  .card ul { margin: 0.2rem 0 0; padding-left: 1.05rem; font-size: 0.92rem; }
+  .card li { margin: 0.2rem 0; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.5rem 0 0.4rem;
+    font-size: 0.9rem;
+  }
+  th, td {
+    text-align: left;
+    padding: 0.45rem 0.6rem;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  thead th {
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 2px solid var(--line);
+  }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.total td { font-weight: 700; background: var(--accent-soft); }
+  .mono, code, pre {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  code { font-size: 0.85em; background: var(--surface); padding: 0.1rem 0.3rem; border-radius: 5px; }
+  td.path code { background: transparent; padding: 0; }
+  .pill {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 650;
+    padding: 0.12rem 0.5rem;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .pill.retired { background: #ececef; color: var(--muted); }
+
+  .opinion { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .opinion .col h3 {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0 0 0.6rem;
+    font-size: 1rem;
+  }
+  .opinion .col.weak h3 { color: #b42318; }
+  .opinion .col.strong h3 { color: var(--accent); }
+  .opinion ol { margin: 0; padding-left: 1.2rem; }
+  .opinion li { margin: 0 0 0.7rem; font-weight: 600; }
+  .opinion li .moment {
+    display: block;
+    font-weight: 400;
+    font-size: 0.85rem;
+    color: var(--muted);
+    font-style: italic;
+  }
+  .thoughts { margin: 1.5rem 0 0; }
+  .thoughts ul { padding-left: 1.1rem; }
+  .thoughts li { margin: 0.45rem 0; }
+  .thoughts li b { color: var(--accent); }
+
+  .app-cta {
+    display: block;
+    text-align: center;
+    padding: 2.2rem 1.2rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    text-decoration: none;
+    color: var(--text);
+  }
+  .app-cta .domain {
+    display: block;
+    font-size: clamp(1.1rem, 3.5vw, 1.7rem);
+    font-weight: 700;
+    color: var(--accent);
+    word-break: break-all;
+  }
+  .app-cta .go { display: block; margin-top: 0.6rem; color: var(--muted); font-size: 0.9rem; }
+  .app-cta:hover { border-color: var(--accent); box-shadow: var(--shadow); }
+
+  pre {
+    background: #1e1e22;
+    color: #e8e8ea;
+    padding: 0.9rem 1.05rem;
+    border-radius: 10px;
+    overflow: auto;
+    font-size: 0.8rem;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 640px) {
+    .opinion { grid-template-columns: 1fr; }
+    .front { padding-top: 2.25rem; }
+  }
+</style>
+</head>
+<body>
+
+<main class="front">
+  <header class="hero">
+    <div class="suits" aria-hidden="true">♣ ♦ ♥ ♠</div>
+    <h1>Thirty-Two</h1>
+    <p class="tag">A browser card duel versus the computer — final demo</p>
+    <div class="chips">
+      <span class="chip">GSE-One project</span>
+      <span class="chip"><strong>v0.7.1</strong> live</span>
+      <span class="chip"><strong>7</strong> sprints · <strong>45</strong> tasks</span>
+      <span class="chip"><strong>302</strong> tests · 95.8 % coverage</span>
+    </div>
+  </header>
+
+  <p class="links-label">Links — opening the following overlays</p>
+  <nav class="links" aria-label="Demo parts">
+    <a class="link-card" href="#intro" data-open="intro">
+      <span class="num">1</span>
+      <span><span class="lc-title">Intro</span><br /><span class="lc-sub">the domain, the user, the goals</span></span>
+    </a>
+    <a class="link-card" href="#delivered" data-open="delivered">
+      <span class="num">2</span>
+      <span><span class="lc-title">Delivered</span><br /><span class="lc-sub">features · qualities · artefacts</span></span>
+    </a>
+    <a class="link-card" href="#numbers" data-open="numbers">
+      <span class="num">3</span>
+      <span><span class="lc-title">Numbers</span><br /><span class="lc-sub">code · tests · docs · coverage</span></span>
+    </a>
+    <a class="link-card" href="#gse" data-open="gse">
+      <span class="num">4</span>
+      <span><span class="lc-title">GSE-One — an opinion</span><br /><span class="lc-sub">strengths · weaknesses · other thoughts</span></span>
+    </a>
+    <a class="link-card" href="#myapp" data-open="myapp">
+      <span class="num">5</span>
+      <span><span class="lc-title">MyApp</span><br /><span class="lc-sub">the live app</span></span>
+    </a>
+    <a class="link-card" href="#appendix" data-open="appendix">
+      <span class="num">6</span>
+      <span><span class="lc-title">Appendix</span><br /><span class="lc-sub">commands &amp; output</span></span>
+    </a>
+  </nav>
+
+  <footer class="foot">Thirty-Two — a card game inspired by Neanderthaler, dsvozil · final demo</footer>
+</main>
+
+<!-- ============================= 1 · INTRO ============================= -->
+<section class="overlay" id="intro" role="dialog" aria-modal="true" aria-labelledby="intro-t">
+  <div class="scrim" data-close></div>
+  <div class="panel">
+    <div class="panel-head">
+      <h2 id="intro-t"><span class="kicker">Part 1</span>Intro</h2>
+      <button class="close" data-close aria-label="Close">✕</button>
+    </div>
+    <div class="panel-body">
+      <div class="grid3">
+        <div class="card">
+          <h3>Domain</h3>
+          <p>A browser <strong>card duel</strong> — a trick-taking card game playable start-to-finish in a
+          couple of minutes. A 32-card deck (♣ ♦ ♥ ♠ × 1–8); suits carry a rank (♥ &lt; ♦ &lt; ♠ &lt; ♣);
+          a card is compared <strong>value first, then suit</strong>; every card is unique, so there are
+          <strong>no ties</strong>.</p>
+        </div>
+        <div class="card">
+          <h3>User</h3>
+          <p>One person <strong>with two spare minutes</strong> who wants a duel against the computer. No
+          account, no install, no second human, no waiting for an opponent. Explicitly <em>not</em> a
+          card-game expert, a group of friends, or a mobile-native player.</p>
+        </div>
+        <div class="card">
+          <h3>Goals</h3>
+          <ul>
+            <li>Start, play and finish a duel <strong>inside a coffee break</strong>.</li>
+            <li>An opponent that <strong>answers immediately</strong> (&lt; 1 s) and <strong>does not cheat</strong>.</li>
+            <li>A <strong>static, offline</strong> web app — no backend game logic, no database, no env var.</li>
+          </ul>
+        </div>
+      </div>
+      <h3>What it became (v0.7.1)</h3>
+      <p>Local play vs 1–4 bots (2–5 seats) · <strong>pyramid rounds</strong> with a per-round reshuffle ·
+      <strong>predictions / bidding</strong> + points · a <strong>blind round 1</strong> · a bot-<strong>difficulty</strong>
+      selector · <strong>display names</strong> · an optional <strong>LLM opponent</strong> (player-supplied key) ·
+      an <strong>online mode</strong> · a <strong>phone-responsive</strong> UI.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= 2 · DELIVERED ============================= -->
+<section class="overlay" id="delivered" role="dialog" aria-modal="true" aria-labelledby="delivered-t">
+  <div class="scrim" data-close></div>
+  <div class="panel">
+    <div class="panel-head">
+      <h2 id="delivered-t"><span class="kicker">Part 2</span>Delivered</h2>
+      <button class="close" data-close aria-label="Close">✕</button>
+    </div>
+    <div class="panel-body">
+      <h3>Features</h3>
+      <table>
+        <thead><tr><th>ID</th><th>Name</th><th>State</th></tr></thead>
+        <tbody>
+          <tr><td>REQ-001</td><td>Deal a match</td><td><span class="pill">delivered</span></td></tr>
+          <tr><td>REQ-002</td><td>Resolve a trick (rank, then suit)</td><td><span class="pill">delivered</span></td></tr>
+          <tr><td>REQ-003</td><td>Score the round and the match</td><td><span class="pill retired">retired (→ REQ-011)</span></td></tr>
+          <tr><td>REQ-004</td><td>Per-sprint feature document</td><td><span class="pill">delivered</span></td></tr>
+          <tr><td>REQ-005</td><td>Determine the leader (turn order)</td><td><span class="pill">delivered</span></td></tr>
+          <tr><td>REQ-006</td><td>The bot plays legally and quickly</td><td><span class="pill">delivered</span></td></tr>
+          <tr><td>REQ-007</td><td>Play a match in the browser (2–5 players)</td><td><span class="pill">delivered</span></td></tr>
+          <tr><td>REQ-008</td><td>Start, resume and pause from a menu overlay</td><td><span class="pill">delivered</span></td></tr>
+          <tr><td>REQ-009</td><td>Learn the rules on a help screen</td><td><span class="pill">delivered</span></td></tr>
+          <tr><td>REQ-010</td><td>Predict the round's tricks (bidding)</td><td><span class="pill">delivered</span></td></tr>
+          <tr><td>REQ-011</td><td>Score the match by prediction points</td><td><span class="pill">delivered</span></td></tr>
+          <tr><td>REQ-012</td><td>A match of 2 to 5 players</td><td><span class="pill">delivered</span></td></tr>
+          <tr><td>REQ-013</td><td>A trick history panel and a cleared table</td><td><span class="pill">delivered</span></td></tr>
+          <tr><td>REQ-014</td><td>A points panel</td><td><span class="pill">delivered</span></td></tr>
+          <tr><td>REQ-015</td><td>Select the bot's bidding difficulty</td><td><span class="pill">delivered</span></td></tr>
+          <tr><td>REQ-016</td><td>Play a match against another human online</td><td><span class="pill">delivered</span></td></tr>
+          <tr><td>REQ-017</td><td>A "Play online" mode in the menu</td><td><span class="pill">delivered</span></td></tr>
+          <tr><td>REQ-018</td><td>Play on a smartphone screen</td><td><span class="pill">delivered</span></td></tr>
+          <tr><td>REQ-019</td><td>Face an LLM opponent (player-supplied key)</td><td><span class="pill">delivered</span></td></tr>
+          <tr><td>REQ-020</td><td>See the opponent's hand in round 1 (blind round)</td><td><span class="pill">delivered</span></td></tr>
+        </tbody>
+      </table>
+      <p><em>Every functional requirement is delivered — the backlog is empty (45 tasks, 7 sprints).</em></p>
+
+      <h3>Qualities (non-functional requirements)</h3>
+      <table>
+        <thead><tr><th>ID</th><th>Quality</th><th>Target</th><th>Met</th></tr></thead>
+        <tbody>
+          <tr><td>REQ-101</td><td>performance</td><td>deal / trick / bot decision each <strong>&lt; 100 ms</strong>; no network at any point</td><td>✅</td></tr>
+          <tr><td>REQ-102</td><td>maintainability</td><td>every rule acceptance criterion has a passing test; rules <strong>≥ 60 % lines</strong></td><td>✅</td></tr>
+          <tr><td>REQ-103</td><td>usability (accessibility)</td><td><strong>WCAG 2.1 AA</strong>: keyboard-operable, visible focus, text contrast ≥ 4.5:1, non-text ≥ 3:1, never colour alone</td><td>✅</td></tr>
+          <tr><td>REQ-104</td><td>maintainability</td><td><code>npm run typecheck</code> exits <strong>0</strong> at DELIVER</td><td>✅</td></tr>
+          <tr><td>REQ-105</td><td>security / maintainability</td><td><strong>no starter API surface</strong>; local modules network-free except the online client</td><td>✅</td></tr>
+          <tr><td>REQ-106</td><td>reliability (data) / security</td><td><strong>online match state persisted server-side</strong>; a reload resumes the same match</td><td>✅</td></tr>
+          <tr><td>REQ-107</td><td>security</td><td>a player-supplied <strong>API key never leaves the browser</strong></td><td>✅</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Artefacts</h3>
+      <table>
+        <thead><tr><th>Kind</th><th>Path</th></tr></thead>
+        <tbody>
+          <tr><td>Code — client (engine + UI)</td><td class="path"><code>src/</code> — engine <code>src/game/</code>, screens <code>src/play/</code>, <code>src/App.tsx</code>, <code>src/theme.ts</code></td></tr>
+          <tr><td>Code — server (online)</td><td class="path"><code>server/</code> — <code>online/{db,room,router}.ts</code>, <code>app.ts</code></td></tr>
+          <tr><td>Tests</td><td class="path"><code>tests/</code> — 44 files, <strong>302 tests</strong></td></tr>
+          <tr><td>Specification</td><td class="path"><code>docs/sprints/sprint-07/reqs.md</code> (27 REQs) · <code>docs/intent.md</code></td></tr>
+          <tr><td>Design</td><td class="path"><code>docs/sprints/sprint-07/design.md</code> · <code>.gse/decisions.md</code> (35 DECs)</td></tr>
+          <tr><td>Test strategy</td><td class="path"><code>docs/sprints/sprint-07/test-strategy.md</code></td></tr>
+          <tr><td>Review</td><td class="path"><code>docs/sprints/sprint-07/review.md</code></td></tr>
+          <tr><td>Release</td><td class="path"><code>docs/sprints/sprint-07/release.md</code> (v0.7.0)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= 3 · NUMBERS ============================= -->
+<section class="overlay" id="numbers" role="dialog" aria-modal="true" aria-labelledby="numbers-t">
+  <div class="scrim" data-close></div>
+  <div class="panel">
+    <div class="panel-head">
+      <h2 id="numbers-t"><span class="kicker">Part 3</span>Numbers</h2>
+      <button class="close" data-close aria-label="Close">✕</button>
+    </div>
+    <div class="panel-body">
+      <h3>Lines of code, tests and docs</h3>
+      <p>Counted with <code>git ls-files … | xargs wc -l</code> (tracked files only).</p>
+      <table>
+        <thead><tr><th>Group</th><th class="num">Files</th><th class="num">Lines</th></tr></thead>
+        <tbody>
+          <tr class="total"><td>Code (<code>src/</code>, <code>server/</code>, <code>tools/*.mjs</code>)</td><td class="num">43</td><td class="num">6 304</td></tr>
+          <tr><td>— of which <code>src/</code> (client)</td><td class="num">36</td><td class="num">4 731</td></tr>
+          <tr><td>— of which <code>server/</code> (online)</td><td class="num">5</td><td class="num">1 153</td></tr>
+          <tr><td>— of which <code>tools/</code></td><td class="num">2</td><td class="num">420</td></tr>
+          <tr class="total"><td>Tests (<code>tests/</code>)</td><td class="num">44</td><td class="num">6 971</td></tr>
+          <tr class="total"><td>Docs (<code>docs/**/*.md</code>)</td><td class="num">95</td><td class="num">12 366</td></tr>
+        </tbody>
+      </table>
+      <p>Test suite: <strong>302 tests passing</strong> (43 test files) · <code>typecheck</code> <strong>0</strong> · <code>build</code> <strong>0</strong>.</p>
+
+      <h3>Test coverage</h3>
+      <p><code>npm run test:coverage</code> — vitest <code>--coverage</code> (<code>@vitest/coverage-v8</code>). Full output in the Appendix.</p>
+      <table>
+        <thead><tr><th>Area</th><th class="num">% Stmts</th><th class="num">% Branch</th><th class="num">% Funcs</th><th class="num">% Lines</th></tr></thead>
+        <tbody>
+          <tr class="total"><td>All files</td><td class="num">93.75</td><td class="num">86.05</td><td class="num">98.14</td><td class="num">95.79</td></tr>
+          <tr><td><code>src/game</code> (engine)</td><td class="num">96.17</td><td class="num">88.85</td><td class="num">100.00</td><td class="num">96.14</td></tr>
+          <tr><td><code>src/play</code> (screens)</td><td class="num">96.14</td><td class="num">89.26</td><td class="num">96.91</td><td class="num">98.39</td></tr>
+          <tr><td><code>src/</code> root (<code>App.tsx</code>, <code>theme.ts</code>)</td><td class="num">100.00</td><td class="num">100.00</td><td class="num">100.00</td><td class="num">100.00</td></tr>
+          <tr><td><code>server/</code> (online)</td><td class="num">88.16</td><td class="num">78.15</td><td class="num">97.40</td><td class="num">92.88</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= 4 · GSE-ONE ============================= -->
+<section class="overlay" id="gse" role="dialog" aria-modal="true" aria-labelledby="gse-t">
+  <div class="scrim" data-close></div>
+  <div class="panel">
+    <div class="panel-head">
+      <h2 id="gse-t"><span class="kicker">Part 4</span>GSE-One — an opinion</h2>
+      <button class="close" data-close aria-label="Close">✕</button>
+    </div>
+    <div class="panel-body">
+      <div class="opinion">
+        <div class="col strong">
+          <h3>✅ Strengths</h3>
+          <ol>
+            <li>Well structured
+              <span class="moment">moment I lived: —</span>
+            </li>
+            <li>Gives good advice
+              <span class="moment">moment I lived: —</span>
+            </li>
+            <li>Good notion of tasks from descriptions
+              <span class="moment">moment I lived: —</span>
+            </li>
+          </ol>
+        </div>
+        <div class="col weak">
+          <h3>⚠ Weaknesses</h3>
+          <ol>
+            <li>Does not show the expected time it takes to finish a step
+              <span class="moment">moment I lived: —</span>
+            </li>
+            <li>No "safety" question for critical choices
+              <span class="moment">moment I lived: —</span>
+            </li>
+            <li>The interaction of subagents can be shown, but can the efficiency of subagents be "configured"?
+              <span class="moment">moment I lived: —</span>
+            </li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="thoughts">
+        <h3>Other thoughts</h3>
+        <ul>
+          <li><b>Reality:</b> the real user expectations or needs do not always match the stories to 100 %.</li>
+          <li><b>Changes are cost intensive</b> — the codebase grows, tests and docs need to be revised.</li>
+          <li><b>Full tests are not always necessary if "under pressure"</b>, because design could change, logic can change, etc.</li>
+          <li><b>Pushing to the limit = the more info at a time the better!</b></li>
+          <li><b>Result:</b> sprints with higher complexity points are "better" than more sprints with few.</li>
+          <li>Some problems <b>pop up only at design time</b> (when time was already invested): there should be a
+              <b>predefined checklist in GSE-One</b> — an HTML-based checklist of what the software should consist of.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= 5 · MYAPP ============================= -->
+<section class="overlay" id="myapp" role="dialog" aria-modal="true" aria-labelledby="myapp-t">
+  <div class="scrim" data-close></div>
+  <div class="panel">
+    <div class="panel-head">
+      <h2 id="myapp-t"><span class="kicker">Part 5</span>MyApp</h2>
+      <button class="close" data-close aria-label="Close">✕</button>
+    </div>
+    <div class="panel-body">
+      <a class="app-cta" href="https://miniproject-v07.gse.streamtex.org/" target="_blank" rel="noopener">
+        <span class="domain">https://miniproject-v07.gse.streamtex.org/</span>
+        <span class="go">▶ open the live app (v0.7.1)</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= 6 · APPENDIX ============================= -->
+<section class="overlay" id="appendix" role="dialog" aria-modal="true" aria-labelledby="appendix-t">
+  <div class="scrim" data-close></div>
+  <div class="panel">
+    <div class="panel-head">
+      <h2 id="appendix-t"><span class="kicker">Part 6</span>Appendix</h2>
+      <button class="close" data-close aria-label="Close">✕</button>
+    </div>
+    <div class="panel-body">
+      <h3>Line counts</h3>
+<pre>$ git ls-files 'src/**' 'server/**' 'tools/*.mjs' | xargs wc -l | tail -1
+  6304 total
+$ git ls-files 'tests/**' | xargs wc -l | tail -1
+  6971 total
+$ git ls-files 'docs/**/*.md' | xargs wc -l | tail -1
+ 12366 total</pre>
+
+      <h3>Tests</h3>
+<pre>$ npm run test:run
+ Test Files  43 passed (43)
+      Tests  302 passed (302)</pre>
+
+      <h3>Coverage</h3>
+<pre>$ npm run test:coverage
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-----------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s
+-------------------|---------|----------|---------|---------|-----------------
+All files          |   93.75 |    86.05 |   98.14 |   95.79 |
+ server/online     |   88.16 |    78.14 |    97.4 |   92.87 |
+ src/game          |   96.16 |    88.85 |     100 |   96.13 |
+ src/play          |   96.14 |    89.25 |    96.9 |   98.39 |
+-------------------|---------|----------|---------|---------|-----------------
+
+Statements   : 93.75% ( 1170/1248 )
+Branches     : 86.05% ( 765/889 )
+Functions    : 98.14% ( 264/269 )
+Lines        : 95.79% ( 1047/1093 )</pre>
+    </div>
+  </div>
+</section>
+
+<script>
+  (function () {
+    var openId = null;
+    function open(id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add("open");
+      openId = id;
+      document.body.style.overflow = "hidden";
+      var btn = el.querySelector(".close");
+      if (btn) btn.focus();
+    }
+    function close() {
+      if (!openId) return;
+      var el = document.getElementById(openId);
+      if (el) el.classList.remove("open");
+      document.body.style.overflow = "";
+      openId = null;
+    }
+    document.querySelectorAll("[data-open]").forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        e.preventDefault();
+        open(a.getAttribute("data-open"));
+      });
+    });
+    document.querySelectorAll("[data-close]").forEach(function (b) {
+      b.addEventListener("click", close);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") close();
+    });
+    // Deep-link support: open the overlay named in the hash on load.
+    if (location.hash) open(location.hash.slice(1));
+  })();
+</script>
+</body>
+</html>
