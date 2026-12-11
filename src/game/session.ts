@@ -247,7 +247,11 @@ export function isLeading(session: MatchSession): boolean {
  * "the card to beat" — the play page reads it and hands it to the hand's advisory splitter
  * instead of re-deriving the strongest play itself (REQ-007 AC6 / TASK-062).
  */
-export function currentTrickBest(session: MatchSession): Card | null {
+// TASK-074 (RVW-926): typed on the STRUCTURAL shape it reads (the open `trick`), not the full
+// `MatchSession` — so the online view (whose data is a `SessionView`, not a `MatchSession`) can
+// consume the SAME selector as the local page and the hand splitter cannot drift between the two
+// (REQ-016 AC6). It already did this for `finishedTricks` / `resolvedTrickNumber` / `botSeats`.
+export function currentTrickBest(session: { readonly trick: Trick | null }): Card | null {
   const open = session.trick;
   if (open === null || open.winner !== undefined) return null;
   return strongestPlayed(open.plays);

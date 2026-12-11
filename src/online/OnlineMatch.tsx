@@ -1,9 +1,10 @@
 // The online match view (TASK-038 / REQ-017, REQ-016 AC6 / DES-027): a thin client over the
 // server's projection (DES-019). It reuses the SAME view components as the local single-human
-// game — the bidding step, the trick-result overlay, the history panel and the points panel —
-// so there is NO reduced "minimal" online view. It still re-derives no rule (REQ-007 AC6): the
-// legal bids, the bidding context, the per-seat results and the resolved trick all come from the
-// projection the server built with the engine's own selectors.
+// game — the bidding step, the trick-result overlay, the history panel, the points panel AND the
+// viewer's own hand (`PlayerHand`, with its seat-pane and splitter — TASK-074) — so there is NO
+// reduced "minimal" online view. It still re-derives no rule (REQ-007 AC6): the legal bids, the
+// bidding context, the per-seat results and the resolved trick all come from the projection the
+// server built with the engine's own selectors.
 //
 // SECURITY (REQ-016 AC5 / DES-030): the view never derives a hidden hand. The only point at which
 // another player's hand is rendered is the server's SCOPED `blindReveal` payload, present during a
@@ -12,6 +13,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   bidVsMaxFromBids,
   botSeats,
+  currentTrickBest,
   finishedTricks,
   isBidding,
   resolvedTrickNumber,
@@ -21,12 +23,12 @@ import {
 import { colors } from "../theme";
 import { BiddingStep } from "../play/BiddingStep";
 import { BotHand } from "../play/BotHand";
+import { PlayerHand } from "../play/PlayerHand";
 import { Scoreboard } from "../play/Scoreboard";
 import { StatusRegion } from "../play/StatusRegion";
 import { Table } from "../play/Table";
 import { TrickHistory } from "../play/TrickHistory";
 import TrickResultOverlay from "../play/TrickResultOverlay";
-import { cardFace } from "../play/cardFace";
 import { cardLabel } from "../play/labels";
 import { overlayButtonStyle } from "../play/overlay";
 import { seatIdentity, tintFor as makeTintFor } from "../play/seatIdentity";
@@ -71,6 +73,9 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, error }: Online
   // `lastResolvedTrick` is already set must NOT pop the overlay for an already-resolved trick.
   // The overlay only opens when the finished-trick COUNT grows across pushed projections.
   const [showResult, setShowResult] = useState(false);
+  // TASK-074: the shared `PlayerHand` uses the deliberate two-step interaction (select, then
+  // play — RVW-116), exactly like the local game. This holds the viewer's selected card id.
+  const [selected, setSelected] = useState<string | null>(null);
   const resolvedCountRef = useRef<number | null>(null);
   useEffect(() => {
     if (session === null) return;
@@ -113,6 +118,12 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, error }: Online
   const opponents = botSeats(session.players, seat);
   const tintFor = makeTintFor(session.players);
   const finished = finishedTricks(session);
+  // TASK-075 / TASK-074: the viewer's own seat identity + live bid/tricks — the SAME pane the
+  // opponents' hidden hands show, rendered in the SHARED `PlayerHand` (below), so the online view
+  // is at parity with the local hand panel (REQ-016 AC6). The values come from the server's
+  // `roundResults`; the seat index drives both the swatch and the name (DES-026).
+  const humanIdentity = seatIdentity(session.players.indexOf(seat), seat, seat);
+  const humanResult = session.roundResults[seat];
 
   // The shared trick-result overlay (DES-024): the just-resolved trick from the projection.
   const resolved = session.lastResolvedTrick;
@@ -192,22 +203,35 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, error }: Online
           Blind round — your own hand is hidden; the opponents' hands are shown above.
         </p>
       ) : (
-        <div>
-          <h3 style={{ margin: "0.5rem 0", color: colors.text }}>Your hand</h3>
-          <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-            {session.hand.map((card) => (
-              <button
-                key={cardLabel(card)}
-                type="button"
-                disabled={!canPlay}
-                onClick={() => onPlay(card)}
-                style={{ ...cardFace(card.suit), cursor: canPlay ? "pointer" : "not-allowed" }}
-              >
-                {cardLabel(card)}
-              </button>
-            ))}
-          </div>
-        </div>
+        // TASK-074 / REQ-016 AC6 (DES-027): the viewer's hand is the SHARED `PlayerHand` — the
+        // SAME component the local game renders — so the online hand gains the human's own
+        // seat-pane (bid + tricks, TASK-075), the sorted-by-value layout and the advisory
+        // "beats the trick" splitter (TASK-062), with no reduced online hand. The card colours,
+        // the seat tint and the two-step select→play interaction all match the local page.
+        <PlayerHand
+          cards={session.hand}
+          interactive={canPlay}
+          selectedId={selected}
+          onSelect={setSelected}
+          onPlay={(card) => {
+            setSelected(null);
+            onPlay(card);
+          }}
+          tint={tintFor(seat)}
+          // The splitter is the engine's rule (which card to beat), read from the shared selector
+          // (REQ-007 AC6 / TASK-062) — only while the viewer is ANSWERING the open trick.
+          currentBest={canPlay ? currentTrickBest(session) : null}
+          // The human's own bid/tricks pane (TASK-075) — the ONLY place the viewer's bid/tricks
+          // appear (the points panel is a lean leaderboard, TASK-073). The engine's `outcome`
+          // stays neutral until the round is scored (TASK-068 — never the +10 bonus mid-round).
+          status={{
+            name: humanIdentity.name,
+            tag: humanIdentity.tag,
+            bid: humanResult?.bid ?? null,
+            tricks: humanResult?.tricks ?? 0,
+            outcome: humanResult?.outcome ?? null,
+          }}
+        />
       )}
 
       {/* The shared points panel (Scoreboard, REQ-014 / TASK-073 — a lean leaderboard) and

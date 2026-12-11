@@ -128,9 +128,13 @@ describe("the online match view renders the server's projection and dispatches i
     };
     act(() => fake.push(playPhase));
 
+    // TASK-074 / REQ-016 AC6: the online hand is now the SHARED `PlayerHand`, so playing is the
+    // same deliberate two-step interaction as the local game (RVW-116): the first activation
+    // selects the card, the second plays it. Before, the online hand played on a single click.
     const card = await screen.findByRole("button", { name: "A♥" }, { timeout: 5000 });
     expect((card as HTMLButtonElement).disabled).toBe(false);
-    fireEvent.click(card);
+    fireEvent.click(card); // select
+    fireEvent.click(card); // play
     await act(async () => {});
     expect(fake.calls.play).toEqual([{ suit: "H", rank: 14 }]);
   });
