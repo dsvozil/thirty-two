@@ -185,7 +185,7 @@ gse:
 - **Priority:** Should
 - **Test layer:** Vitest + **Testing Library** (jsdom) — render `<HelpScreen/>` and assert the **rendered text** contains the strings named below.
 - **Acceptance Criteria:**
-  1. Given the help screen, when it renders, then its rendered text contains the card order — the ranks `7 8 9 10 J Q K A` (A highest) and the suit order `♥ < ♦ < ♠ < ♣` — and a statement that a match has **3 rounds** dealing 1, 2 then 3 cards and can have **2–5 players**.
+  1. Given the help screen, when it renders, then its rendered text contains the card order — the ranks `7 8 9 10 J Q K A` (A highest) and the suit order `♥ < ♦ < ♠ < ♣` — and a statement that a match deals a **pyramid** of rounds — ascending 1..M then descending M..1 (M = min(8, floor(32/players)); e.g. 4 players -> 16 rounds) — and can have **2–5 players**.
   2. Given the help screen, then its rendered text explains **who takes a trick** (rank first, then suit) and includes at least two worked examples (`8♥ vs 7♣ → 8♥ wins`; `8♥ vs 8♣ → 8♣ wins`, equal rank → higher suit).
   3. Given the help screen, then its rendered text explains **round prediction and points**: bidding before each round, the no-total-hits rule, and the scoring (a hit = 10 + tricks, a miss = tricks; the match is won by points).
   4. Given the help screen, when the player activates a control whose accessible name is **Back to menu**, then the menu appears (REQ-008).
@@ -318,7 +318,7 @@ gse:
   3. Given a player disconnects, then the match state is **held** for a bounded window so the player can rejoin (the exact policy is settled at DESIGN).
   4. Given an online match ends, then the result is shown to both players.
   5. Given the online mode, then a player's hand is **never** sent to the opponent's client — the **server is authoritative** over the hidden state (DESIGN; the security review covers this).
-- **Traces:** derives_from (TASK-028) | tested_by (—) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-028) | tested_by (TST-079, TST-080, TST-081, TST-082, TST-085, TST-096) | supersedes (—) | superseded_by (—)
 
 ### REQ-017 — A "Play online" mode in the menu
 
@@ -335,7 +335,7 @@ gse:
   1. Given the menu, when it renders, then a control accessible-named **Play online** is present alongside **Start match** (the local mode).
   2. Given the player activates **Play online**, then the online flow (create/join a room) begins; the local-match mode is unaffected.
   3. Keyboard-operable (REQ-103).
-- **Traces:** derives_from (TASK-038) | tested_by (—) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-038) | tested_by (TST-083) | supersedes (—) | superseded_by (—)
 
 ### REQ-018 — Play on a smartphone screen
 
@@ -352,7 +352,7 @@ gse:
   1. Given a phone-width viewport (≤ 480 px), when the play page renders (2–5 players), then there is **no horizontal scroll** and the table + hands fit.
   2. Given any interactive control, when rendered at phone width, then its touch target is ≥ 44 px and it stays keyboard-reachable (REQ-103).
   3. Given the menu, help, bidding step, points panel and history, when rendered at phone width, then they are legible and usable (the panels stack).
-- **Traces:** derives_from (TASK-041) | tested_by (—) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-041) | tested_by (TST-088) | supersedes (—) | superseded_by (—)
 
 ### REQ-019 — Face an LLM opponent (player-supplied key)
 
@@ -370,7 +370,7 @@ gse:
   2. Given a valid key, when it is the opponent's turn, then it is driven by an LLM response; a malformed/refused response falls back to the rule-based bot for that turn.
   3. Given the key, then it is held **in memory only** (never localStorage/sessionStorage, never logged, never in an error string or the URL) and sent **browser→provider directly**, never through the project's server.
   4. Given the outgoing prompt, then it carries **public information only** (never the human's hand).
-- **Traces:** derives_from (TASK-009) | tested_by (—) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-009) | tested_by (TST-090) | supersedes (—) | superseded_by (—)
 
 ### REQ-020 — See the opponent's hand in round 1 (blind round)
 
@@ -387,7 +387,7 @@ gse:
   1. Given round 1, when a player bids, then they see the **opponent's** hand (for N players: the seat to their left — settled at DESIGN) and **not** their own.
   2. Given rounds 2–3, when a player bids, then they see **their own** hand (unchanged).
   3. Given the bot in round 1, then it bids using the visible (opponent) hand — the round-1 bid policy is settled at DESIGN.
-- **Traces:** derives_from (TASK-035) | tested_by (—) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-035) | tested_by (TST-091) | supersedes (—) | superseded_by (—)
 
 ## Non-Functional Requirements
 
@@ -478,7 +478,7 @@ gse:
 - **Target:** a match's state is stored server-side (a database); a client that reloads mid-match resumes the **same** state within the hold window (REQ-016 AC3). The exact store (engine choice, schema, retention) is settled at DESIGN.
 - **Measurement:** an integration test reloads a client mid-match and resumes the same state
 - **Priority:** Must
-- **Traces:** derives_from (TASK-037) | tested_by (—) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-037) | tested_by (TST-081, TST-084, TST-087) | supersedes (—) | superseded_by (—)
 
 ### REQ-107 — A player-supplied API key never leaves the browser
 
@@ -493,7 +493,7 @@ gse:
 - **Target:** the key lives in memory only; it is never written to storage, never logged, never rendered, and never sent to the project's own server — the browser calls the provider directly. A policy test asserts no `localStorage`/`sessionStorage` reference to the key and no project-server proxy for it.
 - **Measurement:** a policy test + a key-handling security review before PRODUCE
 - **Priority:** Must
-- **Traces:** derives_from (TASK-009) | tested_by (—) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-009) | tested_by (TST-089) | supersedes (—) | superseded_by (—)
 
 ## Retired Requirements
 
@@ -532,11 +532,18 @@ _REQs that no longer apply. Kept here (never deleted) so their ids stay reserved
 | REQ-013 | table             | sprint 5 | DES-017 | TST-073 | approved | — |
 | REQ-014 | scoreboard        | sprint 5 | DES-017 | TST-074 | approved | — |
 | REQ-015 | prediction        | sprint 5 | DES-016 | TST-069, TST-071 | approved | — |
+| REQ-016 | online-play       | sprint 6 | DES-018, DES-019 | TST-079, TST-080, TST-081, TST-082, TST-085, TST-096 | approved | — |
+| REQ-017 | online-menu       | sprint 6 | DES-020 | TST-083 | approved | — |
 | REQ-101 | game-rules        | sprint 1 | DES-002 | TST-015, TST-016, TST-018 | approved | — |
 | REQ-102 | game-rules        | sprint 1 | DES-001 | TST-001..018, TST-065, TST-066, TST-067, TST-070 + coverage report | approved | — |
 | REQ-103 | screens           | sprint 3 | DES-006, DES-008, DES-009, DES-010, DES-012 | TST-036..040, TST-053, TST-054, TST-055, TST-076 | approved | — |
 | REQ-104 | build             | sprint 4 | —      | TST-056 | approved | — |
-| REQ-105 | build             | sprint 4 | DES-011 | TST-057, TST-060 | approved | — |
+| REQ-105 | build             | sprint 4 | DES-011, DES-018 | TST-057, TST-060 | approved | — |
+| REQ-106 | persistence       | sprint 6 | DES-018 | TST-081, TST-084, TST-087 | approved | — |
+| REQ-018 | mobile-ui         | sprint 7 | DES-021 | TST-088 | approved | — |
+| REQ-019 | llm-opponent      | sprint 7 | DES-022 | TST-090 | approved | — |
+| REQ-020 | blind-round       | sprint 7 | DES-023 | TST-091 | approved | — |
+| REQ-107 | llm-opponent      | sprint 7 | DES-022 | TST-089 | approved | — |
 
 > **Carry-over note (reverse-trace gap, to sync at the next `/gse:reqs`).** The sprint-6 REQs **REQ-016, REQ-017 and REQ-106** are present above as REQ blocks but their `**Traces:**` `tested_by` bullets are `(—)` and they are **not yet rows in this matrix** — although TST-079..087 declare them via `**Validates:**`. This is the reverse-trace class recurring a **6th** time (see `docs/sprints/sprint-06/alignment.md`); it is carried faithfully so the next `/gse:reqs` syncs it (or **TASK-034** catches it). **REQ-003 is retired** (superseded by REQ-011). **Residual audit (TASK-033):** REQ-102 (a meta-NFR) has no single `**Validates:**` TST; TST-009/010/011 still point at the retired REQ-003.
 

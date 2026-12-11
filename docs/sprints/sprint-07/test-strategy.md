@@ -50,10 +50,31 @@ _Review passes (carried): the **Strategy review pass** (spec §6.5) is **skipped
 
 ## Test Definitions (Sprint 7 — the final sprint)
 
-### TST-088 — the play page has no horizontal scroll at phone width (REQ-018) · integration (jsdom)
-### TST-089 — a valid key is never persisted/proxied; no key in storage/logs/DOM/URL (REQ-107) · policy
-### TST-090 — the LLM adapter falls back to the rule-based bot on failure (REQ-019) · unit
-### TST-091 — round 1 shows the left neighbour's hand; rounds 2–3 show your own (REQ-020) · integration
-### TST-092 — the configurable round count drives the deal + scoring (REQ-001 mod, TASK-008) · unit
-### TST-093 — TASK-033: the audit's deterministic checks (the residual) · policy
-### TST-094 — TASK-034: the checker self-test (a seeded violation is caught) · policy
+### TST-088 — the play page has no horizontal scroll at phone width (REQ-018)
+
+- **Validates:** REQ-018
+- **Level:** integration (jsdom) — the layout wraps/stacks; no inline width/min-width >480px; controls keep >=44px.
+### TST-089 — an LLM key is never persisted, logged, or proxied (REQ-107)
+
+- **Validates:** REQ-107
+- **Level:** policy — no storage/log/URL sink for the key; no project-server proxy (live: the typed key is absent from text/markup/URL/storage).
+### TST-090 — the LLM adapter falls back to the rule-based bot on any failure (REQ-019)
+
+- **Validates:** REQ-019
+- **Level:** unit — no key / network error / non-2xx / unparsable / out-of-hand all delegate to `decideCard`; the prompt carries public info only.
+### TST-091 — round 1 shows the left neighbour's hand; rounds 2-3 your own (REQ-020)
+
+- **Validates:** REQ-020
+- **Level:** integration + engine — `visibleHandFor` returns the next seat in round 1 only; the player still plays from their own hand.
+### TST-092 — the pyramid round sequence + per-round distinctness (REQ-001)
+
+- **Validates:** REQ-001
+- **Level:** unit — `M = min(8, floor(32/players))`; rounds `1..M,M..1` (peak twice), count `2*M`; each round deals r distinct cards per seat from the reshuffled deck.
+### TST-093 — the coverage floor holds (REQ-102)
+
+- **Validates:** REQ-102
+- **Level:** policy — the coverage report meets the >=60% floor for every named surface (src/game, src/play, src/App, server/online).
+### TST-094 — check-docs.mjs detects a seeded violation (the checker self-test)
+
+- **Validates:** REQ-102
+- **Level:** policy — seeds an H4 TST heading and a missing-tested_by REQ in a temp tree; asserts both are caught (proving the checker reads data).

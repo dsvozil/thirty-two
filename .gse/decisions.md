@@ -823,3 +823,25 @@
 - **Traces:** derives_from [REQ-016, REQ-106, DEC-018]; impacts [DES-018, TASK-028, TASK-037]; supersedes [].
 - **Status:** accepted
 - **Decided by:** user
+
+
+### DEC-035 — Sprint 7 produced by two parallel streams (35 pts over budget)
+
+- **Sprint:** 7
+- **Type:** methodology-deviation
+- **Tier:** Gate
+- **Date:** 2026-12-11
+- **Activity:** /gse:produce · /gse:review
+- **Branch:** gse/sprint-07/integration
+- **Decision:** the final sprint ("integrate all remaining tasks", the user's directive) ran the **whole remaining backlog (21 tasks)** as **two parallel isolated streams** (frontend / backend) on their own branches, merged into the integration by the orchestrator (4 UI conflicts resolved by a sub-agent). Budget: **37 vs 4** (DEC-034) — a deliberate closure sprint.
+- **Context:** the user asked to open the last sprint, integrate all remaining tasks, make the UI work on a smartphone, and "go very quick". The normal per-task PRODUCE loop was compressed.
+- **Options considered:** (A) the standard per-task worktree/produce loop; (B) two parallel streams merged at the end.
+- **Chosen:** B.
+- **Excluded alternative:** A — slower; the user asked for speed.
+- **Rationale:** speed; the streams were disjoint enough (front-end vs engine/server) to parallelise.
+- **Consequence horizon:** Now — the merge cost a hand-resolved conflict pass + a flaky suite; REVIEW found the composition defect (the CSP×LLM). 3 months — one closure sprint is fine if it is a one-off. 1 year — parallel streams need a merge-integrity step.
+- **Reversibility:** Low cost.
+- **Review trigger:** the next sprint that would use parallel streams.
+- **Traces:** derives_from [PLN-007]; impacts []; supersedes [].
+- **Status:** accepted
+- **Decided by:** user (directive "go very quick")

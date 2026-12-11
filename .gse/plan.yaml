@@ -33,9 +33,9 @@ tasks:
 
 budget:
   total: 37
-  consumed: 0
+  consumed: 37
   remaining: 37
-  # NOTE: total (28) EXCEEDS config budget_per_sprint (4) — the user's explicit
+  # NOTE: total (37) EXCEEDS config budget_per_sprint (4) — the user's explicit
   # "integrate all remaining tasks" for the final sprint (DEC-034).
 
 workflow:
@@ -50,8 +50,8 @@ workflow:
     - activity: plan
       completed_at: "2026-12-11T16:41:00+00:00"
       notes: "Sprint 7 planned (PLN-007): all 17 remaining tasks = 28 pts — over-budget accepted (DEC-034)"
-  active: reqs
-  pending: [design, preview, tests, produce, review, deliver]
+  active: fix
+  pending: [deliver]
   skipped: []
 
 coherence:
