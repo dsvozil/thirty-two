@@ -271,8 +271,9 @@ describe("TASK-068 — roundResults is provisional while the round is unscored (
     // Mid-round: P1 bid 2 and has taken 2 → bid === running tricks, but the round is NOT scored.
     const results = roundResults(MID_ROUND_3P);
     expect(results[Player1]).toEqual({ bid: 2, tricks: 2, outcome: null, scored: false });
-    // The running counts are still exposed (the view shows them).
-    expect(results[Player2]!.tricks).toBe(1);
+    // The running counts are still exposed (the view shows them). Before the completing play only
+    // Player1 has taken a trick (the two resolved tricks are both its).
+    expect(results[Player2]!.tricks).toBe(0);
     expect(results[Player3]!.tricks).toBe(0);
   });
 

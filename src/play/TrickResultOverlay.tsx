@@ -5,9 +5,12 @@
 // It sits on the shared modal shell (`ModalDialog`) and dismisses on any click/tap, the Continue
 // control, or Esc, with focus moved in on open and restored on dismiss (REQ-103). View-only: every
 // value comes from the session's EXISTING selectors (`lastResolvedTrick` / `roundResults`) and the
-// engine's `scoreRound` — the view re-implements no rule (REQ-007 AC6). The round-points column
-// ALWAYS shows the equation `bonus + tricks = score` (a hit -> `10 + t = 10 + t`; a miss ->
-// `0 + t = t`), read from the engine's scored value, never re-derived here.
+// engine's `scoreRound` — the view re-implements no rule (REQ-007 AC6).
+//
+// TASK-068: the round-points column shows the `bonus + tricks = score` equation ONLY when the
+// round is COMPLETE (scored — its bids/tricks are in `session.history`). While the round is in
+// progress it shows the running tricks with NO bonus (a "round in progress — points not final yet"
+// note), so the `10 + tricks` hit bonus is never applied to a partial count.
 import type { CSSProperties } from "react";
 import { roundBonus, scoreRound, type PlayerId, type RoundResult, type Trick } from "../game";
 import { colors } from "../theme";
@@ -112,6 +115,11 @@ export default function TrickResultOverlay({
   // The per-seat bid/tricks come from the session's `roundResults` selector; `scoreRound` turns
   // them into the round score, and `roundBonus` (the engine's hit/miss rule, RVW-953) yields the
   // added bonus, so the `bonus + tricks = score` equation is not re-derived here.
+  //
+  // TASK-068: the bonus/equation is gated to a COMPLETE round. `roundResults` marks the reported
+  // round with `scored` (true only when it is in `session.history`); until then the column shows
+  // the running tricks with NO bonus.
+  const roundComplete = players.some((player) => results[player]?.scored === true);
   const bids = players.map((player) => ({ player, amount: results[player]?.bid ?? 0 }));
   const tricksTaken: Record<PlayerId, number> = {};
   for (const player of players) tricksTaken[player] = results[player]?.tricks ?? 0;
@@ -161,7 +169,7 @@ export default function TrickResultOverlay({
               Seat
             </th>
             <th scope="col" style={cellStyle}>
-              Round points (bonus + tricks = score)
+              {roundComplete ? "Round points (bonus + tricks = score)" : "Round points (running)"}
             </th>
             <th scope="col" style={cellStyle}>
               Tricks this round
@@ -186,13 +194,25 @@ export default function TrickResultOverlay({
                     names={names}
                   />
                 </th>
-                <td style={cellStyle}>{`${bonus} + ${tricks} = ${score}`}</td>
+                <td style={cellStyle}>
+                  {/* TASK-068: the equation (with the hit bonus) appears ONLY for a COMPLETE round;
+                      mid-round the column shows the running tricks (no bonus) — never `10 + t`. */}
+                  {roundComplete ? `${bonus} + ${tricks} = ${score}` : `${tricks} so far`}
+                </td>
                 <td style={cellStyle}>{tricks}</td>
               </tr>
             );
           })}
         </tbody>
       </table>
+
+      {/* TASK-068: make the provisional state explicit while the round is unscored — the points
+          above are the running tricks, not a final (bonus-bearing) score. */}
+      {!roundComplete && (
+        <p role="note" style={{ margin: "0.6rem 0 0", color: colors.text, fontStyle: "italic" }}>
+          Round {round} in progress — points not final yet.
+        </p>
+      )}
 
       <div className="overlay-actions" style={{ marginTop: "0.75rem" }}>
         <button

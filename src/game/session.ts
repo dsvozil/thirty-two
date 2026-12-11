@@ -274,25 +274,40 @@ export function tricksWon(session: MatchSession): Record<PlayerId, number> {
 
 /**
  * One seat's **current-round prediction outcome** (REQ-014 / RVW-402): the bid it placed
- * (`null` before it has bid), the tricks it has taken in the round so far, and whether that is
- * currently a **hit** (bid == tricks) or a **miss**. The panel reads this so it renders the
- * `10 + tricks` outcome without re-deriving the comparison itself (REQ-007 AC6).
+ * (`null` before it has bid), the tricks it has taken in the round so far, and — ONLY once the
+ * round is complete and scored — whether that is a **hit** (bid == tricks) or a **miss**. The
+ * panel reads this so it renders the outcome without re-deriving the comparison itself
+ * (REQ-007 AC6).
+ *
+ * TASK-068 / RVW-953: the engine scores a round ONLY at its boundary (session `scoreRound` on the
+ * COMPLETE trick counts). While the round is IN PROGRESS the running tricks are still exposed
+ * (`tricks`) but the outcome is **provisional**: `outcome` is `null` and `scored` is `false`, so
+ * no view applies the `10 + tricks` hit bonus to a partial count (a seat whose running tricks
+ * equal its bid mid-round is NOT yet a hit).
  */
 export interface RoundResult {
   readonly bid: number | null;
   readonly tricks: number;
+  /** `"hit"`/`"miss"` only for a COMPLETE, scored round; `null` before a bid or while in progress. */
   readonly outcome: "hit" | "miss" | null;
+  /** True once the round is complete and scored (its bids/tricks read from `session.history`). */
+  readonly scored: boolean;
 }
 
 /**
  * The **current round's** per-seat prediction outcome (REQ-014). The "current round" is the
  * round in progress; once it has been scored and rolled into `history` (the match's last round)
  * the round's own bids and tricks are read instead. A pure selector — the view derives no rule.
+ *
+ * TASK-068: the reported round is `scored` only when it is already in `session.history`. While it
+ * is unscored the running `tricks` are exposed but `outcome` stays `null` (provisional) — the
+ * view must never turn the partial count into a finished hit/miss.
  */
 export function roundResults(session: MatchSession): Record<PlayerId, RoundResult> {
-  const scored = session.history.find((round) => round.number === session.round);
-  const bids = scored?.bids ?? session.bids;
-  const tricks = scored?.tricks ?? session.roundTricks;
+  const scoredRound = session.history.find((round) => round.number === session.round);
+  const scored = scoredRound !== undefined;
+  const bids = scoredRound?.bids ?? session.bids;
+  const tricks = scoredRound?.tricks ?? session.roundTricks;
   const bidBySeat: Record<PlayerId, number | null> = {};
   const takenBySeat: Record<PlayerId, number> = {};
   for (const player of session.players) {
@@ -310,7 +325,9 @@ export function roundResults(session: MatchSession): Record<PlayerId, RoundResul
     results[player] = {
       bid,
       tricks: taken,
-      outcome: bid === null ? null : bid === taken ? "hit" : "miss",
+      // TASK-068: a hit/miss is final ONLY for a scored round — never derived from a partial count.
+      outcome: !scored || bid === null ? null : bid === taken ? "hit" : "miss",
+      scored,
     };
   }
   return results;
