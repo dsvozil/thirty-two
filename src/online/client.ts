@@ -8,8 +8,11 @@ import type { CreatedRoom, JoinedRoom, Projection } from "./protocol";
 
 /** The transport the online views use (injectable, so a test can render without a network). */
 export interface OnlineClient {
-  /** Create a room (REQ-016 AC1); `playerCount` defaults to a two-player duel. */
-  createRoom(playerCount?: number): Promise<CreatedRoom>;
+  /**
+   * Create a room (REQ-016 AC1 / TASK-046). `playerCount` seats (2–5, default 2); `bots` of them
+   * are run by the server (default 0), and the rest are FREE human seats others can join.
+   */
+  createRoom(playerCount?: number, bots?: number): Promise<CreatedRoom>;
   /** Join a room by code (REQ-016 AC1). */
   joinRoom(code: string): Promise<JoinedRoom>;
   /** Play a card (REQ-016 AC2) — validated server-side by the engine. */
@@ -48,8 +51,9 @@ export function createHttpClient(base = ""): OnlineClient {
   }
 
   return {
-    async createRoom(playerCount = 2) {
-      const res = await postJson(`${api}/rooms`, { playerCount });
+    async createRoom(playerCount = 2, bots = 0) {
+      // TASK-046: the creator picks the table size and how many seats the server runs as bots.
+      const res = await postJson(`${api}/rooms`, { playerCount, bots });
       if (!res.ok) throw new Error(`could not create a room (${res.status})`);
       return (await res.json()) as CreatedRoom;
     },
