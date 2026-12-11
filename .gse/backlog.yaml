@@ -860,7 +860,7 @@ items:
       implements: [REQ-007, REQ-013]
       derives_from: [INT-001]
     acceptance_criteria: "After a trick resolves the table clears and the trick appears in a history panel; the scoreboard shows the trick count behind a '+' control (on demand), not directly."
-    status: in-progress
+    status: review
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -871,16 +871,16 @@ items:
       branch_status: active
       worktree: .worktrees/sprint-05-feat-trick-history
       worktree_status: active
-      last_commit: null
+      last_commit: "975ba05"
       uncommitted_changes: 0
     github_issue: null
     test_evidence:
-      status: absent
-      campaign_ref: null
-      timestamp: null
-      pass_rate: null
-      code_coverage: null
-      summary: null
+      status: pass
+      campaign_ref: TCP-014
+      timestamp: "2026-12-11T13:18:00+00:00"
+      pass_rate: 100
+      code_coverage: 96.1
+      summary: "180/180 tests pass (24 files); typecheck 0; build 0; coverage 96.1% lines. New TrickHistory panel + labelled Tricks disclosure."
     created: "2026-12-11"
     updated: "2026-12-11"
 
