@@ -1955,13 +1955,13 @@ items:
       implements: [REQ-008]
       derives_from: [REQ-008, TASK-056, RVW-600]
     acceptance_criteria: "The play page shows exactly ONE 'How to play' control (in the header); the bidding step renders no 'How to play' control; activating the header control still opens the help overlay; keyboard reachability holds (REQ-103)."
-    status: in-progress
+    status: review
     requires_review: true
     origin: user
     origin_ref: "user bug report (chat)"
-    git: {branch: gse/sprint-09/fix/how-to-play-dupe, branch_status: active, worktree: .worktrees/sprint-09-fix-how-to-play-dupe, worktree_status: active, last_commit: null, uncommitted_changes: 0}
+    git: {branch: gse/sprint-09/fix/how-to-play-dupe, branch_status: merged, worktree: .worktrees/sprint-09-fix-how-to-play-dupe, worktree_status: active, last_commit: "c23685c", uncommitted_changes: 0}
     github_issue: null
-    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    test_evidence: {status: pass, campaign_ref: TCP-030, timestamp: "2026-12-11T23:01:50+00:00", pass_rate: 100, code_coverage: 96.13, summary: "452/452 tests; typecheck/build/check-docs 0. Regression RED first. Removed the duplicate BiddingStep How-to-play; the header control is the single entry."}
     created: "2026-12-11"
     updated: "2026-12-11"
 
