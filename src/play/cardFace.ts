@@ -12,7 +12,7 @@ import { cardColor, colors } from "../theme";
  * hearts and diamonds render red, clubs and spades keep the dark text colour. Every card face is
  * rendered through this function, so the mapping is never duplicated.
  */
-export function cardFace(suit: Suit): CSSProperties {
+export function cardFace(suit?: Suit): CSSProperties {
   return {
     width: 64,
     height: 92,
@@ -21,6 +21,8 @@ export function cardFace(suit: Suit): CSSProperties {
     fontSize: "1.4rem",
     borderRadius: 8,
     border: `1px solid ${colors.cardBorder}`,
-    color: cardColor(suit),
+    // RVW-943: with no suit (an empty slot / a caller with no card), the label keeps the dark
+    // text colour. Previously the param defaulted to the real suit "C" as a "no suit" sentinel.
+    color: suit === undefined ? colors.text : cardColor(suit),
   };
 }

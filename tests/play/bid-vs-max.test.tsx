@@ -88,6 +88,23 @@ describe("TST-111 — the bid-vs-max indicator (REQ-010 AC7)", () => {
     expect(badge.textContent).toContain("−");
   });
 
+  it("TST-111 (RVW-941) keeps the badge visible while a BOT bids — not only on the human's turn", () => {
+    // mid-bidding: it is a bot's turn, so the human's BiddingStep is not rendered. The badge must
+    // still show the running total (which is exactly when it changes).
+    render(
+      <PlayPage
+        createSession={() => threeSeatSession({ actor: Player2, bids: [bid(Player3, 1)] })}
+        botMoveDelayMs={100000}
+      />,
+    );
+
+    // r = 2 (round 2): Player3 bid 1 -> total 1, gap 1 below r
+    const badge = screen.getByRole("img", { name: /bids total 1 of 2/i });
+    expect(badge.textContent).toBe("+1");
+    // the human's own bid controls are absent on the bot's turn
+    expect(screen.queryByRole("group", { name: "Your bid" })).toBeNull();
+  });
+
   it("TST-111 names the badge with the total and r so the cue is not colour alone (REQ-103)", () => {
     render(
       <PlayPage

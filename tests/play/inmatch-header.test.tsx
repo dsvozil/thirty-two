@@ -90,4 +90,10 @@ describe("REQ-008 AC8 (TST-102) — the in-match header offers Menu, How to play
     fireEvent.click(howToPlay);
     expect(screen.getByRole("dialog", { name: "How to play" })).toBeTruthy();
   });
+
+  it("RVW-948 the header shows the 'Round N of M · trick x/y' progress meta", () => {
+    const header = startMatch();
+    // the IN_MATCH fixture is round 1 of a 16-round 2-player pyramid, on its first (1-card) trick
+    expect(within(header).getByText(/Round 1 of 16 · trick 1\/1/)).toBeTruthy();
+  });
 });

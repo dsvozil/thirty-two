@@ -38,11 +38,14 @@ function deckWithout(cards: readonly Card[]): Card[] {
   return createDeck().filter((c) => !used.has(cardId(c)));
 }
 
-/** The hand's children, in DOM order, with `⁝` marking the splitter (everything else = a card label). */
+/**
+ * The hand's children, in DOM order, with `⁝` marking the splitter (everything else = a card
+ * label). The splitter's visible legend (RVW-945) is skipped — it is decoration, not a card.
+ */
 function handSequence(hand: HTMLElement): string[] {
-  return Array.from(hand.children).map((child) =>
-    child.getAttribute("role") === "separator" ? "⁝" : (child.textContent ?? "").trim(),
-  );
+  return Array.from(hand.children)
+    .filter((child) => !child.classList.contains("hand-split-legend"))
+    .map((child) => (child.getAttribute("role") === "separator" ? "⁝" : (child.textContent ?? "").trim()));
 }
 
 /** The human's hand section (a `region` named "Your hand"). */
@@ -93,6 +96,24 @@ describe("TST-114 the splitter marks the cards that beat the current trick (REQ-
     const hand = renderHand([card(7, "D"), card(13, "H"), card(10, "S")], card(14, "C"));
     expect(within(hand).queryByRole("separator")).toBeNull();
     expect(handSequence(hand)).toEqual(["K♥", "10♠", "7♦"]); // sorted desc, no line
+  });
+
+  it("TST-114 shows a VISIBLE legend beside the split line (RVW-945)", () => {
+    const hand = renderHand(DEAL, card(11, "H"));
+    // the line is self-describing: a sighted user sees what it separates
+    const legend = within(hand).getByText(/beats the trick/i);
+    expect(legend).toBeTruthy();
+    // the legend is decorative, not a focusable control (keyboard order unaffected)
+    expect(legend.tagName).not.toBe("BUTTON");
+  });
+
+  it("TST-114 hides the splitter entirely when EVERY card beats the current best (RVW-945/954)", () => {
+    // 7♥ is the weakest card: every card in the deal (A♣, K♥, 10♠, 7♦) beats it, so there is
+    // nothing on the "does not beat" side — no line, and (the old bug) no dangling trailing line.
+    const hand = renderHand(DEAL, card(7, "H"));
+    expect(within(hand).queryByRole("separator")).toBeNull();
+    expect(within(hand).queryByText(/beats the trick/i)).toBeNull();
+    expect(handSequence(hand)).toEqual(SORTED);
   });
 
   it("TST-114 keeps every card playable — the splitter is advisory only", () => {

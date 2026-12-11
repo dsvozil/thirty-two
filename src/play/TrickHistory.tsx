@@ -69,13 +69,31 @@ export function TrickHistory({ tricks, human, names }: TrickHistoryProps) {
             {newestFirst.map((trick, index) => (
               <li
                 key={index}
-                style={{ color: colors.text, lineHeight: `${HISTORY_ROW_HEIGHT_PX}px` }}
+                // RVW-946: a MIN height, not a fixed line-height — a record that wraps to two
+                // lines grows instead of being clipped, so fewer than five records are never
+                // shown by accident.
+                style={{
+                  color: colors.text,
+                  minHeight: HISTORY_ROW_HEIGHT_PX,
+                  display: "flex",
+                  alignItems: "center",
+                }}
               >
                 {trickLine(trick, human, names)}
               </li>
             ))}
           </ol>
         </div>
+      )}
+      {/* RVW-946: a visible hint that the pane holds MORE than the five records it shows, so a
+          reader knows to scroll for older tricks. */}
+      {newestFirst.length > HISTORY_VISIBLE_ROWS && (
+        <p
+          className="history-scroll-hint"
+          style={{ margin: "0.25rem 0 0", fontSize: "0.8rem", color: colors.text }}
+        >
+          Scroll for older tricks.
+        </p>
       )}
     </section>
   );

@@ -47,12 +47,13 @@ const bidButtonStyle: CSSProperties = {
 
 export function BiddingStep({ tricks, legalBids, isLast, equaliser, bidVsMax, onBid, onHelp }: BiddingStepProps) {
   const sectionRef = useRef<HTMLElement>(null);
-  const firstBidRef = useRef<HTMLButtonElement>(null);
 
-  // TST-076 / RVW-502: focus moves INTO the step when it opens, mirroring the existing
-  // post-play focus move — the first bid control is the natural landing point.
+  // TST-076 / RVW-502: focus moves INTO the step when it opens, so the step is announced and
+  // its controls are nearby. RVW-947: focus lands on the STEP (tabIndex −1), not on "Bid 0" —
+  // the first bid control must not be activated/announced as pressed on every mount. Declared
+  // to run after the pending-focus effect so this is the settled location.
   useEffect(() => {
-    firstBidRef.current?.focus();
+    sectionRef.current?.focus();
   }, []);
 
   function handleKeyDown(event: ReactKeyboardEvent<HTMLElement>): void {
@@ -71,7 +72,9 @@ export function BiddingStep({ tricks, legalBids, isLast, equaliser, bidVsMax, on
   return (
     <section
       ref={sectionRef}
+      role="region"
       aria-label="Bidding"
+      tabIndex={-1}
       className="bidding-step"
       onKeyDown={handleKeyDown}
       style={{ color: colors.text }}
@@ -85,10 +88,9 @@ export function BiddingStep({ tricks, legalBids, isLast, equaliser, bidVsMax, on
       <fieldset style={{ border: "none", padding: 0, margin: 0 }}>
         <legend style={{ padding: 0, color: colors.text }}>Your bid</legend>
         <div className="bid-options">
-          {legalBids.map((value, index) => (
+          {legalBids.map((value) => (
             <button
               key={value}
-              ref={index === 0 ? firstBidRef : undefined}
               type="button"
               onClick={() => onBid(value)}
               style={bidButtonStyle}

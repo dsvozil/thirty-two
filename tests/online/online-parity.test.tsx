@@ -165,4 +165,15 @@ describe("TST-106 the online view reuses the local game's components (REQ-016 AC
     expect(screen.getByRole("table", { name: "Scoreboard" })).toBeTruthy();
     expect(screen.getByRole("region", { name: "History" })).toBeTruthy();
   });
+
+  it("RVW-927 a reconnecting client does NOT pop the overlay for an already-resolved trick", async () => {
+    const fake = fakeClient();
+    await openRoom(fake);
+
+    // The FIRST projection the client mounts already carries a resolved trick — exactly the
+    // state a reconnect/refresh yields. The overlay must NOT open for that pre-existing trick.
+    act(() => fake.push(OVERLAY));
+    await screen.findByRole("table", { name: "Scoreboard" }, { timeout: 5000 });
+    expect(screen.queryByRole("dialog", { name: /Trick won by/i })).toBeNull();
+  });
 });

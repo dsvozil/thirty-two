@@ -42,7 +42,7 @@ export interface PlayerHandProps {
   readonly currentBest?: Card | null;
 }
 
-const base = (suit: Suit): CSSProperties => ({
+const base = (suit?: Suit): CSSProperties => ({
   ...cardFace(suit),
   background: colors.cardFace,
 });
@@ -53,14 +53,14 @@ const base = (suit: Suit): CSSProperties => ({
  * (RVW-109). A disabled card dims its **surface**, never its label — dimming the text
  * (the old `opacity: .5`) dropped the pair to ~3.36:1. TASK-051: an interactive card wears
  * the seat's tint; a disabled card keeps the neutral dimmed surface. TASK-061: the label
- * colour is the suit's (hearts/diamonds red — `cardFace`/`theme.cardColor`); the default `C`
- * keeps the dark text colour for callers that pass no suit.
+ * colour is the suit's (hearts/diamonds red — `cardFace`/`theme.cardColor`). RVW-943: `suit` is
+ * OPTIONAL — omitting it keeps the dark text colour (no real suit is used as a "no suit" sentinel).
  */
 export function handCardStyle(
   interactive: boolean,
   selected: boolean,
   tint?: string,
-  suit: Suit = "C",
+  suit?: Suit,
 ): CSSProperties {
   return {
     ...base(suit),
@@ -77,6 +77,15 @@ const splitterStyle: CSSProperties = {
   minHeight: 92,
   borderRadius: 1,
   background: colors.cardBorder,
+};
+
+/** The visible legend beside the splitter (RVW-945) — small, centred on the split line. */
+const splitterLegendStyle: CSSProperties = {
+  alignSelf: "center",
+  fontSize: "0.7rem",
+  color: colors.text,
+  padding: "0 2px",
+  whiteSpace: "nowrap",
 };
 
 export function PlayerHand({
@@ -113,13 +122,20 @@ export function PlayerHand({
         return (
           <Fragment key={id}>
             {split !== null && index === split && (
-              <span
-                role="separator"
-                aria-orientation="vertical"
-                aria-label="Cards that beat the current trick"
-                className="hand-split"
-                style={splitterStyle}
-              />
+              <>
+                <span
+                  role="separator"
+                  aria-orientation="vertical"
+                  aria-label="Cards that beat the current trick"
+                  className="hand-split"
+                  style={splitterStyle}
+                />
+                {/* RVW-945: a VISIBLE legend beside the split line — a bare line does not say
+                    what it separates. Decorative for AT (the separator's aria-label carries it). */}
+                <span className="hand-split-legend" aria-hidden="true" style={splitterLegendStyle}>
+                  beats the trick
+                </span>
+              </>
             )}
             <button
               type="button"
@@ -133,16 +149,8 @@ export function PlayerHand({
           </Fragment>
         );
       })}
-      {/* every card beats the current best — the split sits at the right edge */}
-      {split !== null && split === ordered.length && (
-        <span
-          role="separator"
-          aria-orientation="vertical"
-          aria-label="Cards that beat the current trick"
-          className="hand-split"
-          style={splitterStyle}
-        />
-      )}
+      {/* RVW-945/954: when EVERY card beats the current best there is nothing to separate, so
+          no splitter (and no trailing line) is drawn — the sorted hand simply renders as-is. */}
     </section>
   );
 }
