@@ -838,8 +838,8 @@ workflow_observations:
     timestamp: "2026-12-11T20:59:14+00:00"
     sprint: 8
     summarized: false
-last_activity: "/gse:tests"               # e.g., /gse:produce
-last_activity_timestamp: "2026-12-11T20:59:14+00:00"            # ISO 8601 timestamp
+last_activity: "/gse:produce"               # e.g., /gse:produce
+last_activity_timestamp: "2026-12-11T21:58:33+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -865,6 +865,10 @@ activity_history:
     completed_at: "2026-12-11T20:59:14+00:00"
     sprint: 8
     notes: "Sprint 8 test strategy approved: 16 TSTs (TST-097..112); ATDD."
+  - activity: /gse:produce
+    completed_at: "2026-12-11T21:58:33+00:00"
+    sprint: 8
+    notes: "Sprint 8: 10 tasks produced ATDD (TASK-052..058, 060, 061, 062), all at review. 389/389 tests."
 sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change
 task_status_snapshot:                  # map TASK-id -> status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress
   TASK-001: delivered

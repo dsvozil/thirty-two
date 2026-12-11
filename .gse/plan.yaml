@@ -46,8 +46,11 @@ workflow:
     - activity: tests
       completed_at: "2026-12-11T20:59:14+00:00"
       notes: "Sprint 8 test strategy approved: 16 TSTs (TST-097..112) from the changed REQs + DESIGN; ATDD. Review passes skipped (no auto-trigger)."
-  active: produce
-  pending: [review, deliver]
+    - activity: produce
+      completed_at: "2026-12-11T21:58:33+00:00"
+      notes: "Sprint 8 produced: 10 tasks (TASK-052..058, 060, 061, 062) ATDD, all at review; 389/389 tests; typecheck 0; build 0; coverage ~96%. TASK-058 reconciled TST-082 to the scoped blind reveal (DEC-044) — flagged for review."
+  active: review
+  pending: [deliver]
   skipped: []
   # NOTE: COLLECT and ASSESS were not run as separate sprint-8 activities — their substance was
   # covered inline by the /gse:go moreideas capture (pool TASK-052..059) + the sprint-7 alignment
