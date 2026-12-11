@@ -4,7 +4,7 @@
 
 gse_version: "0.93.7"                  # filled by /gse:hug from VERSION registry at project init
 current_sprint: 5                      # promoted by /gse:plan --strategic on 2026-12-11
-current_phase: LC01                    # LC00 | LC01 | LC02 | LC03 — sprint 5 opened (LC01: discovery/planning)
+current_phase: LC02                    # LC00 | LC01 | LC02 | LC03 — sprint 5 engineering (REQS approved)
 
 # Session pause state (set by /gse:pause, cleared by /gse:resume)
 session_paused: false                  # true between /gse:pause and /gse:resume
@@ -573,9 +573,17 @@ workflow_observations:
     timestamp: "2026-12-11T10:48:00+00:00"
     sprint: 5
     summarized: false
+  - axis: quality_trends
+    moment: "activity_closure:/gse:reqs (sprint 5)"
+    observation: "Sprint 5 requirements approved — a rules revision: the deck relabelled 7–A, matches of 2–5 players, round prediction with a points model (REQ-010/011; REQ-003 retired), and two table-UX REQs (history/clear table, points panel). The requirements-analyst pass (Step 7.5) found 14 issues — 1 HIGH (a real REQ-007 vs REQ-010 bidding-order contradiction) + 6 MEDIUM + 7 LOW — all resolved inline. Notably RVW-159 (the 4th reverse-trace recurrence) was CLOSED at the source: REQ-008/009/104/105's tested_by + matrix cells synced, since REQS owns those links. Two OQs raised for DESIGN (the bot bid policy; the deck internal model)."
+    evidence: "docs/sprints/sprint-05/reqs.md; RVW-300..313"
+    severity: info
+    timestamp: "2026-12-11T11:05:00+00:00"
+    sprint: 5
+    summarized: false
 
-last_activity: "/gse:plan"               # e.g., /gse:produce
-last_activity_timestamp: "2026-12-11T10:48:05+00:00"            # ISO 8601 timestamp
+last_activity: "/gse:reqs"               # e.g., /gse:produce
+last_activity_timestamp: "2026-12-11T11:05:00+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -593,6 +601,10 @@ activity_history:                   # sprint-5 activities (reset at promotion; s
     completed_at: "2026-12-11T10:48:05+00:00"
     sprint: 5
     notes: "Sprint 5 opened (PLN-005): TASK-019 (deck) + TASK-025 (5 players) + TASK-007 (prediction) + TASK-026 (history) + TASK-027 (points); 11 pts vs budget 4 — over-budget ACCEPTED (DEC-026); TASK-028 parked; advisor #4 closed (TASK-023 delivered)."
+  - activity: /gse:reqs
+    completed_at: "2026-12-11T11:05:00+00:00"
+    sprint: 5
+    notes: "Sprint 5 requirements approved: deck relabel 7–A, 2–5 players, prediction + points (REQ-010/011; REQ-003 retired), history/points panels (REQ-013/014); 5 new/7 modified/1 retired; analyst pass RVW-300..313 resolved inline; RVW-159 reverse traces closed; OQ-005/006 for DESIGN."
 sessions_without_progress: 1           # incremented each /gse:go or /gse:resume with no TASK status change
 task_status_snapshot:                  # map TASK-id → status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress
   TASK-001: delivered

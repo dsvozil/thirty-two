@@ -8,7 +8,7 @@ gse:
   traces:
     derives_from: [PLN-001, PLN-002, PLN-003, PLN-004, PLN-005]
     decided_by: [DEC-026]
-  status: draft
+  status: approved
   created: "2026-12-11"
   updated: "2026-12-11"
 ---
