@@ -30,6 +30,7 @@ import { PlayerHand } from "./PlayerHand";
 import { Scoreboard } from "./Scoreboard";
 import { StatusRegion } from "./StatusRegion";
 import { Table } from "./Table";
+import { TrickHistory } from "./TrickHistory";
 import { cardLabel, seatName } from "./labels";
 
 /**
@@ -184,6 +185,13 @@ export default function PlayPage({
   const humanBidding = bidding && actingSide(session) === session.human;
   const tallies = tricksWon(session);
   const points = scoredPoints(session);
+  // The finished tricks of the match, in order: the completed rounds plus the tricks resolved
+  // in the round in progress (the session's `history` + `roundTricks`). A composition of
+  // session data — the view resolves no rule (REQ-007 AC6 / REQ-013 AC2).
+  const finishedTricks = [
+    ...session.history.flatMap((round) => round.tricks),
+    ...session.roundTricks,
+  ];
   const botSeats = session.players.filter((player) => player !== session.human);
 
   // RVW-115: the played button unmounts and the rest disable, so focus would fall back to
@@ -326,6 +334,8 @@ export default function PlayPage({
         points={points}
         tricksWon={tallies}
       />
+
+      <TrickHistory tricks={finishedTricks} human={session.human} />
     </main>
   );
 }
