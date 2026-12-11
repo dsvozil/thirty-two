@@ -1,10 +1,11 @@
-// The bot's hand. Normally rendered face-down: the card COUNT only (REQ-007 AC7) — no rank or
-// suit ever reaches the DOM or an accessible name, so the bot plays from public information.
-// TASK-050/TASK-052 (REQ-020, multiplayer): in a blind round (round 1 and the final round) the
-// seat's cards ARE shown face-up (the opponents' hands are public that round), so `cards`
-// renders the real faces.
-// TASK-051 (REQ-103): the section carries the seat's light tint, so each player's hand is
-// identifiable at a glance. One instance stands for one seat; the section carries the seat name.
+// The bot's hand (REQ-007 AC7/AC10). A hand HIDDEN from the viewer — a NON-blind round — is a
+// **COMPACT PANE**: the seat's identity (swatch + `(Pn)` tag + name, DES-026), its card count,
+// its bid and its tricks. **No face-down card row** is rendered, and no rank or suit ever
+// reaches the DOM or an accessible name (REQ-007 AC7), so the bot still plays from public
+// information. TASK-050/TASK-052 (REQ-020): in a blind round (round 1 and the final round) the
+// seat's cards ARE shown face-up instead — the `cards` path below renders the real faces.
+// TASK-055 (REQ-007 AC10): the pane's bid value is blue; the tricks value is GREEN when it
+// equals the bid and RED otherwise (the numeric values stay the non-colour cue — REQ-103).
 import type { CSSProperties } from "react";
 import { cardId, type Card } from "../game";
 import { colors } from "../theme";
@@ -12,45 +13,109 @@ import { cardFace } from "./cardFace";
 import { cardLabel } from "./labels";
 
 export interface BotHandProps {
-  /** How many face-down cards the seat holds (ignored when `cards` is given). */
+  /** How many cards the seat holds (the compact pane's card count). */
   readonly count: number;
   /** The seat's accessible name (e.g. "Player2 hand"). */
   readonly label?: string;
-  /** The seat's light background tint (TASK-051) — identifies whose hand this is. */
+  /** The seat's light tint (TASK-051) — the pane swatch's colour and the revealed cards' face. */
   readonly tint?: string;
-  /** TASK-050: when given, the seat's cards are REVEALED face-up (round-1 blind reveal). */
+  /** TASK-050: when given, the seat's cards are REVEALED face-up (a blind round). */
   readonly cards?: readonly Card[];
+  /** The seat's display name shown in the compact pane (REQ-007 AC10). */
+  readonly name?: string;
+  /** The seat's compact `(Pn)` tag (DES-026) — a non-colour companion to the swatch. */
+  readonly tag?: string;
+  /** The seat's current-round bid — the pane's blue value (`null` before it has bid). */
+  readonly bid?: number | null;
+  /** The seat's current-round tricks — green when it equals `bid`, red otherwise. */
+  readonly tricks?: number;
 }
-
-const faceDown: CSSProperties = {
-  ...cardFace,
-  background: `repeating-linear-gradient(45deg, ${colors.botPatternLight}, ${colors.botPatternLight} 6px, ${colors.botPatternDark} 6px, ${colors.botPatternDark} 12px)`,
-};
 
 /** The face-up card box of a revealed seat — the shared card face, tinted to the seat. */
 function revealedFace(tint?: string): CSSProperties {
   return { ...cardFace, background: tint ?? colors.cardFace };
 }
 
-export function BotHand({ count, label = "Bot hand", tint, cards }: BotHandProps) {
+/** The compact pane — a white card face, so the bid/tricks colours stay legible (REQ-103). */
+const paneStyle: CSSProperties = {
+  background: colors.cardFace,
+  border: `1px dashed ${colors.cardBorder}`,
+  borderRadius: 9,
+  padding: "0.4rem 0.75rem",
+  color: colors.text,
+  textAlign: "left",
+};
+
+/** The seat swatch — the seat tint as a colour cue, paired with the name/tag (DES-026). */
+function swatchStyle(tint?: string): CSSProperties {
+  return {
+    display: "inline-block",
+    width: 10,
+    height: 10,
+    borderRadius: "50%",
+    background: tint ?? colors.cardFace,
+    border: `1px solid ${colors.cardBorder}`,
+    marginRight: 6,
+  };
+}
+
+export function BotHand({
+  count,
+  label = "Bot hand",
+  tint,
+  cards,
+  name,
+  tag,
+  bid = null,
+  tricks = 0,
+}: BotHandProps) {
+  // REQ-007 AC10: the tricks value is GREEN when it equals the bid and RED otherwise. Before the
+  // seat has bid (bid === null) there is nothing to hit, so the value stays neutral rather than
+  // showing a premature red "miss".
+  const hit = bid !== null && tricks === bid;
+  const trickColor = bid === null ? colors.text : hit ? colors.trickHit : colors.trickMiss;
+
   return (
     <section
       className="bot-hand"
       aria-label={label}
       data-revealed={cards ? "true" : "false"}
-      style={tint ? { background: tint } : undefined}
+      style={cards && tint ? { background: tint } : undefined}
     >
-      {cards
-        ? cards.map((card) => (
-            <span key={cardId(card)} role="img" aria-label={cardLabel(card)} style={revealedFace(tint)}>
-              {cardLabel(card)}
+      {cards ? (
+        cards.map((card) => (
+          <span key={cardId(card)} role="img" aria-label={cardLabel(card)} style={revealedFace(tint)}>
+            {cardLabel(card)}
+          </span>
+        ))
+      ) : (
+        <div className="bot-pane" style={paneStyle}>
+          <div className="bot-pane-name" style={{ fontWeight: 700, display: "flex", alignItems: "center" }}>
+            {/* The seat tint + the (Pn) tag are the non-colour/colour cues (DES-026); the
+                accessible name of the pane stays the seat name (the section's aria-label). */}
+            <span aria-hidden="true" style={swatchStyle(tint)} />
+            {tag !== undefined && (
+              <span aria-hidden="true" style={{ fontWeight: 600, marginRight: 6 }}>
+                {tag}
+              </span>
+            )}
+            {name ?? label}
+          </div>
+          <div className="bot-pane-line" style={{ fontSize: "0.85rem", marginTop: 3 }}>
+            <span data-pane="count">
+              {count} {count === 1 ? "card" : "cards"}
             </span>
-          ))
-        : Array.from({ length: count }, (_, index) => (
-            <span key={index} role="img" aria-label="face-down card" style={faceDown}>
-              🂠
+            <span aria-hidden="true"> · </span>
+            <span data-pane="bid" style={{ color: colors.bid, fontWeight: 700 }}>
+              bid {bid ?? "—"}
             </span>
-          ))}
+            <span aria-hidden="true"> · </span>
+            <span data-pane="tricks" style={{ color: trickColor, fontWeight: 700 }}>
+              {tricks} {tricks === 1 ? "trick" : "tricks"}
+            </span>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

@@ -40,6 +40,7 @@ import { Table } from "./Table";
 import { TrickHistory } from "./TrickHistory";
 import TrickResultOverlay from "./TrickResultOverlay";
 import { cardLabel, seatName } from "./labels";
+import { seatIdentity } from "./seatIdentity";
 
 /**
  * The fixed, generic error message (RVW-097 / RVW-104): a caught `RuleError` renders it
@@ -483,17 +484,34 @@ export default function PlayPage({
           the table and the player's own hand below the fold.
           TASK-050/TASK-052 (REQ-020): in a blind round (round 1 and the final round) their cards
           are shown face-up.
-          TASK-051: each seat's hand carries its light tint. */}
+          TASK-051: each seat's hand carries its light tint.
+          TASK-055 (REQ-007 AC10): otherwise a hidden hand is a COMPACT PANE — the seat identity,
+          its card count, its bid and its tricks — never a face-down card row. The seat index
+          drives both the swatch and the name (DES-026), and the current-round bid/tricks come
+          from the session's `roundResults` selector (the view resolves no rule — REQ-007 AC6). */}
       <div className="bot-hands">
-        {botSeats.map((seat) => (
-          <BotHand
-            key={seat}
-            count={session.hands[seat]?.length ?? 0}
-            cards={blindRound ? (session.hands[seat] ?? []) : undefined}
-            tint={tintFor(seat)}
-            label={`${seatName(seat, session.human, displayNames)} hand`}
-          />
-        ))}
+        {botSeats.map((seat) => {
+          const identity = seatIdentity(
+            session.players.indexOf(seat),
+            seat,
+            session.human,
+            displayNames,
+          );
+          const result = results[seat];
+          return (
+            <BotHand
+              key={seat}
+              count={session.hands[seat]?.length ?? 0}
+              cards={blindRound ? (session.hands[seat] ?? []) : undefined}
+              tint={identity.color}
+              name={identity.name}
+              tag={identity.tag}
+              bid={result?.bid ?? null}
+              tricks={result?.tricks ?? 0}
+              label={`${identity.name} hand`}
+            />
+          );
+        })}
       </div>
 
       {bidding ? (

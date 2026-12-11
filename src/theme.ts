@@ -41,6 +41,18 @@ export const colors = {
   dialogSurface: "#ffffff",
   /** The dialog panel / overlay control boundary — >= 3:1 on the dialog surface. */
   dialogBorder: "#8a8a8a",
+  /**
+   * The compact pane's **bid value** (REQ-007 AC10, TASK-055) — the preview's blue. The pane
+   * sits on the card face, so the value clears 4.5:1 there (TST-038).
+   */
+  bid: "#1a5fb4",
+  /** The compact pane's **tricks value** on a HIT (tricks === bid) — green (REQ-007 AC10). */
+  trickHit: "#1a7f37",
+  /**
+   * The compact pane's **tricks value** on a MISS (tricks !== bid) — red (REQ-007 AC10). The
+   * numeric values stay the non-colour cue (REQ-103 — never colour alone).
+   */
+  trickMiss: "#b3261e",
 } as const;
 
 /** The scrim as a CSS `rgba()` colour — the declared token composited at its alpha. */

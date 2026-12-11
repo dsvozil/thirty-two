@@ -81,6 +81,11 @@ const PAIRS: readonly { name: string; fg: string; bg: string; min: number }[] = 
     bg: tint,
     min: 4.5,
   })),
+  // TASK-055 (REQ-007 AC10): the compact pane's bid/tricks values sit on the card face; each
+  // clears 4.5:1 there (the pane's white surface, not the seat tint).
+  { name: "pane bid value on the pane surface", fg: colors.bid, bg: colors.cardFace, min: 4.5 },
+  { name: "pane tricks-hit value on the pane surface", fg: colors.trickHit, bg: colors.cardFace, min: 4.5 },
+  { name: "pane tricks-miss value on the pane surface", fg: colors.trickMiss, bg: colors.cardFace, min: 4.5 },
 ];
 
 describe("TST-038 declared colour tokens meet the WCAG contrast thresholds (REQ-103)", () => {
