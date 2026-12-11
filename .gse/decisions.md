@@ -672,3 +672,111 @@
   - supersedes: []
 - **Status:** accepted
 - **Decided by:** user
+
+### DEC-027 — The deck is a numeric rank 7..14 (10=10, J=11, Q=12, K=13, A=14) with a display label
+
+- **Sprint:** 5
+- **Type:** architectural
+- **Tier:** Gate
+- **Date:** 2026-12-11
+- **Activity:** /gse:design (resolves OQ-006)
+- **Branch:** gse/sprint-05/integration
+- **Decision:** the engine's `CardValue` ordinal `1..8` is replaced by a numeric **`Rank = 7..14`** (10=10, J=11, Q=12, K=13, A=14); a `rankLabel(rank)` maps a rank to its display (`'7'`…`'10'`, `'J'`, `'Q'`, `'K'`, `'A'`) and card ids become `rankLabel + suit` (`"7H"`, `"JH"`, `"AH"`). `compareCards` and the bot's mean stay numeric over the rank.
+- **Context:** REQ-001/REQ-002 now require the common 7–A deck; the engine held abstract values 1–8. The comparison RULE is unchanged — only the representation and the labels.
+- **Options considered:** (A) numeric rank 7..14 + label; (B) keep the ordinal 1..8 and add a display label; (C) a string rank union `'7'..'A'` with an order map.
+- **Chosen:** A — numeric rank 7..14.
+- **Excluded alternative:** B (keep the ordinal 1..8) — the internal value would stop equalling the shown rank (value 1 displays as "7"), a maintenance wart a reviewer flags; C was rejected as comparison would move from arithmetic to a lookup for no readability gain at this size.
+- **Rationale:** the model matches the domain (a card has a rank 7–A); comparison and the bot mean stay simple arithmetic; the churn (fixtures moving from 1–8 to 7–14, plus the label map) is mechanical and the engine is being rewritten for N players anyway.
+- **Consequence horizon:**
+  - **Now:** every card fixture and card-id assertion moves to ranks 7–14; `rankLabel` is new; the UI renders ranks (including `10`).
+  - **3 months:** the "values 1–8" language is gone from the code, docs and help.
+  - **1 year:** the rank model is stable and matches a standard deck, easing a future suit/rank change.
+- **Reversibility:** Medium cost (fixtures + label layer; no rule logic).
+- **Review trigger:** if a future variable-size deck (e.g. 6–A) needs non-contiguous ranks, revisit the numeric union.
+- **Traces:**
+  - derives_from: [OQ-006, REQ-001, REQ-002]
+  - impacts: [DES-013, TASK-019]
+  - supersedes: []
+- **Status:** accepted
+- **Decided by:** user
+
+### DEC-028 — The engine generalises in place to 2–5 players
+
+- **Sprint:** 5
+- **Type:** architectural
+- **Tier:** Gate
+- **Date:** 2026-12-11
+- **Activity:** /gse:design
+- **Branch:** gse/sprint-05/integration
+- **Decision:** the rule engine generalises **in place** from two hard-coded aliases (`Player1`/`Player2`) to an **N-player table** (2–5): a deal is a `Record<PlayerId, readonly Card[]>`; a `Trick` records the played cards **in turn order**; `resolveTrick` returns the single highest card's owner; turn order **rotates** around the table; the session tracks all seats.
+- **Context:** REQ-012 requires matches of 2–5 players; REQ-002/REQ-005 generalise the trick and turn order.
+- **Options considered:** (A) generalise the engine in place to N players; (B) keep the two-player engine and add an N-player shim on top.
+- **Chosen:** A — generalise in place.
+- **Excluded alternative:** B (a shim) — it would duplicate the trick/rotation logic and break the single-source-of-truth engine (DEC-001), inviting drift.
+- **Rationale:** one engine, one rule set; the two-player case is N=2, so no behaviour is lost.
+- **Consequence horizon:**
+  - **Now:** the engine types and the session change; all engine tests are re-run over N=2..5.
+  - **3 months:** further table features (5-player scoring, more rounds) build on the general engine.
+  - **1 year:** the engine stays the single source of truth (DEC-001) with no duplicate rule paths.
+- **Reversibility:** High cost (the core engine + session + UI).
+- **Review trigger:** if the N-player generalisation proves to complicate the two-player hot path, revisit.
+- **Traces:**
+  - derives_from: [REQ-012, REQ-001, REQ-002, REQ-005]
+  - impacts: [DES-014, TASK-025]
+  - supersedes: []
+- **Status:** accepted
+- **Decided by:** user
+
+### DEC-029 — Round prediction: a bidding phase and a points-based match
+
+- **Sprint:** 5
+- **Type:** architectural
+- **Tier:** Gate
+- **Date:** 2026-12-11
+- **Activity:** /gse:design
+- **Branch:** gse/sprint-05/integration
+- **Decision:** the session gains a **bidding phase** before each round (`Phase` gains `bidding`); each player holds a `Bid`; bidding runs from the leader's left to the leader (the leader last) and the **last bidder cannot make the total equal the tricks available** (no-total-hits; the UI never offers that value, the engine rejects it with `RuleError`). Scoring becomes **points**: a hit = 10 + tricks, a miss = tricks; points sum over rounds; the match result is by points (tie → most tricks → draw). REQ-003's round/match scoring is retired.
+- **Context:** REQ-010/REQ-011 (round prediction + the points model); the trick winner is still needed to set the next leader, but the match no longer scores round wins.
+- **Options considered:** (A) a bidding phase in the session + points scoring (retire REQ-003); (B) keep the rounds/tricks match result and add points as a parallel display.
+- **Chosen:** A.
+- **Excluded alternative:** B (keep the old match scoring) — it contradicts the elicitation (the match is won by points) and would leave two competing winners, the exact confusion REQ-011 removes.
+- **Rationale:** one scoring model; the bidding phase is a small, testable extension of the existing phase machine (DES-005).
+- **Consequence horizon:**
+  - **Now:** the session state machine and scoring change; REQ-003's tests (TST-009..011) are retired.
+  - **3 months:** the points model is the single match outcome; the history/points panels read it.
+  - **1 year:** prediction is the game's scoring core; a future difficulty/rounds change builds on it.
+- **Reversibility:** High cost (scoring is pervasive).
+- **Review trigger:** if the no-total-hits rule proves confusing for 2 players, revisit its boundary (RVW-304).
+- **Traces:**
+  - derives_from: [REQ-010, REQ-011, REQ-003]
+  - impacts: [DES-015, TASK-007]
+  - supersedes: []
+- **Status:** accepted
+- **Decided by:** user
+
+### DEC-030 — Two deterministic bot bid policies behind a bidding-difficulty setting
+
+- **Sprint:** 5
+- **Type:** scope-shaping
+- **Tier:** Gate
+- **Date:** 2026-12-11
+- **Activity:** /gse:design (resolves OQ-005)
+- **Branch:** gse/sprint-05/integration
+- **Decision:** the bot has **two deterministic bid policies** — **expected-tricks** (the count of its cards whose rank strictly beats the unseen mean, from REQ-006) and **simple** (a fixed value, ⌊*r*/2⌋) — and the player selects between them with a **bidding-difficulty selector** in the menu (new **REQ-015**, a lightweight REQ amendment added at DESIGN). Both clamp to `0..r` and, when bidding last, adjust off an equalising total (`bid−1`, or `1` if `bid` is 0).
+- **Context:** OQ-005 deferred the bid policy; the user asked for **both** policies, player-selectable.
+- **Options considered:** (A) both policies behind a difficulty setting; (B) a single fixed policy.
+- **Chosen:** A.
+- **Excluded alternative:** B (a single policy) — the user explicitly wanted both.
+- **Rationale:** reuses REQ-006's "beats the mean" signal for the smart bid, keeps a trivial fallback, and adds a small, testable setting.
+- **Consequence horizon:**
+  - **Now:** the menu gains a bidding-difficulty control; the bot module gains two policies; REQ-015 added; the sprint grows by one small feature.
+  - **3 months:** the difficulty setting is the seed of a broader bot-difficulty control (TASK-015).
+  - **1 year:** bot difficulty is a first-class, player-facing concept.
+- **Reversibility:** Low cost (one selector + two pure functions).
+- **Review trigger:** align the bidding difficulty with the future bot-difficulty levels (TASK-015).
+- **Traces:**
+  - derives_from: [OQ-005, REQ-015, REQ-006]
+  - impacts: [DES-016, TASK-007]
+  - supersedes: []
+- **Status:** accepted
+- **Decided by:** user

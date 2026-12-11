@@ -120,7 +120,7 @@ gse:
   5. Given an empty hand, when the bot chooses, then it raises the engine's `RuleError`; and when leading the unseen set is always non-empty (another player holds ≥ 1 card), so the average is always defined.
   6. Given the reference environment (the course Node 22 container), when 10 000 bot decisions are run, then they complete in **under 1 second total**.
   7. Given the bot used as a player's policy, when a seeded 3-round match runs, then it leads and plays in turn correctly and a valid `MatchResult` is produced.
-  8. Given a round's bidding (REQ-010), when it is the bot's turn to bid, then the bot returns a legal bid (an integer 0..*r*) and, when it bids last, respects the no-total-hits constraint. **The bid-selection policy is fixed in DESIGN (OQ-005) and must be deterministic**, so a value-pinning test is writable at TESTS time.
+  8. Given a round's bidding (REQ-010), when it is the bot's turn to bid, then the bot returns a legal bid (an integer 0..*r*) and, when it bids last, respects the no-total-hits constraint. **The bid-selection policy is one of two deterministic policies chosen by the bidding-difficulty setting (REQ-015; DESIGN DEC-030)**, so a value-pinning test is writable at TESTS time.
 - **Traces:** derives_from (TASK-004, TASK-007, TASK-019) | tested_by (TST-020, TST-021, TST-022, TST-023, TST-024, TST-025, TST-026, TST-027, TST-028, TST-029) | supersedes (—) | superseded_by (—)
 
 ### REQ-007 — Play a match in the browser (2–5 players)
@@ -159,7 +159,7 @@ gse:
 - **Priority:** Should
 - **Test layer:** Vitest + **Testing Library** (jsdom) component tests, rendering `<App/>`; the screens live under `src/play/` so the structural policy scans cover them.
 - **Acceptance Criteria:**
-  1. Given the app is rendered (`<App/>`, no match in progress), when it loads, then it shows the menu with a button accessible-named **Start match**, a control named **How to play**, and a **player-count selector** offering 2–5 players (default 2); it renders **no hand** and **no `role="status"` turn line**.
+  1. Given the app is rendered (`<App/>`, no match in progress), when it loads, then it shows the menu with a button accessible-named **Start match**, a control named **How to play**, a **player-count selector** offering 2–5 players (default 2), and a **bidding-difficulty selector** (REQ-015); it renders **no hand** and **no `role="status"` turn line**.
   2. Given the menu with no match in progress, when the player picks a player count and activates **Start match**, then the play page appears and a match with that many players begins (REQ-012).
   3. Given a match in progress, when the player activates the **Menu** control on the play page, then the menu overlay appears **over** the play page with a **Resume** control and the match is **preserved**.
   4. Given the menu overlay over a live match, when the player activates **Resume** (or presses `Esc`), then the overlay closes and the **same** match resumes — not a new one.
@@ -279,6 +279,24 @@ gse:
   3. Given the match ends, then the final points and the winner are shown.
 - **Traces:** derives_from (TASK-027, TASK-007) | tested_by (—) | supersedes (—) | superseded_by (—)
 
+### REQ-015 — Select the bot's bidding difficulty
+
+- **Feature:** prediction
+- **Status:** draft
+- **Since:** sprint 5
+- **Changed:** — *(added during DESIGN, 2026-12-11 — a lightweight REQ amendment, DEC-030: the user asked for **both** bid policies, player-selectable)*
+- **Type:** functional
+- **Actor:** player
+- **Capability:** choose how the bots pick their bids
+- **Rationale:** two deterministic bid policies exist (an **expected-tricks** bid and a **simple** heuristic); a difficulty setting lets the player pick the challenge
+- **Priority:** Should
+- **Acceptance Criteria:**
+  1. Given the menu before a match, when it renders, then it offers a **bidding difficulty** selector with at least two options (an **expected-tricks** bid and a **simple** bid); one is the default.
+  2. Given a difficulty is chosen, when the bots bid (REQ-010), then every bot uses that policy, and the policy is **deterministic**.
+  3. Given the **expected-tricks** policy, then the bot bids the number of its cards whose rank strictly beats the unseen mean (REQ-006), clamped to 0..*r* and adjusted off an equalising total when it bids last.
+  4. Given the **simple** policy, then the bot bids a fixed deterministic value (e.g. ⌊*r*/2⌋), clamped to 0..*r* and adjusted likewise.
+- **Traces:** derives_from (TASK-007) | tested_by (—) | supersedes (—) | superseded_by (—)
+
 ## Non-Functional Requirements
 
 ### REQ-101 — Immediate, offline play
@@ -391,6 +409,7 @@ _REQs that no longer apply. Kept here (never deleted) so their ids stay reserved
 | REQ-012 | multi-player      | sprint 5 |        |       | draft | — |
 | REQ-013 | table             | sprint 5 |        |       | draft | — |
 | REQ-014 | scoreboard        | sprint 5 |        |       | draft | — |
+| REQ-015 | prediction        | sprint 5 |        |       | draft | — |
 | REQ-101 | game-rules        | sprint 1 | DES-002 | TST-015, TST-016, TST-018 | approved | — |
 | REQ-102 | game-rules        | sprint 1 | DES-001 | TST-018 + coverage report | approved | — |
 | REQ-103 | screens           | sprint 3 | DES-006, DES-008, DES-009, DES-010, DES-012 | TST-036..040, TST-053, TST-054, TST-055 | approved | — |
@@ -417,20 +436,30 @@ _Results of the ISO 25010-inspired quality assurance checklist (Step 7 of `/gse:
 
 _Structured entries auto-consumed by the activity-entry scan (spec P6)._
 
-- **OQ-005** — How does the rule-based bot choose its bid? It must bid a legal value and respect the no-total-hits constraint when it bids last (REQ-006 AC8), but the policy (e.g. bid its expected tricks from the unseen set, or a fixed heuristic) is not a requirement — it is an implementation decision.
+- **OQ-005** — How does the rule-based bot choose its bid? It must bid a legal value and respect the no-total-hits constraint when it bids last (REQ-006 AC8), but the policy is not a requirement — an implementation decision.
   - resolves_in: DESIGN
   - impact: behavioral
-  - status: pending
-  - answer: —
+  - status: resolved
+  - resolved_at: "2026-12-11"
+  - resolved_in: DESIGN
+  - answer: "Resolved at DESIGN (DEC-030): the bot has **two deterministic bid policies** — 'expected-tricks' (the count of its cards whose rank strictly beats the unseen mean) and 'simple' (a fixed value, ⌊r/2⌋). The player selects between them with a **bidding-difficulty** setting — new **REQ-015** (a lightweight REQ amendment added at DESIGN). Both clamp to 0..r and adjust off an equalising total when bidding last."
+  - answered_by: user
+  - confidence: verified
+  - traces: [DEC-030, REQ-015, REQ-006]
   - raised_at: sprint 5 (REQ-006/REQ-010)
-- **OQ-006** — The deck's internal model: keep the `CardValue` ordinal 1..8 and relabel only the display (7..A), or introduce a true rank type (7..A)? It affects `compareCards`, the bot's mean, card ids (`7H`) and the tests.
+- **OQ-006** — The deck's internal model: keep the `CardValue` ordinal 1..8 and relabel only the display (7..A), or introduce a true rank type? It affects `compareCards`, the bot's mean, card ids (`7H`) and the tests.
   - resolves_in: DESIGN
   - impact: architectural
-  - status: pending
-  - answer: —
+  - status: resolved
+  - resolved_at: "2026-12-11"
+  - resolved_in: DESIGN
+  - answer: "Resolved at DESIGN (DEC-027): a **numeric rank 7..14** (10=10, J=11, Q=12, K=13, A=14) replaces the ordinal value 1..8; a `rankLabel()` maps rank→display (`7`..`A`). Comparison and the bot's mean stay numeric; card ids become `rankLabel+suit` (`7H`, `JH`, `AH`)."
+  - answered_by: user
+  - confidence: verified
+  - traces: [DEC-027, REQ-001, REQ-002]
   - raised_at: sprint 5 (REQ-001/REQ-002)
 
-_Resolved (carried): OQ-001 (PLAN), OQ-002 (REQS), OQ-003 (DESIGN — deferred to the TASK-009 sprint), OQ-004 (DESIGN, sprint 4)._
+_Resolved (carried): OQ-001 (PLAN), OQ-002 (REQS), OQ-003 (DESIGN — deferred to the TASK-009 sprint), OQ-004 (DESIGN, sprint 4). Resolved (sprint 5): OQ-005, OQ-006 (DESIGN)._
 
 ## Requirements Quality Pass — Step 7.5 (RVW-300..313)
 

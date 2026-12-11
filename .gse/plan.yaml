@@ -65,6 +65,10 @@ coherence:
       trigger: sprint-open
       description: "Sprint 5 opened with an over-budget scope: 11 pts vs config budget_per_sprint 4 — accepted by the user (DEC-026). Five tasks: the common deck (TASK-019), up to five players (TASK-025), round prediction (TASK-007), trick history (TASK-026), the points panel (TASK-027). TASK-028 (online multiplayer) parked in the pool."
       budget_impact: "+7 pts over the 4-point budget"
+    - timestamp: "2026-12-11T11:25:00+00:00"
+      trigger: design
+      description: "DESIGN resolved OQ-005/OQ-006 and added one small feature: the bot bids via TWO deterministic policies (expected-tricks / simple), player-selectable through a new **bidding-difficulty** setting — a lightweight REQ amendment, **REQ-015** (DEC-030). The deck model is a numeric rank 7..14 (DEC-027); the engine generalises in place to 2–5 players (DEC-028); a bidding phase + points scoring replace the old round scoring (DEC-029)."
+      budget_impact: "+0 (REQ-015 folds into TASK-007)"
   alerts: [budget_pressure]
 
 risks:
@@ -79,4 +83,4 @@ risks:
     mitigation: "Sequence TASK-007 before TASK-026/027; supersede REQ-003 with a replacement carrying the 10 + tricks points model."
 
 created: "2026-12-11T10:48:05+00:00"
-updated: "2026-12-11T11:05:00+00:00"
+updated: "2026-12-11T11:25:00+00:00"
