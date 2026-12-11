@@ -4,7 +4,7 @@
 
 gse_version: "0.93.7"                  # filled by /gse:hug from VERSION registry at project init
 current_sprint: 5                      # promoted by /gse:plan --strategic on 2026-12-11
-current_phase: LC02                    # LC00 | LC01 | LC02 | LC03 — sprint 5 engineering (REQS approved)
+current_phase: LC03                    # LC00 | LC01 | LC02 | LC03 — sprint 5 delivered (v0.5.0)
 
 # Session pause state (set by /gse:pause, cleared by /gse:resume)
 session_paused: false                  # true between /gse:pause and /gse:resume
@@ -621,9 +621,17 @@ workflow_observations:
     timestamp: "2026-12-11T14:05:00+00:00"
     sprint: 5
     summarized: false
+  - axis: workflow_health
+    moment: "activity_closure:/gse:deliver (sprint 5 → v0.5.0)"
+    observation: "Sprint 5 delivered as v0.5.0 (merge dbdfd33, --no-ff) — the rules revision: the rank deck 7–A, the in-place 2–5-player engine, round prediction with the points model (REQ-003 retired), the history + points panels, the help refresh and the menu credit line; 194 tests, typecheck 0, build 0, coverage 96.56%. Review: 45 findings (2 HIGH + 11 MEDIUM + ~22 LOW) via 7 perspectives + the DA — ALL resolved at FIX. The 5th reverse-trace recurrence was caught and fixed, plus a TST-heading format drift (H4 vs the template's H3) normalized so the DEC-020 audit parser sees the links. Branches + worktrees cleaned (backup tags). LC03. Residual: TASK-031/032/033 + TASK-024 in the pool."
+    evidence: "docs/sprints/sprint-05/release.md; tag v0.5.0; DEC-026..030"
+    severity: medium
+    timestamp: "2026-12-11T14:20:00+00:00"
+    sprint: 5
+    summarized: false
 
-last_activity: "/gse:fix"               # e.g., /gse:produce
-last_activity_timestamp: "2026-12-11T14:05:00+00:00"            # ISO 8601 timestamp
+last_activity: "/gse:deliver"               # e.g., /gse:produce
+last_activity_timestamp: "2026-12-11T14:20:00+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -669,6 +677,10 @@ activity_history:                   # sprint-5 activities (reset at promotion; s
     completed_at: "2026-12-11T14:05:00+00:00"
     sprint: 5
     notes: "Sprint 5 fixes: the HIGHs + MEDIUMs resolved (code + docs); 194 tests, typecheck 0, build 0; the TST-heading format normalized; residual audit -> TASK-033; all 7 tasks -> done."
+  - activity: /gse:deliver
+    completed_at: "2026-12-11T14:20:00+00:00"
+    sprint: 5
+    notes: "Sprint 5 delivered as v0.5.0 (merge dbdfd33, --no-ff); TASK-019/025/007/026/027/029/030 -> delivered; branches + worktrees cleaned (backup tags); plan completed."
 sessions_without_progress: 1           # incremented each /gse:go or /gse:resume with no TASK status change
 task_status_snapshot:                  # map TASK-id → status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress
   TASK-001: delivered

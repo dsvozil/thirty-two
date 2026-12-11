@@ -229,17 +229,17 @@ items:
       implements: [REQ-010, REQ-011, REQ-015]
       derives_from: [INT-001]
     acceptance_criteria: "Before a round starts, each player predicts their trick count (the opponent of the leader predicts first; the final predictor cannot make the predictions sum to the tricks available); the round result reports each prediction against the tricks actually won; a correct prediction scores 10 + tricks won, otherwise only the tricks won."
-    status: done
+    status: delivered
     requires_review: true
-    delivered_at: null
-    completed_at: null
+    delivered_at: "2026-12-11T14:20:00+00:00"
+    completed_at: "2026-12-11T14:20:00+00:00"
     origin: user
     origin_ref: docs/project.md
     git:
       branch: gse/sprint-05/feat/round-prediction
-      branch_status: active
+      branch_status: deleted
       worktree: .worktrees/sprint-05-feat-round-prediction
-      worktree_status: active
+      worktree_status: removed
       last_commit: "110258f"
       uncommitted_changes: 0
     github_issue: null
@@ -650,17 +650,17 @@ items:
       implements: [REQ-001, REQ-002, REQ-006]
       derives_from: [INT-001]
     acceptance_criteria: "The deck is the 32 common cards (ranks 7..A × four suits), comparison is by rank then suit, and every affected REQ (REQ-001/002/006) is superseded and re-tested; the UI shows the standard ranks."
-    status: done
+    status: delivered
     requires_review: true
-    delivered_at: null
-    completed_at: null
+    delivered_at: "2026-12-11T14:20:00+00:00"
+    completed_at: "2026-12-11T14:20:00+00:00"
     origin: user
     origin_ref: docs/moreideas.md
     git:
       branch: gse/sprint-05/feat/common-deck
-      branch_status: active
+      branch_status: deleted
       worktree: .worktrees/sprint-05-feat-common-deck
-      worktree_status: active
+      worktree_status: removed
       last_commit: "c84bce7"
       uncommitted_changes: 0
     github_issue: null
@@ -825,17 +825,17 @@ items:
       implements: [REQ-001, REQ-002, REQ-005, REQ-007, REQ-008, REQ-012]
       derives_from: [INT-001]
     acceptance_criteria: "A match can be started with 2–5 players; each has its own hand; a trick is won by the highest card among all played; turn order rotates; the UI shows every hand (bots face-down) and the scoreboard per player."
-    status: done
+    status: delivered
     requires_review: true
-    delivered_at: null
-    completed_at: null
+    delivered_at: "2026-12-11T14:20:00+00:00"
+    completed_at: "2026-12-11T14:20:00+00:00"
     origin: user
     origin_ref: docs/moreideas.md
     git:
       branch: gse/sprint-05/feat/five-players
-      branch_status: active
+      branch_status: deleted
       worktree: .worktrees/sprint-05-feat-five-players
-      worktree_status: active
+      worktree_status: removed
       last_commit: "1f0bfb9"
       uncommitted_changes: 0
     github_issue: null
@@ -860,17 +860,17 @@ items:
       implements: [REQ-007, REQ-013]
       derives_from: [INT-001]
     acceptance_criteria: "After a trick resolves the table clears and the trick appears in a history panel; the scoreboard shows the trick count behind a '+' control (on demand), not directly."
-    status: done
+    status: delivered
     requires_review: true
-    delivered_at: null
-    completed_at: null
+    delivered_at: "2026-12-11T14:20:00+00:00"
+    completed_at: "2026-12-11T14:20:00+00:00"
     origin: user
     origin_ref: docs/moreideas.md
     git:
       branch: gse/sprint-05/feat/trick-history
-      branch_status: active
+      branch_status: deleted
       worktree: .worktrees/sprint-05-feat-trick-history
-      worktree_status: active
+      worktree_status: removed
       last_commit: "975ba05"
       uncommitted_changes: 0
     github_issue: null
@@ -895,17 +895,17 @@ items:
       implements: [REQ-007, REQ-014]
       derives_from: [INT-001, TASK-007]
     acceptance_criteria: "The panel shows a Points column and the predicted tricks per player; the round-winner display is replaced."
-    status: done
+    status: delivered
     requires_review: true
-    delivered_at: null
-    completed_at: null
+    delivered_at: "2026-12-11T14:20:00+00:00"
+    completed_at: "2026-12-11T14:20:00+00:00"
     origin: user
     origin_ref: docs/moreideas.md
     git:
       branch: gse/sprint-05/feat/points-panel
-      branch_status: active
+      branch_status: deleted
       worktree: .worktrees/sprint-05-feat-points-panel
-      worktree_status: active
+      worktree_status: removed
       last_commit: "894328d"
       uncommitted_changes: 0
     github_issue: null
@@ -1000,17 +1000,17 @@ items:
       implements: [REQ-009]
       derives_from: [RVW-400]
     acceptance_criteria: "The help screen's rendered text covers the ranks 7–A and suit order, 2–5 players, round prediction (bidding + no-total-hits) and the points model (REQ-009 AC1–AC3); it is reachable from the menu and the bidding step; keyboard-operable (REQ-103)."
-    status: done
+    status: delivered
     requires_review: true
-    delivered_at: null
-    completed_at: null
+    delivered_at: "2026-12-11T14:20:00+00:00"
+    completed_at: "2026-12-11T14:20:00+00:00"
     origin: review
     origin_ref: docs/sprints/sprint-05/preview.md
     git:
       branch: gse/sprint-05/feat/help-refresh
-      branch_status: active
+      branch_status: deleted
       worktree: .worktrees/sprint-05-feat-help-refresh
-      worktree_status: active
+      worktree_status: removed
       last_commit: "ea2cc58"
       uncommitted_changes: 0
     github_issue: null
@@ -1035,17 +1035,17 @@ items:
       implements: [REQ-008]
       derives_from: [INT-001]
     acceptance_criteria: "The menu shows the info line 'Thirty-Two — a card game inspired by Neanderthaler, dsvozil'."
-    status: done
+    status: delivered
     requires_review: true
-    delivered_at: null
-    completed_at: null
+    delivered_at: "2026-12-11T14:20:00+00:00"
+    completed_at: "2026-12-11T14:20:00+00:00"
     origin: user
     origin_ref: docs/moreideas.md
     git:
       branch: gse/sprint-05/feat/menu-credit
-      branch_status: active
+      branch_status: deleted
       worktree: .worktrees/sprint-05-feat-menu-credit
-      worktree_status: active
+      worktree_status: removed
       last_commit: "2ce6369"
       uncommitted_changes: 0
     github_issue: null

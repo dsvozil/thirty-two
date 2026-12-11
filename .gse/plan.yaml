@@ -7,7 +7,7 @@ version: 1
 id: "PLN-005"                             # PLN-NNN — artefact ID for traceability
 sprint: 5                                 # Sprint number (integer, 1+)
 mode: full                                # full | lightweight (micro has no plan.yaml)
-status: active                            # active | completed | abandoned — approved by the user 2026-12-11
+status: completed                         # active | completed | abandoned — delivered 2026-12-11 (v0.5.0)
 goal: "Rules revision & table UX — a real playing deck (7→A), up to five players, round prediction with a points model, and a clearer table (trick history + a points panel)."
 
 tasks:
@@ -75,8 +75,17 @@ workflow:
     - activity: produce
       completed_at: "2026-12-11T13:35:00+00:00"
       notes: "All seven sprint-5 tasks produced ATDD and merged into integration: TASK-019 (rank deck 7..14), TASK-025 (N-player engine 2–5), TASK-007 (prediction + points), TASK-026 (history panel), TASK-029 (help refresh), TASK-030 (menu credit), TASK-027 (points panel); 181 tests, typecheck 0, build 0; TCP-009..015; budget 13/13"
-  active: review
-  pending: [deliver]
+    - activity: review
+      completed_at: "2026-12-11T13:45:00+00:00"
+      notes: "Sprint 5 review: 2 HIGH, 11 MEDIUM, ~22 LOW via 7 isolated perspectives + the devil's advocate; all 7 TASKs -> fixing"
+    - activity: fix
+      completed_at: "2026-12-11T14:05:00+00:00"
+      notes: "Sprint 5 fixes: the HIGHs + MEDIUMs resolved (code + docs); 194 tests, typecheck 0, build 0; TST headings normalized; all 7 TASKs -> done; residual audit -> TASK-033"
+    - activity: deliver
+      completed_at: "2026-12-11T14:20:00+00:00"
+      notes: "Sprint 5 delivered as v0.5.0 (merge dbdfd33); TASK-019/025/007/026/027/029/030 -> delivered; branches + worktrees cleaned (backup tags); plan completed"
+  active: null
+  pending: []
   skipped: []
 
 coherence:
