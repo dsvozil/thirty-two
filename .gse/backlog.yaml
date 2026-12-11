@@ -1639,13 +1639,14 @@ items:
       implements: []
       derives_from: [INT-001, REQ-020, TASK-035]
     acceptance_criteria: "In the last round the player sees the opponents' hands (not their own) before bidding, mirroring round 1; all other rounds are unchanged; the N-player meaning of 'the opponents' hands' is settled at REQS."
-    status: done
+    status: delivered
+    delivered_at: "2026-12-11T22:24:16+00:00"
     completed_at: "2026-12-11T22:23:50+00:00"
     review_findings_fixed: 14
     requires_review: true
     origin: user
     origin_ref: docs/moreideas.md
-    git: {branch: gse/sprint-08/feat/last-round-blind, branch_status: merged, worktree: .worktrees/sprint-08-feat-last-round-blind, worktree_status: active, last_commit: "e3283d1", uncommitted_changes: 0}
+    git: {branch: gse/sprint-08/feat/last-round-blind, branch_status: deleted, worktree: .worktrees/sprint-08-feat-last-round-blind, worktree_status: removed, last_commit: "e3283d1", uncommitted_changes: 0}
     github_issue: null
     test_evidence: {status: pass, campaign_ref: TCP-017, timestamp: "2026-12-11T21:07:32+00:00", pass_rate: 100, code_coverage: 95.81, summary: "314/314 tests pass (45 files); typecheck 0; build 0; coverage 95.81% lines (session.ts 95.8%, PlayPage.tsx 97.11%). ATDD: TST-107/108/109 added, failed-first then green."}
     created: "2026-12-11"
@@ -1662,13 +1663,14 @@ items:
       implements: [REQ-007]
       derives_from: [INT-001, TASK-026]
     acceptance_criteria: "After each trick resolves an overlay shows the played cards tinted by seat, the trick winner, and the round's running tricks+bonus per player; it is dismissible and keyboard-accessible (REQ-103)."
-    status: done
+    status: delivered
+    delivered_at: "2026-12-11T22:24:16+00:00"
     completed_at: "2026-12-11T22:23:50+00:00"
     review_findings_fixed: 14
     requires_review: true
     origin: user
     origin_ref: docs/moreideas.md
-    git: {branch: gse/sprint-08/feat/trick-overlay, branch_status: merged, worktree: .worktrees/sprint-08-feat-trick-overlay, worktree_status: active, last_commit: "9611b3d", uncommitted_changes: 0}
+    git: {branch: gse/sprint-08/feat/trick-overlay, branch_status: deleted, worktree: .worktrees/sprint-08-feat-trick-overlay, worktree_status: removed, last_commit: "9611b3d", uncommitted_changes: 0}
     github_issue: null
     test_evidence: {status: pass, campaign_ref: TCP-018, timestamp: "2026-12-11T21:16:04+00:00", pass_rate: 100, code_coverage: 95.86, summary: "322/322 tests pass (47 files); typecheck 0; build 0; coverage 95.86% lines. ATDD: TST-097/098/099 added (RED first)."}
     created: "2026-12-11"
@@ -1685,13 +1687,14 @@ items:
       implements: [REQ-014, REQ-103]
       derives_from: [INT-001, TASK-045]
     acceptance_criteria: "The points table marks each seat by its light tint; there is no 'winner' column and no green winner marker; the winner-first sort is unchanged; a non-colour cue (seat label) still distinguishes players (REQ-103)."
-    status: done
+    status: delivered
+    delivered_at: "2026-12-11T22:24:16+00:00"
     completed_at: "2026-12-11T22:23:50+00:00"
     review_findings_fixed: 9
     requires_review: true
     origin: user
     origin_ref: docs/moreideas.md
-    git: {branch: gse/sprint-08/feat/seat-colour-points, branch_status: merged, worktree: .worktrees/sprint-08-feat-seat-colour-points, worktree_status: active, last_commit: "e507d03", uncommitted_changes: 0}
+    git: {branch: gse/sprint-08/feat/seat-colour-points, branch_status: deleted, worktree: .worktrees/sprint-08-feat-seat-colour-points, worktree_status: removed, last_commit: "e507d03", uncommitted_changes: 0}
     github_issue: null
     test_evidence: {status: pass, campaign_ref: TCP-019, timestamp: "2026-12-11T21:23:17+00:00", pass_rate: 100, code_coverage: 95.85, summary: "327/327 tests pass (49 files); typecheck 0; build 0; coverage 95.85%. ATDD: TST-104/105 added (RED first). Seat identity single-sourced (DES-026 invariant)."}
     created: "2026-12-11"
@@ -1708,13 +1711,14 @@ items:
       implements: [REQ-007, REQ-018]
       derives_from: [INT-001]
     acceptance_criteria: "In a blind round each hidden hand is represented by a compact pane showing the seat's name, its card count and its tricks/bid; no face-down card row is rendered; the layout stays within a phone-width viewport (REQ-018)."
-    status: done
+    status: delivered
+    delivered_at: "2026-12-11T22:24:16+00:00"
     completed_at: "2026-12-11T22:23:50+00:00"
     review_findings_fixed: 10
     requires_review: true
     origin: user
     origin_ref: docs/moreideas.md
-    git: {branch: gse/sprint-08/feat/blind-hand-pane, branch_status: merged, worktree: .worktrees/sprint-08-feat-blind-hand-pane, worktree_status: active, last_commit: "e220076", uncommitted_changes: 0}
+    git: {branch: gse/sprint-08/feat/blind-hand-pane, branch_status: deleted, worktree: .worktrees/sprint-08-feat-blind-hand-pane, worktree_status: removed, last_commit: "e220076", uncommitted_changes: 0}
     github_issue: null
     test_evidence: {status: pass, campaign_ref: TCP-020, timestamp: "2026-12-11T21:28:39+00:00", pass_rate: 100, code_coverage: 95.86, summary: "340/340 tests pass (51 files); typecheck 0; build 0; BotHand.tsx 100%. ATDD: TST-100/101 added (RED first). Bid blue; tricks green(==bid)/red."}
     created: "2026-12-11"
@@ -1731,11 +1735,12 @@ items:
       implements: [REQ-008, REQ-009]
       derives_from: [INT-001]
     acceptance_criteria: "In the in-match header, a 'How to play' control sits beside 'New match' in the same visual format; it opens the help overlay; keyboard-accessible (REQ-103)."
-    status: reviewed
+    status: delivered
+    delivered_at: "2026-12-11T22:24:16+00:00"
     requires_review: true
     origin: user
     origin_ref: docs/moreideas.md
-    git: {branch: gse/sprint-08/feat/inmatch-help, branch_status: merged, worktree: .worktrees/sprint-08-feat-inmatch-help, worktree_status: active, last_commit: "d350f68", uncommitted_changes: 0}
+    git: {branch: gse/sprint-08/feat/inmatch-help, branch_status: deleted, worktree: .worktrees/sprint-08-feat-inmatch-help, worktree_status: removed, last_commit: "d350f68", uncommitted_changes: 0}
     github_issue: null
     test_evidence: {status: pass, campaign_ref: TCP-021, timestamp: "2026-12-11T21:31:04+00:00", pass_rate: 100, code_coverage: 95.87, summary: "341/341 tests pass (52 files); typecheck 0; build 0; PlayPage 96.87%. ATDD: TST-102 added (RED first). Header = Menu / How to play / New match."}
     created: "2026-12-11"
@@ -1752,11 +1757,12 @@ items:
       implements: [REQ-013]
       derives_from: [INT-001, TASK-026]
     acceptance_criteria: "The history panel lists the most recent trick first, is scrollable, and displays at most five records without growing the page."
-    status: reviewed
+    status: delivered
+    delivered_at: "2026-12-11T22:24:16+00:00"
     requires_review: true
     origin: user
     origin_ref: docs/moreideas.md
-    git: {branch: gse/sprint-08/feat/history-pane, branch_status: merged, worktree: .worktrees/sprint-08-feat-history-pane, worktree_status: active, last_commit: "ce5ec61", uncommitted_changes: 0}
+    git: {branch: gse/sprint-08/feat/history-pane, branch_status: deleted, worktree: .worktrees/sprint-08-feat-history-pane, worktree_status: removed, last_commit: "ce5ec61", uncommitted_changes: 0}
     github_issue: null
     test_evidence: {status: pass, campaign_ref: TCP-022, timestamp: "2026-12-11T21:33:34+00:00", pass_rate: 100, code_coverage: 95.87, summary: "343/343 tests pass (53 files); typecheck 0; build 0; TrickHistory.tsx 100%. ATDD: TST-103 added (RED first). Newest-first, scrollable, 5 rows."}
     created: "2026-12-11"
@@ -1773,13 +1779,14 @@ items:
       implements: [REQ-016]
       derives_from: [INT-001, TASK-040]
     acceptance_criteria: "The online match view and flow match the local single-human game (history, bidding helper, overlays); the parity is proven by tests, including a real-browser check (OQ-009)."
-    status: done
+    status: delivered
+    delivered_at: "2026-12-11T22:24:16+00:00"
     completed_at: "2026-12-11T22:23:50+00:00"
     review_findings_fixed: 13
     requires_review: true
     origin: user
     origin_ref: docs/moreideas.md
-    git: {branch: gse/sprint-08/feat/online-parity, branch_status: merged, worktree: .worktrees/sprint-08-feat-online-parity, worktree_status: active, last_commit: "69df3c9", uncommitted_changes: 0}
+    git: {branch: gse/sprint-08/feat/online-parity, branch_status: deleted, worktree: .worktrees/sprint-08-feat-online-parity, worktree_status: removed, last_commit: "69df3c9", uncommitted_changes: 0}
     github_issue: null
     test_evidence: {status: pass, campaign_ref: TCP-023, timestamp: "2026-12-11T21:41:45+00:00", pass_rate: 100, code_coverage: 95.9, summary: "347/347 tests pass (55 files); typecheck 0; build 0; server/online 93.02%, room.ts 97.45%. ATDD: TST-106/112 added (RED first). SECURITY: TST-082 reconciled to the scoped blindReveal (DES-030/DEC-041) — FLAGGED FOR REVIEW."}
     created: "2026-12-11"
@@ -1817,13 +1824,14 @@ items:
       implements: [REQ-010, REQ-009]
       derives_from: [REQ-010]
     acceptance_criteria: "While bidding, a badge shows the total bids vs r: blue '+' (gap) when below, red '-' (gap) when above; the equal case is unreachable (no-total-hits); the sign is the non-colour cue (REQ-103); the help screen explains it (REQ-009)."
-    status: done
+    status: delivered
+    delivered_at: "2026-12-11T22:24:16+00:00"
     completed_at: "2026-12-11T22:23:50+00:00"
     review_findings_fixed: 8
     requires_review: true
     origin: user
     origin_ref: "user request (sprint-8 preview review)"
-    git: {branch: gse/sprint-08/feat/bid-indicator, branch_status: merged, worktree: .worktrees/sprint-08-feat-bid-indicator, worktree_status: active, last_commit: "969bbd0", uncommitted_changes: 0}
+    git: {branch: gse/sprint-08/feat/bid-indicator, branch_status: deleted, worktree: .worktrees/sprint-08-feat-bid-indicator, worktree_status: removed, last_commit: "969bbd0", uncommitted_changes: 0}
     github_issue: null
     test_evidence: {status: pass, campaign_ref: TCP-024, timestamp: "2026-12-11T21:46:56+00:00", pass_rate: 100, code_coverage: 95.97, summary: "361/361 tests pass (58 files); typecheck 0; build 0; selectors.ts 100%. ATDD: TST-110/111 added (RED first). Blue +/red - badge + help text."}
     created: "2026-12-11"
@@ -1840,11 +1848,12 @@ items:
       implements: [REQ-007, REQ-103]
       derives_from: [REQ-103]
     acceptance_criteria: "Every card face renders ♥ and ♦ in red and ♣ and ♠ in black/dark; the suit glyph remains the non-colour cue; the red-on-white pair keeps >= 4.5:1 (contrast test); it applies on the hand, the table, the blind reveal and the trick-result overlay."
-    status: reviewed
+    status: delivered
+    delivered_at: "2026-12-11T22:24:16+00:00"
     requires_review: true
     origin: user
     origin_ref: "user request (chat)"
-    git: {branch: gse/sprint-08/feat/card-colours, branch_status: merged, worktree: .worktrees/sprint-08-feat-card-colours, worktree_status: active, last_commit: "47696b8", uncommitted_changes: 0}
+    git: {branch: gse/sprint-08/feat/card-colours, branch_status: deleted, worktree: .worktrees/sprint-08-feat-card-colours, worktree_status: removed, last_commit: "47696b8", uncommitted_changes: 0}
     github_issue: null
     test_evidence: {status: pass, campaign_ref: TCP-025, timestamp: "2026-12-11T21:52:09+00:00", pass_rate: 100, code_coverage: 95.97, summary: "375/375 tests pass (59 files); typecheck 0; build 0; check-docs 0; theme.ts/cardFace.ts 100%. ATDD: TST-113 added (RED first). Hearts/diamonds red (6.5:1), clubs/spades dark; theme.cardColor single source."}
     created: "2026-12-11"
@@ -1861,11 +1870,12 @@ items:
       implements: [REQ-007, REQ-002]
       derives_from: [REQ-007]
     acceptance_criteria: "The human's hand renders sorted by value descending (left highest, right lowest); when the human answers a trick, a vertical splitter line separates the cards that beat the current best card from those that do not (the predicate from src/game); the hand is left-aligned; the splitter is advisory (all cards remain playable) and is absent when the human leads; keyboard order and accessibility are unaffected (REQ-103)."
-    status: reviewed
+    status: delivered
+    delivered_at: "2026-12-11T22:24:16+00:00"
     requires_review: true
     origin: user
     origin_ref: "user request (chat)"
-    git: {branch: gse/sprint-08/feat/hand-splitter, branch_status: merged, worktree: .worktrees/sprint-08-feat-hand-splitter, worktree_status: active, last_commit: "b0966c3", uncommitted_changes: 0}
+    git: {branch: gse/sprint-08/feat/hand-splitter, branch_status: deleted, worktree: .worktrees/sprint-08-feat-hand-splitter, worktree_status: removed, last_commit: "b0966c3", uncommitted_changes: 0}
     github_issue: null
     test_evidence: {status: pass, campaign_ref: TCP-026, timestamp: "2026-12-11T21:58:18+00:00", pass_rate: 100, code_coverage: 96.01, summary: "389/389 tests pass (61 files); typecheck 0; build 0; PlayerHand.tsx 100%. ATDD: TST-114 added (RED first). Hand sorted desc + beats-the-trick splitter (predicate in src/game)."}
     created: "2026-12-11"

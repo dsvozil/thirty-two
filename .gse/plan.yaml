@@ -5,7 +5,7 @@ version: 1
 id: "PLN-008"
 sprint: 8
 mode: full
-status: active
+status: completed
 goal: "Sprint 8 — table feedback and polish: a trick-result overlay, seat-coloured points, a compact blind-hand pane, an in-match 'How to play' control, a sorted/scrollable history, the last-round blind variant, and online parity with the single-human game. The GUI may be revised if it is not to the user's liking (recorded at PLAN)."
 
 tasks:
@@ -99,4 +99,4 @@ risks:
     mitigation: "Recorded by the user at PLAN: the GUI may be revised if not to the user's liking (a PREVIEW pass + iterative revision expected)."
 
 created: "2026-12-11T20:10:42+00:00"
-updated: "2026-12-11T20:10:42+00:00"
+updated: "2026-12-11T22:24:16+00:00"

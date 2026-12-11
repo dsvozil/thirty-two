@@ -13,17 +13,17 @@ pause_checkpoint: ""                   # filename of the active checkpoint (e.g.
 # (active | completed | abandoned). Fallback file-existence check for pre-v0.20 projects.
 
 health:
-  score: 8.4                           # Composite score 0-10 (mean of dimensions) — refreshed at sprint 7 close
+  score: 8.7                           # Composite score 0-10 (mean of dimensions) — refreshed at sprint 7 close
   dimensions:
     requirements_coverage: 10          # all active REQs covered; sprint-7 REQs synced
     test_pass_rate: 10                 # 302/302; typecheck 0; build 0; check-docs 0
     design_debt: 9                     # design overview carried; session.deck deprecated; minor drift
-    review_findings: 9                # 0 open (all 22 sprint-7 findings addressed)
+    review_findings: 10                # 0 open (all 22 sprint-7 findings addressed)
     complexity_budget: 3              # 37 vs 4 (a deliberate closure sprint, DEC-034)
     traceability: 9                    # reverse traces synced (sprint-6 + 7); 3 LOW audit residual (retired REQ-003)
     git_hygiene: 9                    # main clean; tagged v0.7.0; no stray branches
     ai_integrity: 7                    # the recurring reverse-trace (7th) + the composition defect (CSP x LLM) + the inert checker
-  last_computed: "2026-12-11T22:23:50+00:00"                    # ISO 8601 timestamp
+  last_computed: "2026-12-11T22:24:16+00:00"                    # ISO 8601 timestamp
 
 # (Sprint complexity budget lives in plan.yaml.budget, per gse-orchestrator.md Sprint Plan
 # Maintenance. Micro mode — no plan.yaml — has no budget by design.
@@ -838,8 +838,8 @@ workflow_observations:
     timestamp: "2026-12-11T20:59:14+00:00"
     sprint: 8
     summarized: false
-last_activity: "/gse:fix"               # e.g., /gse:produce
-last_activity_timestamp: "2026-12-11T22:23:50+00:00"            # ISO 8601 timestamp
+last_activity: "/gse:deliver"               # e.g., /gse:produce
+last_activity_timestamp: "2026-12-11T22:24:16+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -877,6 +877,10 @@ activity_history:
     completed_at: "2026-12-11T22:23:50+00:00"
     sprint: 8
     notes: "Sprint 8 FIX: all MEDIUM resolved (409/409); 6 tasks -> done."
+  - activity: /gse:deliver
+    completed_at: "2026-12-11T22:24:16+00:00"
+    sprint: 8
+    notes: "Sprint 8 delivered as v0.8.0 (merge 7e124bb). 10 tasks; 409/409; typecheck/build 0."
 sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change
 task_status_snapshot:                  # map TASK-id -> status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress
   TASK-001: delivered
