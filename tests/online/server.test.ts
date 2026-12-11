@@ -477,6 +477,44 @@ describe("RVW-723/724/725 the online responses carry the private / hardened base
     expect(same.status).toBe(201);
   });
 
+  it("TASK-040 a cross-site Sec-Fetch-Site is refused on a state-changing route (403); same-origin passes", async () => {
+    const app = createApp({ clientDir: null, online: service });
+    const cross = await request(app)
+      .post("/api/online/rooms")
+      .set("Sec-Fetch-Site", "cross-site")
+      .send({});
+    expect(cross.status).toBe(403);
+
+    const same = await request(app)
+      .post("/api/online/rooms")
+      .set("Sec-Fetch-Site", "same-origin")
+      .send({});
+    expect(same.status).toBe(201);
+  });
+
+  it("TASK-040 the intent (play/bid) surface has its own per-IP token bucket → 429", async () => {
+    const app = createApp({
+      clientDir: null,
+      online: service,
+      onlineLimits: { intentRateLimit: { capacity: 1, refillPerSecond: 0 } },
+    });
+    const created = await createRoom(app, { playerCount: 2, bots: 1 });
+    const code: string = created.body.code;
+    const token: string = created.body.token;
+    // the first intent passes the limiter (the invalid bid is rejected by the engine, 400)
+    const first = await request(app)
+      .post(`/api/online/rooms/${code}/bid`)
+      .set("Authorization", `Bearer ${token}`)
+      .send({ amount: -1 });
+    expect(first.status).toBe(400);
+    // the second intent is refused by the exhausted intent bucket
+    const second = await request(app)
+      .post(`/api/online/rooms/${code}/bid`)
+      .set("Authorization", `Bearer ${token}`)
+      .send({ amount: -1 });
+    expect(second.status).toBe(429);
+  });
+
   it("RVW-702 a play intent accepts the bearer token in an Authorization header (no body token)", async () => {
     const app = createApp({ clientDir: null, online: service });
     const created = await createRoom(app, { playerCount: 2, bots: 1 });

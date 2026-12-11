@@ -17,6 +17,27 @@ import type { RoomService } from "./online/room.js";
 /** Where `vite build` writes the SPA (see vite.config.ts → build.outDir). */
 const DEFAULT_CLIENT_DIR = "dist/client";
 
+/**
+ * A restrictive Content-Security-Policy (TASK-031 / RVW-520). The app is same-origin only: the
+ * SPA is served from `dist/client`, assets are same-origin, and the online mode talks to its own
+ * origin (`connect-src 'self'` covers fetch + EventSource). Inline STYLES are allowed because
+ * React sets `style` attributes throughout the UI; scripts are NOT (the Vite bundle is an
+ * external module — the modulepreload polyfill is disabled in vite.config so no inline script
+ * is emitted). `object-src`/`base-uri`/`frame-ancestors` are locked down.
+ */
+const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data:",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join("; ");
+
 /** Vite content-hashes emitted assets (`app-9f8c1a2b.js`) → safe to cache forever. */
 const HASHED_ASSET = /-[A-Za-z0-9_-]{8,}\.[a-z0-9]+$/;
 const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365;
@@ -48,10 +69,11 @@ export function createApp({ clientDir = DEFAULT_CLIENT_DIR, online, onlineLimits
   const app = express();
 
   // Baseline security headers on every response (RVW-723): no framework banner, no MIME
-  // sniffing, no framing, no referrer. The online router layers `Cache-Control: no-store` on
-  // top for its private projections.
+  // sniffing, no framing, no referrer, and a restrictive CSP (TASK-031). The online router
+  // layers `Cache-Control: no-store` on top for its private projections.
   app.disable("x-powered-by");
   app.use((_req: Request, res: Response, next: NextFunction) => {
+    res.setHeader("Content-Security-Policy", CONTENT_SECURITY_POLICY);
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("X-Frame-Options", "DENY");
     res.setHeader("Referrer-Policy", "no-referrer");
@@ -79,6 +101,9 @@ export function createApp({ clientDir = DEFAULT_CLIENT_DIR, online, onlineLimits
   app.use(
     express.static(root, {
       setHeaders(res, filePath) {
+        // CSP on every static response too (TASK-031) — the header is also set globally above,
+        // but the static host is the primary HTML/JS surface, so it is set here explicitly.
+        res.setHeader("Content-Security-Policy", CONTENT_SECURITY_POLICY);
         res.setHeader("X-Content-Type-Options", "nosniff");
         if (filePath.endsWith("index.html")) {
           res.setHeader("Cache-Control", "no-cache");

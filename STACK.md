@@ -20,6 +20,16 @@ routes, pages and tests) is only a model — replace it with the features of the
 | `tests/` | Vitest: `*.test.ts` for the server/policy scans (supertest, temp `dist/client`), `*.test.tsx` for pages (jsdom) |
 | `Dockerfile` | build (tests run, then the build) and run; the course server builds it as is |
 
+## Scaling (online mode) — a documented single-process assumption
+
+The online layer's change-listener map is **in-process** (DES-018 / TASK-040): **one Node process
+must serve every client of a room**. A second process holds its own map and would miss the first's
+broadcasts, so horizontal scale-out would need a shared broker (or sticky routing + reconnect
+polling) — explicitly out of scope for this project. The `node:sqlite` store is **experimental** and
+needs Node **≥ 22.13**; the Dockerfile exposes the base image as the `NODE_IMAGE` build arg so it
+can be **pinned by digest** for reproducibility. The run stage drops to the unprivileged `node`
+user (TASK-032).
+
 ## Settings (environment variables, never hard-coded)
 
 | Variable | Default on your laptop | In the container |

@@ -3,7 +3,14 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   plugins: [react()],
-  build: { outDir: "dist/client", emptyOutDir: true },
+  build: {
+    outDir: "dist/client",
+    emptyOutDir: true,
+    // TASK-031: the modulepreload polyfill is an INLINE <script>, which the restrictive CSP
+    // (`script-src 'self'`) would block. Modern browsers support modulepreload natively, so it
+    // is disabled and the built index.html carries only external module scripts.
+    modulePreload: { polyfill: false },
+  },
   test: {
     include: ["tests/**/*.test.{ts,tsx}"],
     coverage: {

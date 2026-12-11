@@ -72,4 +72,23 @@ describe("TST-060 the static host serves the SPA and refuses the removed API (RE
     expect(res.status).toBe(404);
     expect(res.text).not.toContain("Thirty-Two");
   });
+
+  it("TASK-031 the served SPA carries a restrictive Content-Security-Policy", async () => {
+    const app = createApp({ clientDir });
+    const asset = await request(app).get("/assets/app-9f8c1a2b.js");
+    const csp = asset.headers["content-security-policy"];
+    expect(csp, "the static asset must carry a CSP").toBeTruthy();
+    expect(csp).toContain("default-src 'self'");
+    expect(csp).toContain("script-src 'self'");
+    expect(csp).toContain("object-src 'none'");
+    expect(csp).toContain("base-uri 'self'");
+    expect(csp).toContain("frame-ancestors 'none'");
+
+    // the same policy guards the HTML navigation (the SPA shell)
+    const page = await request(app).get("/some/deep/page").set("Accept", "text/html");
+    expect(page.headers["content-security-policy"]).toBe(csp);
+    // and the removed /api surface answers with the policy too (baseline middleware)
+    const api = await request(app).get("/api/anything");
+    expect(api.headers["content-security-policy"]).toBe(csp);
+  });
 });

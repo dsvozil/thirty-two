@@ -19,6 +19,11 @@
 # wanted. node:sqlite needs Node >= 22.13 (the build stage runs the tests, which import it —
 # a missing runtime feature fails the image build).
 
+# TASK-040 (RVW-747): the base image is a build ARG so it can be PINNED by digest for
+# reproducibility without editing the file:
+#   docker build --build-arg NODE_IMAGE=node:22-alpine@sha256:<digest> .
+ARG NODE_IMAGE=node:22-alpine
+
 ARG PORT=3000
 ARG TEST_CMD="npm run test:run"
 ARG BUILD_CMD="npm run build"
@@ -27,7 +32,7 @@ ARG START_CMD="npm start"
 ARG HEALTH_PATH=/
 
 # ---------- stage 1: build ----------
-FROM node:22-alpine AS build
+FROM ${NODE_IMAGE} AS build
 ARG TEST_CMD
 ARG BUILD_CMD
 WORKDIR /app
@@ -37,7 +42,7 @@ COPY . .
 RUN ${TEST_CMD} && ${BUILD_CMD}
 
 # ---------- stage 2: run ----------
-FROM node:22-alpine
+FROM ${NODE_IMAGE}
 ARG SOURCE_COMMIT=unknown
 ARG PORT
 ARG BUILD_OUT
@@ -52,6 +57,11 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
 COPY --from=build /app/${BUILD_OUT} ./${BUILD_OUT}
+# TASK-032 (RVW-521): run as the unprivileged `node` user (uid 1000), never root. The SQLite
+# store writes under data/ (ONLINE_DB default data/online.db), so that directory is created and
+# owned by the node user. The health check and CMD below are unchanged.
+RUN mkdir -p data && chown -R node:node /app
+USER node
 EXPOSE ${PORT}
 # busybox wget is part of the alpine base image (no curl needed)
 HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
