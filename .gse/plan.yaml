@@ -49,7 +49,10 @@ workflow:
     - activity: produce
       completed_at: "2026-12-11T23:36:23+00:00"
       notes: "Sprint 9 produced: 12 tasks (TASK-065..077) ATDD except the DEC-047/049 UI tasks; 495/495 at TASK-074; 076/077 committed WITHOUT the suite (DEC-049)."
-  active: review
+    - activity: review
+      completed_at: "2026-12-11T23:43:58+00:00"
+      notes: "Sprint 9 review: 8 HIGH/21 MED/13 LOW via 6 perspectives + DA. Themes: online-parity wiring drift (definitively falsified by the DA), traceability lag, the untested 076/077 (DEC-049), rule-in-view, security residuals (store write / trust proxy), a round-boundary sumup bug. 10 tasks -> fixing, 2 -> reviewed. FIX inserted."
+  active: fix
   pending: [deliver]
   skipped: []
   # FC01 opening note: COLLECT/ASSESS satisfied inline by /gse:go (this sprint's request is a user directive captured in docs/ideas.md).

@@ -1934,7 +1934,7 @@ items:
       implements: []
       derives_from: [INT-001]
     acceptance_criteria: "The entry menu shows a 'Leave a like' control opening a mask (Name, a 1–3 hearts selector, Send); on Send only, the server stores { name, hearts, date } in a JSON file on the persistent volume; the server keeps at most the last 60; the mask shows the last 10 (newest first); the name is required + length-capped and hearts ∈ 1..3; nothing is stored until Send; the endpoint is rate-limited; the deploy declares a volume so the file survives a redeploy."
-    status: review
+    status: fixing
     requires_review: true
     origin: user
     origin_ref: "user request (chat) — reduced scope"
@@ -1955,7 +1955,7 @@ items:
       implements: [REQ-008]
       derives_from: [REQ-008, TASK-056, RVW-600]
     acceptance_criteria: "The play page shows exactly ONE 'How to play' control (in the header); the bidding step renders no 'How to play' control; activating the header control still opens the help overlay; keyboard reachability holds (REQ-103)."
-    status: review
+    status: reviewed
     requires_review: true
     origin: user
     origin_ref: "user bug report (chat)"
@@ -1976,7 +1976,7 @@ items:
       implements: [REQ-007, REQ-103]
       derives_from: [REQ-103, TASK-061]
     acceptance_criteria: "Every hearts/diamonds glyph in the UI is red (card faces AND text labels: help screen, trick history, the trick-result status line); clubs/spades stay dark; the suit glyph remains the non-colour cue; the red pair keeps >= 4.5:1 (REQ-103); a test asserts the text-label colour."
-    status: review
+    status: reviewed
     requires_review: true
     origin: user
     origin_ref: "user bug report (chat)"
@@ -1997,7 +1997,7 @@ items:
       implements: [REQ-011, REQ-007]
       derives_from: [REQ-011, RVW-953, TASK-053, TASK-055]
     acceptance_criteria: "After a non-final trick the UI never applies the hit +10 bonus: the overlay, the compact pane and the scoreboard show a provisional/neutral state; the 'bonus + tricks = score' equation appears only when the round is complete; a round's final score equals the engine's scoreRound on the complete tricks; tests cover both a mid-round (no bonus) and a round-end (correct score) case."
-    status: review
+    status: fixing
     requires_review: true
     origin: user
     origin_ref: "user bug report (chat)"
@@ -2018,7 +2018,7 @@ items:
       implements: [REQ-007, REQ-011, REQ-103]
       derives_from: [REQ-007, TASK-053, TASK-055, TASK-068]
     acceptance_criteria: "The trick-result overlay shows a Bid column (the bid value in blue); each row shows the live achieved/over/under state in green (achieved) or red (over/under) with a text cue (never colour alone, REQ-103); the hit bonus / final points are still only shown when the round is complete (TASK-068); a test asserts the bid colour + the status colour mapping."
-    status: review
+    status: fixing
     requires_review: true
     origin: user
     origin_ref: "user request (chat)"
@@ -2040,7 +2040,7 @@ items:
       derives_from: [REQ-007, DES-008]
     tests: omitted (DEC-047 — user directive)
     acceptance_criteria: "The visible match UI shows 'Round N of M' (and the match-end summary) but NOT the turn, bid or trick-result lines; those three remain in the DOM as visually-hidden (sr-only) live-region content so REQ-103 announcements are preserved; no other UI regresses."
-    status: review
+    status: fixing
     requires_review: true
     origin: user
     origin_ref: "user request (chat)"
@@ -2062,7 +2062,7 @@ items:
       derives_from: [REQ-013, DES-026, TASK-057, TASK-061]
     tests: omitted (DEC-047 — user directive)
     acceptance_criteria: "Every player in the history lines is shown in their seat colour (from the single seat-identity source); the trick winner is emphasised; the colours are text-safe (>= 4.5:1, REQ-103) and never colour alone (the name/glyph carries the meaning); hearts/diamonds glyphs in the same lines are red (TASK-067)."
-    status: review
+    status: fixing
     requires_review: true
     origin: user
     origin_ref: "user request (chat)"
@@ -2084,7 +2084,7 @@ items:
       derives_from: [REQ-014, TASK-054, TASK-068]
     tests: omitted (DEC-047 — user directive)
     acceptance_criteria: "The points panel shows only a seat identity (colour + (Pn) tag + name) and the total points, sorted by points (winner first); there is no Bid, Result or Tricks column; the winner is named only at match end (REQ-014 AC4); the seat colour is never the sole cue (REQ-103); a test asserts the lean columns."
-    status: review
+    status: fixing
     requires_review: true
     origin: user
     origin_ref: "user request (chat)"
@@ -2105,7 +2105,7 @@ items:
       implements: [REQ-016]
       derives_from: [REQ-016, TASK-058, OQ-009]
     acceptance_criteria: "An updated online-parity test asserts the online view renders the same components/roles as the local game including the sprint-9 UI; the sprint-8 parity fixes (RVW-926/927) still hold; OQ-009 is closed with a live two-client check (or explicitly deferred with a recorded reason); TST-112 holds; the 'Leave a like' overlay's local-only scope is confirmed or extended."
-    status: review
+    status: fixing
     requires_review: true
     origin: user
     origin_ref: "user directive (chat)"
@@ -2127,7 +2127,7 @@ items:
       derives_from: [REQ-007, TASK-055, TASK-068, TASK-073]
     tests: omitted (DEC-047 — user directive)
     acceptance_criteria: "The human's hand panel shows the human's own bid (blue) + tricks (green == bid / red otherwise, with a text cue); it is the ONLY place the human's bid/tricks appear (no other panel repeats them); the status is a live indicator that never implies the +10 bonus (TASK-068); keyboard/no-regression (REQ-103); a test asserts the display + its colour mapping."
-    status: review
+    status: fixing
     requires_review: true
     origin: user
     origin_ref: "user request (chat)"
@@ -2149,7 +2149,7 @@ items:
       implements: [REQ-007, REQ-010, REQ-011, REQ-103]
       derives_from: [REQ-007, TASK-055, TASK-075, TASK-052]
     acceptance_criteria: "Every seat's bid/tricks pane is shown in EVERY round, including the blind rounds (alongside the face-up reveal); it is a live indicator (neutral until the round is scored); the seat colour/name identity is single-sourced; no colour-alone (REQ-103). The pane's background is the seat's own colour tint (DES-026 single source) and every pane text colour keeps >= 4.5:1 on it (REQ-103)."
-    status: review
+    status: fixing
     requires_review: true
     origin: user
     origin_ref: "user request (chat)"
@@ -2170,7 +2170,7 @@ items:
       implements: [REQ-010, REQ-007, REQ-103]
       derives_from: [REQ-010, TASK-060, TASK-069]
     acceptance_criteria: "The bid-vs-max indicator ('+N'/'-N' — the total bids vs the round's cards) is shown during the trick play phase as well as while bidding (e.g. '-1 of 5 cards bid'); the sign is the non-colour cue (REQ-103); it reuses the BidVsMaxBadge/engine selector; it appears in the local and online views; not shown before bidding starts."
-    status: review
+    status: fixing
     requires_review: true
     origin: user
     origin_ref: "user request (chat)"
