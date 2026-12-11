@@ -2040,13 +2040,13 @@ items:
       derives_from: [REQ-007, DES-008]
     tests: omitted (DEC-047 — user directive)
     acceptance_criteria: "The visible match UI shows 'Round N of M' (and the match-end summary) but NOT the turn, bid or trick-result lines; those three remain in the DOM as visually-hidden (sr-only) live-region content so REQ-103 announcements are preserved; no other UI regresses."
-    status: planned
+    status: review
     requires_review: true
     origin: user
     origin_ref: "user request (chat)"
-    git: {branch: gse/sprint-09/feat/lean-status, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: null}
+    git: {branch: gse/sprint-09/feat/lean-status, branch_status: merged, worktree: .worktrees/sprint-09-feat-lean-status, worktree_status: active, last_commit: "8646e49", uncommitted_changes: 0}
     github_issue: null
-    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    test_evidence: {status: pass, campaign_ref: TCP-035, timestamp: "2026-12-11T23:22:57+00:00", pass_rate: 100, code_coverage: 96.19, summary: "465/465 tests; typecheck/build/check-docs 0. Tests omitted (DEC-047; acceptance test deferred to TASK-074). StatusRegion: turn/bid/result lines sr-only; 'Round N of M' visible."}
     created: "2026-12-11"
     updated: "2026-12-11"
 
