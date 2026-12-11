@@ -23,8 +23,11 @@ workflow:
     - activity: plan
       completed_at: "2026-12-11T22:31:25+00:00"
       notes: "Sprint 9 planned (PLN-009): the 'Leave a like' feature (TASK-065, 3 pts). Full wish parked in docs/ideas.md (maybe)."
-  active: reqs
-  pending: [design, preview, tests, produce, review, deliver]
+    - activity: reqs
+      completed_at: "2026-12-11T22:33:11+00:00"
+      notes: "Sprint 9 requirements: REQ-021 (Leave a like) + REQ-108 (endpoint security); REQ-008/105 amended; DEC-045. Analyst 3 HIGH/5 MED resolved."
+  active: design
+  pending: [preview, tests, produce, review, deliver]
   skipped: []
   # FC01 opening note: COLLECT/ASSESS satisfied inline by /gse:go (this sprint's request is a user directive captured in docs/ideas.md).
 

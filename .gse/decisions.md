@@ -1075,3 +1075,27 @@
 - **Traces:** derives_from [REQ-021, REQ-108, TASK-065]; impacts [DEC-038, INT-001]; supersedes [].
 - **Status:** accepted
 - **Decided by:** user
+
+### DEC-046 — The public likes endpoint: server-authoritative validation + a per-IP token bucket + text-safe rendering
+
+- **Sprint:** 9
+- **Type:** security
+- **Tier:** Gate
+- **Date:** 2026-12-11
+- **Activity:** /gse:design
+- **Branch:** gse/sprint-09/integration
+- **Decision:** `POST /api/likes` validates **server-side** (name trimmed 1..40; hearts ∈ {1,2,3}) → 400; caps the request body at **4 KB** → 413; applies a **per-IP token bucket (≤ 5 writes / minute)** → 429 (nothing stored); stored text is rendered as **text nodes** (never HTML). The client (`src/likes/client.ts`) is UX only and a listed `src/` network module (REQ-105/DEC-045). The CSP is unchanged (same-origin `connect-src 'self'`).
+- **Context:** the app's first public unauthenticated write surface (REQ-108). No accounts, so the defences are validation + rate-limiting + size caps + safe rendering.
+- **Options considered:** (A) in-process token bucket + server validation + text-node rendering; (B) a third-party WAF/captcha.
+- **Chosen:** A.
+- **Excluded alternative:** B — a new dependency/service for a course guestbook; disproportionate.
+- **Rationale:** the smallest bound that makes a public write safe; no new dependency.
+- **Consequence horizon:**
+  - **Now:** the endpoint is bounded.
+  - **3 months:** a spam wave may need a captcha (revisit).
+  - **1 year:** the pattern generalises to future public writes.
+- **Reversibility:** Low cost.
+- **Review trigger:** abuse observed; the sprint-9 review's security pass.
+- **Traces:** derives_from [REQ-021, REQ-108, TASK-065]; impacts [DES-036]; supersedes [].
+- **Status:** accepted
+- **Decided by:** agent
