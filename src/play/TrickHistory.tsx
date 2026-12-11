@@ -1,13 +1,21 @@
-// The trick history panel (REQ-013 AC1/AC2, DES-017): the finished tricks of the match, in
-// order — the cards played (in turn order) and the winner of each. After a trick resolves the
-// table clears when the next trick begins and the finished trick lands here (REQ-013 AC1).
+// The trick history panel (REQ-013 AC1/AC2, DES-017/DES-028): the finished tricks of the match
+// — the cards played (in turn order) and the winner of each. After a trick resolves the table
+// clears when the next trick begins and the finished trick lands here (REQ-013 AC1). The list
+// is **newest-first** in a **scrollable pane that shows at most five records at once**, with the
+// full match history retained (REQ-013 AC2 / DES-028).
 //
 // View-only: it renders the tricks the session already resolved (the completed rounds plus the
-// round in progress) and derives no rule (REQ-007 AC6). The human seat is labelled "You"
-// (RVW-408).
+// round in progress) and derives no rule (REQ-007 AC6) — reversing for display is presentation,
+// not a rule. The human seat is labelled "You" (RVW-408).
 import { type PlayerId, type Trick } from "../game";
 import { colors } from "../theme";
 import { cardLabel, seatName } from "./labels";
+
+/** How many finished-trick records the pane shows at once (REQ-013 AC2 / DES-028). */
+export const HISTORY_VISIBLE_ROWS = 5;
+
+/** The height of one record line, in px — the pane's window is {@link HISTORY_VISIBLE_ROWS} of them. */
+export const HISTORY_ROW_HEIGHT_PX = 28;
 
 export interface TrickHistoryProps {
   /** The finished tricks, in play order (from the session — the view resolves none). */
@@ -35,19 +43,39 @@ export function trickLine(
 }
 
 export function TrickHistory({ tricks, human, names }: TrickHistoryProps) {
+  // Newest-first (REQ-013 AC2 / DES-028): a presentation copy — the session's own finished
+  // tricks, reversed for display. The view resolves no rule (REQ-007 AC6).
+  const newestFirst = [...tricks].reverse();
   return (
     <section aria-label="History" className="trick-history" style={{ color: colors.text }}>
       <h2 style={{ margin: "0 0 0.25rem", fontSize: "1rem" }}>History</h2>
-      {tricks.length === 0 ? (
+      {newestFirst.length === 0 ? (
         <p style={{ margin: 0, color: colors.text }}>No finished tricks yet.</p>
       ) : (
-        <ol style={{ margin: 0, paddingLeft: "1.25rem" }}>
-          {tricks.map((trick, index) => (
-            <li key={index} style={{ color: colors.text }}>
-              {trickLine(trick, human, names)}
-            </li>
-          ))}
-        </ol>
+        // The scrollable pane (REQ-013 AC2 / DES-028): a bounded window showing at most five
+        // records at once, so the page does not grow with the history. It is a keyboard-reachable
+        // scroll region (tabIndex=0, a labelled `region`) — an overflow container must be
+        // focusable to be scrollable without a mouse (REQ-103).
+        <div
+          role="region"
+          aria-label="Trick history, newest first, scrollable"
+          tabIndex={0}
+          style={{
+            overflowY: "auto",
+            maxHeight: HISTORY_VISIBLE_ROWS * HISTORY_ROW_HEIGHT_PX,
+          }}
+        >
+          <ol style={{ margin: 0, paddingLeft: "1.25rem" }}>
+            {newestFirst.map((trick, index) => (
+              <li
+                key={index}
+                style={{ color: colors.text, lineHeight: `${HISTORY_ROW_HEIGHT_PX}px` }}
+              >
+                {trickLine(trick, human, names)}
+              </li>
+            ))}
+          </ol>
+        </div>
       )}
     </section>
   );
