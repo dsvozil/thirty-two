@@ -1,80 +1,79 @@
 # GSE-One Sprint Plan
 # Created by /gse:plan --strategic. Maintained by orchestrator throughout sprint.
+# Target: .gse/plan.yaml
+# This is the AUTHORITATIVE schema — plan.md and spec reference this template.
 
 version: 1
-id: "PLN-004"                             # PLN-NNN — artefact ID for traceability
-sprint: 4                                 # Sprint number (integer, 1+)
+id: "PLN-005"                             # PLN-NNN — artefact ID for traceability
+sprint: 5                                 # Sprint number (integer, 1+)
 mode: full                                # full | lightweight (micro has no plan.yaml)
-status: completed                         # active | completed | abandoned — delivered 2026-12-11 (v0.4.0)
-goal: "Release hygiene & discoverability — a true build on v0.3.0, the shipped API surface cleaned, and a game a newcomer can start and understand."
+status: draft                             # active | completed | abandoned — set to `active` on user approval
+goal: "Rules revision & table UX — a real playing deck (7→A), up to five players, round prediction with a points model, and a clearer table (trick history + a points panel)."
 
 tasks:
-  - id: TASK-023
+  - id: TASK-019
     order: 1
-    complexity: 1
-    branch: gse/sprint-04/fix/typecheck-gate
-  - id: TASK-022
+    complexity: 3
+    branch: gse/sprint-05/feat/common-deck
+  - id: TASK-025
     order: 2
-    complexity: 1
-    branch: gse/sprint-04/feat/cleanups
-  - id: TASK-020
+    complexity: 3
+    branch: gse/sprint-05/feat/five-players
+  - id: TASK-007
     order: 3
-    complexity: 1
-    branch: gse/sprint-04/feat/main-menu
-  - id: TASK-021
+    complexity: 3
+    branch: gse/sprint-05/feat/round-prediction
+  - id: TASK-026
     order: 4
     complexity: 1
-    branch: gse/sprint-04/feat/help-screen
+    branch: gse/sprint-05/feat/trick-history
+  - id: TASK-027
+    order: 5
+    complexity: 1
+    branch: gse/sprint-05/feat/points-panel
 
 budget:
-  total: 4                                # TASK-023 (1) + TASK-022 (1) + TASK-020 (1) + TASK-021 (1)
-  consumed: 4                             # sum of completed task complexity (all four tasks)
-  remaining: 0                            # total - consumed
+  total: 11                               # TASK-019 (3) + TASK-025 (3) + TASK-007 (3) + TASK-026 (1) + TASK-027 (1)
+  consumed: 0                             # sum of completed task complexity
+  remaining: 11                           # total - consumed
+  # NOTE: total (11) EXCEEDS config.yaml complexity.budget_per_sprint (4) — an explicit Hard-guardrail
+  # override accepted by the user (DEC-026). Velocity reference: sprints 1–4 each planned/delivered 4/4.
 
 workflow:
   expected: [collect, assess, plan, reqs, design, preview, tests, produce, review, deliver]
   completed:
     - activity: collect
-      completed_at: "2026-12-11T09:27:00+00:00"
-      notes: "LC01 sprint-4 opening inventory (22 src files; sprint-04 seeded; 5 LRN notes)"
+      completed_at: "2026-12-11T10:46:00+00:00"
+      notes: "LC01 sprint-5 opening inventory (run inline): input was the user's docs/plan_sprint5.md + docs/moreideas.md; 4 new ideas captured as TASK-025..028; no external sources"
     - activity: assess
-      completed_at: "2026-12-11T09:27:30+00:00"
-      notes: "Gap analysis: the released v0.3.0 has a typecheck defect (advisor #4); the deploy is live but unrecorded; discoverability (RVW-103) and cleanups remain"
+      completed_at: "2026-12-11T10:47:00+00:00"
+      notes: "Gap analysis (run inline: pool review + the coach's sprint-promotion pass): the 4th reverse-trace recurrence (TASK-024, must) + the sprint-4 quality regression (health 7.8); 15 pool items; 3 coach advises (workflow_health HIGH, quality_trends HIGH, sprint_velocity MEDIUM)"
     - activity: plan
-      completed_at: "2026-12-11T09:28:05+00:00"
-      notes: "Sprint 4 planned: TASK-023 (defect) + TASK-022 (cleanups + RVW-096) + TASK-020 (menu) + TASK-021 (help); budget 4; advisor #4 accepted (DEC-021), #3 accepted-reframed (DEC-022)"
-    - activity: reqs
-      completed_at: "2026-12-11T09:33:34+00:00"
-      notes: "REQ-008 (menu), REQ-009 (help), REQ-104 (static checks), REQ-105 (no starter API) added; REQ-103 widened to all screens; REQ-007 re-anchored; analyst 10 findings (1 HIGH) resolved"
-    - activity: design
-      completed_at: "2026-12-11T09:43:47+00:00"
-      notes: "DES-010 (overlay, no router) + DES-011 (express static-only, API stripped) + DES-012 (screens under src/play, reuse tokens); DEC-023/024; carried overview reconciled (OQ-004); security pass 0 HIGH/0 MED, 3 LOW recorded"
-    - activity: preview
-      completed_at: "2026-12-11T09:51:12+00:00"
-      notes: "Static wireframe of the menu + help overlay approved; UX pass 1 HIGH/6 MED/3 LOW — the HIGH mid-match flow (RVW-149/150) fixed in the design, 3 MEDIUMs + 3 LOWs carried as PRODUCE/TESTS checklist"
-    - activity: tests
-      completed_at: "2026-12-11T09:55:18+00:00"
-      notes: "15 TSTs (TST-046..060) defined: the overlay flow, the help content, the modal accessibility, typecheck (REQ-104) and the API-surface scan (REQ-105) + a server test; review passes skipped (no trigger)"
-    - activity: produce
-      completed_at: "2026-12-11T10:24:45+00:00"
-      notes: "All four tasks produced ATDD — TASK-023 (typecheck fix), TASK-022 (API strip + 9 LOWs), TASK-020 (menu overlay + modal shell), TASK-021 (help content); 138 tests, typecheck 0, build 0; budget 4/4; TCP-005..008"
-    - activity: review
-      completed_at: "2026-12-11T10:33:48+00:00"
-      notes: "Review: 27 findings (1 HIGH, 9 MEDIUM, 17 LOW) via 6 isolated perspectives + devil's advocate; one standard finding disproved by simulation; fix inserted. TASK-023/022/020/021 → fixing."
-  active: fix
-  pending: [deliver]
+      completed_at: "2026-12-11T10:48:05+00:00"
+      notes: "Sprint 5 planned (PLN-005): TASK-019 + TASK-025 + TASK-007 + TASK-026 + TASK-027 (11 pts) — over-budget accepted (DEC-026); TASK-028 parked; advisor #4 closed (TASK-023 delivered)"
+  active: reqs
+  pending: [design, preview, tests, produce, review, deliver]
   skipped: []
 
 coherence:
-  last_evaluated: "2026-12-11T10:40:00+00:00"
+  last_evaluated: "2026-12-11T10:48:05+00:00"
   scope_changes:
-    - timestamp: "2026-12-11T10:40:00+00:00"
-      trigger: user-deferral
-      description: "The sprint-4 fix is postponed (DEC-025); DELIVER deferred; the 27 review findings → TASK-024; the four TASKs stay `fixing`."
-      budget_impact: "0"
-  alerts: []
+    - timestamp: "2026-12-11T10:48:05+00:00"
+      trigger: sprint-open
+      description: "Sprint 5 opened with an over-budget scope: 11 pts vs config budget_per_sprint 4 — accepted by the user (DEC-026). Five tasks: the common deck (TASK-019), up to five players (TASK-025), round prediction (TASK-007), trick history (TASK-026), the points panel (TASK-027). TASK-028 (online multiplayer) parked in the pool."
+      budget_impact: "+7 pts over the 4-point budget"
+  alerts: [budget_pressure]
 
-risks: []
+risks:
+  - description: "Over-budget (11 vs 4) — the sprint contains a ~9-point engine rewrite (TASK-019 deck + TASK-025 N-player + TASK-007 prediction); the riskiest deliverable lands first."
+    likelihood: high
+    mitigation: "Tasks ordered so the rules core precedes the UI; a tactical replan can defer lower-priority items; partial delivery to Sprint 6 is the fallback."
+  - description: "TASK-025 (up to five players) is an architectural change (the engine is hard two-player: Deal/Trick/resolveTrick/turn order) and needs its own REQS + DESIGN before code."
+    likelihood: high
+    mitigation: "DESIGN must cover the N-player engine before PRODUCE; TASK-019 precedes it so the deck model is settled first."
+  - description: "TASK-007 (prediction) rewrites the scoring model (REQ-003) and TASK-027 depends on it; a REQ supersession is required."
+    likelihood: medium
+    mitigation: "Sequence TASK-007 before TASK-026/027; supersede REQ-003 with a replacement carrying the 10 + tricks points model."
 
-created: "2026-12-11T09:28:05+00:00"
-updated: "2026-12-11T10:40:00+00:00"
+created: "2026-12-11T10:48:05+00:00"
+updated: "2026-12-11T10:48:05+00:00"

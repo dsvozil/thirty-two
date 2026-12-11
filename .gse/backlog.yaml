@@ -222,22 +222,22 @@ items:
     title: "Round prediction (bid before each round)"
     description: "Before each round, each player predicts how many tricks they will win in that round (idea #4 in docs/moreideas.md). The round's leader does NOT predict first — the opponent predicts first; the last player to predict may not choose a number that would make the sum of all predictions equal the number of tricks available (a 'no-total-hits' constraint, as in Oh Hell / Wizard). Scoring: a correct prediction scores 10 points + the tricks won; an incorrect one scores only the tricks won. This extends the scoring model beyond REQ-003 — settle the scoring change when the sprint is planned."
     artefact_type: code
-    sprint: null
+    sprint: 5
     priority: could
     complexity: 3
     traces:
       implements: []
       derives_from: [INT-001]
     acceptance_criteria: "Before a round starts, each player predicts their trick count (the opponent of the leader predicts first; the final predictor cannot make the predictions sum to the tricks available); the round result reports each prediction against the tricks actually won; a correct prediction scores 10 + tricks won, otherwise only the tricks won."
-    status: open
+    status: planned
     requires_review: true
     delivered_at: null
     completed_at: null
     origin: user
     origin_ref: docs/project.md
     git:
-      branch: null
-      branch_status: null
+      branch: gse/sprint-05/feat/round-prediction
+      branch_status: planned
       worktree: null
       worktree_status: null
       last_commit: null
@@ -643,22 +643,22 @@ items:
     title: "Common playing-card deck (7 8 9 10 J Q K A) instead of the 1–8 deck"
     description: "Idea #1 in docs/moreideas.md: replace the project's custom 32-card deck (values 1–8, suits H D S C) with a common playing-card deck — ranks 7,8,9,10,J,Q,K,A across the four suits (32 cards). WARNING: this CONTRADICTS the delivered REQ-001 (cards are values 1–8) and the comparison/scoring model — it needs a REQ supersession (a replacement REQ carrying supersedes: REQ-001, with the old one retired) before it can be built, then an engine change (Card/Value model, deck, comparison, the bot's mean rule, docs) and re-tests."
     artefact_type: code
-    sprint: null
+    sprint: 5
     priority: could
     complexity: 3
     traces:
       implements: []
       derives_from: [INT-001]
     acceptance_criteria: "The deck is the 32 common cards (ranks 7..A × four suits), comparison is by rank then suit, and every affected REQ (REQ-001/002/006) is superseded and re-tested; the UI shows the standard ranks."
-    status: open
+    status: planned
     requires_review: true
     delivered_at: null
     completed_at: null
     origin: user
     origin_ref: docs/moreideas.md
     git:
-      branch: null
-      branch_status: null
+      branch: gse/sprint-05/feat/common-deck
+      branch_status: planned
       worktree: null
       worktree_status: null
       last_commit: null
@@ -796,6 +796,146 @@ items:
     completed_at: null
     origin: review
     origin_ref: docs/sprints/sprint-04/review.md
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-025
+    title: "Up to five players (bots) in a match"
+    description: "Idea #6 in docs/moreideas.md: a match can have up to 5 players (the human + up to 4 bots). NOTE: the engine is strictly two-player today (Player1/Player2, Deal/Trick types, resolveTrick, turn order) — this is a large architectural change to src/game/ (a players list, per-player hands, a multi-way trick winner, rotation) plus the UI. Requires REQS (a new REQ) + DESIGN."
+    artefact_type: code
+    sprint: 5
+    priority: could
+    complexity: 3
+    traces:
+      implements: []
+      derives_from: [INT-001]
+    acceptance_criteria: "A match can be started with 2–5 players; each has its own hand; a trick is won by the highest card among all played; turn order rotates; the UI shows every hand (bots face-down) and the scoreboard per player."
+    status: planned
+    requires_review: true
+    delivered_at: null
+    completed_at: null
+    origin: user
+    origin_ref: docs/moreideas.md
+    git:
+      branch: gse/sprint-05/feat/five-players
+      branch_status: planned
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-026
+    title: "Clear the table after a trick; a history panel; the trick count on demand"
+    description: "Idea #7 in docs/moreideas.md: clear the shown cards once a trick has been finished, write the result to a history panel, and do not show the number of tricks in the result pane directly — show it on demand (a '+' control). UI-only (the session/engine already expose the history)."
+    artefact_type: code
+    sprint: 5
+    priority: could
+    complexity: 1
+    traces:
+      implements: []
+      derives_from: [INT-001]
+    acceptance_criteria: "After a trick resolves the table clears and the trick appears in a history panel; the scoreboard shows the trick count behind a '+' control (on demand), not directly."
+    status: planned
+    requires_review: true
+    delivered_at: null
+    completed_at: null
+    origin: user
+    origin_ref: docs/moreideas.md
+    git:
+      branch: gse/sprint-05/feat/trick-history
+      branch_status: planned
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-027
+    title: "Show points (not winners) plus the predicted tricks in the panel"
+    description: "Idea #8 in docs/moreideas.md: the panel shows each player's POINTS instead of the round winners, together with the predicted tricks. Couples with TASK-007 (prediction) — the points model (10 + tricks for a hit) only exists once prediction lands."
+    artefact_type: code
+    sprint: 5
+    priority: could
+    complexity: 1
+    traces:
+      implements: []
+      derives_from: [INT-001, TASK-007]
+    acceptance_criteria: "The panel shows a Points column and the predicted tricks per player; the round-winner display is replaced."
+    status: planned
+    requires_review: true
+    delivered_at: null
+    completed_at: null
+    origin: user
+    origin_ref: docs/moreideas.md
+    git:
+      branch: gse/sprint-05/feat/points-panel
+      branch_status: planned
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-028
+    title: "Online multiplayer"
+    description: "Idea #9 in docs/moreideas.md: play against another human over the network. NOTE: this breaks the project's client-only constraint (INT-001: no server, no persistence) and the deliberate static-host decision (DEC-024) — it needs a real server, sessions, and a dedicated security review. A large, cross-cutting epic; scope it in its own sprint."
+    artefact_type: code
+    sprint: null
+    priority: could
+    complexity: 3
+    traces:
+      implements: []
+      derives_from: [INT-001]
+    acceptance_criteria: "Two players on different browsers can complete a match on the same server; a dedicated security review covers the session/identity model."
+    status: open
+    requires_review: true
+    delivered_at: null
+    completed_at: null
+    origin: user
+    origin_ref: docs/moreideas.md
     git:
       branch: null
       branch_status: null

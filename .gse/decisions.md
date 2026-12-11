@@ -645,3 +645,30 @@
   - supersedes: []
 - **Status:** accepted
 - **Decided by:** user
+
+### DEC-026 — Sprint 5 scope: an 11-point rules-revision sprint (over-budget override) + TASK-028 parked
+
+- **Sprint:** 5
+- **Type:** budget-override
+- **Tier:** Gate
+- **Date:** 2026-12-11
+- **Activity:** /gse:plan --strategic
+- **Branch:** gse/sprint-05/integration
+- **Decision:** Sprint 5 selects **five tasks totalling 11 complexity points against a budget of 4** — a deliberate **Hard guardrail override**. Tasks: **TASK-019** (common deck 7→A, 3) · **TASK-025** (up to five players, 3) · **TASK-007** (round prediction, 3) · **TASK-026** (trick history, 1) · **TASK-027** (points panel, 1). **TASK-028** (online multiplayer) is **parked** in the pool for its own epic sprint.
+- **Context:** the user's `docs/plan_sprint5.md` named TASK-007 + TASK-019; `docs/moreideas.md` added four ideas, captured as TASK-025..028. The user asked to include the whole set. The orchestrator and the coach flagged the over-commit: velocity is a stable 4 pts/sprint across four sprints; the sprint contains a ~9-point engine rewrite (TASK-019 + TASK-025 + TASK-007); TASK-027 depends on TASK-007; and TASK-028 contradicts INT-001 (client-only) and needs its own security review.
+- **Options considered:** (A) spread across two sprints (orchestrator + coach recommended); (B) all five now, accept over-budget; (C) all five now + durably raise `budget_per_sprint` to 11; (D) discuss.
+- **Chosen:** B — all five now, over-budget accepted as a one-off.
+- **Excluded alternative:** A (spread across two sprints) — it would have kept each sprint within the four-sprint 4-point calibration and reduced the engine-rewrite risk; set aside by the user.
+- **Rationale:** the user prefers to land the whole "rules revision + table UX" set in one sprint rather than sequence it.
+- **Consequence horizon:**
+  - **Now:** Sprint 5 carries 11 pts against a budget of 4 (275 %); REVIEW will flag the over-budget; the riskiest deliverable (the N-player engine) lands first.
+  - **3 months:** if the sprint proves too large, partial delivery and a carryover to Sprint 6 are the fallback (the plan orders the tasks so the rules core lands first).
+  - **1 year:** the 4-point calibration history is a signal to re-anchor if over-budget sprints recur.
+- **Reversibility:** Low cost (tactical replan can defer tasks to Sprint 6).
+- **Review trigger:** at REVIEW, confirm the sprint did not silently drop scope; if more than one task is unfinished, run `/gse:plan --tactical`.
+- **Traces:**
+  - derives_from: []
+  - impacts: [TASK-019, TASK-025, TASK-007, TASK-026, TASK-027]
+  - supersedes: []
+- **Status:** accepted
+- **Decided by:** user

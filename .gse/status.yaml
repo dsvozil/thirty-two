@@ -3,8 +3,8 @@
 # Schema aligned with current spec (see VERSION file at repository root)
 
 gse_version: "0.93.7"                  # filled by /gse:hug from VERSION registry at project init
-current_sprint: 4                      # promoted by /gse:plan --strategic on 2026-12-11
-current_phase: LC03                    # LC00 | LC01 | LC02 | LC03 — sprint 4 delivered (v0.4.0)
+current_sprint: 5                      # promoted by /gse:plan --strategic on 2026-12-11
+current_phase: LC01                    # LC00 | LC01 | LC02 | LC03 — sprint 5 opened (LC01: discovery/planning)
 
 # Session pause state (set by /gse:pause, cleared by /gse:resume)
 session_paused: false                  # true between /gse:pause and /gse:resume
@@ -541,58 +541,58 @@ workflow_observations:
     timestamp: "2026-12-11T10:44:00+00:00"
     sprint: 4
     summarized: false
+  - axis: workflow_health
+    moment: "sprint_promotion:/gse:plan (sprint 5)"
+    observation: "The reverse-trace defect has now recurred a 4th time (RVW-068→107→108→159); sprint 4 shipped with it deferred (DEC-025) even though the DEC-020 DELIVER preflight FIRED correctly — this is a process-adherence pattern, not a tooling gap. TASK-024 (must, 2 pts) carries all 27 findings; its AC already requires a failing-first test enforcing the sync. Recommendation: TASK-024 is the natural first-class home in the sprint about to open."
+    evidence: ".gse/status.yaml; DEC-020/025; RVW-159; TASK-024"
+    severity: high
+    timestamp: "2026-12-11T10:48:00+00:00"
+    sprint: 5
+    summarized: false
+  - axis: quality_trends
+    moment: "sprint_promotion:/gse:plan (sprint 5)"
+    observation: "Sprint 4 is the first quality regression after three improving sprints — health 7.8/10 (traceability 6, ai_integrity 5, review_findings 4) — driven by artefact lag, not code (138 tests, typecheck 0, build 0). The truth-in-measurement class recurred (TST-053 named 'keyboard' but clicks), a class already given a custom_check + LRN-004 in sprint 3. Recommendation: a partial stabilization before piling on new rules features."
+    evidence: ".gse/status.yaml health; RVW-164; LRN-004"
+    severity: high
+    timestamp: "2026-12-11T10:48:00+00:00"
+    sprint: 5
+    summarized: false
+  - axis: sprint_velocity
+    moment: "sprint_promotion:/gse:plan (sprint 5)"
+    observation: "Velocity is a stable 4 pts/sprint across four sprints (config budget_per_sprint: 4 — the calibration reference). The requested sprint-5 scope is 11 pts (TASK-019 + TASK-025 + TASK-007 + TASK-026 + TASK-027) — a 275 % over-commit, and the oldest maintenance (TASK-012/013/016/018, ~4 pts) never reaches the front. The user accepted the over-budget as a one-off (DEC-026). Recommendation recorded: re-anchor if over-budget sprints recur."
+    evidence: ".gse/plan.yaml PLN-005 budget; DEC-026"
+    severity: medium
+    timestamp: "2026-12-11T10:48:00+00:00"
+    sprint: 5
+    summarized: false
+  - axis: sustainability
+    moment: "sprint_promotion:/gse:plan (sprint 5)"
+    observation: "skip — no session-cadence or long-absence drift signal available; the debt-accumulation and over-scope signals are already surfaced under workflow_health and sprint_velocity (deferred to respect max_advice_per_check: 3)."
+    evidence: ""
+    severity: info
+    timestamp: "2026-12-11T10:48:00+00:00"
+    sprint: 5
+    summarized: false
 
-last_activity: "/gse:deliver"               # e.g., /gse:produce
-last_activity_timestamp: "2026-12-11T10:44:00+00:00"            # ISO 8601 timestamp
+last_activity: "/gse:plan"               # e.g., /gse:produce
+last_activity_timestamp: "2026-12-11T10:48:05+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
 # Scoped to the current sprint — reset when `/gse:plan --strategic` creates a new sprint.
-activity_history:                   # sprint-4 activities (reset at promotion; sprint-3 archived in sprint-03/plan-summary.md)
+activity_history:                   # sprint-5 activities (reset at promotion; sprint-4 archived in sprint-04/plan-summary.md)
   - activity: /gse:collect
-    completed_at: "2026-12-11T09:27:00+00:00"
-    sprint: 4
-    notes: "LC01 sprint-4 opening inventory (22 src files; sprint-04 seeded; 5 LRN notes; the deploy is live out-of-band)."
+    completed_at: "2026-12-11T10:46:00+00:00"
+    sprint: 5
+    notes: "[Inform] COLLECT ran inline at the sprint-5 opening — input was the user's docs/plan_sprint5.md + docs/moreideas.md (4 new ideas captured as TASK-025..028); no external sources."
   - activity: /gse:assess
-    completed_at: "2026-12-11T09:27:30+00:00"
-    sprint: 4
-    notes: "Gap analysis: the released v0.3.0 has a typecheck defect (advisor #4); the deploy is live but unrecorded; discoverability (RVW-103) + cleanups remain. No external sources."
+    completed_at: "2026-12-11T10:47:00+00:00"
+    sprint: 5
+    notes: "[Inform] ASSESS ran inline (pool review + the coach's sprint-promotion pass): the 4th reverse-trace recurrence (TASK-024, must) and the sprint-4 quality regression stand out; the user scoped sprint 5 to the rules revision + table UX."
   - activity: /gse:plan
-    completed_at: "2026-12-11T09:28:05+00:00"
-    sprint: 4
-    notes: "Sprint 4 planned (PLN-004): TASK-023 + TASK-022 + TASK-020 + TASK-021; budget 4; advisor #4 accepted (DEC-021), #3 accepted-reframed (DEC-022)."
-  - activity: /gse:reqs
-    completed_at: "2026-12-11T09:33:34+00:00"
-    sprint: 4
-    notes: "Sprint 4 requirements: REQ-008 (menu), REQ-009 (help), REQ-104 (static checks), REQ-105 (no starter API) added; REQ-103 widened to all screens; REQ-007 re-anchored. Analyst: 10 findings (1 HIGH/5 MED/4 LOW), all resolved; OQ-004 for DESIGN."
-  - activity: /gse:design
-    completed_at: "2026-12-11T09:43:47+00:00"
-    sprint: 4
-    notes: "Sprint 4 design approved: DES-010 (overlay, no router, DEC-023) + DES-011 (express static-only, API stripped, DEC-024) + DES-012; carried overview reconciled (OQ-004); security pass 0 HIGH/0 MED, 3 LOW recorded (RVW-146..148)."
-  - activity: /gse:preview
-    completed_at: "2026-12-11T09:51:12+00:00"
-    sprint: 4
-    notes: "Static wireframe of the menu + help overlay approved; UX pass 1 HIGH/6 MED/3 LOW — the HIGH mid-match flow (RVW-149/150) fixed in the design (Resume + confirmed New match + a Menu opener); 3 MEDIUMs + 3 LOWs carried as a PRODUCE/TESTS checklist."
-  - activity: /gse:tests
-    completed_at: "2026-12-11T09:55:18+00:00"
-    sprint: 4
-    notes: "Test strategy approved: 15 TSTs (TST-046..060) — the overlay flow, the help content, the modal accessibility, the typecheck gate (REQ-104) and the API-surface scan (REQ-105), plus a server test; review passes skipped (no trigger)."
-  - activity: /gse:produce
-    completed_at: "2026-12-11T10:24:45+00:00"
-    sprint: 4
-    notes: "All four tasks produced ATDD (TASK-023 typecheck fix; TASK-022 API strip + 9 LOWs; TASK-020 menu overlay + modal; TASK-021 help content); 138 tests, typecheck 0, build 0; budget 4/4; TCP-005..008."
-  - activity: /gse:review
-    completed_at: "2026-12-11T10:33:48+00:00"
-    sprint: 4
-    notes: "Review: 27 findings (1 HIGH/9 MEDIUM/17 LOW) via 6 isolated perspectives + devil's advocate; one standard finding disproved by simulation; TASK-020/021/022/023 → fixing."
-  - activity: /gse:fix
-    completed_at: "2026-12-11T10:40:00+00:00"
-    sprint: 4
-    notes: "FIX POSTPONED (DEC-025) — the 27 findings carried by TASK-024 for a rules-settled sprint; the user chose to deliver with them open (10 HIGH+MEDIUM)."
-  - activity: /gse:deliver
-    completed_at: "2026-12-11T10:44:00+00:00"
-    sprint: 4
-    notes: "Sprint 4 delivered as v0.4.0 (merge edc2004, --no-ff) WITH 10 findings open (DEC-025 override); TASK-020..023 → delivered; branches + worktrees cleaned (backup tags); plan completed."
+    completed_at: "2026-12-11T10:48:05+00:00"
+    sprint: 5
+    notes: "Sprint 5 opened (PLN-005): TASK-019 (deck) + TASK-025 (5 players) + TASK-007 (prediction) + TASK-026 (history) + TASK-027 (points); 11 pts vs budget 4 — over-budget ACCEPTED (DEC-026); TASK-028 parked; advisor #4 closed (TASK-023 delivered)."
 sessions_without_progress: 1           # incremented each /gse:go or /gse:resume with no TASK status change
 task_status_snapshot:                  # map TASK-id → status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress
   TASK-001: delivered
