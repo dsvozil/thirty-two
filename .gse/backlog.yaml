@@ -2127,12 +2127,12 @@ items:
       derives_from: [REQ-007, TASK-055, TASK-068, TASK-073]
     tests: omitted (DEC-047 — user directive)
     acceptance_criteria: "The human's hand panel shows the human's own bid (blue) + tricks (green == bid / red otherwise, with a text cue); it is the ONLY place the human's bid/tricks appear (no other panel repeats them); the status is a live indicator that never implies the +10 bonus (TASK-068); keyboard/no-regression (REQ-103); a test asserts the display + its colour mapping."
-    status: planned
+    status: review
     requires_review: true
     origin: user
     origin_ref: "user request (chat)"
-    git: {branch: gse/sprint-09/feat/human-hand-pane, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: null}
+    git: {branch: gse/sprint-09/feat/human-hand-pane, branch_status: merged, worktree: .worktrees/sprint-09-feat-human-hand-pane, worktree_status: active, last_commit: "3cba403", uncommitted_changes: 0}
     github_issue: null
-    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    test_evidence: {status: pass, campaign_ref: TCP-034, timestamp: "2026-12-11T23:21:31+00:00", pass_rate: 100, code_coverage: 96.2, summary: "465/465 tests; typecheck/build/check-docs 0. Tests omitted per DEC-047. New shared SeatPane; the human's hand gains the bid/tricks pane. PARITY GAP for TASK-074: the online hand is inline (not via PlayerHand)."}
     created: "2026-12-11"
     updated: "2026-12-11"
