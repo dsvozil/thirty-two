@@ -20,6 +20,7 @@ import { beatsCurrentTrick, cardId, sortByValueDescending, type Card, type Suit 
 import { colors } from "../theme";
 import { cardFace } from "./cardFace";
 import { cardLabel } from "./labels";
+import { SeatPane } from "./SeatPane";
 
 export interface PlayerHandProps {
   readonly cards: readonly Card[];
@@ -40,6 +41,21 @@ export interface PlayerHandProps {
    * human **leads** (TASK-062). It drives the advisory splitter only — every card stays playable.
    */
   readonly currentBest?: Card | null;
+  /**
+   * The human's own seat status (TASK-075): its identity (name + `(Pn)` tag) and its live
+   * current-round bid/tricks, rendered as a compact pane at the top of the hand section — the SAME
+   * display the opponents' hidden-hand pane shows (the shared `SeatPane`). Absent -> no pane, so a
+   * bare hand renders as before. The tricks colour comes from the engine's `outcome` (TASK-068:
+   * neutral until the round is scored — never the +10 bonus). The seat tint is this section's
+   * `tint`. This is the human's ONLY bid/tricks display — it is not repeated in the points panel.
+   */
+  readonly status?: {
+    readonly name: string;
+    readonly tag?: string;
+    readonly bid?: number | null;
+    readonly tricks?: number;
+    readonly outcome?: "hit" | "miss" | null;
+  };
 }
 
 const base = (suit?: Suit): CSSProperties => ({
@@ -88,6 +104,15 @@ const splitterLegendStyle: CSSProperties = {
   whiteSpace: "nowrap",
 };
 
+/**
+ * The human's own status pane wrapper (TASK-075): full-width, so it sits on its own line and the
+ * cards wrap below it inside the wrapping hand row.
+ */
+const handStatusStyle: CSSProperties = {
+  flexBasis: "100%",
+  width: "100%",
+};
+
 export function PlayerHand({
   cards,
   interactive,
@@ -98,6 +123,7 @@ export function PlayerHand({
   label = "Your hand",
   tint,
   currentBest = null,
+  status,
 }: PlayerHandProps) {
   // Sorted by value (strongest first) so the "beats the trick" cards form a contiguous prefix
   // (TASK-062). `sortByValueDescending` / `beatsCurrentTrick` are the engine's rules — the view
@@ -116,6 +142,22 @@ export function PlayerHand({
       // Left-aligned so the split position is stable (TASK-062), and the seat tint when given.
       style={{ justifyContent: "flex-start", ...(tint ? { background: tint } : {}) }}
     >
+      {/* TASK-075 (REQ-007 AC10 / REQ-010 / REQ-011 / REQ-103): the human's own seat identity +
+          live bid/tricks — the SAME compact pane the opponents use (shared `SeatPane`), spanning
+          the hand row (flex-basis 100%) so the cards wrap below it. Shown only when `status` is
+          given (PlayPage), so a bare hand is unchanged. */}
+      {status !== undefined && (
+        <div className="hand-status" style={handStatusStyle}>
+          <SeatPane
+            name={status.name}
+            tag={status.tag}
+            tint={tint}
+            bid={status.bid ?? null}
+            tricks={status.tricks ?? 0}
+            outcome={status.outcome ?? null}
+          />
+        </div>
+      )}
       {ordered.map((card, index) => {
         const id = cardId(card);
         const selected = selectedId === id;
