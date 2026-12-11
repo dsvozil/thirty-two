@@ -13,7 +13,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createApp } from "../server/app";
+import { contentSecurityPolicy, createApp, llmProviderOrigin } from "../server/app";
+import { DEFAULT_LLM_ENDPOINT } from "../src/game";
 
 /** A throwaway `dist/client` fixture: an index.html and one hashed asset (TST-060). */
 let clientDir: string;
@@ -90,5 +91,39 @@ describe("TST-060 the static host serves the SPA and refuses the removed API (RE
     // and the removed /api surface answers with the policy too (baseline middleware)
     const api = await request(app).get("/api/anything");
     expect(api.headers["content-security-policy"]).toBe(csp);
+  });
+});
+
+// RVW-800/820 — the CSP must not block the browser-direct LLM egress (REQ-019 / DES-022). The
+// adapter calls the provider from the browser, so `connect-src 'self'` alone would silently
+// force the rule-based bot in production (the tests never enforced the served CSP before).
+describe("RVW-800/820 — the served CSP permits the configured LLM provider origin", () => {
+  const providerOrigin = new URL(DEFAULT_LLM_ENDPOINT).origin; // https://api.openai.com
+
+  it("connect-src includes 'self' and the LLM endpoint's origin (never a wildcard)", async () => {
+    const res = await request(createApp({ clientDir }))
+      .get("/some/deep/page")
+      .set("Accept", "text/html");
+    const csp = String(res.headers["content-security-policy"]);
+    const connect = csp
+      .split(";")
+      .map((directive) => directive.trim())
+      .find((directive) => directive.startsWith("connect-src"));
+    expect(connect, "the CSP must carry a connect-src directive").toBeDefined();
+    expect(connect).toContain("'self'"); // the online mode's own-origin EventSource/fetch
+    expect(connect).toContain(providerOrigin); // the browser-direct LLM call (REQ-019)
+    expect(connect).not.toContain("*"); // the origin is named exactly, never widened
+  });
+
+  it("LLM_ENDPOINT overrides the allowed origin; an absent/unparsable value falls back", () => {
+    expect(llmProviderOrigin({ LLM_ENDPOINT: "https://example.test/v1/chat/completions" })).toBe(
+      "https://example.test",
+    );
+    expect(contentSecurityPolicy({ LLM_ENDPOINT: "https://example.test/v1/chat" })).toContain(
+      "connect-src 'self' https://example.test",
+    );
+    // a bad value or no env → the documented default origin
+    expect(llmProviderOrigin({ LLM_ENDPOINT: "not a url" })).toBe(providerOrigin);
+    expect(llmProviderOrigin({})).toBe(providerOrigin);
   });
 });
