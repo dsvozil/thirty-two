@@ -705,15 +705,15 @@ activity_history:                   # sprint-5 activities (reset at promotion; s
     completed_at: "2026-12-11T14:40:00+00:00"
     sprint: 5
     notes: "Routed: 4 config review.custom_checks; TASK-033/034 to the pool; LRN-006; methodology feedback local-only. LC03 closed; sprint-06 awaits /gse:go."
-sessions_without_progress: 1           # incremented each /gse:go or /gse:resume with no TASK status change
-task_status_snapshot:                  # map TASK-id → status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress
+sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change
+task_status_snapshot:                  # map TASK-id -> status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress
   TASK-001: delivered
   TASK-002: delivered
   TASK-003: delivered
   TASK-004: delivered
   TASK-005: delivered
-  TASK-006: open
-  TASK-007: open
+  TASK-006: delivered
+  TASK-007: delivered
   TASK-008: open
   TASK-009: open
   TASK-010: delivered
@@ -725,11 +725,22 @@ task_status_snapshot:                  # map TASK-id → status at the end of th
   TASK-016: open
   TASK-017: delivered
   TASK-018: open
-  TASK-019: open
-  TASK-020: open
-  TASK-021: open
-  TASK-022: open
-
+  TASK-019: delivered
+  TASK-020: delivered
+  TASK-021: delivered
+  TASK-022: delivered
+  TASK-024: open
+  TASK-025: delivered
+  TASK-026: delivered
+  TASK-027: delivered
+  TASK-028: open
+  TASK-023: delivered
+  TASK-029: delivered
+  TASK-030: delivered
+  TASK-031: open
+  TASK-032: open
+  TASK-033: open
+  TASK-034: open
 # Review findings counter (used by hooks)
 review_findings_open: 0
 
