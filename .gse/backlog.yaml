@@ -685,17 +685,17 @@ items:
       implements: []
       derives_from: [INT-001]
     acceptance_criteria: "The app opens on a menu overlay; **Start match** begins a match; the play page's **Menu** control opens it mid-match with **Resume** (the match is preserved) and a confirmed **New match**; **How to play** opens the help overlay; the overlay is a modal (focus trap, Esc, inert background) and every control is keyboard operable (REQ-008, REQ-103)."
-    status: fixing
+    status: delivered
     requires_review: true
-    delivered_at: null
-    completed_at: null
+    delivered_at: "2026-12-11T10:44:00+00:00"
+    completed_at: "2026-12-11T10:44:00+00:00"
     origin: user
     origin_ref: docs/moreideas.md
     git:
       branch: gse/sprint-04/feat/main-menu
-      branch_status: active
+      branch_status: deleted
       worktree: .worktrees/sprint-04-feat-main-menu
-      worktree_status: active
+      worktree_status: removed
       last_commit: "6f27f54"
       uncommitted_changes: 0
     github_issue: null
@@ -720,17 +720,17 @@ items:
       implements: []
       derives_from: [INT-001]
     acceptance_criteria: "A help screen documents the rules — suit order, card values, rounds per match, the trick winner and the round winner — with at least one worked example; it is reachable from the menu and keyboard operable."
-    status: fixing
+    status: delivered
     requires_review: true
-    delivered_at: null
-    completed_at: null
+    delivered_at: "2026-12-11T10:44:00+00:00"
+    completed_at: "2026-12-11T10:44:00+00:00"
     origin: user
     origin_ref: docs/moreideas.md
     git:
       branch: gse/sprint-04/feat/help-screen
-      branch_status: active
+      branch_status: deleted
       worktree: .worktrees/sprint-04-feat-help-screen
-      worktree_status: active
+      worktree_status: removed
       last_commit: "da00ba9"
       uncommitted_changes: 0
     github_issue: null
@@ -755,17 +755,17 @@ items:
       implements: [REQ-105]
       derives_from: [RVW-120, RVW-135, RVW-096]
     acceptance_criteria: "The 16 sprint-3 LOW findings are resolved or explicitly closed; the starter API is stripped (delete server/db.ts and src/api.ts, remove the /api/* routes so server/app.ts is static-only), proven by REQ-105's policy scan; and the TST-039 focus check is recorded."
-    status: fixing
+    status: delivered
     requires_review: false
-    delivered_at: null
-    completed_at: null
+    delivered_at: "2026-12-11T10:44:00+00:00"
+    completed_at: "2026-12-11T10:44:00+00:00"
     origin: review
     origin_ref: docs/sprints/sprint-03/review.md
     git:
       branch: gse/sprint-04/feat/cleanups
-      branch_status: active
+      branch_status: deleted
       worktree: .worktrees/sprint-04-feat-cleanups
-      worktree_status: active
+      worktree_status: removed
       last_commit: "65fa1a1"
       uncommitted_changes: 0
     github_issue: null
@@ -825,17 +825,17 @@ items:
       implements: []
       derives_from: [REQ-102, RVW-107]
     acceptance_criteria: "`npm run typecheck` exits 0 on main, and the DELIVER preflight runs it so a type error cannot ship again."
-    status: fixing
+    status: delivered
     requires_review: true
-    delivered_at: null
-    completed_at: null
+    delivered_at: "2026-12-11T10:44:00+00:00"
+    completed_at: "2026-12-11T10:44:00+00:00"
     origin: advisor
     origin_ref: "https://github.com/dsvozil/thirty-two/issues/4"
     git:
       branch: gse/sprint-04/fix/typecheck-gate
-      branch_status: active
+      branch_status: deleted
       worktree: .worktrees/sprint-04-fix-typecheck-gate
-      worktree_status: active
+      worktree_status: removed
       last_commit: "311ef5f"
       uncommitted_changes: 0
     github_issue: 4

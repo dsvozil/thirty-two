@@ -627,16 +627,16 @@
 - **Date:** 2026-12-11
 - **Activity:** /gse:fix
 - **Branch:** gse/sprint-04/integration
-- **Decision:** the 10 HIGH+MEDIUM (and 17 LOW) sprint-4 review findings are **not fixed now** — the FIX activity is postponed and **DELIVER deferred**. The findings are carried by **TASK-024** for a later, rules-settled sprint. The four TASKs stay `fixing`.
+- **Decision:** the 10 HIGH+MEDIUM (and 17 LOW) sprint-4 review findings are **not fixed now** — the FIX activity is postponed and the findings are carried by **TASK-024** for a later, rules-settled sprint. **The sprint IS delivered with those findings open** — the user's explicit override of the deliver guardrails (the four TASKs are `fixing`, not `reviewed`; and REQ-008/009/104/105's reverse links are empty — RVW-159, the 4th recurrence). Sprint 4 is tagged **v0.4.0**; its release notes list the accepted findings.
 - **Context:** the user's rationale — the game rules may change in a further sprint (the common 7→A deck, TASK-019; prediction, TASK-007/008), which would rewrite the help content. The orchestrator's analysis: only the **help copy** (RVW-178 + the worked examples) is rules-coupled; the other nine HIGH/MEDIUM findings (the traceability HIGH, the accessibility, safety, test-honesty, design-contract and server items) are **rules-independent** and would not be invalidated. The user chose to postpone all of them nonetheless.
 - **Options considered:** (A) fix the rules-independent findings now and postpone only the help copy; (B) postpone all; (C) fix only the HIGH.
 - **Chosen:** B — postpone all.
 - **Excluded alternative:** A (fix the rules-independent ones now) — it would have kept DELIVER unblocked and closed the 4th traceability recurrence; set aside by the user.
 - **Rationale:** the user prefers to absorb the whole fix into a later sprint when the rules are settled, rather than fix now and re-touch.
 - **Consequence horizon:**
-  - **Now:** the four TASKs stay `fixing`; the sprint stays at the `fix` stage; DELIVER is deferred.
+  - **Now:** the four TASKs are delivered from `fixing` (the override); the 10 HIGH/MEDIUM findings ship **open** and are listed in the release notes.
   - **3 months:** TASK-024 clears the findings (including the 4th recurrence's traceability) in a rules-settled sprint.
-  - **1 year:** if the fix is never taken, the traceability defect (the HIGH) persists and the DELIVER gate keeps blocking.
+  - **1 year:** if TASK-024 is never taken, the traceability defect (the HIGH) persists — the DELIVER gate will keep warning on it.
 - **Reversibility:** Low cost
 - **Review trigger:** at the next `/gse:plan`, prioritise TASK-024 (especially RVW-159, the HIGH — it is rules-independent).
 - **Traces:**

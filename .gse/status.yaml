@@ -4,7 +4,7 @@
 
 gse_version: "0.93.7"                  # filled by /gse:hug from VERSION registry at project init
 current_sprint: 4                      # promoted by /gse:plan --strategic on 2026-12-11
-current_phase: LC02                    # LC00 | LC01 | LC02 | LC03 — sprint 4 engineering (REQS closed; the promotion's LC03→LC01 reset was missed, corrected to LC02)
+current_phase: LC03                    # LC00 | LC01 | LC02 | LC03 — sprint 4 delivered (v0.4.0)
 
 # Session pause state (set by /gse:pause, cleared by /gse:resume)
 session_paused: false                  # true between /gse:pause and /gse:resume
@@ -533,9 +533,17 @@ workflow_observations:
     timestamp: "2026-12-11T10:40:00+00:00"
     sprint: 4
     summarized: false
+  - axis: workflow_health
+    moment: "activity_closure:/gse:deliver (sprint 4 → v0.4.0)"
+    observation: "Sprint 4 delivered as v0.4.0 (merge edc2004, --no-ff) — the menu/help overlay, the starter-API strip, the typecheck gate, 9 LOWs; 138 tests, typecheck 0, build 0. DELIVERED WITH 10 REVIEW FINDINGS OPEN (1 HIGH + 9 MEDIUM) via an explicit override (DEC-025): the fix was postponed to a rules-settled sprint, carried by TASK-024. Notably the DEC-020 reverse-trace preflight FIRED on the four empty REQ tested_by links (RVW-159) — the machine works; the user chose to override it. Branches + worktrees cleaned (backup tags). LC03."
+    evidence: "docs/sprints/sprint-04/release.md; tag v0.4.0; DEC-025"
+    severity: medium
+    timestamp: "2026-12-11T10:44:00+00:00"
+    sprint: 4
+    summarized: false
 
-last_activity: "/gse:fix"               # e.g., /gse:produce
-last_activity_timestamp: "2026-12-11T10:40:00+00:00"            # ISO 8601 timestamp
+last_activity: "/gse:deliver"               # e.g., /gse:produce
+last_activity_timestamp: "2026-12-11T10:44:00+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -569,6 +577,22 @@ activity_history:                   # sprint-4 activities (reset at promotion; s
     completed_at: "2026-12-11T09:55:18+00:00"
     sprint: 4
     notes: "Test strategy approved: 15 TSTs (TST-046..060) — the overlay flow, the help content, the modal accessibility, the typecheck gate (REQ-104) and the API-surface scan (REQ-105), plus a server test; review passes skipped (no trigger)."
+  - activity: /gse:produce
+    completed_at: "2026-12-11T10:24:45+00:00"
+    sprint: 4
+    notes: "All four tasks produced ATDD (TASK-023 typecheck fix; TASK-022 API strip + 9 LOWs; TASK-020 menu overlay + modal; TASK-021 help content); 138 tests, typecheck 0, build 0; budget 4/4; TCP-005..008."
+  - activity: /gse:review
+    completed_at: "2026-12-11T10:33:48+00:00"
+    sprint: 4
+    notes: "Review: 27 findings (1 HIGH/9 MEDIUM/17 LOW) via 6 isolated perspectives + devil's advocate; one standard finding disproved by simulation; TASK-020/021/022/023 → fixing."
+  - activity: /gse:fix
+    completed_at: "2026-12-11T10:40:00+00:00"
+    sprint: 4
+    notes: "FIX POSTPONED (DEC-025) — the 27 findings carried by TASK-024 for a rules-settled sprint; the user chose to deliver with them open (10 HIGH+MEDIUM)."
+  - activity: /gse:deliver
+    completed_at: "2026-12-11T10:44:00+00:00"
+    sprint: 4
+    notes: "Sprint 4 delivered as v0.4.0 (merge edc2004, --no-ff) WITH 10 findings open (DEC-025 override); TASK-020..023 → delivered; branches + worktrees cleaned (backup tags); plan completed."
 sessions_without_progress: 1           # incremented each /gse:go or /gse:resume with no TASK status change
 task_status_snapshot:                  # map TASK-id → status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress
   TASK-001: delivered

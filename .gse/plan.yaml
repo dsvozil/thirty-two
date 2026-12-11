@@ -5,7 +5,7 @@ version: 1
 id: "PLN-004"                             # PLN-NNN — artefact ID for traceability
 sprint: 4                                 # Sprint number (integer, 1+)
 mode: full                                # full | lightweight (micro has no plan.yaml)
-status: active                            # active | completed | abandoned — approved 2026-12-11
+status: completed                         # active | completed | abandoned — delivered 2026-12-11 (v0.4.0)
 goal: "Release hygiene & discoverability — a true build on v0.3.0, the shipped API surface cleaned, and a game a newcomer can start and understand."
 
 tasks:
