@@ -1000,7 +1000,7 @@ items:
       implements: [REQ-009]
       derives_from: [RVW-400]
     acceptance_criteria: "The help screen's rendered text covers the ranks 7–A and suit order, 2–5 players, round prediction (bidding + no-total-hits) and the points model (REQ-009 AC1–AC3); it is reachable from the menu and the bidding step; keyboard-operable (REQ-103)."
-    status: in-progress
+    status: review
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -1011,16 +1011,16 @@ items:
       branch_status: active
       worktree: .worktrees/sprint-05-feat-help-refresh
       worktree_status: active
-      last_commit: null
+      last_commit: "ea2cc58"
       uncommitted_changes: 0
     github_issue: null
     test_evidence:
-      status: absent
-      campaign_ref: null
-      timestamp: null
-      pass_rate: null
-      code_coverage: null
-      summary: null
+      status: pass
+      campaign_ref: TCP-013
+      timestamp: "2026-12-11T13:05:00+00:00"
+      pass_rate: 100
+      code_coverage: 96
+      summary: "175/175 tests pass (23 files); typecheck 0; build 0; coverage 96% lines. Help refreshed to the revised rules (TST-075 supersedes TST-050/051)."
     created: "2026-12-11"
     updated: "2026-12-11"
 
@@ -1035,7 +1035,7 @@ items:
       implements: [REQ-008]
       derives_from: [INT-001]
     acceptance_criteria: "The menu shows the info line 'Thirty-Two — a card game inspired by Neanderthaler, dsvozil'."
-    status: in-progress
+    status: review
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -1046,15 +1046,15 @@ items:
       branch_status: active
       worktree: .worktrees/sprint-05-feat-menu-credit
       worktree_status: active
-      last_commit: null
+      last_commit: "2ce6369"
       uncommitted_changes: 0
     github_issue: null
     test_evidence:
-      status: absent
-      campaign_ref: null
-      timestamp: null
-      pass_rate: null
-      code_coverage: null
-      summary: null
+      status: pass
+      campaign_ref: TCP-012
+      timestamp: "2026-12-11T13:05:00+00:00"
+      pass_rate: 100
+      code_coverage: 96
+      summary: "178/178 tests pass (23 files); typecheck 0; build 0; coverage 96% lines. The menu shows the game credit line (TST-078)."
     created: "2026-12-11"
     updated: "2026-12-11"
