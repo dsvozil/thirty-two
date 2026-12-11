@@ -379,11 +379,13 @@ describe("REQ-103 (TST-040) — no game state is conveyed by colour alone", () =
 // RVW-114 — additional observable branches the first pass left unasserted
 // ---------------------------------------------------------------------------
 
-/** Round 1, the player leads 9♥ and the bot beats it with K♥ — the bot takes the trick. */
-const ROUND1_BOT_WINS: MatchSession = {
-  ...ROUND1_HUMAN_LEADS,
-  hands: { [Player1]: [card(9, "H")], [Player2]: [card(13, "H")] },
-  deck: deckWithout([card(9, "H"), card(13, "H")]),
+/** Round 2 (two tricks), the player leads 9♥ and the bot beats it with K♥ — a bot-won trick
+ *  mid-round. TASK-048: the Tricks column counts the CURRENT ROUND's tricks, so the round must
+ *  not end on this trick (a round-1 win would roll over and reset the column). */
+const ROUND2_BOT_WINS: MatchSession = {
+  ...ROUND2_HUMAN_LEADS,
+  hands: { [Player1]: [card(9, "H"), card(7, "D")], [Player2]: [card(13, "H"), card(8, "C")] },
+  deck: deckWithout([card(9, "H"), card(7, "D"), card(13, "H"), card(8, "C")]),
 };
 
 /** Round 2, the human has led A♥ and it is the bot's (non-leading) turn. */
@@ -477,7 +479,7 @@ const BOT_WINS_MATCH: MatchSession = {
 
 describe("RVW-114 — additional observable branches", () => {
   it('shows a bot-won trick ("Player2 takes the trick") and increments the bot\'s Tricks', async () => {
-    render(<PlayPage createSession={() => ROUND1_BOT_WINS} botMoveDelayMs={0} />);
+    render(<PlayPage createSession={() => ROUND2_BOT_WINS} botMoveDelayMs={0} />);
     playCard("9♥");
     await flushBot(); // the bot beats 9♥ with K♥
 

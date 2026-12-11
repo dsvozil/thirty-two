@@ -5,13 +5,17 @@
 // The columns are aligned one value per column: **Player · Points** (the running total,
 // REQ-011) **· Bid** (the current round's predicted tricks, REQ-010) **· Result** (a non-colour
 // **hit / miss** marker for the round, so the `10 + tricks` rule is legible without arithmetic,
-// RVW-402) **· Winner** (TASK-045) **· Tricks** (on demand). The round-winner display (the
+// RVW-402) **· Winner** (TASK-045) **· Tricks** (the CURRENT ROUND's tricks per seat, on demand
+// — TASK-048). The round-winner display (the
 // retired REQ-003) is gone (REQ-014 AC2). Every value comes from the engine's selectors — the
 // panel holds no rule logic.
 //
 // TASK-026 (REQ-013 AC3 / RVW-403): the **Tricks** column is shown ON DEMAND behind a labelled
 // disclosure ("Tricks ▾" / "Tricks ▴") with `aria-expanded` and a stable accessible name — NOT
 // a bare "+" — collapsed by default.
+// TASK-048 (REQ-013 AC3 / REQ-014 AC1): the column shows the **current round's** tricks taken
+// (the engine's `roundResults(...).tricks`), a value comparable to the round's Bid — not the
+// match-cumulative tally (which is kept only for the winner→loser sort, TASK-045).
 //
 // TASK-045 (REQ-014 / REQ-103): the rows are ordered **winner → loser** (points descending, ties
 // broken by total tricks — the engine's documented tie-break, applied as a DISPLAY sort only,
@@ -30,7 +34,9 @@ export interface ScoreboardProps {
   readonly points: Readonly<Record<PlayerId, number>>;
   /** The current round's bid + hit/miss outcome per seat (`roundResults`) — REQ-014. */
   readonly results: Readonly<Record<PlayerId, RoundResult>>;
-  /** The live trick tally per seat (the session's `tricksWon` selector). */
+  /** The match-cumulative trick tally per seat (the session's `tricksWon` selector). Used to
+   *  order the rows and pick the winner (TASK-045); the displayed **Tricks** column shows the
+   *  current round's tricks instead (TASK-048). */
   readonly tricksWon: Readonly<Record<PlayerId, number>>;
   /** True once the current round has been scored and rolled into the match history (RVW-506). */
   readonly roundScored?: boolean;
@@ -184,7 +190,7 @@ export function Scoreboard({
               <td style={cell(false, isWinner)}>{resultMarker(result?.outcome ?? null, roundScored)}</td>
               {/* The non-colour cue (REQ-103 SC 1.4.1): the leader is marked by TEXT, never colour alone. */}
               <td style={cell(false, isWinner)}>{isWinner ? "🏆 winner" : null}</td>
-              <td style={cell(false, isWinner)}>{showTricks ? (tricksWon[player] ?? 0) : null}</td>
+              <td style={cell(false, isWinner)}>{showTricks ? (results[player]?.tricks ?? 0) : null}</td>
             </tr>
           );
         })}
