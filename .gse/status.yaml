@@ -605,9 +605,17 @@ workflow_observations:
     timestamp: "2026-12-11T12:00:00+00:00"
     sprint: 5
     summarized: false
+  - axis: quality_trends
+    moment: "activity_closure:/gse:review (sprint 5)"
+    observation: "Sprint 5 review: 2 HIGH + 11 MEDIUM + ~22 LOW via 7 isolated perspectives + the devil's advocate (which also ran project-audit.py). Both HIGHs CONVERGE across perspectives: the reverse-trace recurrence (5th — the sprint-5 changed/added REQs' links unsynced) and four declared-but-missing tests (TST-068/071/076/077; TST-076's bidding-focus behaviour also absent). The DA verified the headline claims sound (181/181, the rank model, the bidding + no-total-hits incl. r=1, the COMPLETE points transition, no surviving 2-player assumption, the RVW-159 four synced). Security: no new surface; 2 LOW advisories on unchanged files → TASK-031/032. The pre-existing header New-match → TASK-024. All 7 TASKs → fixing."
+    evidence: "docs/sprints/sprint-05/review.md; RVW-500..627; AUD-001..006"
+    severity: medium
+    timestamp: "2026-12-11T13:45:00+00:00"
+    sprint: 5
+    summarized: false
 
-last_activity: "/gse:tests"               # e.g., /gse:produce
-last_activity_timestamp: "2026-12-11T12:00:00+00:00"            # ISO 8601 timestamp
+last_activity: "/gse:fix"               # e.g., /gse:produce
+last_activity_timestamp: "2026-12-11T13:45:00+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -671,7 +679,7 @@ task_status_snapshot:                  # map TASK-id → status at the end of th
   TASK-022: open
 
 # Review findings counter (used by hooks)
-review_findings_open: 10
+review_findings_open: 13
 
 # /gse:audit history — appended by /gse:audit Step 6 after each audit execution.
 # Used for trend analysis (spec §14 Methodology Audit) and /gse:audit --auto cooldown checks.
