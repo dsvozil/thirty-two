@@ -24,6 +24,8 @@ export interface PlayerHandProps {
   readonly onPlay: (card: Card) => void;
   /** Optional ref to the hand section — the first enabled card is the focus target (RVW-115). */
   readonly sectionRef?: Ref<HTMLElement>;
+  /** The section's accessible name. Defaults to "Your hand"; TASK-035 passes the blind-hand label. */
+  readonly label?: string;
 }
 
 const base: CSSProperties = {
@@ -53,11 +55,12 @@ export function PlayerHand({
   onSelect,
   onPlay,
   sectionRef,
+  label = "Your hand",
 }: PlayerHandProps) {
   return (
     <section
       ref={sectionRef}
-      aria-label="Your hand"
+      aria-label={label}
       style={{ display: "flex", gap: "0.75rem", justifyContent: "center", margin: "1rem 0", minHeight: 92 }}
     >
       {cards.map((card) => {

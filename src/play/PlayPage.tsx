@@ -5,7 +5,6 @@
 import { useEffect, useReducer, useRef, useState } from "react";
 import {
   Player1,
-  ROUNDS,
   RuleError,
   actingSide,
   biddingContext,
@@ -14,12 +13,14 @@ import {
   isLeading,
   lastResolvedTrick,
   legalBids,
+  matchRounds,
   placeBid,
   playerPlay,
   roundResults,
   scoredPoints,
   startMatch,
   tricksWon,
+  visibleHand,
   type Card,
   type Difficulty,
   type MatchSession,
@@ -264,6 +265,12 @@ export default function PlayPage({
   // (RVW-506/603): the Result marker is provisional until then.
   const roundScored = session.history.some((round) => round.number === session.round);
 
+  // TASK-035 / REQ-020: in round 1 the blind-hand rule applies to the *bidding* information —
+  // the player sees the seat to their left's hand (visibleHand), not their own. Rounds 2+ and
+  // the play phase show the player's own (playable) hand.
+  const blindRound = session.round === 1 && bidding;
+  const shownHand = blindRound ? visibleHand(session) : (session.hands[session.human] ?? []);
+
   return (
     <main
       style={{
@@ -299,7 +306,7 @@ export default function PlayPage({
       <StatusRegion
         regionRef={statusRef}
         round={session.round}
-        rounds={ROUNDS}
+        rounds={matchRounds(session)}
         turn={turnText(session)}
         bid={latestBidText(session)}
         result={resultText(session)}
@@ -337,9 +344,10 @@ export default function PlayPage({
 
       <PlayerHand
         sectionRef={handRef}
-        cards={session.hands[session.human] ?? []}
+        cards={shownHand}
         interactive={humanTurn}
         selectedId={selected}
+        label={blindRound ? "Your neighbour's hand (blind round 1)" : undefined}
         onSelect={setSelected}
         onPlay={handlePlay}
       />

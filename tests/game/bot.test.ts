@@ -31,14 +31,11 @@ import {
   type BidInput,
   type BotInput,
   type Card,
-  type Rank,
   type ChooseCard,
   type PlayerId,
-  type Suit,
   type TrickPlay,
 } from "../../src/game";
-
-const card = (rank: Rank, suit: Suit): Card => ({ rank, suit });
+import { card } from "./fixtures";
 
 /** The public unseen set implied by a hand: the 32 cards minus that hand (REQ-006). */
 function unseenFor(hand: readonly Card[]): Card[] {
@@ -196,7 +193,7 @@ describe("bot heuristic (REQ-006 / TASK-004)", () => {
     );
   });
 
-  it("TST-027 10 000 decisions complete in under one second (REQ-006 AC6)", () => {
+  it("TST-027 10 000 decisions complete in under one second (REQ-006 AC6) — a smoke ceiling, not a performance baseline (RVW-080)", () => {
     const hand = [card(14, "S"), card(12, "H"), card(8, "D")]; // A♠, Q♥, 8♦
     const unseen = unseenFor(hand);
     const start = performance.now();
@@ -240,13 +237,13 @@ describe("bot within a full match (TST-028 / REQ-006, REQ-002, REQ-005)", () => 
       expect(state.history).toHaveLength(ROUNDS);
     }
 
-    // every bot decision is legal: it plays a card it actually holds (REQ-006 AC3a)
+    // every bot decision is legal: it plays a card it actually holds (REQ-006 AC3a). RVW-081:
+    // determinism is already pinned by TST-025, so this does NOT re-evaluate decideCard on the
+    // recorded input; it asserts the recorded hand + choice instead.
     let botLed = 0;
     let botFollowed = 0;
     for (const decision of recorded) {
       expect(decision.hand.map(cardId)).toContain(cardId(decision.chosen));
-      // the recorded decision is exactly what decideCard yields on the same inputs
-      expect(decideCard(decision.input)).toEqual(decision.chosen);
       if (decision.input.playedCard === undefined) botLed++;
       else botFollowed++;
     }

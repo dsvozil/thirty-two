@@ -95,9 +95,13 @@ export interface Trick {
   winner?: PlayerId;
 }
 
-/** One finished round: its number (1..3), its tricks, its bids, and its points. */
+/**
+ * One finished round: its number (1..`rounds`, default 1..3), its tricks, its bids, and its
+ * points. The number is a plain integer (not the former `1|2|3` union) so a match's round
+ * count is configurable (TASK-008 / REQ-001): the deal and the scoring follow `rounds`.
+ */
 export interface Round {
-  number: 1 | 2 | 3;
+  number: number;
   tricks: Trick[];
   /** This round's bids, in bidding order (REQ-010). */
   bids: Bid[];
@@ -123,12 +127,14 @@ export interface Bid {
 }
 
 /**
- * How the bots pick their bids (REQ-015 / DEC-030):
- * - `expected` — the count of the bot's cards whose rank strictly beats the unseen mean;
- * - `simple`   — the fixed ⌊r/2⌋.
- * The player selects it in the menu; both policies are deterministic.
+ * The difficulty of the bots (REQ-015 / DEC-030, extended by TASK-015 / REQ-006):
+ * - `expected` — bids the count of its cards whose rank strictly beats the unseen mean;
+ * - `simple`   — bids the fixed ⌊r/2⌋;
+ * - `advanced` — the **harder** bot: like `expected`, but its *unseen* set also excludes the
+ *   cards already played this match, so its average (and thus its bid and lead) is sharper.
+ * The player selects it in the menu; every policy is deterministic (REQ-006).
  */
-export type Difficulty = "expected" | "simple";
+export type Difficulty = "expected" | "simple" | "advanced";
 
 /**
  * The full result of a match.
@@ -155,8 +161,68 @@ export const SUIT_RANK: Readonly<Record<Suit, number>> = { H: 1, D: 2, S: 3, C: 
 /** 32 distinct cards = 4 suits × 8 ranks. */
 export const DECK_SIZE = SUITS.length * RANKS.length;
 
-/** A match is three rounds (round r deals r cards to each player). */
-export const ROUNDS = 3;
+/**
+ * The **default** number of rounds a match plays: 3 (round r deals r cards to each player).
+ * A match's round count is configurable (TASK-008 / TASK-042) — {@link maxRounds} bounds it by
+ * the per-round deck capacity and the 8-round ceiling; `startMatch` and `playMatch` take it.
+ */
+export const DEFAULT_ROUNDS = 3;
+
+/**
+ * The former fixed round count, kept as an alias of {@link DEFAULT_ROUNDS} (TASK-008): the
+ * engine no longer hard-codes it, but existing callers/tests read `ROUNDS` as "the default".
+ */
+export const ROUNDS = DEFAULT_ROUNDS;
+
+/**
+ * The hard ceiling on a match's round count (TASK-042): a match may ask for **up to 8 rounds**.
+ * The only remaining physical bound is the **per-round** deck capacity — round r deals r cards
+ * to each of N seats, so it fits one fresh 32-card deck only while `r · N <= 32`
+ * (TASK-044 reshuffles a full deck each round, so the cumulative deal no longer depletes it).
+ */
+export const MAX_ROUNDS = 8;
+
+/**
+ * The maximum number of rounds a match of `playerCount` players can actually play (TASK-044 /
+ * TASK-042): the smaller of {@link MAX_ROUNDS} (8) and the per-round deck capacity
+ * `⌊DECK_SIZE / playerCount⌋` — round r deals `r · playerCount` cards from a **freshly
+ * shuffled full deck**, so the largest round must fit the 32 cards.
+ *
+ * Examples: 2 players → 8 (round 8 needs 16 cards), 3 → 8 (24), 4 → 8 (32), **5 → 6** (round 7
+ * would need 35 > 32, so a 5-player match cannot reach 8 rounds with a 32-card deck).
+ *
+ * @param playerCount the number of players, an integer in {@link MIN_PLAYERS}..{@link MAX_PLAYERS}.
+ * @returns the largest feasible round count (≤ 8).
+ * @throws {RuleError} when `playerCount` is not an integer in 2..5.
+ */
+export function maxRounds(playerCount: number): number {
+  if (!Number.isInteger(playerCount) || playerCount < MIN_PLAYERS || playerCount > MAX_PLAYERS) {
+    throw new RuleError(
+      `player count must be an integer in ${MIN_PLAYERS}..${MAX_PLAYERS}, got ${playerCount}`,
+    );
+  }
+  return Math.min(MAX_ROUNDS, Math.floor(DECK_SIZE / playerCount));
+}
+
+/**
+ * The match's **actual** round count (TASK-042): the requested count clamped to 1..{@link
+ * maxRounds}(playerCount). The old cumulative deck-depletion clamp is gone (TASK-044): a
+ * per-round reshuffle means each round draws from a full deck, so only the per-round capacity
+ * (and the 8-round ceiling) bound the request. Examples: `clampRounds(8, 2|3|4) → 8`,
+ * `clampRounds(8, 5) → 6`, `clampRounds(0, n) → 1`.
+ *
+ * @param requested the requested round count (clamped, not rejected).
+ * @param playerCount the number of players (2–5).
+ * @returns the round count the match will actually play.
+ * @throws {RuleError} when `playerCount` is out of range (via {@link maxRounds}).
+ */
+export function clampRounds(requested: number, playerCount: number): number {
+  const limit = maxRounds(playerCount);
+  const capped = Number.isFinite(requested)
+    ? Math.min(Math.max(Math.trunc(requested), 1), MAX_ROUNDS)
+    : 1;
+  return Math.min(capped, limit);
+}
 
 /** The display label of each rank (DEC-027 / DES-013). */
 const RANK_LABELS: Readonly<Record<Rank, string>> = {
@@ -215,5 +281,5 @@ export function nextSeat(player: PlayerId, players: readonly PlayerId[]): Player
   if (index === -1) {
     throw new RuleError(`unknown player alias "${player}": not a seat of the table`);
   }
-  return players[(index + 1) % players.length]!;
+  return players[(index + 1) % players.length];
 }

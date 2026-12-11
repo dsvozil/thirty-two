@@ -8,6 +8,7 @@
 //
 // Pure functions: inputs are never mutated, outputs are new values (DES-001).
 import { PLAYERS, RuleError, type Bid, type MatchResult, type PlayerId, type Round } from "./types.js";
+import { resolveTrick } from "./trick.js";
 
 /**
  * Reject an alias that is not one of the table's players, at the scoring boundary
@@ -72,8 +73,9 @@ export function scoreRound(
  *
  * @param rounds the finished rounds of the match (each carrying its `scores` and `tricks`).
  * @returns `{ points, tricksWon, result }` — the points, the trick tallies, and the outcome.
- * @throws {RuleError} when a trick has no recorded winner, or a winner/score names a player
- *   outside the table.
+ * @throws {RuleError} when a trick has no recorded winner, or when a trick's recorded `winner`
+ *   contradicts its `plays` (an internally inconsistent `Round` — RVW-033 / TASK-013), or a
+ *   winner/score names a player outside the table.
  */
 export function scoreMatch(rounds: readonly Round[]): MatchResult {
   const points: Record<PlayerId, number> = {};
@@ -102,6 +104,15 @@ export function scoreMatch(rounds: readonly Round[]): MatchResult {
         throw new RuleError("cannot score a match that still has an unresolved trick");
       }
       requirePlayer(trick.winner, "cannot score a match with a trick won outside the table");
+      // RVW-033 / TASK-013: cross-check the recorded winner against the trick's plays rather
+      // than trusting `Round.winner`. A caller can hand-build an inconsistent `Round`; the
+      // scoring boundary rejects it (RuleError) instead of producing a silently wrong result.
+      const actual = resolveTrick(trick.plays);
+      if (actual !== trick.winner) {
+        throw new RuleError(
+          `inconsistent round: trick recorded "${trick.winner}" as the winner, but its plays are won by "${actual}"`,
+        );
+      }
       note(trick.winner);
       tricksWon[trick.winner] = (tricksWon[trick.winner] ?? 0) + 1;
     }
@@ -116,7 +127,7 @@ export function scoreMatch(rounds: readonly Round[]): MatchResult {
     const tieBreak: Record<PlayerId, number> = {};
     for (const player of top) tieBreak[player] = tricksWon[player] ?? 0;
     const best = leaders(tieBreak, top);
-    result = best.length === 1 ? best[0]! : "draw";
+    result = best.length === 1 ? best[0] : "draw";
   }
 
   return { points, tricksWon, result };

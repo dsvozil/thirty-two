@@ -198,26 +198,24 @@ describe("TST-070 — a full 5-player match runs end to end (REQ-012)", () => {
     return session;
   }
 
-  it("TST-070 a 5-player 3-round match finishes with a valid result and 6 distinct cards per seat", () => {
+  it("TST-070 a 5-player 3-round match finishes with a valid result and distinct cards per round", () => {
     const session = driveFull(5, 2026);
     expect(session.phase).toBe("matchOver");
     expect(session.history).toHaveLength(ROUNDS);
     expect(session.players).toHaveLength(5);
     expect(session.result).not.toBeNull();
 
-    // every seat played exactly 6 distinct cards (rounds 1+2+3 = six tricks × five seats)
-    const playedBySeat: Record<PlayerId, string[]> = {};
-    for (const player of session.players) playedBySeat[player] = [];
-    for (const round of session.history) {
+    // TASK-044: a per-round reshuffle means a card may recur across rounds; the invariant is
+    // per-ROUND distinctness — round r deals r distinct cards to each of the 5 seats (r·5 ≤ 32).
+    session.history.forEach((round, index) => {
+      const ids: string[] = [];
       for (const trick of round.tricks) {
         expect(trick.winner, "every trick is resolved").toBeDefined();
-        for (const play of trick.plays) playedBySeat[play.player]!.push(cardId(play.card));
+        for (const play of trick.plays) ids.push(cardId(play.card));
       }
-    }
-    for (const player of session.players) {
-      expect(playedBySeat[player], `seat ${player}`).toHaveLength(6);
-      expect(new Set(playedBySeat[player]!).size).toBe(6);
-    }
+      expect(ids, `round ${index + 1} deal size`).toHaveLength(5 * (index + 1));
+      expect(new Set(ids).size, `round ${index + 1} distinctness`).toBe(5 * (index + 1));
+    });
 
     // a valid MatchResult: the points decide the winner (REQ-011); a full tie is a draw
     const result = session.result!;

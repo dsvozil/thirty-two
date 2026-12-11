@@ -19,11 +19,12 @@ const PLAYER_COUNTS: readonly number[] = Array.from(
   { length: MAX_PLAYERS - MIN_PLAYERS + 1 },
   (_, index) => MIN_PLAYERS + index,
 );
-const DIFFICULTIES = ["expected", "simple"] as const;
-// RVW-602/508: each option carries its concrete consequence — what the bots' bidding does.
+const DIFFICULTIES = ["expected", "simple", "advanced"] as const;
+// RVW-602/508: each option carries its concrete consequence — what the bots do.
 const DIFFICULTY_LABELS: Readonly<Record<Difficulty, string>> = {
   expected: "Expected — the bot bids to its tricks",
   simple: "Simple — the bot bids a fixed amount",
+  advanced: "Advanced — the bot also remembers the cards already played (TASK-015)",
 };
 
 export interface MenuProps {

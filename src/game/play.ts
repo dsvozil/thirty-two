@@ -8,7 +8,8 @@
 // framework-free and pure (DEC-001 / DES-001) — the only randomness comes from the injected
 // `Rng` (DEC-002).
 import {
-  ROUNDS,
+  DEFAULT_ROUNDS,
+  clampRounds,
   nextSeat,
   seats,
   type Card,
@@ -119,7 +120,7 @@ export interface MatchOutcome {
 }
 
 /**
- * Play a whole three-round match through the real engine. Shuffles a fresh 32-card deck,
+ * Play a whole match through the real engine. Shuffles a fresh 32-card deck,
  * picks the match's first leader at random, plays each round with {@link playRound}, and
  * scores the match.
  *
@@ -133,26 +134,31 @@ export interface MatchOutcome {
  * @param rng the injected random source (shuffle + first leader) — DEC-002.
  * @param players the table's seats, in seat order (2–5; default a two-player duel).
  * @param policy the scripted card-choosing policy (defaults to {@link lowestCard}).
- * @returns the `MatchResult`, the three finished rounds, and the final `MatchState`.
+ * @param rounds the requested number of rounds (TASK-042; default {@link DEFAULT_ROUNDS}); it
+ *   is clamped to 1..8 and to the per-round deck capacity for the player count.
+ * @returns the `MatchResult`, the finished rounds, and the final `MatchState`.
  */
 export function playMatch(
   rng: Rng,
   players: readonly PlayerId[] = seats(2),
   policy: ChooseCard = lowestCard,
+  rounds: number = DEFAULT_ROUNDS,
 ): MatchOutcome {
-  const deck = shuffle(createDeck(), rng);
+  const effectiveRounds = clampRounds(rounds, players.length);
   const scratch: MatchState = { deck: [], round: 1, history: [] };
   const matchFirstLeader = firstLeader(scratch, rng, players);
 
-  let remaining = deck;
-  const rounds: Round[] = [];
-  for (let round = 1; round <= ROUNDS; round++) {
-    const played = playRound(remaining, round as Round["number"], matchFirstLeader, players, policy);
-    rounds.push(played.round);
+  let remaining: Card[] = [];
+  const roundsPlayed: Round[] = [];
+  for (let round = 1; round <= effectiveRounds; round++) {
+    // TASK-044: every round is dealt from a freshly shuffled FULL deck (no cumulative depletion).
+    const deck = shuffle(createDeck(), rng);
+    const played = playRound(deck, round, matchFirstLeader, players, policy);
+    roundsPlayed.push(played.round);
     remaining = played.remaining;
   }
 
-  const result = scoreMatch(rounds);
-  const state: MatchState = { deck: remaining, round: ROUNDS, history: rounds };
-  return { result, rounds, state };
+  const result = scoreMatch(roundsPlayed);
+  const state: MatchState = { deck: remaining, round: effectiveRounds, history: roundsPlayed };
+  return { result, rounds: roundsPlayed, state };
 }

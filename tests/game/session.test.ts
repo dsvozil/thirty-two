@@ -166,15 +166,17 @@ describe("TST-043 — round and match roll-up (DES-005, REQ-005 AC2)", () => {
     expect(totalTricks).toBe(6);
   });
 
-  it("TST-043b a 4-player match runs end to end; every seat plays 6 distinct cards (DEC-028)", () => {
+  it("TST-043b a 4-player match runs end to end; each round deals distinct cards per seat (DEC-028 / TASK-044)", () => {
     const session = drive(77, 4);
     expect(session.phase).toBe("matchOver");
     expect(session.history).toHaveLength(ROUNDS);
-    const played = playedBySeat(session);
-    for (const player of session.players) {
-      expect(played[player]).toHaveLength(6);
-      expect(new Set(played[player]).size).toBe(6);
-    }
+    // TASK-044: a per-round reshuffle means a card may recur across rounds; the invariant is
+    // per-ROUND distinctness — round r deals r distinct cards to each of the 4 seats.
+    session.history.forEach((round, index) => {
+      const ids = round.tricks.flatMap((trick) => trick.plays.map((play) => cardId(play.card)));
+      expect(ids).toHaveLength(4 * (index + 1));
+      expect(new Set(ids).size, `round ${index + 1}`).toBe(4 * (index + 1));
+    });
   });
 });
 

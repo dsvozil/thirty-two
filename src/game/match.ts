@@ -22,7 +22,7 @@ export function firstLeader(_state: MatchState, rng: Rng, players: readonly Play
   if (players.length === 0) {
     throw new RuleError("cannot choose a first leader of an empty table");
   }
-  return players[Math.floor(rng() * players.length)]!;
+  return players[Math.floor(rng() * players.length)];
 }
 
 /**

@@ -69,11 +69,13 @@ async function flushBot(): Promise<void> {
 afterEach(cleanup);
 
 describe("TST-072 — the bidding step shows the hand and only legal bids (REQ-010 AC1, REQ-007 AC2)", () => {
-  it("TST-072 the human's hand is visible while bidding, and the legal bid values are offered", () => {
+  it("TST-072 the round-1 blind hand (the left neighbour's) is visible while bidding, and the legal bid values are offered", () => {
     render(<PlayPage createSession={() => biddingSession()} botMoveDelayMs={0} />);
 
-    // the human's hand is visible (not yet played) — rendered even though it is not playable
-    expect(screen.getByRole("button", { name: "K♥" })).toBeTruthy();
+    // TASK-035 (REQ-020): in round 1 the player sees the seat to their LEFT (Player2's 9♥),
+    // not their own hand (K♥) — the blind round. It renders even though it is not playable.
+    expect(screen.getByRole("button", { name: "9♥" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "K♥" })).toBeNull();
 
     // a bid group is offered with every legal value 0..r (r = 1 -> 0 and 1, the human bids first)
     const group = screen.getByRole("group", { name: "Your bid" });

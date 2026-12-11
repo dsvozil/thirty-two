@@ -22,8 +22,8 @@ import {
   type Suit,
   type Trick,
 } from "../../src/game";
+import { card } from "./fixtures";
 
-const card = (rank: Rank, suit: Suit): Card => ({ rank, suit });
 const bid = (player: PlayerId, amount: number): Bid => ({ player, amount });
 
 /** A resolved trick won by `winner` (the cards themselves are irrelevant to scoring). */
