@@ -3,8 +3,8 @@
 # Schema aligned with current spec (see VERSION file at repository root)
 
 gse_version: "0.93.7"                  # filled by /gse:hug from VERSION registry at project init
-current_sprint: 8                      # promoted by /gse:plan --strategic on 2026-12-11
-current_phase: LC02                    # LC00 | LC01 | LC02 | LC03 — sprint 8 LC01→LC02 on the REQS closure
+current_sprint: 9                      # promoted by /gse:plan --strategic on 2026-12-11
+current_phase: LC01                    # LC00 | LC01 | LC02 | LC03 — sprint 9 opening
 
 # Session pause state (set by /gse:pause, cleared by /gse:resume)
 session_paused: false                  # true between /gse:pause and /gse:resume
@@ -888,7 +888,7 @@ workflow_observations:
     sprint: 8
     timestamp: "2026-12-11T22:29:00+00:00"
     summarized: true
-last_activity: "/gse:integrate"               # e.g., /gse:produce
+last_activity: "/gse:plan"               # e.g., /gse:produce
 last_activity_timestamp: "2026-12-11T22:31:08+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
@@ -896,49 +896,9 @@ last_activity_timestamp: "2026-12-11T22:31:08+00:00"            # ISO 8601 times
 # Scoped to the current sprint — reset when `/gse:plan --strategic` creates a new sprint.
 activity_history:
   - activity: /gse:plan
-    completed_at: "2026-12-11T20:10:42+00:00"
-    sprint: 8
-    notes: "Sprint 8 (PLN-008) opened: table feedback + polish — 7 tasks / 11 pts (TASK-052..058); over budget vs config 4, user-accepted. TASK-059 (demo design, priority) deferred to the pool per the user; the GUI may be revised if not to the user's liking."
-  - activity: /gse:reqs
-    completed_at: "2026-12-11T20:22:35+00:00"
-    sprint: 8
-    notes: "Sprint 8 requirements approved: 6 REQs amended (REQ-007/008/013/014/016/020) one-by-one. Analyst pass 8 findings, all resolved."
-  - activity: /gse:design
-    completed_at: "2026-12-11T20:29:01+00:00"
-    sprint: 8
-    notes: "Sprint 8 design approved: DES-024..031 + DEC-037..042; OQ-007/008 resolved; security pass 5 findings resolved."
-  - activity: /gse:preview
-    completed_at: "2026-12-11T20:57:46+00:00"
-    sprint: 8
-    notes: "Sprint 8 preview approved (runnable HTML). User reviewed point-by-point; 7 modifications (M1..M7); new TASK-060 (bid-vs-max indicator) added."
-  - activity: /gse:tests
-    completed_at: "2026-12-11T20:59:14+00:00"
-    sprint: 8
-    notes: "Sprint 8 test strategy approved: 16 TSTs (TST-097..112); ATDD."
-  - activity: /gse:produce
-    completed_at: "2026-12-11T21:58:33+00:00"
-    sprint: 8
-    notes: "Sprint 8: 10 tasks produced ATDD (TASK-052..058, 060, 061, 062), all at review. 389/389 tests."
-  - activity: /gse:review
-    completed_at: "2026-12-11T22:13:05+00:00"
-    sprint: 8
-    notes: "Sprint 8 review: 0 HIGH/19 MED/16 LOW/1 INFO; 6 tasks -> fixing, 4 -> reviewed."
-  - activity: /gse:fix
-    completed_at: "2026-12-11T22:23:50+00:00"
-    sprint: 8
-    notes: "Sprint 8 FIX: all MEDIUM resolved (409/409); 6 tasks -> done."
-  - activity: /gse:deliver
-    completed_at: "2026-12-11T22:24:16+00:00"
-    sprint: 8
-    notes: "Sprint 8 delivered as v0.8.0 (merge 7e124bb). 10 tasks; 409/409; typecheck/build 0."
-  - activity: /gse:compound
-    completed_at: "2026-12-11T22:30:45+00:00"
-    sprint: 8
-    notes: "Sprint 8 capitalization: 3 axes; 6 methodology themes (local export); LRN-010; sprint-09 seeded; alignment clean."
-  - activity: /gse:integrate
-    completed_at: "2026-12-11T22:31:08+00:00"
-    sprint: 8
-    notes: "Sprint 8 INTEGRATE: 4 review.custom_checks + TASK-063/064 (pool); Axe 2 local-only. LC03 closed."
+    completed_at: "2026-12-11T22:31:25+00:00"
+    sprint: 9
+    notes: "Sprint 9 (PLN-009) opened: the Leave a like feature (TASK-065, 3 pts)."
 sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change
 task_status_snapshot:                  # map TASK-id -> status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress
   TASK-001: delivered
