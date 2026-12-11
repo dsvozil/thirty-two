@@ -684,8 +684,8 @@ items:
     traces:
       implements: []
       derives_from: [INT-001]
-    acceptance_criteria: "The app opens on a menu offering 'Start match' (leading to the play page) and a link to the help screen; every control is keyboard operable."
-    status: planned
+    acceptance_criteria: "The app opens on a menu overlay; **Start match** begins a match; the play page's **Menu** control opens it mid-match with **Resume** (the match is preserved) and a confirmed **New match**; **How to play** opens the help overlay; the overlay is a modal (focus trap, Esc, inert background) and every control is keyboard operable (REQ-008, REQ-103)."
+    status: in-progress
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -693,9 +693,9 @@ items:
     origin_ref: docs/moreideas.md
     git:
       branch: gse/sprint-04/feat/main-menu
-      branch_status: planned
-      worktree: null
-      worktree_status: null
+      branch_status: active
+      worktree: .worktrees/sprint-04-feat-main-menu
+      worktree_status: active
       last_commit: null
       uncommitted_changes: 0
     github_issue: null
