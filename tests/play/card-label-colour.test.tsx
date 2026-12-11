@@ -102,7 +102,12 @@ describe("REQ-007 / REQ-103 (TASK-067) — suit glyphs in TEXT labels are colour
       ],
       winner: Player1,
     };
-    const { container } = render(<TrickHistory tricks={[trick]} human={Player1} />);
+    // NOTE (TASK-072): `TrickHistory` now requires `players` (the seat order drives each name's
+    // seat colour, DES-026) — this TASK-067 test only asserts the suit-glyph colours, so it just
+    // supplies the two seats in order.
+    const { container } = render(
+      <TrickHistory tricks={[trick]} human={Player1} players={[Player1, Player2]} />,
+    );
     expectSuitColour(container, "H", "♥", "history");
     expectSuitColour(container, "C", "♣", "history");
     // the line still reads `You K♥ · Player2 9♣ → You take the trick`

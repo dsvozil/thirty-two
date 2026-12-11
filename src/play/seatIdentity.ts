@@ -8,13 +8,17 @@
 // every seat index 1–5, that the colour and the tag/name come from this one mapping (and that
 // no source hard-codes a `(Pn)` tag or copies the seat palette).
 import type { PlayerId } from "../game";
-import { seatColor } from "../theme";
+import { seatColor, seatTextColor } from "../theme";
 import { seatName } from "./labels";
 
-/** A seat's identity: its tint, its compact tag and its display name — all from one index. */
+/** A seat's identity: its tint, its text-safe colour, its compact tag and its display name —
+ * all from one index. */
 export interface SeatIdentity {
   /** The seat's light tint (`theme.seatColors`), read from the seat index. */
   readonly color: string;
+  /** The seat's text-safe DARKER colour (`theme.seatTextColors`) — the same hue, legible as
+   * text (TASK-072), read from the SAME seat index so it cannot diverge from the label. */
+  readonly textColor: string;
   /** The compact 1-based seat tag (e.g. the first seat's, then the fifth's), same index. */
   readonly tag: string;
   /** The seat's display name (a chosen name, else "You"/the engine alias). */
@@ -42,7 +46,12 @@ export function seatIdentity(
   human: PlayerId,
   names?: Readonly<Record<PlayerId, string>>,
 ): SeatIdentity {
-  return { color: seatColor(index), tag: seatTag(index), name: seatName(player, human, names) };
+  return {
+    color: seatColor(index),
+    textColor: seatTextColor(index),
+    tag: seatTag(index),
+    name: seatName(player, human, names),
+  };
 }
 
 /**
