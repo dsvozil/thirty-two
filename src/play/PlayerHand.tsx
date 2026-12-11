@@ -26,6 +26,8 @@ export interface PlayerHandProps {
   readonly sectionRef?: Ref<HTMLElement>;
   /** The section's accessible name. Defaults to "Your hand"; TASK-035 passes the blind-hand label. */
   readonly label?: string;
+  /** The human seat's light background tint (TASK-051) — colours the hand area and its cards. */
+  readonly tint?: string;
 }
 
 const base: CSSProperties = {
@@ -37,13 +39,14 @@ const base: CSSProperties = {
  * The rendered style of one hand card. Exported so the contrast test (TST-038) can assert
  * the ACTUAL composed pairs (the label on its surface) rather than only isolated hex
  * (RVW-109). A disabled card dims its **surface**, never its label — dimming the text
- * (the old `opacity: .5`) dropped the pair to ~3.36:1.
+ * (the old `opacity: .5`) dropped the pair to ~3.36:1. TASK-051: an interactive card wears
+ * the seat's tint; a disabled card keeps the neutral dimmed surface.
  */
-export function handCardStyle(interactive: boolean, selected: boolean): CSSProperties {
+export function handCardStyle(interactive: boolean, selected: boolean, tint?: string): CSSProperties {
   return {
     ...base,
     cursor: interactive ? "pointer" : "not-allowed",
-    background: interactive ? colors.cardFace : colors.disabledSurface,
+    background: interactive ? (tint ?? colors.cardFace) : colors.disabledSurface,
     boxShadow: selected ? `inset 0 0 0 3px ${colors.selectionRing}` : undefined,
   };
 }
@@ -56,9 +59,15 @@ export function PlayerHand({
   onPlay,
   sectionRef,
   label = "Your hand",
+  tint,
 }: PlayerHandProps) {
   return (
-    <section ref={sectionRef} className="player-hand" aria-label={label}>
+    <section
+      ref={sectionRef}
+      className="player-hand"
+      aria-label={label}
+      style={tint ? { background: tint } : undefined}
+    >
       {cards.map((card) => {
         const id = cardId(card);
         const selected = selectedId === id;
@@ -69,7 +78,7 @@ export function PlayerHand({
             disabled={!interactive}
             aria-pressed={selected}
             onClick={() => (selected ? onPlay(card) : onSelect(id))}
-            style={handCardStyle(interactive, selected)}
+            style={handCardStyle(interactive, selected, tint)}
           >
             {cardLabel(card)}
           </button>

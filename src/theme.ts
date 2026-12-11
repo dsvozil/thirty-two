@@ -59,3 +59,23 @@ export function scrimColor(): string {
   const b = parseInt(clean.slice(4, 6), 16);
   return `rgba(${r}, ${g}, ${b}, ${colors.scrimAlpha})`;
 }
+
+/**
+ * The per-seat background tints (TASK-051 / REQ-103). Each seat gets a distinct but **pale**
+ * colour so a player's hand and cards are identifiable at a glance — especially in round 1,
+ * where several opponents' hands are revealed. Every tint keeps the dark `colors.text` far
+ * above 4.5:1 (verified by the TST-038 contrast test) and the card border above 3:1.
+ */
+export const seatColors = [
+  "#e8f0fe", // seat 1 — light blue (the human's seat by default)
+  "#fdeaea", // seat 2 — light red
+  "#e7f7ec", // seat 3 — light green
+  "#fdf3dc", // seat 4 — light amber
+  "#f3e9fb", // seat 5 — light violet
+] as const;
+
+/** The tint for a seat index (wraps for safety). */
+export function seatColor(index: number): string {
+  const n = seatColors.length;
+  return seatColors[((index % n) + n) % n]!;
+}

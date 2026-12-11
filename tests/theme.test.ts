@@ -9,7 +9,7 @@
 // no longer slip below 4.5:1 unnoticed.
 import type { CSSProperties } from "react";
 import { describe, expect, it } from "vitest";
-import { colors } from "../src/theme";
+import { colors, seatColors } from "../src/theme";
 import { handCardStyle } from "../src/play/PlayerHand";
 import { tableFaceStyle } from "../src/play/Table";
 
@@ -79,6 +79,13 @@ const PAIRS: readonly { name: string; fg: string; bg: string; min: number }[] = 
   { name: "text on the winner row surface", fg: colors.text, bg: colors.winnerSurface, min: 4.5 },
   { name: "winner row border on the winner surface", fg: colors.winnerBorder, bg: colors.winnerSurface, min: 3 },
   { name: "winner row border on the page background", fg: colors.winnerBorder, bg: colors.background, min: 3 },
+  // TASK-051: every seat tint keeps the dark text legible (seat-coloured hands and cards).
+  ...seatColors.map((tint, index) => ({
+    name: `text on seat tint ${index + 1}`,
+    fg: colors.text,
+    bg: tint,
+    min: 4.5,
+  })),
 ];
 
 describe("TST-038 declared colour tokens meet the WCAG contrast thresholds (REQ-103)", () => {
@@ -110,6 +117,9 @@ describe("TST-038 composed/rendered pairs meet the thresholds (RVW-109)", () => 
       style: handCardStyle(false, false),
       min: 4.5,
     },
+    // TASK-051: a seat-tinted card (hand or table) keeps the label legible on its tint.
+    { name: "hand card label on a seat tint", style: handCardStyle(true, false, seatColors[0]), min: 4.5 },
+    { name: "played card label on a seat tint", style: tableFaceStyle(false, seatColors[0]), min: 4.5 },
   ];
 
   for (const { name, style, min } of renderedPairs) {

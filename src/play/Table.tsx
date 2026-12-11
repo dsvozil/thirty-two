@@ -17,24 +17,22 @@ export interface TableProps {
   readonly human: PlayerId;
   /** Chosen display names per seat (TASK-011) — falls back to "You"/the alias. */
   readonly names?: Readonly<Record<PlayerId, string>>;
+  /** The seat tint (TASK-051) — colours a played card by the seat that played it. */
+  readonly tintFor?: (player: PlayerId) => string;
 }
-
-const face: CSSProperties = { ...cardFace, background: colors.cardFace };
-
-// The empty slot's `—` is real text, so it keeps `colors.text` (>= 4.5:1). Using the
-// border token for it dropped the placeholder to ~3.45:1 (RVW-109).
-const empty: CSSProperties = { ...face, color: colors.text };
 
 /**
  * The rendered style of one table card slot. Exported so the contrast test (TST-038) can
- * assert the ACTUAL composed pair (the placeholder's foreground on its surface), not only
- * the isolated hex tokens (RVW-109).
+ * assert the ACTUAL composed pair (the placeholder's foreground on its surface), not only the
+ * isolated hex tokens (RVW-109). TASK-051: a played card wears the player's tint; the `—`
+ * placeholder of an empty slot keeps the neutral card face.
  */
-export function tableFaceStyle(isEmpty: boolean): CSSProperties {
-  return isEmpty ? empty : face;
+export function tableFaceStyle(isEmpty: boolean, tint?: string): CSSProperties {
+  const box: CSSProperties = { ...cardFace, background: isEmpty ? colors.cardFace : tint ?? colors.cardFace };
+  return isEmpty ? { ...box, color: colors.text } : box;
 }
 
-export function Table({ plays, players, human, names }: TableProps) {
+export function Table({ plays, players, human, names, tintFor }: TableProps) {
   const slots: { player: PlayerId | null; card: Card | null }[] = plays.map((play) => ({
     player: play.player,
     card: play.card,
@@ -49,7 +47,7 @@ export function Table({ plays, players, human, names }: TableProps) {
             {slot.player === null ? "\u00a0" : seatName(slot.player, human, names)}
           </div>
           <span
-            style={tableFaceStyle(slot.card === null)}
+            style={tableFaceStyle(slot.card === null, slot.player ? tintFor?.(slot.player) : undefined)}
             aria-label={slot.card === null ? "empty table slot" : undefined}
           >
             {slot.card === null ? "—" : cardLabel(slot.card)}
