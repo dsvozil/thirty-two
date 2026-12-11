@@ -2,8 +2,8 @@
 // state `Screen`; the play page (and its match session) lives one level below and is NOT
 // remounted when an overlay opens or closes, so a paused match resumes unchanged
 // (REQ-008 AC4/AC5, TST-058). No router, no new dependency.
-import { useEffect, useRef, useState } from "react";
-import { Player1, type Difficulty, type MatchSession } from "./game";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Player1, createLlmChooser, type CardChooser, type Difficulty, type MatchSession } from "./game";
 import PlayPage from "./play/PlayPage";
 import Menu from "./play/Menu";
 import HelpScreen from "./play/HelpScreen";
@@ -16,6 +16,8 @@ export type Screen = "menu" | "help" | "online" | null;
 export interface MatchContext {
   readonly round: number;
   readonly turn: string;
+  /** True once the match is over, so the menu's context line can stop saying "in progress" (RVW-166). */
+  readonly over: boolean;
 }
 
 export interface AppProps {
@@ -41,6 +43,19 @@ export default function App({ createSession, botMoveDelayMs }: AppProps) {
   const [matchKey, setMatchKey] = useState(0);
   const [context, setContext] = useState<MatchContext | null>(null);
   const [menuInitialFocus, setMenuInitialFocus] = useState<"first" | "howToPlay">("first");
+  // The optional LLM opponent (REQ-019, TASK-009). The chosen settings live in memory only —
+  // the API key is NEVER persisted (REQ-107): it is held here (a useState), used by the chooser
+  // as a request header, and never written to storage, logs, the DOM or the URL.
+  const [llmEnabled, setLlmEnabled] = useState(false);
+  const [llmKey, setLlmKey] = useState("");
+
+  // Rebuild the chooser only when the key or enablement changes; the chooser closes over the
+  // key. With no key (or disabled) it is undefined → the pure rule-based bot.
+  const llmChooser = useMemo<CardChooser | undefined>(
+    () =>
+      llmEnabled && llmKey.trim() !== "" ? createLlmChooser({ apiKey: llmKey.trim() }) : undefined,
+    [llmEnabled, llmKey],
+  );
 
   // The control to return focus to when an overlay closes (RVW-154).
   const openerRef = useRef<HTMLElement | null>(null);
@@ -84,8 +99,10 @@ export default function App({ createSession, botMoveDelayMs }: AppProps) {
   }
 
   function handleHelp(opener: HTMLElement): void {
-    // Remember the opener and return focus there when the help closes back to the menu.
-    openerRef.current = opener;
+    // RVW-161: only a GAMEPLAY control is the "return-to-game" opener. When the help opens
+    // from the Menu its own "How to play" button is unmounted on the next screen, so it must
+    // NOT replace the gameplay opener — otherwise menu→help→back→Resume loses focus to <body>.
+    if (screen !== "menu") openerRef.current = opener;
     setMenuInitialFocus("howToPlay");
     setScreen("help");
   }
@@ -117,6 +134,7 @@ export default function App({ createSession, botMoveDelayMs }: AppProps) {
             onHelp={handleHelp}
             onMatchContext={setContext}
             paused={screen !== null}
+            llm={llmChooser}
           />
         </div>
       )}
@@ -125,12 +143,16 @@ export default function App({ createSession, botMoveDelayMs }: AppProps) {
           inMatch={started}
           round={context?.round}
           turn={context?.turn}
+          matchOver={context?.over}
           playerCount={playerCount}
           onPlayerCountChange={setPlayerCount}
           difficulty={difficulty}
           onDifficultyChange={setDifficulty}
           displayName={displayName}
           onDisplayNameChange={setDisplayName}
+          llmEnabled={llmEnabled}
+          onLlmEnabledChange={setLlmEnabled}
+          onLlmKeyChange={setLlmKey}
           initialFocus={menuInitialFocus}
           onStart={handleStart}
           onPlayOnline={handlePlayOnline}

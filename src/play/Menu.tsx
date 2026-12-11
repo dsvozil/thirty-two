@@ -3,14 +3,18 @@
 // play; mid-match it is the PAUSE menu — a context line, Resume (keeps the match), a confirmed
 // New match (discards it knowingly) and How to play.
 //
+// TASK-036 (RVW-173) restructured it onto the shared `ModalDialog` shell and polished the
+// layout (sectioned choices, a lead line, a styled credit line) — the accessible names the
+// tests rely on are unchanged.
+//
 // It is view-only chrome: it holds no match state — App owns the overlay state and the
 // match settings, and the match lives one level below, unchanged while the menu is open
 // (REQ-008 AC5 / TST-058).
-import { useEffect, useRef, useState } from "react";
-import type { KeyboardEvent as ReactKeyboardEvent } from "react";
-import { MAX_PLAYERS, MIN_PLAYERS, type Difficulty } from "../game";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { MAX_PLAYERS, MIN_PLAYERS, ROUNDS, type Difficulty } from "../game";
 import { colors } from "../theme";
-import { dialogPanelStyle, overlayButtonStyle, scrimStyle, trapTab } from "./overlay";
+import { overlayButtonStyle } from "./overlay";
+import ModalDialog from "./ModalDialog";
 
 const HEADING_ID = "menu-dialog-title";
 // The player-count options derive from the engine's bounds (RVW-505) — no hard-coded list,
@@ -27,6 +31,47 @@ const DIFFICULTY_LABELS: Readonly<Record<Difficulty, string>> = {
   advanced: "Advanced — the bot also remembers the cards already played (TASK-015)",
 };
 
+const fieldsetStyle: CSSProperties = { border: "none", padding: 0, margin: "0 0 1rem" };
+const legendStyle: CSSProperties = {
+  color: colors.text,
+  padding: 0,
+  fontWeight: 600,
+  fontSize: "0.8rem",
+  letterSpacing: "0.05em",
+  textTransform: "uppercase",
+  opacity: 0.75,
+};
+const optionStyle: CSSProperties = {
+  color: colors.text,
+  minHeight: 44,
+  display: "flex",
+  gap: "0.35rem",
+  alignItems: "center",
+  cursor: "pointer",
+};
+const creditStyle: CSSProperties = {
+  color: colors.text,
+  margin: "1.25rem 0 0",
+  fontSize: "0.8rem",
+  opacity: 0.8,
+};
+const textInputStyle: CSSProperties = {
+  minHeight: 44,
+  width: "100%",
+  padding: "0.5rem 0.75rem",
+  font: "inherit",
+  border: `1px solid ${colors.dialogBorder}`,
+  borderRadius: 8,
+  background: colors.dialogSurface,
+  color: colors.text,
+};
+const hintStyle: CSSProperties = {
+  color: colors.text,
+  fontSize: "0.75rem",
+  margin: "0.5rem 0 0",
+  opacity: 0.85,
+};
+
 export interface MenuProps {
   /** Whether a match is in progress (the pause menu) or not (the entry menu). */
   readonly inMatch?: boolean;
@@ -34,6 +79,8 @@ export interface MenuProps {
   readonly round?: number;
   /** Whose turn it is (mid-match) for the context line. */
   readonly turn?: string;
+  /** True when the paused match is finished, so the context line stops saying "in progress" (RVW-166). */
+  readonly matchOver?: boolean;
   /** The chosen player count for the next match (2–5) — the entry menu's selector (REQ-008). */
   readonly playerCount?: number;
   /** Sets the player count before a match starts (REQ-008 AC1/AC2). */
@@ -46,6 +93,16 @@ export interface MenuProps {
   readonly displayName?: string;
   /** Sets the player's display name before a match starts (TASK-011). */
   readonly onDisplayNameChange?: (name: string) => void;
+  /** Whether the optional LLM opponent is enabled (REQ-019, TASK-009). */
+  readonly llmEnabled?: boolean;
+  /** Enables/disables the LLM opponent before a match starts. */
+  readonly onLlmEnabledChange?: (enabled: boolean) => void;
+  /**
+   * Reports the API key as it is typed (memory only; never persisted — REQ-107). The key input
+   * is deliberately UNCONTROLLED: React binds no `value`, so the secret is never serialised
+   * into the DOM's markup (only the browser's live property holds it).
+   */
+  readonly onLlmKeyChange?: (key: string) => void;
   /** Which control receives focus on open: the first one, or How to play (menu↔help return). */
   readonly initialFocus?: "first" | "howToPlay";
   readonly onStart?: () => void;
@@ -62,12 +119,16 @@ export default function Menu({
   inMatch = false,
   round,
   turn,
+  matchOver = false,
   playerCount = MIN_PLAYERS,
   onPlayerCountChange,
   difficulty = "expected",
   onDifficultyChange,
   displayName = "",
   onDisplayNameChange,
+  llmEnabled = false,
+  onLlmEnabledChange,
+  onLlmKeyChange,
   initialFocus = "first",
   onStart,
   onPlayOnline,
@@ -79,13 +140,13 @@ export default function Menu({
   // The New-match confirmation step (REQ-008 AC6) — inline, so the paused match is only
   // discarded once the player explicitly confirms.
   const [confirming, setConfirming] = useState(false);
-  const scrimRef = useRef<HTMLDivElement>(null);
   const startRef = useRef<HTMLButtonElement>(null);
   const resumeRef = useRef<HTMLButtonElement>(null);
   const howToPlayRef = useRef<HTMLButtonElement>(null);
   const confirmRef = useRef<HTMLButtonElement>(null);
 
-  // RVW-154: focus moves INTO the overlay on open.
+  // RVW-154: focus moves INTO the overlay on open (ModalDialog focuses the panel first, then
+  // this effect lands on the screen's natural control; it re-runs when the confirm step opens).
   useEffect(() => {
     if (confirming) {
       confirmRef.current?.focus();
@@ -98,110 +159,137 @@ export default function Menu({
     (inMatch ? resumeRef : startRef).current?.focus();
   }, [confirming, inMatch, initialFocus]);
 
-  function handleKeyDown(event: ReactKeyboardEvent<HTMLDivElement>): void {
-    if (event.key === "Escape") {
-      // Esc closes the pause menu only when there is a match to return to (RVW-154).
-      if (inMatch) onResume?.();
-      return;
-    }
-    trapTab(event, scrimRef.current);
-  }
+  // RVW-166: the "in progress" prefix must not survive to match over.
+  const contextLine = !inMatch
+    ? "Thirty-Two — a trick-taking card game for 2 to 5 players."
+    : matchOver
+      ? `Match over — Round ${round ?? "?"} of ${ROUNDS}. Start a new match to play again.`
+      : `Match in progress — Round ${round ?? "?"} of ${ROUNDS}${turn !== undefined ? ` · ${turn}` : ""}`;
 
   return (
-    <div ref={scrimRef} style={scrimStyle()} onKeyDown={handleKeyDown}>
-      <div role="dialog" aria-modal="true" aria-labelledby={HEADING_ID} style={dialogPanelStyle()}>
-        <h2 id={HEADING_ID} style={{ marginTop: 0 }}>
-          Menu
-        </h2>
-        {inMatch ? (
+    <ModalDialog
+      headingId={HEADING_ID}
+      title="Menu"
+      // Esc closes the pause menu only when there is a match to return to (RVW-154).
+      onEscape={inMatch ? onResume : undefined}
+      lead={contextLine}
+    >
+      {inMatch ? (
+        confirming ? (
           <>
-            {/* RVW-153: the overlay keeps the paused match's status visible. */}
-            <p style={{ color: colors.text }}>
-              Match in progress — Round {round ?? "?"} of 3{turn !== undefined ? ` · ${turn}` : ""}
+            <p style={{ color: colors.text, marginTop: 0 }}>
+              Start a new match? The current match will be discarded.
             </p>
-            <div style={{ display: "grid", gap: "0.5rem", marginTop: "1rem" }}>
-              {confirming ? (
-                <>
-                  <p style={{ color: colors.text }}>
-                    Start a new match? The current match will be discarded.
-                  </p>
-                  <button
-                    ref={confirmRef}
-                    type="button"
-                    onClick={() => onNewMatch?.()}
-                    style={overlayButtonStyle()}
-                  >
-                    Start new match
-                  </button>
-                  <button type="button" onClick={() => setConfirming(false)} style={overlayButtonStyle()}>
-                    Cancel
-                  </button>
-                </>
-              ) : (
-                <>
-                  <button ref={resumeRef} type="button" onClick={() => onResume?.()} style={overlayButtonStyle()}>
-                    Resume
-                  </button>
-                  <button type="button" onClick={() => setConfirming(true)} style={overlayButtonStyle()}>
-                    New match
-                  </button>
-                  <button type="button" onClick={() => onMainMenu?.()} style={overlayButtonStyle()}>
-                    Main menu
-                  </button>
-                </>
-              )}
+            <div className="overlay-actions">
+              <button ref={confirmRef} type="button" onClick={() => onNewMatch?.()} style={overlayButtonStyle()}>
+                Start new match
+              </button>
+              <button type="button" onClick={() => setConfirming(false)} style={overlayButtonStyle()}>
+                Cancel
+              </button>
             </div>
           </>
         ) : (
-          <>
-            {/* REQ-008 AC1: the entry menu picks the player count (2–5, default 2). */}
-            <fieldset style={{ border: "none", padding: 0, margin: "0 0 1rem" }}>
-              <legend style={{ color: colors.text, padding: 0 }}>Players</legend>
-              <div style={{ display: "flex", gap: "0.75rem", marginTop: "0.25rem" }}>
-                {PLAYER_COUNTS.map((count) => (
-                  <label key={count} style={{ color: colors.text, minHeight: 44, display: "flex", gap: "0.25rem", alignItems: "center" }}>
-                    <input
-                      type="radio"
-                      name="players"
-                      value={count}
-                      checked={playerCount === count}
-                      onChange={() => onPlayerCountChange?.(count)}
-                    />
-                    {count} players
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-            {/* REQ-015 AC1: the entry menu picks the bots' bidding difficulty (default Expected). */}
-            <fieldset style={{ border: "none", padding: 0, margin: "0 0 1rem" }}>
-              <legend style={{ color: colors.text, padding: 0 }}>Bidding difficulty</legend>
-              <div style={{ display: "flex", gap: "0.75rem", marginTop: "0.25rem" }}>
-                {DIFFICULTIES.map((level) => (
-                  <label key={level} style={{ color: colors.text, minHeight: 44, display: "flex", gap: "0.25rem", alignItems: "center" }}>
-                    <input
-                      type="radio"
-                      name="difficulty"
-                      value={level}
-                      checked={difficulty === level}
-                      onChange={() => onDifficultyChange?.(level)}
-                    />
-                    {DIFFICULTY_LABELS[level]}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-            {/* TASK-011 / DEC-009: the player's display name (the engine alias stays internal). */}
-            <fieldset style={{ border: "none", padding: 0, margin: "0 0 1rem" }}>
-              <legend style={{ color: colors.text, padding: 0 }}>Your name</legend>
+          <div className="overlay-actions">
+            <button ref={resumeRef} type="button" onClick={() => onResume?.()} style={overlayButtonStyle()}>
+              Resume
+            </button>
+            <button type="button" onClick={() => setConfirming(true)} style={overlayButtonStyle()}>
+              New match
+            </button>
+            <button type="button" onClick={() => onMainMenu?.()} style={overlayButtonStyle()}>
+              Main menu
+            </button>
+          </div>
+        )
+      ) : (
+        <>
+          {/* REQ-008 AC1: the entry menu picks the player count (2–5, default 2). */}
+          <fieldset style={fieldsetStyle}>
+            <legend style={legendStyle}>Players</legend>
+            <div className="choice-row">
+              {PLAYER_COUNTS.map((count) => (
+                <label key={count} style={optionStyle}>
+                  <input
+                    type="radio"
+                    name="players"
+                    value={count}
+                    checked={playerCount === count}
+                    onChange={() => onPlayerCountChange?.(count)}
+                  />
+                  {count} players
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          {/* REQ-015 AC1: the entry menu picks the bots' bidding difficulty (default Expected). */}
+          <fieldset style={fieldsetStyle}>
+            <legend style={legendStyle}>Bidding difficulty</legend>
+            <div className="choice-row">
+              {DIFFICULTIES.map((level) => (
+                <label key={level} style={optionStyle}>
+                  <input
+                    type="radio"
+                    name="difficulty"
+                    value={level}
+                    checked={difficulty === level}
+                    onChange={() => onDifficultyChange?.(level)}
+                  />
+                  {DIFFICULTY_LABELS[level]}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          {/* TASK-009 / REQ-019: optionally drive the opponent with an LLM. The key is held in
+              memory only and sent browser→provider directly — never saved, never proxied (REQ-107). */}
+          <fieldset style={fieldsetStyle}>
+            <legend style={legendStyle}>Opponent</legend>
+            <label style={optionStyle}>
               <input
-                type="text"
-                aria-label="Your name"
-                value={displayName}
-                maxLength={20}
-                onChange={(event) => onDisplayNameChange?.(event.target.value)}
-                style={{ minHeight: 44, padding: "0.4rem 0.6rem", marginTop: "0.25rem", width: "100%" }}
+                type="checkbox"
+                checked={llmEnabled}
+                onChange={(event) => onLlmEnabledChange?.(event.target.checked)}
               />
-            </fieldset>
+              Play against an LLM (bring your own key)
+            </label>
+            {llmEnabled && (
+              <div style={{ marginTop: "0.5rem" }}>
+                <label
+                  htmlFor="llm-api-key"
+                  style={{ color: colors.text, display: "block", marginBottom: "0.25rem" }}
+                >
+                  API key
+                </label>
+                <input
+                  id="llm-api-key"
+                  name="llm-api-key"
+                  type="password"
+                  autoComplete="off"
+                  spellCheck={false}
+                  placeholder="Paste your API key"
+                  onChange={(event) => onLlmKeyChange?.(event.target.value)}
+                  style={textInputStyle}
+                />
+                <p style={hintStyle}>
+                  Your key stays in this browser tab: it is never saved, and it is sent straight
+                  to the provider — never to this app's server.
+                </p>
+              </div>
+            )}
+          </fieldset>
+          {/* TASK-011 / DEC-009: the player's display name (the engine alias stays internal). */}
+          <fieldset style={fieldsetStyle}>
+            <legend style={legendStyle}>Your name</legend>
+            <input
+              type="text"
+              aria-label="Your name"
+              value={displayName}
+              maxLength={20}
+              onChange={(event) => onDisplayNameChange?.(event.target.value)}
+              style={textInputStyle}
+            />
+          </fieldset>
+          <div className="overlay-actions">
             <button ref={startRef} type="button" onClick={() => onStart?.()} style={overlayButtonStyle()}>
               Start match
             </button>
@@ -209,23 +297,21 @@ export default function Menu({
             <button type="button" onClick={() => onPlayOnline?.()} style={overlayButtonStyle()}>
               Play online
             </button>
-            {/* TASK-030 (moreideas #10): the menu credits the game's origin. */}
-            <p style={{ color: colors.text, margin: "1rem 0 0" }}>
-              Thirty-Two — a card game inspired by Neanderthaler, dsvozil
-            </p>
-          </>
-        )}
-        <div style={{ display: "grid", gap: "0.5rem", marginTop: "0.5rem" }}>
-          <button
-            ref={howToPlayRef}
-            type="button"
-            onClick={(event) => onHelp?.(event.currentTarget)}
-            style={overlayButtonStyle()}
-          >
-            How to play
-          </button>
-        </div>
+          </div>
+          {/* TASK-030 (moreideas #10): the menu credits the game's origin. */}
+          <p style={creditStyle}>Thirty-Two — a card game inspired by Neanderthaler, dsvozil</p>
+        </>
+      )}
+      <div className="overlay-actions" style={{ marginTop: "0.5rem" }}>
+        <button
+          ref={howToPlayRef}
+          type="button"
+          onClick={(event) => onHelp?.(event.currentTarget)}
+          style={overlayButtonStyle()}
+        >
+          How to play
+        </button>
       </div>
-    </div>
+    </ModalDialog>
   );
 }

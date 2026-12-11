@@ -20,6 +20,14 @@ const GAME_DIR = path.join(ROOT, "src", "game");
 const BOT_SOURCE = path.join(GAME_DIR, "bot.ts");
 
 /**
+ * The ONE deliberate network surface inside `src/game/` (sprint 7 / TASK-009): the client-side
+ * LLM adapter (`src/game/llm.ts`, REQ-019/REQ-107/DES-022) calls the provider browser-direct.
+ * It is NOT part of the pure rule core, so the framework-free scan (TST-018) exempts it — the
+ * same way TST-057 lists the online client as its single `src/` exception (DEC-032).
+ */
+const NETWORK_ADAPTER = path.join("src", "game", "llm.ts");
+
+/**
  * The single source-detection regex for "makes a network call" (REQ-101 / REQ-006 AC4).
  * Shared by the sprint-1 framework scan (TST-018) and the bot scan (TST-029) so the two
  * can never drift — `https?` (not a bare `\bhttp\b`) so `https` is matched too (RVW-082).
@@ -73,9 +81,17 @@ describe("rules module is framework-free (TST-018 / DEC-001)", () => {
     expect(gameSources().length).toBeGreaterThan(0);
   });
 
+  it("TST-018 the pure-engine scan exempts only the listed LLM adapter, which exists (non-vacuous)", () => {
+    // The exemption is explicit and narrow; the file must actually exist so the exemption
+    // can never silently hide a whole directory.
+    expect(existsSync(path.join(ROOT, NETWORK_ADAPTER))).toBe(true);
+  });
+
   it("TST-018 src/game/** imports neither react nor react-dom, touches no DOM/browser global, and makes no network call (DEC-001, REQ-101)", () => {
     const violations: string[] = [];
     for (const { file, text } of gameSources()) {
+      // The deliberate client-side LLM adapter is the single, documented exception (TASK-009).
+      if (file === NETWORK_ADAPTER) continue;
       for (const { rule, pattern } of FORBIDDEN) {
         const match = pattern.exec(text);
         if (match) violations.push(`${file}: ${rule} — matched “${match[0]}”`);

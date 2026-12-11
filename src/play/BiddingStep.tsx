@@ -68,12 +68,13 @@ export function BiddingStep({ tricks, legalBids, isLast, equaliser, onBid, onHel
     <section
       ref={sectionRef}
       aria-label="Bidding"
+      className="bidding-step"
       onKeyDown={handleKeyDown}
-      style={{ margin: "1rem 0", color: colors.text }}
+      style={{ color: colors.text }}
     >
       <fieldset style={{ border: "none", padding: 0, margin: 0 }}>
         <legend style={{ padding: 0, color: colors.text }}>Your bid</legend>
-        <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", marginTop: "0.25rem" }}>
+        <div className="bid-options">
           {legalBids.map((value, index) => (
             <button
               key={value}

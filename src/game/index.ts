@@ -18,4 +18,5 @@ export * from "./bidding.js";
 export * from "./selectors.js";
 export * from "./play.js";
 export * from "./bot.js";
+export * from "./llm.js";
 export * from "./session.js";

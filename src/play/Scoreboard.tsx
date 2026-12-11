@@ -5,12 +5,18 @@
 // The columns are aligned one value per column: **Player · Points** (the running total,
 // REQ-011) **· Bid** (the current round's predicted tricks, REQ-010) **· Result** (a non-colour
 // **hit / miss** marker for the round, so the `10 + tricks` rule is legible without arithmetic,
-// RVW-402) **· Tricks** (on demand). The round-winner display (the retired REQ-003) is gone
-// (REQ-014 AC2). Every value comes from the engine's selectors — the panel holds no rule logic.
+// RVW-402) **· Winner** (TASK-045) **· Tricks** (on demand). The round-winner display (the
+// retired REQ-003) is gone (REQ-014 AC2). Every value comes from the engine's selectors — the
+// panel holds no rule logic.
 //
 // TASK-026 (REQ-013 AC3 / RVW-403): the **Tricks** column is shown ON DEMAND behind a labelled
 // disclosure ("Tricks ▾" / "Tricks ▴") with `aria-expanded` and a stable accessible name — NOT
 // a bare "+" — collapsed by default.
+//
+// TASK-045 (REQ-014 / REQ-103): the rows are ordered **winner → loser** (points descending, ties
+// broken by total tricks — the engine's documented tie-break, applied as a DISPLAY sort only,
+// REQ-007 AC6) and the leader's row is tinted green AND carries a non-colour "🏆 winner" cue, so
+// the standing is never conveyed by colour alone (WCAG 1.4.1).
 import { useState, type CSSProperties } from "react";
 import type { PlayerId, RoundResult } from "../game";
 import { colors } from "../theme";
@@ -32,12 +38,54 @@ export interface ScoreboardProps {
   readonly names?: Readonly<Record<PlayerId, string>>;
 }
 
-function cell(head: boolean): CSSProperties {
+/**
+ * The seats ordered winner → loser (TASK-045): by **points** descending, ties broken by the
+ * total **tricks** taken — the same comparator as the engine's `scoreMatch` tie-break
+ * (REQ-011 AC2), applied to the already-scored values as a DISPLAY sort. Equal on both keeps
+ * the given (seat) order. This derives no rule: it only orders numbers the engine produced
+ * (REQ-007 AC6).
+ */
+export function sortByScore(
+  players: readonly PlayerId[],
+  points: Readonly<Record<PlayerId, number>>,
+  tricksWon: Readonly<Record<PlayerId, number>>,
+): PlayerId[] {
+  return [...players].sort((a, b) => {
+    const byPoints = (points[b] ?? 0) - (points[a] ?? 0);
+    if (byPoints !== 0) return byPoints;
+    const byTricks = (tricksWon[b] ?? 0) - (tricksWon[a] ?? 0);
+    if (byTricks !== 0) return byTricks;
+    return players.indexOf(a) - players.indexOf(b);
+  });
+}
+
+/**
+ * The leader's seat, or `null` on a draw (TASK-045). The leader is the unique top of the sorted
+ * order; when the top two are level on BOTH points and tricks the standing is a draw and no row
+ * is highlighted. This mirrors the engine's points → tricks → draw outcome (REQ-011 AC2).
+ */
+export function winnerOf(
+  sorted: readonly PlayerId[],
+  points: Readonly<Record<PlayerId, number>>,
+  tricksWon: Readonly<Record<PlayerId, number>>,
+): PlayerId | null {
+  const first = sorted[0];
+  if (first === undefined) return null;
+  const second = sorted[1];
+  if (second === undefined) return first;
+  const draw =
+    (points[first] ?? 0) === (points[second] ?? 0) &&
+    (tricksWon[first] ?? 0) === (tricksWon[second] ?? 0);
+  return draw ? null : first;
+}
+
+function cell(head: boolean, winner = false): CSSProperties {
   return {
-    border: `1px solid ${colors.cardBorder}`,
+    border: `1px solid ${winner ? colors.winnerBorder : colors.cardBorder}`,
     padding: "0.4rem 0.6rem",
     textAlign: head ? "center" : "left",
     color: colors.text,
+    background: winner ? colors.winnerSurface : undefined,
   };
 }
 
@@ -84,9 +132,15 @@ export function Scoreboard({
   // (RVW-403 — "per column", not per player), collapsed by default.
   const [showTricks, setShowTricks] = useState(false);
 
+  // TASK-045: the display order (winner → loser) and the leader, read from the already-scored
+  // values — the view resolves no rule (REQ-007 AC6).
+  const sorted = sortByScore(players, points, tricksWon);
+  const winner = winnerOf(sorted, points, tricksWon);
+
   return (
-    <table aria-label="Scoreboard" style={{ width: "100%", borderCollapse: "collapse", marginTop: "1rem" }}>
-      <thead>
+    <div className="scoreboard-wrap">
+      <table aria-label="Scoreboard" className="scoreboard">
+        <thead>
         <tr>
           <th scope="col" style={cell(true)}>
             Player
@@ -99,6 +153,9 @@ export function Scoreboard({
           </th>
           <th scope="col" style={cell(true)}>
             Result
+          </th>
+          <th scope="col" style={cell(true)}>
+            Winner
           </th>
           <th scope="col" style={cell(true)}>
             <button
@@ -114,21 +171,25 @@ export function Scoreboard({
         </tr>
       </thead>
       <tbody>
-        {players.map((player) => {
+        {sorted.map((player) => {
           const result = results[player];
+          const isWinner = winner === player;
           return (
             <tr key={player}>
-              <th scope="row" style={cell(true)}>
+              <th scope="row" style={cell(true, isWinner)}>
                 {seatName(player, human, names)}
               </th>
-              <td style={cell(false)}>{points[player] ?? 0}</td>
-              <td style={cell(false)}>{result?.bid ?? "—"}</td>
-              <td style={cell(false)}>{resultMarker(result?.outcome ?? null, roundScored)}</td>
-              <td style={cell(false)}>{showTricks ? (tricksWon[player] ?? 0) : null}</td>
+              <td style={cell(false, isWinner)}>{points[player] ?? 0}</td>
+              <td style={cell(false, isWinner)}>{result?.bid ?? "—"}</td>
+              <td style={cell(false, isWinner)}>{resultMarker(result?.outcome ?? null, roundScored)}</td>
+              {/* The non-colour cue (REQ-103 SC 1.4.1): the leader is marked by TEXT, never colour alone. */}
+              <td style={cell(false, isWinner)}>{isWinner ? "🏆 winner" : null}</td>
+              <td style={cell(false, isWinner)}>{showTricks ? (tricksWon[player] ?? 0) : null}</td>
             </tr>
           );
         })}
-      </tbody>
-    </table>
+        </tbody>
+      </table>
+    </div>
   );
 }
