@@ -309,10 +309,10 @@
   <header class="hero">
     <div class="suits" aria-hidden="true">♣ ♦ ♥ ♠</div>
     <h1>Thirty-Two</h1>
-    <p class="tag">A browser card duel versus the computer — final demo</p>
+    <p class="tag">A browser card game — two players at first, multiplayer now</p>
     <div class="chips">
       <span class="chip">GSE-One project</span>
-      <span class="chip"><strong>v0.7.1</strong> live</span>
+      <span class="chip"><strong>v0.7.2</strong> live</span>
       <span class="chip"><strong>7</strong> sprints · <strong>45</strong> tasks</span>
       <span class="chip"><strong>302</strong> tests · 95.8 % coverage</span>
     </div>
@@ -361,31 +361,35 @@
       <div class="grid3">
         <div class="card">
           <h3>Domain</h3>
-          <p>A browser <strong>card duel</strong> — a trick-taking card game playable start-to-finish in a
-          couple of minutes. A 32-card deck (♣ ♦ ♥ ♠ × 1–8); suits carry a rank (♥ &lt; ♦ &lt; ♠ &lt; ♣);
+          <p>A browser <strong>card game</strong> — a trick-taking game playable start-to-finish in a
+          couple of minutes. It <strong>began as a two-player duel</strong> (you vs one bot) and is
+          <strong>multiplayer now</strong> — <strong>2–5 seats</strong>, locally vs bots or <strong>online</strong>
+          against other humans. A 32-card deck (♣ ♦ ♥ ♠ × 1–8); suits carry a rank (♥ &lt; ♦ &lt; ♠ &lt; ♣);
           a card is compared <strong>value first, then suit</strong>; every card is unique, so there are
           <strong>no ties</strong>.</p>
         </div>
         <div class="card">
           <h3>User</h3>
-          <p>One person <strong>with two spare minutes</strong> who wants a duel against the computer. No
-          account, no install, no second human, no waiting for an opponent. Explicitly <em>not</em> a
-          card-game expert, a group of friends, or a mobile-native player.</p>
+          <p><strong>Originally</strong> one person <strong>with two spare minutes</strong> who wants a duel
+          against the computer — no account, no install, no second human, no waiting.
+          <strong>Now</strong> also a <strong>small group (2–5)</strong> playing together: on one screen vs
+          bots, or <strong>online</strong> across browsers.</p>
         </div>
         <div class="card">
           <h3>Goals</h3>
           <ul>
-            <li>Start, play and finish a duel <strong>inside a coffee break</strong>.</li>
-            <li>An opponent that <strong>answers immediately</strong> (&lt; 1 s) and <strong>does not cheat</strong>.</li>
-            <li>A <strong>static, offline</strong> web app — no backend game logic, no database, no env var.</li>
+            <li>Start, play and finish a game <strong>inside a coffee break</strong>.</li>
+            <li>An opponent that <strong>answers immediately</strong> (&lt; 1 s) and <strong>does not cheat</strong> — bots, an LLM, or other humans.</li>
+            <li><strong>Offline-first</strong>: the local game needs no backend; the online mode adds a small server layer (REQ-016).</li>
           </ul>
         </div>
       </div>
-      <h3>What it became (v0.7.1)</h3>
-      <p>Local play vs 1–4 bots (2–5 seats) · <strong>pyramid rounds</strong> with a per-round reshuffle ·
+      <h3>What it became (v0.7.2)</h3>
+      <p>From a <strong>two-player bot duel</strong> to a <strong>2–5 player multiplayer game</strong> — local vs
+      1–4 bots (or an optional <strong>LLM opponent</strong> with a player-supplied key) <strong>and</strong> an
+      <strong>online mode</strong> vs other humans · <strong>pyramid rounds</strong> with a per-round reshuffle ·
       <strong>predictions / bidding</strong> + points · a <strong>blind round 1</strong> · a bot-<strong>difficulty</strong>
-      selector · <strong>display names</strong> · an optional <strong>LLM opponent</strong> (player-supplied key) ·
-      an <strong>online mode</strong> · a <strong>phone-responsive</strong> UI.</p>
+      selector · <strong>display names</strong> · a <strong>sorted winner scoreboard</strong> · a <strong>phone-responsive</strong> UI.</p>
     </div>
   </div>
 </section>
@@ -566,7 +570,7 @@
     <div class="panel-body">
       <a class="app-cta" href="https://miniproject-v07.gse.streamtex.org/" target="_blank" rel="noopener">
         <span class="domain">https://miniproject-v07.gse.streamtex.org/</span>
-        <span class="go">▶ open the live app (v0.7.1)</span>
+        <span class="go">▶ open the live app (v0.7.2)</span>
       </a>
     </div>
   </div>
