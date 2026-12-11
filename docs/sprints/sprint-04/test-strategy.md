@@ -38,7 +38,7 @@ _Sprint 4 TSTs (TST-046..060). Sprints 1–3 TSTs (001..045) stay in their sprin
 
 ### Unit Tests
 
-#### TST-055 — the overlay's colour tokens meet the contrast thresholds
+### TST-055 — the overlay's colour tokens meet the contrast thresholds
 
 - **Validates:** REQ-103
 - **Component:** `src/theme.ts` (the scrim + dialog-surface tokens, DES-012)
@@ -47,63 +47,63 @@ _Sprint 4 TSTs (TST-046..060). Sprints 1–3 TSTs (001..045) stay in their sprin
 
 ### Integration Tests (UI + engine)
 
-#### TST-046 — the app opens on the menu; Start match begins a match (REQ-008 AC1/AC2)
+### TST-046 — the app opens on the menu; Start match begins a match (REQ-008 AC1/AC2)
 
 - **Validates:** REQ-008
 - **Components:** `src/App.tsx` + `src/play/Menu.tsx` over the engine
 - **Given:** `<App/>` with no match in progress; **When:** it renders; **Then:** a button accessible-named **Start match** and a control named **How to play** are present, and **no hand** and **no `role="status"` turn line** are rendered; **And when** the player activates **Start match**; **Then:** the hand and the `role="status"` turn line are rendered and a match begins (REQ-007).
 - **Level:** integration
 
-#### TST-047 — the Menu opener + Resume preserve a live match (REQ-008 AC3/AC4)
+### TST-047 — the Menu opener + Resume preserve a live match (REQ-008 AC3/AC4)
 
 - **Validates:** REQ-008
 - **Given:** a match in progress; **When:** the player activates the **Menu** control in the play-page header; **Then:** the overlay appears with a **Resume** control and the match state is unchanged; **And when** the player activates **Resume** (or presses `Esc`); **Then:** the overlay closes and the **same** match continues (same round, same hand, same turn) — not a new match.
 - **Level:** integration
 
-#### TST-048 — New match over a live match requires confirmation (REQ-008 AC6)
+### TST-048 — New match over a live match requires confirmation (REQ-008 AC6)
 
 - **Validates:** REQ-008
 - **Given:** a match in progress, the menu overlay open; **When:** the player activates **New match**; **Then:** a confirmation is required and, until confirmed, the paused match is untouched; **And when** confirmed; **Then:** a **fresh** match begins (a new deal) — the paused one is discarded knowingly.
 - **Level:** integration
 
-#### TST-049 — the menu ↔ help cycle works both ways (REQ-008 AC5)
+### TST-049 — the menu ↔ help cycle works both ways (REQ-008 AC5)
 
 - **Validates:** REQ-008, REQ-009
 - **Given:** the menu overlay; **When:** the player activates **How to play**; **Then:** the help overlay appears; **And when** the player activates **Back to menu**; **Then:** the menu returns.
 - **Level:** integration
 
-#### TST-050 — the help states the rules it must (REQ-009 AC1)
+### TST-050 — the help states the rules it must (REQ-009 AC1)
 
 - **Validates:** REQ-009
 - **Components:** `src/play/HelpScreen.tsx`
 - **Given:** `<HelpScreen/>` rendered; **When:** its rendered text is read; **Then:** it contains the suit order `♥ < ♦ < ♠ < ♣`, the card values `1–8`, and a statement that a match has **3 rounds** dealing 1, 2 then 3 cards.
 - **Level:** integration
 
-#### TST-051 — the help explains the winners with worked examples (REQ-009 AC2)
+### TST-051 — the help explains the winners with worked examples (REQ-009 AC2)
 
 - **Validates:** REQ-009, REQ-003
 - **Given:** `<HelpScreen/>` rendered; **When:** its text is read; **Then:** it explains the trick winner (value first, then suit), the round winner (most tricks) and the match winner (**most rounds → most tricks → draw**), and includes **two worked examples** — a trick example (`7♥ vs 4♣` → 7♥; `5♥ vs 5♣` → 5♣) and the drawn match (`1–1 rounds / 3–3 tricks` → draw). *(Carries the RVW-151/152 checklist items: the full tie-break chain + turn order.)*
 - **Level:** integration
 
-#### TST-052 — Back to menu returns from the help (REQ-009 AC3)
+### TST-052 — Back to menu returns from the help (REQ-009 AC3)
 
 - **Validates:** REQ-009
 - **Given:** the help overlay; **When:** the player activates **Back to menu**; **Then:** the menu appears.
 - **Level:** integration
 
-#### TST-053 — the menu and help are keyboard-operable (REQ-103)
+### TST-053 — the menu and help are keyboard-operable (REQ-103)
 
 - **Validates:** REQ-103
 - **Given:** the menu overlay, then the help overlay; **When:** the player navigates with the keyboard only and activates each control with `Enter`/`Space`; **Then:** every control on each screen is reachable and operable.
 - **Level:** integration
 
-#### TST-054 — the overlay is a modal surface with an inert background (REQ-103, DES-010)
+### TST-054 — the overlay is a modal surface with an inert background (REQ-103, DES-010)
 
 - **Validates:** REQ-103
 - **Given:** the overlay open over a live match; **When:** the DOM is inspected; **Then:** the overlay is a `role="dialog"` with `aria-modal="true"` and an accessible name, focus is inside it, and the background (the play page) is **`inert`** so a covered control cannot be focused or clicked (RVW-148); **And when** the overlay closes; **Then:** focus returns to the control that opened it (RVW-154).
 - **Level:** integration
 
-#### TST-058 — the overlay state does not remount the board (DES-010)
+### TST-058 — the overlay state does not remount the board (DES-010)
 
 - **Verifies:** DES-010 (DEC-023)
 - **Given:** `<App/>` with a match in progress; **When:** the overlay opens and closes; **Then:** `PlayPage` is **not remounted** — the match state (the `useReducer` session) is the same object before and after (the pause/resume contract).
@@ -111,7 +111,7 @@ _Sprint 4 TSTs (TST-046..060). Sprints 1–3 TSTs (001..045) stay in their sprin
 
 ### Policy Tests
 
-#### TST-056 — `npm run typecheck` exits 0 (REQ-104)
+### TST-056 — `npm run typecheck` exits 0 (REQ-104)
 
 - **Validates:** REQ-104
 - **Enforces:** the project's static type-check passes on `main` — the check the DELIVER preflight runs (DEC-021).
@@ -119,7 +119,7 @@ _Sprint 4 TSTs (TST-046..060). Sprints 1–3 TSTs (001..045) stay in their sprin
 - **Tool:** `npm run typecheck`
 - **Level:** policy
 
-#### TST-057 — the shipped artefact carries no starter API surface (REQ-105)
+### TST-057 — the shipped artefact carries no starter API surface (REQ-105)
 
 - **Validates:** REQ-105
 - **Enforces:** no `/api/` or `fetch` reference under `src/`; `server/app.ts` declares **no routes** (no `/api/*`, no `express.json()`); nothing references `server/db` (`server/db.ts` deleted); `src/api.ts` is gone. The express **static host** stays.
@@ -127,7 +127,7 @@ _Sprint 4 TSTs (TST-046..060). Sprints 1–3 TSTs (001..045) stay in their sprin
 - **Tool:** the existing static scan (a policy test)
 - **Level:** policy
 
-#### TST-059 — the new screens respect the DEC-001 boundary (REQ-007 AC5, DES-012)
+### TST-059 — the new screens respect the DEC-001 boundary (REQ-007 AC5, DES-012)
 
 - **Validates:** REQ-007, REQ-008, REQ-009
 - **Enforces:** `Menu.tsx` / `HelpScreen.tsx` (like the rest of `src/play/`) import game behaviour **only** from `../game` and reimplement no rule — extending TST-034's source set to the new screens.
@@ -137,7 +137,7 @@ _Sprint 4 TSTs (TST-046..060). Sprints 1–3 TSTs (001..045) stay in their sprin
 
 ### Integration Tests (server)
 
-#### TST-060 — the static host serves the SPA and refuses the removed API (REQ-105, DES-011)
+### TST-060 — the static host serves the SPA and refuses the removed API (REQ-105, DES-011)
 
 - **Validates:** REQ-105
 - **Component:** `server/index.ts` + `server/app.ts` (express, static-only)

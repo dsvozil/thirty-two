@@ -90,3 +90,22 @@ Perspectives (7, isolated + fresh context): code-reviewer · security-auditor ·
 ## Next step
 
 `/gse:fix` — the urgent set: **RVW-540/621** (sync traces) → **RVW-542/620** (implement TST-068/071/076/077 + the bidding focus) → **RVW-500/623** (playMatch) → **RVW-501/564** (view leak) → **RVW-560/562/625** (design contracts + module cycle) → **RVW-600/622** (help from bidding) → **RVW-602/508** (difficulty hints) → **RVW-541** (REQ-015 task) → **RVW-544/545** (TST-073/REQ-013 wording) → **RVW-624** (plan/status). LOWs batched; the pre-existing security advisories + header New-match → TASK-024/the backlog.
+
+## Fix resolution (FIX, 2026-12-11)
+
+Branch `gse/sprint-05/fix/review-findings` (`5755068` + `97ffaf7`), merged into integration (`7e9305b`). **194 tests** (from 181), typecheck 0, build 0, coverage 96.56 %.
+
+**Code (isolated fix agent):**
+- **RVW-542/580/581/582/583/620** — implemented **TST-068** (bot vs ≥2 played cards + `strongestPlayed`), **TST-071** (the difficulty selector reaches `startMatch`), **TST-076** (`BiddingStep` focus-in + Tab trap + Esc no-op), **TST-077** (denylist widened to `legalBids`/`scoreRound`/… + a rank/Bid-arithmetic scan).
+- **RVW-501/564** — new `biddingContext(session)` selector; the view renders it (no rule re-derivation).
+- **RVW-562** — `bidding.ts` is now a pure leaf; the session overload moved to `src/game/selectors.ts` (cycle gone).
+- **RVW-500/623** — `playMatch` documented honestly (no bids → points `{}`, decided by the trick tie-break) + an assertion pinning it.
+- **RVW-600/622** — a "How to play" control in the bidding step. **RVW-602/508** — the difficulty consequence hints restored.
+- **RVW-503/504/505/506/507/565** — LOW cleanups.
+
+**Docs / state (orchestrator):**
+- **RVW-540/621 (H1)** — every sprint-5 REQ's `tested_by` bullet + matrix cell synced; REQ-009's TST-050/051 → TST-075.
+- **RVW-560/561/563/625** — design contracts + the Inform-tier wording. **RVW-541** — TASK-007 `implements` REQ-015. **RVW-545/546/547** — REQ-013 AC3, the notation, the TST-017 retirement note. **RVW-585** — TST-078 defined + TASK-030 traced. **RVW-624** — plan/status reconciled. **RVW-626/627** — the budget comment + scope note.
+- **RVW-520/521** — the two pre-existing security advisories → **TASK-031/032**. **RVW-604** — the header New-match → TASK-024.
+
+**Format correction (noted):** the TST headings in every `test-strategy.md` were normalized from `#### TST-` (H4) to `### TST-` (H3) — the template's canonical heading — because the project's own `project-audit.py` traceability check parses only H3 (`^#{1,3}` with exactly 3). The change is purely heading-level (no content, scope, budget or traceability-data change); it makes the DET-020 check see the TST links. Residual audit after the fix: **1 MEDIUM (REQ-102, a meta-NFR with no single validating TST) + 3 LOW (TST-009/010/011 point at the retired REQ-003)** → **TASK-033** (backlog).

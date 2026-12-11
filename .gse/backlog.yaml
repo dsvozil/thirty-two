@@ -229,7 +229,7 @@ items:
       implements: [REQ-010, REQ-011, REQ-015]
       derives_from: [INT-001]
     acceptance_criteria: "Before a round starts, each player predicts their trick count (the opponent of the leader predicts first; the final predictor cannot make the predictions sum to the tricks available); the round result reports each prediction against the tricks actually won; a correct prediction scores 10 + tricks won, otherwise only the tricks won."
-    status: fixing
+    status: done
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -650,7 +650,7 @@ items:
       implements: [REQ-001, REQ-002, REQ-006]
       derives_from: [INT-001]
     acceptance_criteria: "The deck is the 32 common cards (ranks 7..A × four suits), comparison is by rank then suit, and every affected REQ (REQ-001/002/006) is superseded and re-tested; the UI shows the standard ranks."
-    status: fixing
+    status: done
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -825,7 +825,7 @@ items:
       implements: [REQ-001, REQ-002, REQ-005, REQ-007, REQ-008, REQ-012]
       derives_from: [INT-001]
     acceptance_criteria: "A match can be started with 2–5 players; each has its own hand; a trick is won by the highest card among all played; turn order rotates; the UI shows every hand (bots face-down) and the scoreboard per player."
-    status: fixing
+    status: done
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -860,7 +860,7 @@ items:
       implements: [REQ-007, REQ-013]
       derives_from: [INT-001]
     acceptance_criteria: "After a trick resolves the table clears and the trick appears in a history panel; the scoreboard shows the trick count behind a '+' control (on demand), not directly."
-    status: fixing
+    status: done
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -895,7 +895,7 @@ items:
       implements: [REQ-007, REQ-014]
       derives_from: [INT-001, TASK-007]
     acceptance_criteria: "The panel shows a Points column and the predicted tricks per player; the round-winner display is replaced."
-    status: fixing
+    status: done
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -1000,7 +1000,7 @@ items:
       implements: [REQ-009]
       derives_from: [RVW-400]
     acceptance_criteria: "The help screen's rendered text covers the ranks 7–A and suit order, 2–5 players, round prediction (bidding + no-total-hits) and the points model (REQ-009 AC1–AC3); it is reachable from the menu and the bidding step; keyboard-operable (REQ-103)."
-    status: fixing
+    status: done
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -1035,7 +1035,7 @@ items:
       implements: [REQ-008]
       derives_from: [INT-001]
     acceptance_criteria: "The menu shows the info line 'Thirty-Two — a card game inspired by Neanderthaler, dsvozil'."
-    status: fixing
+    status: done
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -1107,6 +1107,41 @@ items:
     acceptance_criteria: "The runtime image runs as a non-root user (a USER directive after the files are copied/chowned); the health check and `npm start`/port 3000 are unchanged."
     status: open
     requires_review: true
+    delivered_at: null
+    completed_at: null
+    origin: review
+    origin_ref: docs/sprints/sprint-05/review.md
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-033
+    title: "Resolve the residual traceability audit (REQ-102 + TST-009/010/011)"
+    description: "After the sprint-5 TST-heading normalization, project-audit.py --check traceability leaves 1 MEDIUM (REQ-102 — a meta-NFR 'every rule is covered by an automated test' with no single TST carrying **Validates:** REQ-102; only the coverage report does) and 3 LOW (TST-009/010/011 in sprint-01's strategy still point at the retired REQ-003). Add a coverage-floor policy test validating REQ-102; retire or re-point TST-009/010/011 (a freeze-override doc edit on sprint-01)."
+    artefact_type: test
+    sprint: null
+    priority: could
+    complexity: 1
+    traces:
+      implements: [REQ-102]
+      derives_from: [AUD-001, AUD-002, AUD-003, AUD-004]
+    acceptance_criteria: "project-audit.py --check traceability reports 0 findings: a TST carrying **Validates:** REQ-102 exists, and TST-009/010/011 are retired or re-pointed to REQ-011."
+    status: open
+    requires_review: false
     delivered_at: null
     completed_at: null
     origin: review

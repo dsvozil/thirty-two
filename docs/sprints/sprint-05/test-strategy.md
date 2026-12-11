@@ -40,70 +40,70 @@ _Sprint 5 TSTs (TST-061..077). Sprints 1–4 TSTs (001..060) stay in their sprin
 
 ### Unit Tests (engine — the rules revision)
 
-#### TST-061 — the deck is the 32 common cards, ranks 7–A (REQ-001 AC5, DEC-027)
+### TST-061 — the deck is the 32 common cards, ranks 7–A (REQ-001 AC5, DEC-027)
 
 - **Validates:** REQ-001
 - **Component:** `src/game/deck.ts` + `rankLabel` (`src/game/types.ts`)
 - **Given:** `createDeck()`; **When:** its cards are read; **Then:** there are exactly 32 distinct cards — ranks `7..14` × suits `♥ ♦ ♠ ♣`; **And** `rankLabel` maps `7→'7'`, `10→'10'`, `11→'J'`, `14→'A'`; **And** a card's id is `rankLabel+suit` (`"7H"`, `"AH"`).
 - **Level:** unit
 
-#### TST-062 — a match deals r cards per seat for 2–5 players, distinct (REQ-001 AC1–4)
+### TST-062 — a match deals r cards per seat for 2–5 players, distinct (REQ-001 AC1–4)
 
 - **Validates:** REQ-001
 - **Component:** `src/game/deck.ts` (`dealRound`)
 - **Given:** a match with N players (2 ≤ N ≤ 5); **When:** round *r* is dealt; **Then:** each seat holds exactly *r* cards; **And** over a full 3-round match the 6N cards are distinct and 6N ≤ 32; **And** given 1 000 simulated matches across N = 2..5, every hand size is *r* and zero duplicate ids occur.
 - **Level:** unit
 
-#### TST-063 — a trick resolves by rank then suit among 2–5 cards (REQ-002, DEC-028)
+### TST-063 — a trick resolves by rank then suit among 2–5 cards (REQ-002, DEC-028)
 
 - **Validates:** REQ-002
 - **Component:** `src/game/scoring.ts` / `trick` (`compareCards`, `resolveTrick`)
 - **Given:** `compareCards`; **When:** two equal-rank cards of every suit pair are compared; **Then:** the higher suit (♥<♦<♠<♣) is stronger; **And** given a trick with 2–5 played cards; **When:** it resolves; **Then:** the single highest card (rank, then suit) wins; **And** a comparison of two distinct cards is never a tie.
 - **Level:** unit
 
-#### TST-064 — turn order rotates around N players (REQ-005)
+### TST-064 — turn order rotates around N players (REQ-005)
 
 - **Validates:** REQ-005
 - **Component:** `src/game/` turn order (`firstLeader`, `roundFirstLeader`, `nextLeader`)
 - **Given:** a new match; **When:** it starts; **Then:** the match's first leader is random; **And** each round's first leader **rotates** to the next seat; **And** the winner of a trick leads the next trick.
 - **Level:** unit
 
-#### TST-065 — the bidding order runs from the leader's left to the leader (REQ-010 AC2)
+### TST-065 — the bidding order runs from the leader's left to the leader (REQ-010 AC2)
 
 - **Validates:** REQ-010
 - **Component:** `src/game/` (`biddingOrder`)
 - **Given:** a round with N players and a leader; **When:** the bidding order is computed; **Then:** it starts with the player to the leader's left and ends with the leader (the leader bids last).
 - **Level:** unit
 
-#### TST-066 — the no-total-hits constraint holds, incl. the r = 1 boundary (REQ-010 AC3/AC6)
+### TST-066 — the no-total-hits constraint holds, incl. the r = 1 boundary (REQ-010 AC3/AC6)
 
 - **Validates:** REQ-010
 - **Component:** `src/game/` (`legalBids`, `validateBid`)
 - **Given:** bids placed so far and a last bidder; **When:** `legalBids` is computed; **Then:** the value that would make the sum equal the tricks available is **excluded**, and `validateBid` rejects it with `RuleError`; **And** given *r* = 1: if the first bidder bids 0 the leader is forced to 0, if 1 then 1 — a legal value always remains; **And** a non-last bidder has no such restriction.
 - **Level:** unit
 
-#### TST-067 — scoring: hit = 10 + tricks, miss = tricks; the match by points (REQ-011)
+### TST-067 — scoring: hit = 10 + tricks, miss = tricks; the match by points (REQ-011)
 
 - **Validates:** REQ-011
 - **Component:** `src/game/scoring.ts` (`scoreRound`, `scoreMatch`)
 - **Given:** a player bids *b* and takes *t*; **When:** the round is scored; **Then:** the score is 10 + *t* if *b* = *t*, else *t*; **And** a recorded pair (bid 1 / take 1 → 11; bid 0 / take 2 → 2) yields 13; **And** the match winner has the most points (tied → most total tricks → draw); **And** a three-way points tie ranks by total tricks, two remaining tied draw.
 - **Level:** unit
 
-#### TST-068 — the bot's card choice generalises to the strongest card played (REQ-006 AC1/AC2/DEC-028)
+### TST-068 — the bot's card choice generalises to the strongest card played (REQ-006 AC1/AC2/DEC-028)
 
 - **Validates:** REQ-006
 - **Component:** `src/game/bot.ts` (`decideCard`, `meanRank`)
 - **Given:** the bot plays after ≥ 1 card in a trick; **When:** it chooses; **Then:** it plays the lowest card that beats the **strongest card played so far** (else its lowest); **And** leading, it plays the lowest card whose rank strictly beats the **mean rank** of the unseen set (else its lowest); **And** the returned card is always in its hand.
 - **Level:** unit
 
-#### TST-069 — the bot's bid follows the selected policy and the constraint (REQ-006 AC8, REQ-015)
+### TST-069 — the bot's bid follows the selected policy and the constraint (REQ-006 AC8, REQ-015)
 
 - **Validates:** REQ-006, REQ-015
 - **Component:** `src/game/bot.ts` (`decideBid`)
 - **Given:** a difficulty; **When:** the bot bids; **Then:** with **expected** it bids the count of its cards whose rank strictly beats the unseen mean (clamped 0..*r*); with **simple** it bids ⌊*r*/2⌋; **And** when last it adjusts off an equalising total; **And** the same input always yields the same bid (deterministic).
 - **Level:** unit
 
-#### TST-070 — a full 5-player match runs end to end (REQ-012)
+### TST-070 — a full 5-player match runs end to end (REQ-012)
 
 - **Validates:** REQ-012
 - **Component:** `src/game/session.ts` + engine
@@ -112,42 +112,42 @@ _Sprint 5 TSTs (TST-061..077). Sprints 1–4 TSTs (001..060) stay in their sprin
 
 ### Integration Tests (UI)
 
-#### TST-071 — the menu picks the player count and the bidding difficulty (REQ-008 AC1/AC2, REQ-015 AC1/2)
+### TST-071 — the menu picks the player count and the bidding difficulty (REQ-008 AC1/AC2, REQ-015 AC1/2)
 
 - **Validates:** REQ-008, REQ-015
 - **Components:** `src/App.tsx` + `src/play/Menu.tsx`
 - **Given:** `<App/>` with no match; **When:** it renders; **Then:** a **player-count** group (default **2**) and a **bidding-difficulty** group (default Expected) are present, plus **Start match** and **How to play**; **And when** the player picks 4 players + Simple and activates **Start match**; **Then:** a match with 4 players begins and the bots bid with the Simple policy.
 - **Level:** integration
 
-#### TST-072 — the bidding step shows the hand and only legal bids (REQ-010 AC1, REQ-007 AC2, RVW-400/401)
+### TST-072 — the bidding step shows the hand and only legal bids (REQ-010 AC1, REQ-007 AC2, RVW-400/401)
 
 - **Validates:** REQ-010, REQ-007
 - **Components:** `src/play/` bidding step
 - **Given:** a round about to start; **When:** the bidding step renders; **Then:** the human's hand is visible, only **legal** bid values are offered, bots bid one at a time (in order), and when the human bids last a **context line** explains the removed equalising value.
 - **Level:** integration
 
-#### TST-073 — the table clears into the history panel (REQ-013 AC1/AC2)
+### TST-073 — the table clears into the history panel (REQ-013 AC1/AC2)
 
 - **Validates:** REQ-013
 - **Components:** `src/play/PlayPage.tsx` + `TrickHistory`
 - **Given:** a live match; **When:** a trick resolves; **Then:** the table holds only the open trick and the finished trick (cards in turn order + winner) appears in the history panel. *(The bot-hand-hiding clause is **TST-035**, not here — RVW-544.)*
 - **Level:** integration
 
-#### TST-074 — the points panel shows points/bid + a hit/miss result; tricks on demand (REQ-014, REQ-013 AC3)
+### TST-074 — the points panel shows points/bid + a hit/miss result; tricks on demand (REQ-014, REQ-013 AC3)
 
 - **Validates:** REQ-014, REQ-013
 - **Components:** `src/play/` points panel
 - **Given:** a round scored; **When:** the panel renders; **Then:** a **Points** column and each player's **Bid** are shown, plus a non-colour **hit/miss** marker; **And** the **Tricks** value is behind a labelled disclosure (`aria-expanded`), collapsed by default; **And** no round-winner display remains.
 - **Level:** integration
 
-#### TST-075 — the help teaches the revised rules (REQ-009 AC1–3) — supersedes TST-050/051
+### TST-075 — the help teaches the revised rules (REQ-009 AC1–3) — supersedes TST-050/051
 
 - **Validates:** REQ-009
 - **Component:** `src/play/HelpScreen.tsx`
 - **Given:** `<HelpScreen/>` rendered; **When:** its text is read; **Then:** it contains the ranks `7 8 9 10 J Q K A` (A highest) and the suit order `♥ < ♦ < ♠ < ♣`, states **2–5 players** and **3 rounds**, and explains **round prediction** (bidding, the no-total-hits rule, the leader bids last) and the **points model** (hit = 10 + tricks; the match by points); **And** it includes worked examples (`8♥ vs 7♣ → 8♥`; `8♥ vs 8♣ → 8♣`); **And Back to menu** returns to the menu.
 - **Level:** integration
 
-#### TST-076 — the bidding step is accessible and the board is not dimmed (REQ-103, RVW-401/406)
+### TST-076 — the bidding step is accessible and the board is not dimmed (REQ-103, RVW-401/406)
 
 - **Validates:** REQ-103
 - **Component:** `src/play/` bidding step
@@ -156,7 +156,7 @@ _Sprint 5 TSTs (TST-061..077). Sprints 1–4 TSTs (001..060) stay in their sprin
 
 ### Policy Tests
 
-#### TST-077 — the revised rules are not reimplemented in the view (REQ-007 AC6, DEC-027/028/029)
+### TST-077 — the revised rules are not reimplemented in the view (REQ-007 AC6, DEC-027/028/029)
 
 - **Validates:** REQ-007
 - **Enforces:** the new `src/play/` modules (bidding, table, history, points panel) import game behaviour **only** from `../game` and reimplement no rule (`compareCards`, `resolveTrick`, `legalBids`, `scoreRound`); no `rank`/`Bid` arithmetic in the view — extending the TST-034/TST-059 import-graph scan to the new modules.
@@ -164,7 +164,7 @@ _Sprint 5 TSTs (TST-061..077). Sprints 1–4 TSTs (001..060) stay in their sprin
 - **Tool:** the existing import-graph scan (widened source set)
 - **Level:** policy
 
-#### TST-078 — the menu shows the game credit line (REQ-008)
+### TST-078 — the menu shows the game credit line (REQ-008)
 
 - **Validates:** REQ-008
 - **Component:** `src/play/Menu.tsx`
