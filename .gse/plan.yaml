@@ -17,11 +17,12 @@ tasks:
   - {id: TASK-071, order: 6, complexity: 1, branch: gse/sprint-09/feat/lean-status}
   - {id: TASK-072, order: 7, complexity: 2, branch: gse/sprint-09/feat/history-colours}
   - {id: TASK-073, order: 8, complexity: 1, branch: gse/sprint-09/feat/points-leaderboard}
+  - {id: TASK-074, order: 9, complexity: 2, branch: gse/sprint-09/test/online-parity-verify}
 
 budget:
-  total: 14
+  total: 16
   consumed: 0
-  remaining: 14
+  remaining: 16
   # Within the config budget_per_sprint (4) — the first in-budget sprint since sprint 4.
 
 workflow:
