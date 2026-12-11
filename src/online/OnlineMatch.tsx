@@ -21,6 +21,7 @@ import {
   type PlayerId,
 } from "../game";
 import { colors } from "../theme";
+import BidVsMaxBadge from "../play/BidVsMaxBadge";
 import { BiddingStep } from "../play/BiddingStep";
 import { BlindHand } from "../play/BlindHand";
 import { BotHand } from "../play/BotHand";
@@ -153,6 +154,18 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, error }: Online
         result={null}
         summary={summaryText(session, seat)}
       />
+
+      {/* TASK-077 (REQ-010 AC7 / REQ-007 / REQ-103 / REQ-016 AC6): while PLAYING the round's bids
+          are final — keep the bid-vs-max pressure visible on the round line, exactly like the
+          local game, using the SAME shared `BidVsMaxBadge` and the pure `bidVsMaxFromBids` (no
+          rule re-derived, REQ-007 AC6); the +/− sign is the non-colour cue (REQ-103). Hidden
+          before bidding starts (`isBidding` is true through the bidding window, `roundOver`). */}
+      {!isBidding(session) && (
+        <p style={{ margin: 0, color: colors.text }}>
+          <BidVsMaxBadge bidVsMax={bidVsMaxFromBids(session.bids, session.roundSize)} /> of{" "}
+          {session.roundSize} cards bid
+        </p>
+      )}
 
       {/* The opponents' hands — the SAME component as the local game: face-up only when the
           server sent a scoped blind reveal, otherwise the compact pane (REQ-007 AC10). */}

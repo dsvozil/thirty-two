@@ -442,6 +442,17 @@ export default function PlayPage({
             round (REQ-008 header; the same pyramid/round arithmetic as the status region). */}
         <p className="game-header-meta" style={{ margin: 0, color: colors.text, fontSize: "0.85rem" }}>
           Round {progress.round} of {progress.rounds} · trick {progress.trick}/{progress.tricks}
+          {/* TASK-077 (REQ-010 AC7 / REQ-007 / REQ-103): while PLAYING the round's bids are final —
+              keep the bid-vs-max pressure visible on the round line, not only while bidding. Same
+              shared `BidVsMaxBadge` + engine `bidVsMax` selector (no rule re-derived, REQ-007 AC6);
+              the +/− sign is the non-colour cue (REQ-103). Hidden before bidding starts (during
+              `bidding`/`roundOver` the BiddingStep or the bid-run paragraph carries it instead). */}
+          {!bidding && (
+            <>
+              {" · "}
+              <BidVsMaxBadge bidVsMax={bidVsMax(session)} /> of {roundSize(session)} cards bid
+            </>
+          )}
         </p>
         <div className="game-header-actions">
           <button
