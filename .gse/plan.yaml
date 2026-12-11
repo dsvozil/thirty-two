@@ -5,7 +5,7 @@ version: 1
 id: "PLN-007"
 sprint: 7
 mode: full
-status: active
+status: completed
 goal: "The final sprint — close the backlog: the remaining features (LLM opponent, blind round 1, configurable rounds, display names, bot difficulty), the maintenance, the audit/security/checker residue, the online hardening, and a mobile-responsive UI for smartphones."
 
 tasks:
@@ -50,8 +50,8 @@ workflow:
     - activity: plan
       completed_at: "2026-12-11T16:41:00+00:00"
       notes: "Sprint 7 planned (PLN-007): all 17 remaining tasks = 28 pts — over-budget accepted (DEC-034)"
-  active: fix
-  pending: [deliver]
+  active: null
+  pending: []
   skipped: []
 
 coherence:

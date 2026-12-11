@@ -264,10 +264,10 @@ items:
       implements: []
       derives_from: [INT-001]
     acceptance_criteria: "The match length can be set to a chosen number of rounds; the deal and scoring follow it."
-    status: fixing
+    status: delivered
     requires_review: true
-    delivered_at: null
-    completed_at: null
+    delivered_at: "2026-12-11T17:30:00+00:00"
+    completed_at: "2026-12-11T17:30:00+00:00"
     origin: user
     origin_ref: docs/project.md
     git:
@@ -299,10 +299,10 @@ items:
       implements: []
       derives_from: [INT-001, RVW-098]
     acceptance_criteria: "With a valid player-supplied key, the opponent is driven by an LLM; without a key, the game falls back to the rule-based bot. Before PRODUCE: run the dedicated key-handling security review (OQ-003; RVW-098) — the key stays in memory only (no localStorage/sessionStorage), is never logged, never placed in error text or the URL, and is never forwarded through the project's own server (browser→provider directly); the outgoing prompt carries public information only (never the human player's hand)."
-    status: fixing
+    status: delivered
     requires_review: true
-    delivered_at: null
-    completed_at: null
+    delivered_at: "2026-12-11T17:30:00+00:00"
+    completed_at: "2026-12-11T17:30:00+00:00"
     origin: user
     origin_ref: docs/project.md
     git:
@@ -369,10 +369,10 @@ items:
       implements: []
       derives_from: [DEC-009]
     acceptance_criteria: "A player can set a display name; the UI shows it while the engine still identifies the player by its alias."
-    status: fixing
+    status: delivered
     requires_review: true
-    delivered_at: null
-    completed_at: null
+    delivered_at: "2026-12-11T17:30:00+00:00"
+    completed_at: "2026-12-11T17:30:00+00:00"
     origin: user
     origin_ref: docs/project.md
     git:
@@ -404,10 +404,10 @@ items:
       implements: []
       derives_from: [RVW-040, RVW-041, RVW-042, RVW-043, RVW-044, RVW-045, RVW-046, RVW-047, RVW-048, RVW-049, RVW-050, RVW-051, RVW-052, RVW-053, RVW-054, RVW-055]
     acceptance_criteria: "The 16 LOW findings listed in docs/sprints/sprint-01/review.md are resolved or explicitly closed."
-    status: fixing
+    status: delivered
     requires_review: false
-    delivered_at: null
-    completed_at: null
+    delivered_at: "2026-12-11T17:30:00+00:00"
+    completed_at: "2026-12-11T17:30:00+00:00"
     origin: review
     origin_ref: docs/sprints/sprint-01/review.md
     git:
@@ -439,10 +439,10 @@ items:
       implements: []
       derives_from: [RVW-033]
     acceptance_criteria: "A Round whose winner contradicts its tricks is either rejected with RuleError or recomputed from the tricks; a test covers it."
-    status: fixing
+    status: delivered
     requires_review: true
-    delivered_at: null
-    completed_at: null
+    delivered_at: "2026-12-11T17:30:00+00:00"
+    completed_at: "2026-12-11T17:30:00+00:00"
     origin: review
     origin_ref: docs/sprints/sprint-01/review.md
     git:
@@ -509,10 +509,10 @@ items:
       implements: []
       derives_from: [REQ-006]
     acceptance_criteria: "A difficulty setting selects between the baseline bot (unseen = 32 − own hand) and the harder bot (unseen also excludes cards already played); both still play legally."
-    status: fixing
+    status: delivered
     requires_review: true
-    delivered_at: null
-    completed_at: null
+    delivered_at: "2026-12-11T17:30:00+00:00"
+    completed_at: "2026-12-11T17:30:00+00:00"
     origin: user
     origin_ref: docs/sprints/sprint-02/reqs.md
     git:
@@ -544,10 +544,10 @@ items:
       implements: []
       derives_from: [RVW-080, RVW-081, RVW-084]
     acceptance_criteria: "The 3 sprint-2 LOW findings are resolved or explicitly closed, and REQ-102's coverage trace is current."
-    status: fixing
+    status: delivered
     requires_review: false
-    delivered_at: null
-    completed_at: null
+    delivered_at: "2026-12-11T17:30:00+00:00"
+    completed_at: "2026-12-11T17:30:00+00:00"
     origin: review
     origin_ref: docs/sprints/sprint-02/review.md
     git:
@@ -615,10 +615,10 @@ items:
       implements: []
       derives_from: [INT-001]
     acceptance_criteria: "Delivered TASKs live in backlog-archive.yaml and backlog.yaml is under ~200 lines, with no TASK lost."
-    status: fixing
+    status: delivered
     requires_review: false
-    delivered_at: null
-    completed_at: null
+    delivered_at: "2026-12-11T17:30:00+00:00"
+    completed_at: "2026-12-11T17:30:00+00:00"
     origin: user
     origin_ref: docs/ideas.md
     git:
@@ -790,10 +790,10 @@ items:
       implements: []
       derives_from: [RVW-159, DEC-025]
     acceptance_criteria: "All 10 HIGH+MEDIUM findings of the sprint-4 review are resolved (or explicitly closed), the reverse-trace links are synced and enforced by a test, and the sprint-4 review.md is updated."
-    status: fixing
+    status: delivered
     requires_review: true
-    delivered_at: null
-    completed_at: null
+    delivered_at: "2026-12-11T17:30:00+00:00"
+    completed_at: "2026-12-11T17:30:00+00:00"
     origin: review
     origin_ref: docs/sprints/sprint-04/review.md
     git:
@@ -1070,10 +1070,10 @@ items:
       implements: [REQ-105]
       derives_from: [RVW-520]
     acceptance_criteria: "Every served document carries a restrictive Content-Security-Policy header (default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'), asserted by a server test."
-    status: fixing
+    status: delivered
     requires_review: true
-    delivered_at: null
-    completed_at: null
+    delivered_at: "2026-12-11T17:30:00+00:00"
+    completed_at: "2026-12-11T17:30:00+00:00"
     origin: review
     origin_ref: docs/sprints/sprint-05/review.md
     git:
@@ -1105,10 +1105,10 @@ items:
       implements: [REQ-105]
       derives_from: [RVW-521]
     acceptance_criteria: "The runtime image runs as a non-root user (a USER directive after the files are copied/chowned); the health check and `npm start`/port 3000 are unchanged."
-    status: fixing
+    status: delivered
     requires_review: true
-    delivered_at: null
-    completed_at: null
+    delivered_at: "2026-12-11T17:30:00+00:00"
+    completed_at: "2026-12-11T17:30:00+00:00"
     origin: review
     origin_ref: docs/sprints/sprint-05/review.md
     git:
@@ -1140,10 +1140,10 @@ items:
       implements: [REQ-102]
       derives_from: [AUD-001, AUD-002, AUD-003, AUD-004]
     acceptance_criteria: "project-audit.py --check traceability reports 0 findings: a TST carrying **Validates:** REQ-102 exists, and TST-009/010/011 are retired or re-pointed to REQ-011."
-    status: fixing
+    status: delivered
     requires_review: false
-    delivered_at: null
-    completed_at: null
+    delivered_at: "2026-12-11T17:30:00+00:00"
+    completed_at: "2026-12-11T17:30:00+00:00"
     origin: review
     origin_ref: docs/sprints/sprint-05/review.md
     git:
@@ -1175,10 +1175,10 @@ items:
       implements: []
       derives_from: [RVW-540, RVW-620, LRN-006]
     acceptance_criteria: "A deterministic check fails when a current-sprint REQ has an empty tested_by/matrix, when a test-strategy.md uses a non-H3 TST heading, and when the review tree lacks the sprint's REQS/DESIGN/DEC/TST (the LRN-008 co-location check); the checker is proven against a seeded violation."
-    status: fixing
+    status: delivered
     requires_review: false
-    delivered_at: null
-    completed_at: null
+    delivered_at: "2026-12-11T17:30:00+00:00"
+    completed_at: "2026-12-11T17:30:00+00:00"
     origin: review
     origin_ref: docs/sprints/sprint-05/methodology-feedback.md
     git:
@@ -1210,10 +1210,10 @@ items:
       implements: []
       derives_from: [INT-001]
     acceptance_criteria: "In round 1 only, a player sees the opponent's hand (not their own) before bidding and bids as usual; rounds 2-3 are unchanged (the player sees their own hand). The N-player meaning of 'the opponent's hand' is settled in REQS."
-    status: fixing
+    status: delivered
     requires_review: true
-    delivered_at: null
-    completed_at: null
+    delivered_at: "2026-12-11T17:30:00+00:00"
+    completed_at: "2026-12-11T17:30:00+00:00"
     origin: user
     origin_ref: docs/moreideas.md
     git:
@@ -1245,10 +1245,10 @@ items:
       implements: [REQ-008, REQ-009]
       derives_from: [INT-001]
     acceptance_criteria: "The menu, the help screen and the info line are visually polished AND their components/files are restructured per the agreed design (a reviewable PREVIEW + ux-advocate pass), keyboard-accessible and meeting REQ-103."
-    status: fixing
+    status: delivered
     requires_review: true
-    delivered_at: null
-    completed_at: null
+    delivered_at: "2026-12-11T17:30:00+00:00"
+    completed_at: "2026-12-11T17:30:00+00:00"
     origin: user
     origin_ref: docs/moreideas.md
     git:
@@ -1385,15 +1385,15 @@ items:
       implements: [REQ-016, REQ-106]
       derives_from: [RVW-706, RVW-723, RVW-747, RVW-748]
     acceptance_criteria: "The online residual is closed or explicitly accepted: a hardened request/connection defence, a documented fan-out decision, an online view at parity, a pinned image, a declared DB persistence stance, and a non-flaky suite."
-    status: fixing
+    status: delivered
     requires_review: true
-    delivered_at: null
-    completed_at: null
+    delivered_at: "2026-12-11T17:30:00+00:00"
+    completed_at: "2026-12-11T17:30:00+00:00"
     origin: review
     origin_ref: docs/sprints/sprint-06/review.md
     git: {branch: null, branch_status: null, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: 0}
     github_issue: null
-    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    test_evidence: {status: pass, campaign_ref: TCP-016, timestamp: "2026-12-11T17:20:00+00:00", pass_rate: 100, code_coverage: null, summary: "delivered in v0.7.0 (302/302)"}
     created: "2026-12-11"
     updated: "2026-12-11"
 
@@ -1408,15 +1408,15 @@ items:
       implements: [REQ-103, REQ-007]
       derives_from: [RVW-405]
     acceptance_criteria: "At a phone-width viewport the game is fully usable: no horizontal scroll, every control keyboard- and touch-reachable at >=44px, the N-player table fits, and the menu/help/bidding/panels render legibly."
-    status: fixing
+    status: delivered
     requires_review: true
-    delivered_at: null
-    completed_at: null
+    delivered_at: "2026-12-11T17:30:00+00:00"
+    completed_at: "2026-12-11T17:30:00+00:00"
     origin: user
     origin_ref: "user request (chat)"
     git: {branch: null, branch_status: null, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: 0}
     github_issue: null
-    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    test_evidence: {status: pass, campaign_ref: TCP-016, timestamp: "2026-12-11T17:20:00+00:00", pass_rate: 100, code_coverage: null, summary: "delivered in v0.7.0 (302/302)"}
     created: "2026-12-11"
     updated: "2026-12-11"
 
@@ -1431,15 +1431,15 @@ items:
       implements: [REQ-001]
       derives_from: [TASK-008]
     acceptance_criteria: "With the per-round reshuffle (TASK-044), a match plays up to min(8, floor(32/players)) rounds: 2/3/4 players -> 8, 5 players -> 6; round r deals r cards per seat from a full deck and players x r <= 32; a test pins the cap for every player count (2->8, 3->8, 4->8, 5->6)."
-    status: fixing
+    status: delivered
     requires_review: true
-    delivered_at: null
-    completed_at: null
+    delivered_at: "2026-12-11T17:30:00+00:00"
+    completed_at: "2026-12-11T17:30:00+00:00"
     origin: user
     origin_ref: "user request (chat)"
     git: {branch: gse/sprint-07/feat/rounds, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: 0}
     github_issue: null
-    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    test_evidence: {status: pass, campaign_ref: TCP-016, timestamp: "2026-12-11T17:20:00+00:00", pass_rate: 100, code_coverage: null, summary: "delivered in v0.7.0 (302/302)"}
     created: "2026-12-11"
     updated: "2026-12-11"
 
@@ -1454,15 +1454,15 @@ items:
       implements: [REQ-001]
       derives_from: [TASK-042, DEC-002]
     acceptance_criteria: "After each round the deck is reshuffled (full 32, or the round's cards returned), so every round deals r cards per seat from a full deck and a match runs up to min(8, floor(32/players)) rounds (2/3/4 players -> 8, 5 -> 6; round r needs players x r <= 32); a round's hands are distinct; the per-round shuffle is deterministic; REQ-001 is amended to per-round distinctness."
-    status: fixing
+    status: delivered
     requires_review: true
-    delivered_at: null
-    completed_at: null
+    delivered_at: "2026-12-11T17:30:00+00:00"
+    completed_at: "2026-12-11T17:30:00+00:00"
     origin: user
     origin_ref: "user request (chat)"
     git: {branch: gse/sprint-07/feat/reshuffle-round, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: 0}
     github_issue: null
-    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    test_evidence: {status: pass, campaign_ref: TCP-016, timestamp: "2026-12-11T17:20:00+00:00", pass_rate: 100, code_coverage: null, summary: "delivered in v0.7.0 (302/302)"}
     created: "2026-12-11"
     updated: "2026-12-11"
 
@@ -1477,15 +1477,15 @@ items:
       implements: [REQ-001, REQ-011, REQ-014]
       derives_from: [TASK-042, TASK-044]
     acceptance_criteria: "The match deals a pyramid of round card counts: 1..M then M..1 (the peak twice), with M = min(8, floor(32/players)); e.g. 4 players -> 1,2,3,4,5,6,7,8,8,7,6,5,4,3,2,1 (16 rounds); each round deals r cards per seat from the reshuffled full deck. The results table is sorted winner-first by score and the winner is highlighted in GREEN + a non-colour cue (REQ-103: never colour alone); a test pins the pyramid for each player count and the sort/winner marker."
-    status: fixing
+    status: delivered
     requires_review: true
-    delivered_at: null
-    completed_at: null
+    delivered_at: "2026-12-11T17:30:00+00:00"
+    completed_at: "2026-12-11T17:30:00+00:00"
     origin: user
     origin_ref: "user request (chat)"
     git: {branch: gse/sprint-07/feat/pyramid-rounds, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: 0}
     github_issue: null
-    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    test_evidence: {status: pass, campaign_ref: TCP-016, timestamp: "2026-12-11T17:20:00+00:00", pass_rate: 100, code_coverage: null, summary: "delivered in v0.7.0 (302/302)"}
     created: "2026-12-11"
     updated: "2026-12-11"
 
@@ -1500,14 +1500,14 @@ items:
       implements: [REQ-016, REQ-012]
       derives_from: [TASK-028, TASK-038]
     acceptance_criteria: "The lobby lets the creator pick 2-5 seats and the bot count; POST /rooms carries both; the room admits (playerCount - bots) human joins (a join beyond that -> 409); the UI shows the free human seats + the room code; the local mode is unaffected (REQ-103)."
-    status: fixing
+    status: delivered
     requires_review: true
-    delivered_at: null
-    completed_at: null
+    delivered_at: "2026-12-11T17:30:00+00:00"
+    completed_at: "2026-12-11T17:30:00+00:00"
     origin: user
     origin_ref: "user request (chat)"
     git: {branch: gse/sprint-07/feat/online-lobby, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: 0}
     github_issue: null
-    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    test_evidence: {status: pass, campaign_ref: TCP-016, timestamp: "2026-12-11T17:20:00+00:00", pass_rate: 100, code_coverage: null, summary: "delivered in v0.7.0 (302/302)"}
     created: "2026-12-11"
     updated: "2026-12-11"
