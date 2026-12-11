@@ -3,8 +3,8 @@
 # Schema aligned with current spec (see VERSION file at repository root)
 
 gse_version: "0.93.7"                  # filled by /gse:hug from VERSION registry at project init
-current_sprint: 6                      # promoted by /gse:plan --strategic on 2026-12-11
-current_phase: LC03                    # LC00 | LC01 | LC02 | LC03 — sprint 5 delivered (v0.5.0)
+current_sprint: 7                      # promoted by /gse:plan --strategic on 2026-12-11
+current_phase: LC01                    # LC00 | LC01 | LC02 | LC03 — sprint 5 delivered (v0.5.0)
 
 # Session pause state (set by /gse:pause, cleared by /gse:resume)
 session_paused: false                  # true between /gse:pause and /gse:resume
@@ -654,25 +654,17 @@ workflow_observations:
     timestamp: "2026-12-11T16:30:00+00:00"
     sprint: 6
     summarized: false
-last_activity: "/gse:integrate"               # e.g., /gse:produce
-last_activity_timestamp: "2026-12-11T16:30:00+00:00"            # ISO 8601 timestamp
+last_activity: "/gse:plan"               # e.g., /gse:produce
+last_activity_timestamp: "2026-12-11T16:41:00+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
 # Scoped to the current sprint — reset when `/gse:plan --strategic` creates a new sprint.
 activity_history:
-  - activity: /gse:collect
-    completed_at: "2026-12-11T15:02:00+00:00"
-    sprint: 6
-    notes: "Sprint 6 opening inventory (inline)"
-  - activity: /gse:assess
-    completed_at: "2026-12-11T15:02:30+00:00"
-    sprint: 6
-    notes: "Gap: the epic reverses INT-001; needs a server + DB + trust model + security review"
   - activity: /gse:plan
-    completed_at: "2026-12-11T15:03:00+00:00"
-    sprint: 6
-    notes: "Sprint 6 planned (PLN-006): TASK-037 + TASK-028 + TASK-038 = 7 pts (over-budget, DEC-031)"
+    completed_at: "2026-12-11T16:41:00+00:00"
+    sprint: 7
+    notes: "Sprint 7 (PLN-007): the final sprint — all 17 remaining tasks (16 pool + TASK-041 mobile), 28 pts (over-budget, DEC-034)."
 sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change
 task_status_snapshot:                  # map TASK-id -> status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress
   TASK-001: delivered

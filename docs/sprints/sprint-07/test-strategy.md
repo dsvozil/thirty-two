@@ -8,7 +8,7 @@ gse:
     derives_from: [TASK-037, TASK-028, TASK-038, TASK-039]
     implements: [REQ-016, REQ-017, REQ-106, REQ-001, REQ-002, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015, REQ-101, REQ-102, REQ-103, REQ-104, REQ-105]
     decided_by: [DEC-018, DEC-032, DEC-033]
-  status: seeded
+  status: draft
   created: "2026-12-11"
   updated: "2026-12-11"
 ---
@@ -47,3 +47,13 @@ _Review passes (carried): the **Strategy review pass** (spec §6.5) is **skipped
 | **an in-memory store seam** | **sprint 6** — online tests avoid the real `data/online.db` (a test-only in-memory store) | `server/online/db.ts` seam |
 
 > No TST definitions are carried in this seeded file. The sprint-6 TSTs (TST-079..087) live in `docs/sprints/sprint-06/test-strategy.md` and their implementations in `tests/online/**` + `tests/play/menu-main-return.test.tsx`; the next `/gse:tests` adds the sprint-7 TSTs starting at **TST-088**.
+
+## Test Definitions (Sprint 7 — the final sprint)
+
+### TST-088 — the play page has no horizontal scroll at phone width (REQ-018) · integration (jsdom)
+### TST-089 — a valid key is never persisted/proxied; no key in storage/logs/DOM/URL (REQ-107) · policy
+### TST-090 — the LLM adapter falls back to the rule-based bot on failure (REQ-019) · unit
+### TST-091 — round 1 shows the left neighbour's hand; rounds 2–3 show your own (REQ-020) · integration
+### TST-092 — the configurable round count drives the deal + scoring (REQ-001 mod, TASK-008) · unit
+### TST-093 — TASK-033: the audit's deterministic checks (the residual) · policy
+### TST-094 — TASK-034: the checker self-test (a seeded violation is caught) · policy

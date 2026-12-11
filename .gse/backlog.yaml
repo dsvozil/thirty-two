@@ -257,14 +257,14 @@ items:
     title: "Configurable round count and round-related features"
     description: "Later sprint: make the number of rounds configurable (only the ROUNDS constant changes today) and add other round-related features. Resolves OQ-001 for later versions."
     artefact_type: code
-    sprint: null
+    sprint: 7
     priority: could
     complexity: 2
     traces:
       implements: []
       derives_from: [INT-001]
     acceptance_criteria: "The match length can be set to a chosen number of rounds; the deal and scoring follow it."
-    status: open
+    status: planned
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -292,14 +292,14 @@ items:
     title: "LLM opponent (last sprint)"
     description: "Last sprint: a smarter opponent reached with an API key the player types in (e.g. a text box), never stored on the server. Mechanism, provider/model and whether it replaces or complements the rule-based bot are to be settled (OQ-003)."
     artefact_type: code
-    sprint: null
+    sprint: 7
     priority: could
     complexity: 3
     traces:
       implements: []
       derives_from: [INT-001, RVW-098]
     acceptance_criteria: "With a valid player-supplied key, the opponent is driven by an LLM; without a key, the game falls back to the rule-based bot. Before PRODUCE: run the dedicated key-handling security review (OQ-003; RVW-098) — the key stays in memory only (no localStorage/sessionStorage), is never logged, never placed in error text or the URL, and is never forwarded through the project's own server (browser→provider directly); the outgoing prompt carries public information only (never the human player's hand)."
-    status: open
+    status: planned
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -362,14 +362,14 @@ items:
     title: "Player display names (aliases stay internal)"
     description: "Later sprint: let each player choose a display name shown in the UI; internally the player keeps its role-agnostic alias (Player1..PlayerN, DEC-009)."
     artefact_type: code
-    sprint: null
+    sprint: 7
     priority: could
     complexity: 1
     traces:
       implements: []
       derives_from: [DEC-009]
     acceptance_criteria: "A player can set a display name; the UI shows it while the engine still identifies the player by its alias."
-    status: open
+    status: planned
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -397,14 +397,14 @@ items:
     title: "Clear the 16 LOW review findings from sprint 1"
     description: "Cosmetic/upkeep: redundant non-null assertions, a duplicated card() test fixture, index.ts export * breadth, comment nits (scoring.leaders), dealRound signature doc, renderer src-scheme guard, shuffle rng range check, R-numbering divergence, etc."
     artefact_type: code
-    sprint: null
+    sprint: 7
     priority: could
     complexity: 1
     traces:
       implements: []
       derives_from: [RVW-040, RVW-041, RVW-042, RVW-043, RVW-044, RVW-045, RVW-046, RVW-047, RVW-048, RVW-049, RVW-050, RVW-051, RVW-052, RVW-053, RVW-054, RVW-055]
     acceptance_criteria: "The 16 LOW findings listed in docs/sprints/sprint-01/review.md are resolved or explicitly closed."
-    status: open
+    status: planned
     requires_review: false
     delivered_at: null
     completed_at: null
@@ -432,14 +432,14 @@ items:
     title: "scoreMatch: cross-check Round.winner against its tricks"
     description: "RVW-033 exposed that scoreMatch trusts Round.winner and never recomputes it from Round.tricks, so a mislabelled round silently corrupts the match result. Decide whether scoreMatch should reject an inconsistent Round (RuleError) and test it."
     artefact_type: code
-    sprint: null
+    sprint: 7
     priority: should
     complexity: 1
     traces:
       implements: []
       derives_from: [RVW-033]
     acceptance_criteria: "A Round whose winner contradicts its tricks is either rejected with RuleError or recomputed from the tricks; a test covers it."
-    status: open
+    status: planned
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -502,14 +502,14 @@ items:
     title: "Bot difficulty levels (remember played cards)"
     description: "Later version: let the difficulty be chosen. The harder bot also subtracts the cards already played this match from the unseen set before averaging (the 'minus played cards' refinement marked for a later version in REQ-006)."
     artefact_type: code
-    sprint: null
+    sprint: 7
     priority: could
     complexity: 2
     traces:
       implements: []
       derives_from: [REQ-006]
     acceptance_criteria: "A difficulty setting selects between the baseline bot (unseen = 32 − own hand) and the harder bot (unseen also excludes cards already played); both still play legally."
-    status: open
+    status: planned
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -537,14 +537,14 @@ items:
     title: "Clear the sprint-2 LOW findings; refresh REQ-102's coverage trace"
     description: "Three LOW findings from the sprint-2 review (RVW-080 TST-027 smoke label, RVW-081 TST-028 redundant re-evaluation, RVW-084 the unseen set has no production caller), plus refreshing REQ-102's tested_by coverage figure (98.48% → current)."
     artefact_type: code
-    sprint: null
+    sprint: 7
     priority: could
     complexity: 1
     traces:
       implements: []
       derives_from: [RVW-080, RVW-081, RVW-084]
     acceptance_criteria: "The 3 sprint-2 LOW findings are resolved or explicitly closed, and REQ-102's coverage trace is current."
-    status: open
+    status: planned
     requires_review: false
     delivered_at: null
     completed_at: null
@@ -608,14 +608,14 @@ items:
     title: "Compact the backlog (delivered tasks → backlog-archive.yaml)"
     description: "backlog.yaml is ~570 lines; move delivered TASKs to backlog-archive.yaml so the active backlog stays under ~200 lines (spec §13 resilience / scalability). Listed as an upkeep idea in docs/ideas.md."
     artefact_type: config
-    sprint: null
+    sprint: 7
     priority: could
     complexity: 1
     traces:
       implements: []
       derives_from: [INT-001]
     acceptance_criteria: "Delivered TASKs live in backlog-archive.yaml and backlog.yaml is under ~200 lines, with no TASK lost."
-    status: open
+    status: planned
     requires_review: false
     delivered_at: null
     completed_at: null
@@ -783,14 +783,14 @@ items:
     title: "Resolve the sprint-4 review findings (RVW-159..185)"
     description: "The sprint-4 review produced 27 findings (1 HIGH, 9 MEDIUM, 17 LOW), postponed by DEC-025 to a rules-settled sprint. The HIGH is the reverse-trace recurrence (RVW-159: REQ-008/009/104/105 tested_by + matrix empty) + RVW-168 (a test to enforce it). MEDIUMs: the focus-return bug (RVW-161), the silent header New match (RVW-162), the help focus (RVW-163), TST-053's honesty + the help's untested keydown (RVW-164/165), the matchOver copy (RVW-166), the stale design contracts (RVW-167). Full list + the rejected finding in docs/sprints/sprint-04/review.md. NOTE: RVW-159/168 are rules-independent — they must be fixed whatever the rules become."
     artefact_type: code
-    sprint: null
+    sprint: 7
     priority: must
     complexity: 2
     traces:
       implements: []
       derives_from: [RVW-159, DEC-025]
     acceptance_criteria: "All 10 HIGH+MEDIUM findings of the sprint-4 review are resolved (or explicitly closed), the reverse-trace links are synced and enforced by a test, and the sprint-4 review.md is updated."
-    status: open
+    status: planned
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -1063,14 +1063,14 @@ items:
     title: "Add a Content-Security-Policy to the static host (RVW-520)"
     description: "Security advisory RVW-520 (sprint-5 review, LOW, PRE-EXISTING — server/app.ts + index.html unchanged by sprint 5): the static host sets X-Content-Type-Options/Cache-Control but no Content-Security-Policy, and index.html carries none. Add a restrictive CSP via the express.static setHeaders hook."
     artefact_type: config
-    sprint: null
+    sprint: 7
     priority: could
     complexity: 1
     traces:
       implements: [REQ-105]
       derives_from: [RVW-520]
     acceptance_criteria: "Every served document carries a restrictive Content-Security-Policy header (default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'), asserted by a server test."
-    status: open
+    status: planned
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -1098,14 +1098,14 @@ items:
     title: "Run the container as a non-root user (RVW-521)"
     description: "Security advisory RVW-521 (sprint-5 review, LOW, PRE-EXISTING — Dockerfile unchanged by sprint 5): the runtime stage CMDs `npm start` as the default root user; there is no USER directive. Add a non-root user in the run stage (after chown of /app) and keep the health check/CMD unchanged."
     artefact_type: config
-    sprint: null
+    sprint: 7
     priority: could
     complexity: 1
     traces:
       implements: [REQ-105]
       derives_from: [RVW-521]
     acceptance_criteria: "The runtime image runs as a non-root user (a USER directive after the files are copied/chowned); the health check and `npm start`/port 3000 are unchanged."
-    status: open
+    status: planned
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -1133,14 +1133,14 @@ items:
     title: "Resolve the residual traceability audit (REQ-102 + TST-009/010/011)"
     description: "After the sprint-5 TST-heading normalization, project-audit.py --check traceability leaves 1 MEDIUM (REQ-102 — a meta-NFR 'every rule is covered by an automated test' with no single TST carrying **Validates:** REQ-102; only the coverage report does) and 3 LOW (TST-009/010/011 in sprint-01's strategy still point at the retired REQ-003). Add a coverage-floor policy test validating REQ-102; retire or re-point TST-009/010/011 (a freeze-override doc edit on sprint-01)."
     artefact_type: test
-    sprint: null
+    sprint: 7
     priority: could
     complexity: 1
     traces:
       implements: [REQ-102]
       derives_from: [AUD-001, AUD-002, AUD-003, AUD-004]
     acceptance_criteria: "project-audit.py --check traceability reports 0 findings: a TST carrying **Validates:** REQ-102 exists, and TST-009/010/011 are retired or re-pointed to REQ-011."
-    status: open
+    status: planned
     requires_review: false
     delivered_at: null
     completed_at: null
@@ -1168,14 +1168,14 @@ items:
     title: "Make the deterministic checks read what they claim (changed-REQ traces + TST heading format)"
     description: "Sprint-5 INTEGRATE (LRN-006): project-audit.py's traceability check parses only H3 `### TST-NNN` headings and is blind to changed/draft REQs; with the project on H4 it matched nothing and reported a false pass. Add (a) a format assertion that every test-strategy.md uses H3 TST headings, (b) extend the reverse-trace check to cover REQs *changed or added* this sprint, and (c) a self-test that seeds one known violation so the checker is proven to read data."
     artefact_type: test
-    sprint: null
+    sprint: 7
     priority: should
     complexity: 2
     traces:
       implements: []
       derives_from: [RVW-540, RVW-620, LRN-006]
     acceptance_criteria: "A deterministic check fails when a current-sprint REQ has an empty tested_by/matrix, when a test-strategy.md uses a non-H3 TST heading, and when the review tree lacks the sprint's REQS/DESIGN/DEC/TST (the LRN-008 co-location check); the checker is proven against a seeded violation."
-    status: open
+    status: planned
     requires_review: false
     delivered_at: null
     completed_at: null
@@ -1203,14 +1203,14 @@ items:
     title: "Round-1 blind-hand variant: see the opponent's hand, not your own (idea #12)"
     description: "Idea #12 in docs/moreideas.md: ONLY in round 1, a player does not see their own hand but sees the opponent's hand, then bids as usual; rounds 2-3 keep the current rules. WARNING: this inverts the round-1 information and CONTRADICTS the delivered REQ-010 AC1 ('a player sees their own hand before bidding') and REQ-007 AC1 (the player sees their own hand) — it needs a REQ change (a round-1 information rule) before it can be built, then an engine/UI change (the round-1 view shows the opponent's cards face-up and hides your own; the bot's round-1 bid policy would use the visible opponent hand). ALSO AMBIGUOUS for N>2 players — which opponent's hand is shown? Settle at REQS."
     artefact_type: code
-    sprint: null
+    sprint: 7
     priority: could
     complexity: 2
     traces:
       implements: []
       derives_from: [INT-001]
     acceptance_criteria: "In round 1 only, a player sees the opponent's hand (not their own) before bidding and bids as usual; rounds 2-3 are unchanged (the player sees their own hand). The N-player meaning of 'the opponent's hand' is settled in REQS."
-    status: open
+    status: planned
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -1238,14 +1238,14 @@ items:
     title: "Polish and restructure the menu, the help screen and the info line (idea #13)"
     description: "Idea #13 in docs/moreideas.md ('make the menu, the help and the info \".tsk\" and nice'). The user clarified that '.tsk' means ALSO a file/component change. Scope: (a) a visual/UX polish of the menu (src/play/Menu.tsx), the help screen (src/play/HelpScreen.tsx) and the menu info/credit line; (b) a file/component restructure of those screens (the '.tsk'/'.tsx' intent) — the exact refactor is settled at REQS/DESIGN. UI-only; no engine change."
     artefact_type: code
-    sprint: null
+    sprint: 7
     priority: could
     complexity: 2
     traces:
       implements: [REQ-008, REQ-009]
       derives_from: [INT-001]
     acceptance_criteria: "The menu, the help screen and the info line are visually polished AND their components/files are restructured per the agreed design (a reviewable PREVIEW + ux-advocate pass), keyboard-accessible and meeting REQ-103."
-    status: open
+    status: planned
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -1378,19 +1378,42 @@ items:
     title: "Online hardening residual (rate-limit/CSRF depth, cross-instance fan-out, the online view, the flake)"
     description: "Sprint-6 review residue (RVW-402/703/706/723/747/748 + the known flake). Deepen the rate-limit/CSRF defence; decide the cross-instance fan-out (single-process today); bring the online match view to parity (trick history + bidding helper); pin the node:22 image by digest + a build smoke check; declare the DB volume (or confirm ephemeral); fix the online-view.test.tsx parallel-load timeout flake."
     artefact_type: code
-    sprint: null
+    sprint: 7
     priority: should
     complexity: 3
     traces:
       implements: [REQ-016, REQ-106]
       derives_from: [RVW-706, RVW-723, RVW-747, RVW-748]
     acceptance_criteria: "The online residual is closed or explicitly accepted: a hardened request/connection defence, a documented fan-out decision, an online view at parity, a pinned image, a declared DB persistence stance, and a non-flaky suite."
-    status: open
+    status: planned
     requires_review: true
     delivered_at: null
     completed_at: null
     origin: review
     origin_ref: docs/sprints/sprint-06/review.md
+    git: {branch: null, branch_status: null, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-041
+    title: "Mobile-responsive UI (use the game on a smartphone screen)"
+    description: "User request: make the game UI work on a smartphone screen. The play page is a fixed max-width:720 layout; the 2-5 player table (the played-card row + the per-seat hand rows) overflows narrow viewports (RVW-405). Make it responsive: a mobile breakpoint, stacking/wrapping, touch-friendly targets (>=44px), NO horizontal scroll at phone width for 2-5 players, and legible menu/help/bidding/points/history. UI-only; REQ-103 holds."
+    artefact_type: code
+    sprint: 7
+    priority: must
+    complexity: 2
+    traces:
+      implements: [REQ-103, REQ-007]
+      derives_from: [RVW-405]
+    acceptance_criteria: "At a phone-width viewport the game is fully usable: no horizontal scroll, every control keyboard- and touch-reachable at >=44px, the N-player table fits, and the menu/help/bidding/panels render legibly."
+    status: planned
+    requires_review: true
+    delivered_at: null
+    completed_at: null
+    origin: user
+    origin_ref: "user request (chat)"
     git: {branch: null, branch_status: null, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: 0}
     github_issue: null
     test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}

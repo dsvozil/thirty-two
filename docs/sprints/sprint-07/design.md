@@ -9,7 +9,7 @@ gse:
     implements: [REQ-016, REQ-017, REQ-106, REQ-001, REQ-002, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015, REQ-105]
     tested_by: []
     decided_by: [DEC-032, DEC-033]
-  status: seeded
+  status: draft
   created: "2026-12-11"
   updated: "2026-12-11"
 ---
@@ -152,3 +152,24 @@ The local `match_view` sits **below** the overlay and is not remounted when the 
 - **The store:** **`node:sqlite`** (Node 22 built-in) — the rooms table + per-room state; **experimental**, on a floating `node:22-alpine` (an open hardening item → TASK-040).
 - **The host:** express serves `dist/client` (DES-011) **and** the online API (REQ-016); the starter's unauthenticated `/api/*` surface remains gone (REQ-105).
 - **Accessibility:** unchanged approach — contrast via the in-repo WCAG test (declared + composed pairs), keyboard reachability via Testing Library, focus **visibility** a manual check (no axe-core — DEC-018).
+
+## Design Decisions (sprint 7)
+
+### DES-021 — The mobile layout is a single responsive breakpoint (REQ-018)
+
+- **Decision:** the play page and overlays gain a `< 480px` breakpoint: the table + hands wrap/stack, panels stack vertically, the header wraps; **no horizontal scroll** at phone width. Touch targets stay >=44px. No new dependency (CSS only).
+- **Traces:** implements REQ-018; impacts TASK-041. **Inform-tier.**
+
+### DES-022 — The LLM opponent is a client-side adapter behind the bot seam (REQ-019/REQ-107)
+
+- **Decision:** a new `src/game/llm.ts`-style adapter returns a card choice **like** the rule-based policy (same signature), calling the provider **from the browser** with the in-memory key; on any failure it delegates to the existing `decideCard`. The key is never persisted or proxied (REQ-107). A key-handling security review runs before PRODUCE.
+- **Traces:** implements REQ-019, REQ-107; impacts TASK-009. **Gate-tier (security).**
+
+### DES-023 — Round 1 shows the seat-to-the-left hand (REQ-020)
+
+- **Decision:** in round 1 only, the play page renders the hand of the seat to the player's **left** (the bidding-order neighbour) instead of their own; rounds 2–3 revert. The bot's round-1 bid reads the same visible hand. The engine unchanged; the view swaps which hand it shows (via a session selector).
+- **Traces:** implements REQ-020; impacts TASK-035. **Gate-tier.**
+
+## Security Notes
+
+Sprint 7 adds a **secret-handling surface** (REQ-107). Focus: the key is memory-only; no storage/log/DOM/URL/server exposure; the outgoing prompt carries public info only; the provider call is browser-direct (CORS). The security review (Step 5.5) runs before PRODUCE.
