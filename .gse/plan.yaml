@@ -54,12 +54,15 @@ workflow:
     - activity: reqs
       completed_at: "2026-12-11T11:05:00+00:00"
       notes: "Sprint 5 requirements approved: the deck relabel (7–A), 2–5 players, round prediction + points (REQ-010/011, REQ-003 retired), and the history/points panels (REQ-013/014); 5 new + 7 modified + 1 retired; the analyst pass (RVW-300..313) resolved inline; RVW-159 reverse traces closed; OQ-005/OQ-006 for DESIGN"
-  active: design
-  pending: [preview, tests, produce, review, deliver]
+    - activity: design
+      completed_at: "2026-12-11T11:25:00+00:00"
+      notes: "Sprint 5 design approved: DEC-027 (rank 7..14), DEC-028 (N-player engine in place), DEC-029 (bidding + points scoring), DEC-030 (two bid policies + a difficulty setting → REQ-015); DES-013..017; OQ-005/006 resolved; carried overview reconciled; security pass = no new surface"
+  active: preview
+  pending: [tests, produce, review, deliver]
   skipped: []
 
 coherence:
-  last_evaluated: "2026-12-11T11:05:00+00:00"
+  last_evaluated: "2026-12-11T11:25:00+00:00"
   scope_changes:
     - timestamp: "2026-12-11T10:48:05+00:00"
       trigger: sprint-open

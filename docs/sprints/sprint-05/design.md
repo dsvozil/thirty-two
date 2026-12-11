@@ -9,7 +9,7 @@ gse:
     implements: [REQ-001, REQ-002, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015]
     tested_by: []
     decided_by: [DEC-027, DEC-028, DEC-029, DEC-030]
-  status: draft
+  status: approved
   created: "2026-12-11"
   updated: "2026-12-11"
 ---
