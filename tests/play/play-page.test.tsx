@@ -259,13 +259,10 @@ describe("REQ-007 AC3 (TST-031) — the player leads and the bot answers", () =>
     // the result line reads `You take the trick with A♥`
     expect(resultLine().textContent).toMatch(/^You take the trick with A♥/);
 
-    // the scoreboard's Tricks cell for the winner increments by exactly 1 — the tally is
-    // shown on demand behind the labelled "Tricks" disclosure (REQ-013 AC3)
-    const scoreboard = screen.getByRole("table", { name: /score/i });
-    fireEvent.click(screen.getByRole("button", { name: "Tricks" }));
-    const youRow = within(scoreboard).getByRole("rowheader", { name: "You" }).closest("tr")!;
-    const cells = within(youRow).getAllByRole("cell");
-    expect(cells[cells.length - 1]!.textContent).toBe("1"); // Tricks column
+    // TASK-073: the panel is a lean leaderboard (seat + points only) — the trick tally lives in
+    // the compact pane. The human won the trick; the hidden Player2 pane shows its own (0) tricks.
+    const botPane = screen.getByLabelText("Player2 hand");
+    expect(botPane.querySelector<HTMLElement>('[data-pane="tricks"]')?.textContent).toContain("0 tricks");
   });
 });
 
@@ -501,11 +498,9 @@ describe("RVW-114 — additional observable branches", () => {
 
     expect(resultLine().textContent).toMatch(/Player2 takes the trick/);
 
-    const scoreboard = screen.getByRole("table", { name: /score/i });
-    fireEvent.click(screen.getByRole("button", { name: "Tricks" }));
-    const botRow = within(scoreboard).getByRole("rowheader", { name: "Player2" }).closest("tr")!;
-    const cells = within(botRow).getAllByRole("cell");
-    expect(cells[cells.length - 1]!.textContent).toBe("1"); // Tricks column
+    // TASK-073: the bot's trick count is shown in its compact pane (the panel shows only points).
+    const botPane = screen.getByLabelText("Player2 hand");
+    expect(botPane.querySelector<HTMLElement>('[data-pane="tricks"]')?.textContent).toContain("1 trick");
   });
 
   it('shows a decided match the human won ("You win")', () => {

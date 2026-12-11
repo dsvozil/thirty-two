@@ -26,7 +26,6 @@ import {
   resolvedTrickNumber,
   roundProgress,
   roundResults,
-  roundScored,
   roundSize,
   scoredPoints,
   startMatch,
@@ -602,15 +601,13 @@ export default function PlayPage({
         />
       )}
 
+      {/* TASK-073: the lean points panel — seat identity + total points only (the bids/tricks
+          live in the compact pane and the round-sumup overlay). */}
       <Scoreboard
         players={session.players}
         human={session.human}
         points={points}
-        results={results}
         tricksWon={tallies}
-        // RVW-506/603: scored only once the round has been rolled into the match history, so
-        // the Result marker is provisional until then (shared `roundScored` selector).
-        roundScored={roundScored(session)}
         names={displayNames}
         result={session.result}
       />

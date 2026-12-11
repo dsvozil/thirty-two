@@ -1,17 +1,17 @@
 // @vitest-environment jsdom
-// Acceptance test (atdd) for TASK-027 — the points panel (REQ-014, REQ-011, REQ-013 AC3,
-// DES-017, RVW-402) and the TST-074 definition in docs/sprints/sprint-05/test-strategy.md.
+// Acceptance test (atdd) for TASK-027 — the points panel (REQ-014, REQ-011, DES-017)
+// and the TST-074 definition in docs/sprints/sprint-05/test-strategy.md.
 //
-// REQ-014: the points panel shows a **Points** column (the running total, REQ-011), each
-// player's **Bid** (predicted tricks) for the current round (REQ-010), and — new in TASK-027 —
-// a non-colour **Result** marker (hit / miss) for the round, so the `10 + tricks` rule is
-// legible without arithmetic (RVW-402). The round-winner display is gone (REQ-011 retired it,
-// REQ-014 AC2); the **Tricks** tally stays behind the labelled, `aria-expanded` disclosure
-// (REQ-013 AC3). View-only: every value comes from the session (REQ-007 AC6).
+// TASK-073 (REQ-014, user directive): the points panel is now a **LEAN TOTAL LEADERBOARD** — only
+// the seat identity and the running total **Points** (REQ-011), sorted winner-first. The **Bid**,
+// **Result** and **Tricks** columns are REMOVED (the bids/tricks live in the compact pane
+// REQ-007 AC10 and the round-sumup overlay REQ-007 AC9). The round-winner display is gone
+// (REQ-014 AC2); the winner is named only at match end (REQ-014 AC4). View-only: every value
+// comes from the session (REQ-007 AC6).
 //
 // Written BEFORE the points panel exists (Step 3.1): it fails while Scoreboard renders only the
 // Player / Points / Tricks columns (no Bid, no Result).
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import PlayPage from "../../src/play/PlayPage";
 import {
@@ -162,30 +162,21 @@ function seatCell(seat: string, name: RegExp): string {
   return (cells[column(name)]!.textContent ?? "").trim();
 }
 
-describe("REQ-014 / REQ-013 AC3 (TST-074) — the points panel", () => {
-  it("TST-074 shows a Points column and each player's Bid, with a non-colour hit/miss result and no round-winner display", () => {
+describe("REQ-014 (TST-074, TASK-073) — the points panel is a lean total leaderboard", () => {
+  it("TST-074 shows only the seat + the total Points column — no Bid, Result or Tricks column", () => {
     render(<PlayPage createSession={() => MID_ROUND_SESSION} botMoveDelayMs={100000} />);
 
-    // a Points column (running total, REQ-011) and a Bid column (the round's prediction, REQ-010)
-    expect(headers()).toContain("Points");
-    expect(headers()).toContain("Bid");
-    expect(headers().some((head) => /result/i.test(head))).toBe(true);
+    // TASK-073 (user directive): the panel is a LEAN leaderboard — the seat (the row header) and
+    // the running total Points (REQ-011) only. Bid / Result / Tricks are REMOVED (the bids/tricks
+    // live in the compact pane REQ-007 AC10 and the round-sumup overlay REQ-007 AC9).
+    expect(headers()).toEqual(["Player", "Points"]);
 
-    // the running points are shown per seat
+    // the running points are shown per seat (REQ-011)
     expect(seatCell("You", /points/i)).toBe("11");
     expect(seatCell("Player2", /points/i)).toBe("2");
 
-    // the current round's bid is shown, aligned one value per column
-    expect(seatCell("You", /bid/i)).toBe("1");
-    expect(seatCell("Player2", /bid/i)).toBe("1");
-
-    // TASK-068 (before: the mid-round Result marker read "hit"/"miss" from the PARTIAL tricks —
-    // the defect: a seat whose running tricks equalled its bid looked like a finished hit. After:
-    // an unscored round shows a PROVISIONAL, neutral marker — never "hit"/"miss".)
-    expect(seatCell("You", /result/i)).toMatch(/in progress/i);
-    expect(seatCell("You", /result/i)).not.toMatch(/hit|miss/i);
-    expect(seatCell("Player2", /result/i)).toMatch(/in progress/i);
-    expect(seatCell("Player2", /result/i)).not.toMatch(/hit|miss/i);
+    // no "Tricks" disclosure control remains in the panel (the tally lives in the compact pane)
+    expect(screen.queryByRole("button", { name: "Tricks" })).toBeNull();
 
     // the round-winner display is removed (REQ-011 retired it; REQ-014 AC2)
     expect(headers().some((head) => /round/i.test(head))).toBe(false);
@@ -194,38 +185,13 @@ describe("REQ-014 / REQ-013 AC3 (TST-074) — the points panel", () => {
     expect(within(table).queryByText(/wins? the round/i)).toBeNull();
   });
 
-  it("TST-074 keeps the Tricks value behind the labelled aria-expanded disclosure, collapsed by default", () => {
-    render(<PlayPage createSession={() => MID_ROUND_SESSION} botMoveDelayMs={100000} />);
-
-    // a labelled disclosure (NOT a bare "+"), a stable accessible name, collapsed by default
-    const toggle = screen.getByRole("button", { name: "Tricks" });
-    expect(toggle.getAttribute("aria-expanded")).toBe("false");
-
-    // collapsed: the tally is not displayed
-    expect(seatCell("You", /tricks/i)).toBe("");
-
-    fireEvent.click(toggle);
-    expect(toggle.getAttribute("aria-expanded")).toBe("true");
-    // TASK-048: the column is the CURRENT ROUND's tricks taken (the human won the round-2 trick so
-    // far: 1), NOT the match-cumulative tally (which would be 2 — the round-1 trick plus this one).
-    expect(seatCell("You", /tricks/i)).toBe("1");
-    expect(seatCell("Player2", /tricks/i)).toBe("0");
-  });
-
-  it("TST-074 (RVW-506/603, TASK-068) the Result marker is provisional (neutral) mid-round and final once the round is scored", () => {
-    // TASK-068 (before: mid-round the marker said "hit so far"/"miss so far" — still a premature
-    // hit/miss from the partial tricks. After: an unscored round shows a neutral provisional state.)
-    const { unmount } = render(<PlayPage createSession={() => MID_ROUND_SESSION} botMoveDelayMs={100000} />);
-    const midRound = seatCell("You", /result/i);
-    expect(midRound).toMatch(/in progress/i);
-    expect(midRound).not.toMatch(/hit|miss|so far/i);
-    unmount();
-
-    // the round is scored (match over): the marker reads as final
+  it("TST-074 stays a lean leaderboard at match end and names the winner (REQ-014 AC4)", () => {
     render(<PlayPage createSession={() => MATCH_OVER_SESSION} botMoveDelayMs={100000} />);
-    const you = seatCell("You", /result/i);
-    expect(you).toMatch(/hit/i);
-    expect(you).not.toMatch(/in progress|so far/i);
+
+    // the panel keeps only Seat + Points even once the match is scored (TASK-073)
+    expect(headers()).toEqual(["Player", "Points"]);
+    // the winner is NAMED only at match end (the engine's result, REQ-011 AC2 / REQ-014 AC4)
+    expect(within(screen.getByRole("table", { name: /scoreboard/i }).closest(".scoreboard-wrap") as HTMLElement).getByText(/You wins/i)).toBeTruthy();
   });
 });
 
