@@ -229,7 +229,7 @@ items:
       implements: [REQ-010, REQ-011]
       derives_from: [INT-001]
     acceptance_criteria: "Before a round starts, each player predicts their trick count (the opponent of the leader predicts first; the final predictor cannot make the predictions sum to the tricks available); the round result reports each prediction against the tricks actually won; a correct prediction scores 10 + tricks won, otherwise only the tricks won."
-    status: in-progress
+    status: review
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -240,18 +240,18 @@ items:
       branch_status: active
       worktree: .worktrees/sprint-05-feat-round-prediction
       worktree_status: active
-      last_commit: null
+      last_commit: "110258f"
       uncommitted_changes: 0
     github_issue: null
     test_evidence:
-      status: absent
-      campaign_ref: null
-      timestamp: null
-      pass_rate: null
-      code_coverage: null
-      summary: null
+      status: pass
+      campaign_ref: TCP-011
+      timestamp: "2026-12-11T12:52:00+00:00"
+      pass_rate: 100
+      code_coverage: 96
+      summary: "177/177 tests pass (23 files); typecheck 0; build 0; coverage 96% lines. Bidding (leader last, no-total-hits incl. r=1) + points scoring (hit 10+tricks) + the two bot bid policies."
     created: "2026-12-10"
-    updated: "2026-12-10"
+    updated: "2026-12-11"
 
   - id: TASK-008
     title: "Configurable round count and round-related features"
