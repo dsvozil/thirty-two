@@ -1934,11 +1934,95 @@ items:
       implements: []
       derives_from: [INT-001]
     acceptance_criteria: "The entry menu shows a 'Leave a like' control opening a mask (Name, a 1–3 hearts selector, Send); on Send only, the server stores { name, hearts, date } in a JSON file on the persistent volume; the server keeps at most the last 60; the mask shows the last 10 (newest first); the name is required + length-capped and hearts ∈ 1..3; nothing is stored until Send; the endpoint is rate-limited; the deploy declares a volume so the file survives a redeploy."
-    status: planned
+    status: in-progress
     requires_review: true
     origin: user
     origin_ref: "user request (chat) — reduced scope"
-    git: {branch: gse/sprint-09/feat/leave-a-like, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: 0}
+    git: {branch: gse/sprint-09/feat/leave-a-like, branch_status: active, worktree: .worktrees/sprint-09-feat-leave-a-like, worktree_status: active, last_commit: null, uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-066
+    title: "Bugfix: remove the duplicate 'How to play' control in the bidding step"
+    description: "User bug report: 'in ui above player hand there is still the how to play button'. ROOT CAUSE (P16 Read->Symptom->Hypothesis+Evidence, High confidence): sprint-8 TASK-056 added an in-match 'How to play' control to the play-page HEADER (REQ-008 AC8) but deliberately KEPT the older bidding-step 'How to play' control (RVW-600/622) at src/play/BiddingStep.tsx:112, which renders directly above the player's hand — a duplicate. FIX: remove the BiddingStep 'How to play' control (its onHelp prop + the button block) and the PlayPage wiring that passes onHelp to BiddingStep; the header control remains the single in-match help entry. Update the tests that assert the bidding-step control."
+    artefact_type: code
+    sprint: 9
+    priority: must
+    complexity: 1
+    traces:
+      implements: [REQ-008]
+      derives_from: [REQ-008, TASK-056, RVW-600]
+    acceptance_criteria: "The play page shows exactly ONE 'How to play' control (in the header); the bidding step renders no 'How to play' control; activating the header control still opens the help overlay; keyboard reachability holds (REQ-103)."
+    status: planned
+    requires_review: true
+    origin: user
+    origin_ref: "user bug report (chat)"
+    git: {branch: gse/sprint-09/fix/how-to-play-dupe, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-067
+    title: "Bugfix: colour hearts/diamonds red EVERYWHERE in the UI (text labels, not just card faces)"
+    description: "User bug report: 'not all hearts and diamonds in the ui are red'. ROOT CAUSE (P16 Read->Symptom->Hypothesis+Evidence, High confidence): sprint-8 TASK-061 applied the red suit colour only via cardFace(suit) (the card-face box, theme.cardColor). Suit glyphs rendered as PLAIN TEXT are still the default dark colour: the help screen (src/play/HelpScreen.tsx:47 'Suits, from low to high: hearts < diamonds < spades < clubs' and the worked examples at lines 61-62 '8-hearts vs 7-clubs'), the trick-history lines (src/play/TrickHistory.tsx, e.g. 'You K-hearts'), and the trick-result status line (src/play/PlayPage.tsx:142 'You take the trick with A-hearts'). FIX: add a shared card-label renderer (e.g. src/play/CardLabel.tsx) that colours each suit glyph (H/D red, C/S dark) from theme.cardColor, and use it in HelpScreen, TrickHistory and the status line (and any other suit-in-text). The glyph stays the non-colour cue (REQ-103); contrast (red pair >= 4.5:1) holds."
+    artefact_type: code
+    sprint: 9
+    priority: must
+    complexity: 2
+    traces:
+      implements: [REQ-007, REQ-103]
+      derives_from: [REQ-103, TASK-061]
+    acceptance_criteria: "Every hearts/diamonds glyph in the UI is red (card faces AND text labels: help screen, trick history, the trick-result status line); clubs/spades stay dark; the suit glyph remains the non-colour cue; the red pair keeps >= 4.5:1 (REQ-103); a test asserts the text-label colour."
+    status: planned
+    requires_review: true
+    origin: user
+    origin_ref: "user bug report (chat)"
+    git: {branch: gse/sprint-09/fix/suit-colour-everywhere, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-068
+    title: "Bugfix (SEVERE): the round-points 'sumup' after a trick applies the hit bonus to a PARTIAL round"
+    description: "User bug report (severe): 'the sumup calculation after a trick is played is not correct'. ROOT CAUSE (P16 Read->Symptom->Hypothesis+Evidence, High confidence): the engine scores a round ONLY when it is complete (src/game/session.ts:621 scoreRound(bids, roundTricksWon) at round end), but src/game/session.ts roundResults() computes each seat's outcome as bid === tricks using session.roundTricks (the PARTIAL, in-progress tricks) while the round is unscored, and src/play/TrickResultOverlay.tsx:118 then calls scoreRound(bids, tricksTaken) with those partial tricks and renders '${bonus} + ${tricks} = ${score}'. So after any NON-FINAL trick, a seat whose running tricks equal its bid is shown as a HIT with the +10 bonus (e.g. '10 + 1 = 11') although the round will end as a MISS (1 point). The same partial-count error feeds the compact pane's green/red (TASK-055 / roundBonus) and the scoreboard's Result column (roundResults().outcome). FIX: (1) roundResults returns outcome=null while the round is IN PROGRESS and exposes a 'scored' flag (hit/miss only for a complete, scored round); (2) the trick-result overlay shows the 'bonus + tricks = score' equation ONLY when the round is complete, and mid-round shows the running tricks (no bonus) with a 'round in progress — points not final yet' note; (3) the compact pane and the scoreboard's Result column show a PROVISIONAL (neutral) state for an unscored round, not green/red; (4) tests: a mid-round assertion (no bonus applied) + a round-end assertion (the correct final score)."
+    artefact_type: code
+    sprint: 9
+    priority: must
+    complexity: 3
+    traces:
+      implements: [REQ-011, REQ-007]
+      derives_from: [REQ-011, RVW-953, TASK-053, TASK-055]
+    acceptance_criteria: "After a non-final trick the UI never applies the hit +10 bonus: the overlay, the compact pane and the scoreboard show a provisional/neutral state; the 'bonus + tricks = score' equation appears only when the round is complete; a round's final score equals the engine's scoreRound on the complete tricks; tests cover both a mid-round (no bonus) and a round-end (correct score) case."
+    status: planned
+    requires_review: true
+    origin: user
+    origin_ref: "user bug report (chat)"
+    git: {branch: gse/sprint-09/fix/round-sumup, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: null}
+    github_issue: null
+    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-069
+    title: "Sumup overlay: add a Bid column (blue) + the achieved/over/under status in green/red"
+    description: "User request: in the trick-result 'sumup' overlay, also show each player's BID in colours — bid in BLUE, and the achieved/over-under status in GREEN/RED (achieved = tricks == bid -> green; over or under -> red), matching the compact pane's live indicator (TASK-055). Keep the numeric values + a text state as the non-colour cue (REQ-103). Interacts with TASK-068: the bid/status colour is a LIVE indicator (fine after each trick), while the +10 hit bonus / the 'bonus + tricks = score' equation stays gated to the round's completion — do not let the green 'achieved' imply the final bonus mid-round (label it 'on track' until the round ends)."
+    artefact_type: code
+    sprint: 9
+    priority: should
+    complexity: 1
+    traces:
+      implements: [REQ-007, REQ-011, REQ-103]
+      derives_from: [REQ-007, TASK-053, TASK-055, TASK-068]
+    acceptance_criteria: "The trick-result overlay shows a Bid column (the bid value in blue); each row shows the live achieved/over/under state in green (achieved) or red (over/under) with a text cue (never colour alone, REQ-103); the hit bonus / final points are still only shown when the round is complete (TASK-068); a test asserts the bid colour + the status colour mapping."
+    status: planned
+    requires_review: true
+    origin: user
+    origin_ref: "user request (chat)"
+    git: {branch: gse/sprint-09/feat/sumup-bid-colours, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: null}
     github_issue: null
     test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
     created: "2026-12-11"
