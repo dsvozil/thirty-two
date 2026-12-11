@@ -1,0 +1,159 @@
+// @vitest-environment jsdom
+// Acceptance tests (atdd) for TASK-026 — the cleared table + trick history panel
+// (REQ-013 AC1/AC2/AC3, DES-017) and the TST-073 definition in
+// docs/sprints/sprint-05/test-strategy.md.
+//
+// REQ-013: after a trick resolves the table clears (the played cards leave the table when the
+// next trick begins) and the finished trick is recorded in a history panel — the cards played
+// and the winner, in order; each player's trick count is shown on demand behind a labelled,
+// `aria-expanded` disclosure, collapsed by default. View-only: every value comes from the
+// session (REQ-007 AC6) — the page re-implements no rule.
+//
+// Written BEFORE the history panel + the disclosure exist (Step 3.1): they fail while the
+// play page renders no History region and shows the Tricks tally directly in the scoreboard.
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+import PlayPage from "../../src/play/PlayPage";
+import {
+  Player1,
+  Player2,
+  cardId,
+  createDeck,
+  type Card,
+  type MatchSession,
+  type Rank,
+  type Suit,
+  type Trick,
+} from "../../src/game";
+
+const card = (rank: Rank, suit: Suit): Card => ({ rank, suit });
+
+/** The 32 cards minus the given cards — a valid remaining deck. */
+function deckWithout(cards: readonly Card[]): Card[] {
+  const used = new Set(cards.map(cardId));
+  return createDeck().filter((c) => !used.has(cardId(c)));
+}
+
+// Round 2, two players. Trick 1 is FINISHED (P1 led K♥, P2 answered 9♥ → P1 won it); the next
+// trick has BEGUN (P1, the winner, led 7♦). So the table holds only the open trick's card and
+// the finished trick belongs to the history (REQ-013 AC1/AC2).
+const FINISHED_TRICK: Trick = {
+  leader: Player1,
+  plays: [
+    { player: Player1, card: card(13, "H") },
+    { player: Player2, card: card(9, "H") },
+  ],
+  winner: Player1,
+};
+
+const CLEARED_TABLE_SESSION: MatchSession = {
+  players: [Player1, Player2],
+  human: Player1,
+  round: 2,
+  roundFirstLeader: Player1,
+  hands: { [Player1]: [], [Player2]: [card(8, "C")] },
+  trick: { leader: Player1, plays: [{ player: Player1, card: card(7, "D") }] },
+  actor: Player2,
+  phase: "othersTurn",
+  history: [],
+  result: null,
+  deck: deckWithout([card(13, "H"), card(9, "H"), card(7, "D"), card(8, "C")]),
+  roundTricks: [FINISHED_TRICK],
+  bids: [],
+  roundScores: {},
+  difficulty: "expected",
+};
+
+// Round 1, the human leads K♥ against one bot card; the trick (and the round) completes when
+// the human plays and the bot answers (REQ-007 AC3) — a LIVE resolution through the engine.
+const LIVE_ROUND1: MatchSession = {
+  players: [Player1, Player2],
+  human: Player1,
+  round: 1,
+  roundFirstLeader: Player1,
+  hands: { [Player1]: [card(13, "H")], [Player2]: [card(9, "H")] },
+  trick: null,
+  actor: Player1,
+  phase: "playerTurn",
+  history: [],
+  result: null,
+  deck: deckWithout([card(13, "H"), card(9, "H")]),
+  roundTricks: [],
+  bids: [],
+  roundScores: {},
+  difficulty: "expected",
+};
+
+/** A bot "thinks" then plays; flush its pending timer (tests pass botMoveDelayMs=0). */
+async function flushBot(): Promise<void> {
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 5));
+  });
+}
+
+/** Play a card through the deliberate two-step interaction (RVW-116): select, then play. */
+function playCard(name: string): void {
+  const button = screen.getByRole("button", { name });
+  fireEvent.click(button); // select
+  fireEvent.click(button); // play
+}
+
+afterEach(cleanup);
+
+describe("REQ-013 AC1/AC2 (TST-073) — the table clears and the finished trick is recorded", () => {
+  it("TST-073 clears the finished trick off the table and lists it (cards + winner) in History", () => {
+    render(<PlayPage createSession={() => CLEARED_TABLE_SESSION} botMoveDelayMs={100000} />);
+
+    // the table holds ONLY the open trick's card — the finished trick has cleared (AC1)
+    const table = screen.getByRole("region", { name: "Table" });
+    expect(within(table).getByText("7♦")).toBeTruthy();
+    expect(within(table).queryByText("K♥")).toBeNull();
+    expect(within(table).queryByText("9♥")).toBeNull();
+
+    // the finished trick is recorded in History, cards and winner (AC1/AC2)
+    const history = screen.getByRole("region", { name: "History" });
+    expect(within(history).getByText(/K♥/)).toBeTruthy();
+    expect(within(history).getByText(/9♥/)).toBeTruthy();
+    expect(within(history).getByText(/You take the trick/i)).toBeTruthy();
+  });
+
+  it("TST-073 a LIVE trick resolution is appended to History with its winner", async () => {
+    render(<PlayPage createSession={() => LIVE_ROUND1} botMoveDelayMs={0} />);
+
+    // no finished trick yet — the history lists nothing
+    const before = screen.getByRole("region", { name: "History" });
+    expect(within(before).queryByText(/take the trick/i)).toBeNull();
+
+    playCard("K♥"); // the human leads
+    await flushBot(); // the bot answers 9♥ — the trick resolves
+
+    const after = screen.getByRole("region", { name: "History" });
+    expect(within(after).getByText(/K♥/)).toBeTruthy();
+    expect(within(after).getByText(/9♥/)).toBeTruthy();
+    expect(within(after).getByText(/You take the trick/i)).toBeTruthy();
+  });
+});
+
+describe("REQ-013 AC3 (TST-073) — each player's trick count is shown on demand", () => {
+  it("TST-073 the Tricks value is behind a labelled, aria-expanded disclosure, collapsed by default", () => {
+    render(<PlayPage createSession={() => CLEARED_TABLE_SESSION} botMoveDelayMs={100000} />);
+
+    // a labelled disclosure (NOT a bare "+"), a stable accessible name, collapsed by default
+    const toggle = screen.getByRole("button", { name: "Tricks" });
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+
+    // collapsed: the tally is not displayed in the scoreboard
+    const scoreboard = screen.getByRole("table", { name: /scoreboard/i });
+    const youRow = within(scoreboard).getByRole("rowheader", { name: "You" }).closest("tr")!;
+    const trickCell = (): string => {
+      const cells = within(youRow).getAllByRole("cell");
+      return cells[cells.length - 1]!.textContent ?? "";
+    };
+    expect(trickCell()).toBe("");
+
+    // expanding the disclosure reveals the tally (P1 won the single finished trick)
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    expect(trickCell()).toBe("1");
+  });
+});

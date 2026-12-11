@@ -242,8 +242,10 @@ describe("REQ-007 AC3 (TST-031) — the player leads and the bot answers", () =>
     // the result line reads `You take the trick with A♥`
     expect(resultLine().textContent).toMatch(/^You take the trick with A♥/);
 
-    // the scoreboard's Tricks cell for the winner increments by exactly 1
+    // the scoreboard's Tricks cell for the winner increments by exactly 1 — the tally is
+    // shown on demand behind the labelled "Tricks" disclosure (REQ-013 AC3)
     const scoreboard = screen.getByRole("table", { name: /score/i });
+    fireEvent.click(screen.getByRole("button", { name: "Tricks" }));
     const youRow = within(scoreboard).getByRole("rowheader", { name: "You" }).closest("tr")!;
     const cells = within(youRow).getAllByRole("cell");
     expect(cells[cells.length - 1]!.textContent).toBe("1"); // Tricks column
@@ -470,6 +472,7 @@ describe("RVW-114 — additional observable branches", () => {
     expect(resultLine().textContent).toMatch(/Player2 takes the trick/);
 
     const scoreboard = screen.getByRole("table", { name: /score/i });
+    fireEvent.click(screen.getByRole("button", { name: "Tricks" }));
     const botRow = within(scoreboard).getByRole("rowheader", { name: "Player2" }).closest("tr")!;
     const cells = within(botRow).getAllByRole("cell");
     expect(cells[cells.length - 1]!.textContent).toBe("1"); // Tricks column
