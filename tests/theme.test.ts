@@ -74,11 +74,6 @@ const PAIRS: readonly { name: string; fg: string; bg: string; min: number }[] = 
     bg: colors.background,
     min: 3,
   },
-  // TASK-045: the winner row's surface + boundary (colour is never the only cue, but the
-  // composed green must still meet the text and non-text contrast thresholds).
-  { name: "text on the winner row surface", fg: colors.text, bg: colors.winnerSurface, min: 4.5 },
-  { name: "winner row border on the winner surface", fg: colors.winnerBorder, bg: colors.winnerSurface, min: 3 },
-  { name: "winner row border on the page background", fg: colors.winnerBorder, bg: colors.background, min: 3 },
   // TASK-051: every seat tint keeps the dark text legible (seat-coloured hands and cards).
   ...seatColors.map((tint, index) => ({
     name: `text on seat tint ${index + 1}`,

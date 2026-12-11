@@ -541,6 +541,7 @@ export default function PlayPage({
         tricksWon={tallies}
         roundScored={roundScored}
         names={displayNames}
+        result={session.result}
       />
 
       <TrickHistory tricks={finishedTricks} human={session.human} names={displayNames} />
