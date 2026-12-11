@@ -41,8 +41,11 @@ workflow:
     - activity: preview
       completed_at: "2026-12-11T20:57:46+00:00"
       notes: "Sprint 8 preview approved (runnable HTML mockup). 5 sections; UX pass 3 HIGH/4 MED/3 LOW all fixed. User reviewed point-by-point: 7 modifications (M1..M7) incl. the restored Menu header button, the bonus+tricks=score equation, click-anywhere dismiss, coloured bid/tricks, (Pn) phone identity + the seat-identity invariant, and the NEW bid-vs-max indicator (TASK-060, +1 pt -> budget 12)."
-  active: tests
-  pending: [produce, review, deliver]
+    - activity: tests
+      completed_at: "2026-12-11T20:59:14+00:00"
+      notes: "Sprint 8 test strategy approved: 16 TSTs (TST-097..112) from the changed REQs + DESIGN; ATDD. Review passes skipped (no auto-trigger)."
+  active: produce
+  pending: [review, deliver]
   skipped: []
   # NOTE: COLLECT and ASSESS were not run as separate sprint-8 activities — their substance was
   # covered inline by the /gse:go moreideas capture (pool TASK-052..059) + the sprint-7 alignment
