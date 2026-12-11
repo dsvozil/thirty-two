@@ -18,7 +18,15 @@ export default defineConfig({
       // REQ-102: the floor applies to the rules module (src/game/).
       // RVW-114: it now also measures the play page (src/play/** and its colour-token
       // module), so "UI covered by component tests" is verified, not just asserted.
-      include: ["src/game/**/*.ts", "src/play/**/*.{ts,tsx}", "src/theme.ts"],
+      // TASK-033: it extends to the app shell (src/App.tsx) and the online server
+      // (server/online/**), the two surfaces the sprint-6 strategy named but the config missed.
+      include: [
+        "src/game/**/*.ts",
+        "src/play/**/*.{ts,tsx}",
+        "src/App.tsx",
+        "src/theme.ts",
+        "server/online/**/*.ts",
+      ],
       reporter: ["text", "json-summary"],
       thresholds: { lines: 60 },
     },
