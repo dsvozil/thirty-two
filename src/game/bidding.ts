@@ -12,7 +12,7 @@
 // `biddingContext(session)`) live in `./selectors`, so the type-level cycle
 // `bidding.ts ↔ session.ts` is broken. `legalBidsFor(r, bidsSoFar)` below is the pure rule
 // form (the **last bidder's** legal set); `selectors` composes the session form from it.
-import { RuleError, nextSeat, type Bid, type PlayerId } from "./types";
+import { RuleError, nextSeat, type Bid, type PlayerId } from "./types.js";
 
 /** The bids placed so far, as their amounts — the tally the no-total-hits rule reads. */
 function sumAmounts(bidsSoFar: readonly Bid[]): number {

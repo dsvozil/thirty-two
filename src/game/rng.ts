@@ -2,7 +2,7 @@
 // `createRng(seed)` is the seedable generator. Supplying a fresh, entropy-seeded generator
 // per match is the **caller's** responsibility (to be wired in a future sprint); this module
 // never reaches for an ambient entropy source itself, keeping `src/game/` framework-free.
-import type { Rng } from "./types";
+import type { Rng } from "./types.js";
 
 /**
  * mulberry32 — a small, fast, seedable 32-bit PRNG (public-domain algorithm by

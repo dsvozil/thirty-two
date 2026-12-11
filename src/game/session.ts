@@ -34,13 +34,13 @@ import {
   type Round,
   type Trick,
   type TrickPlay,
-} from "./types";
-import { createDeck, dealRound, shuffle } from "./deck";
-import { firstLeader, roundFirstLeader } from "./match";
-import { removeCard, resolveTrick, strongestPlayed } from "./trick";
-import { scoreMatch, scoreRound } from "./scoring";
-import { biddingOrder, validateBid } from "./bidding";
-import { decideBid, decideCard } from "./bot";
+} from "./types.js";
+import { createDeck, dealRound, shuffle } from "./deck.js";
+import { firstLeader, roundFirstLeader } from "./match.js";
+import { removeCard, resolveTrick, strongestPlayed } from "./trick.js";
+import { scoreMatch, scoreRound } from "./scoring.js";
+import { biddingOrder, validateBid } from "./bidding.js";
+import { decideBid, decideCard } from "./bot.js";
 
 /**
  * The interactive session's phase — the single discriminator the UI renders from (DES-005):

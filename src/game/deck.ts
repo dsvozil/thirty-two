@@ -1,7 +1,7 @@
 // Deck creation, shuffling and dealing (REQ-001 / TASK-001, generalised to N players in
 // TASK-025 / DEC-028). Pure functions: inputs are never mutated, outputs are new values
 // (DES-001).
-import { RANKS, ROUNDS, RuleError, SUITS, type Card, type Deal, type PlayerId, type Rng } from "./types";
+import { RANKS, ROUNDS, RuleError, SUITS, type Card, type Deal, type PlayerId, type Rng } from "./types.js";
 
 /**
  * Build the 32 distinct cards of the common deck: every (suit, rank) pair, suit-major,
