@@ -9,7 +9,7 @@
 // no longer slip below 4.5:1 unnoticed.
 import type { CSSProperties } from "react";
 import { describe, expect, it } from "vitest";
-import { colors, seatColors } from "../src/theme";
+import { colors, seatColors, seatTextColors } from "../src/theme";
 import { handCardStyle } from "../src/play/PlayerHand";
 import { tableFaceStyle } from "../src/play/Table";
 
@@ -79,6 +79,20 @@ const PAIRS: readonly { name: string; fg: string; bg: string; min: number }[] = 
     name: `text on seat tint ${index + 1}`,
     fg: colors.text,
     bg: tint,
+    min: 4.5,
+  })),
+  // TASK-072 (REQ-013 / REQ-103): the per-seat TEXT-SAFE colours — each darker variant clears
+  // 4.5:1 on the page background (where the history names sit) AND on its own pale tint.
+  ...seatTextColors.map((text, index) => ({
+    name: `seat text colour ${index + 1} on the page background`,
+    fg: text,
+    bg: colors.background,
+    min: 4.5,
+  })),
+  ...seatTextColors.map((text, index) => ({
+    name: `seat text colour ${index + 1} on its seat tint`,
+    fg: text,
+    bg: seatColors[index]!,
     min: 4.5,
   })),
   // TASK-061 (REQ-007 / REQ-103): the red card faces (hearts, diamonds) keep >= 4.5:1 on the

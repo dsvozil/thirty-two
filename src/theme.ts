@@ -113,3 +113,24 @@ export function seatColor(index: number): string {
   const n = seatColors.length;
   return seatColors[((index % n) + n) % n]!;
 }
+
+/**
+ * The per-seat **text-safe** colour variants (TASK-072 / REQ-013 / REQ-103). The
+ * {@link seatColors} tints are PALE backgrounds and unreadable as text on white; these DARKER
+ * partners are the same seat hues, dark enough to be legible text. Each clears >= 4.5:1 on the
+ * page background AND on its own pale tint (verified by the TST-038 contrast test). The seat
+ * name is always rendered, so the colour is never the only cue (REQ-103 — never colour alone).
+ */
+export const seatTextColors = [
+  "#1a5fb4", // seat 1 — blue (the same hue as `colors.bid`)
+  "#b3261e", // seat 2 — red (the same hue as `colors.cardRed`)
+  "#1a7f37", // seat 3 — green (the same hue as `colors.trickHit`)
+  "#7a4f01", // seat 4 — amber / brown
+  "#5b21b6", // seat 5 — violet
+] as const;
+
+/** The text-safe colour for a seat index (wraps for safety), paired with {@link seatColor}. */
+export function seatTextColor(index: number): string {
+  const n = seatTextColors.length;
+  return seatTextColors[((index % n) + n) % n]!;
+}

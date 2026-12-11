@@ -615,7 +615,12 @@ export default function PlayPage({
         result={session.result}
       />
 
-      <TrickHistory tricks={finished} human={session.human} names={displayNames} />
+      <TrickHistory
+        tricks={finished}
+        human={session.human}
+        players={session.players}
+        names={displayNames}
+      />
       </div>
 
       {/* TASK-053 (REQ-007 AC9 / DES-024): the trick-result overlay, shown over the preserved

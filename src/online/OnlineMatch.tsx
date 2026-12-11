@@ -222,7 +222,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, error }: Online
         result={session.result}
       />
 
-      <TrickHistory tricks={finished} human={seat} />
+      <TrickHistory tricks={finished} human={seat} players={session.players} />
 
       {showOverlay && resolved !== null && resolved.winner !== undefined && (
         <TrickResultOverlay
