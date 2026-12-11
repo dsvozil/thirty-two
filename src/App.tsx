@@ -7,9 +7,10 @@ import type { Difficulty, MatchSession } from "./game";
 import PlayPage from "./play/PlayPage";
 import Menu from "./play/Menu";
 import HelpScreen from "./play/HelpScreen";
+import OnlinePage from "./online/OnlinePage";
 
 /** Which overlay (if any) covers the play page. `null` = gameplay, no overlay. */
-export type Screen = "menu" | "help" | null;
+export type Screen = "menu" | "help" | "online" | null;
 
 /** The mid-match summary the menu's context line shows (round + whose turn). */
 export interface MatchContext {
@@ -82,6 +83,12 @@ export default function App({ createSession, botMoveDelayMs }: AppProps) {
     setScreen("menu");
   }
 
+  // REQ-017: enter the separate online mode (create/join a live room). The local match is
+  // untouched — the online mode is its own view (OnlinePage).
+  function handlePlayOnline(): void {
+    setScreen("online");
+  }
+
   return (
     <>
       {started && (
@@ -112,12 +119,14 @@ export default function App({ createSession, botMoveDelayMs }: AppProps) {
           onDifficultyChange={setDifficulty}
           initialFocus={menuInitialFocus}
           onStart={handleStart}
+          onPlayOnline={handlePlayOnline}
           onResume={handleResume}
           onNewMatch={handleNewMatch}
           onHelp={handleHelp}
         />
       )}
       {screen === "help" && <HelpScreen onBack={handleBackToMenu} />}
+      {screen === "online" && <OnlinePage onBack={handleBackToMenu} />}
     </>
   );
 }
