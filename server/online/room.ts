@@ -2,8 +2,11 @@
 //
 // The SERVER is authoritative (DEC-032): it holds the full `MatchSession` and runs the RULE
 // ENGINE (`src/game/`, unchanged, imported — never re-implemented) for every intent. Clients
-// only ever receive a per-player PROJECTION (DES-019): their own hand plus the public table —
-// the opponent's hand is never serialised into a client payload (REQ-016 AC5).
+// only ever receive a per-player PROJECTION (DES-019): their own hand plus the public table.
+// The opponent's hand is NOT serialised into a client payload (REQ-016 AC5) — the ONE scoped
+// exception is `blindReveal` (DES-030 / DEC-041 / DEC-044): the other players' hands appear
+// ONLY during a blind round's bidding window (round 1 and the final deal) and are NEVER
+// persisted into the stored room row.
 //
 // This module is transport-agnostic (no express, no HTTP): it deals in rooms, seats, tokens
 // and intents. `router.ts` is the thin HTTP/SSE skin over it. Rooms are persisted through the
