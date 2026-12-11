@@ -1442,3 +1442,26 @@ items:
     test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
     created: "2026-12-11"
     updated: "2026-12-11"
+
+  - id: TASK-043
+    title: "Reshuffle after each trick"
+    description: "User request: 'reshuffle after each trick'. The intent is AMBIGUOUS and must be settled at REQS: (a) the UNDEALT remainder of the deck is reshuffled after each trick, re-randomising later deals; or (b) the cards played in the finished trick are RETURNED to the deck and it is reshuffled — which BREAKS REQ-001's 'no card dealt twice' finite-deck invariant. The current rule shuffles ONCE per match (DEC-002). A REQ change is needed; couples with the deck/round work (TASK-008/042)."
+    artefact_type: code
+    sprint: 7
+    priority: could
+    complexity: 2
+    traces:
+      implements: [REQ-001]
+      derives_from: [DEC-002]
+    acceptance_criteria: "After each trick the deck is reshuffled per the interpretation settled at REQS; the deal/scoring invariants (REQ-001) still hold or are formally amended; a test pins the reshuffle point and, if (a), that no card is duplicated."
+    status: planned
+    requires_review: true
+    delivered_at: null
+    completed_at: null
+    origin: user
+    origin_ref: "user request (chat)"
+    git: {branch: gse/sprint-07/feat/reshuffle, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    created: "2026-12-11"
+    updated: "2026-12-11"
