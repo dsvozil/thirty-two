@@ -26,6 +26,8 @@ export interface ScoreboardProps {
   readonly results: Readonly<Record<PlayerId, RoundResult>>;
   /** The live trick tally per seat (the session's `tricksWon` selector). */
   readonly tricksWon: Readonly<Record<PlayerId, number>>;
+  /** True once the current round has been scored and rolled into the match history (RVW-506). */
+  readonly roundScored?: boolean;
 }
 
 function cell(head: boolean): CSSProperties {
@@ -41,11 +43,15 @@ function cell(head: boolean): CSSProperties {
  * The non-colour round-result marker (REQ-014 AC2 / RVW-402): the meaning is carried by the
  * **text** ("hit" / "miss"), never by colour alone (REQ-103 SC 1.4.1). An em dash marks a seat
  * that has not bid yet.
+ *
+ * RVW-506/603: while the round is still in progress the outcome is **provisional**, so the
+ * marker says so ("hit so far" / "miss so far"); once the round is scored it reads as final
+ * ("✓ hit" / "✗ miss").
  */
-function resultMarker(outcome: "hit" | "miss" | null): string {
-  if (outcome === "hit") return "✓ hit";
-  if (outcome === "miss") return "✗ miss";
-  return "—";
+function resultMarker(outcome: "hit" | "miss" | null, roundScored: boolean): string {
+  if (outcome === null) return "—";
+  if (!roundScored) return outcome === "hit" ? "hit so far" : "miss so far";
+  return outcome === "hit" ? "✓ hit" : "✗ miss";
 }
 
 /** The Tricks disclosure control (REQ-013 AC3 / RVW-409): a >= 44x44px labelled target. */
@@ -63,7 +69,14 @@ const disclosureStyle: CSSProperties = {
   borderRadius: 8,
 };
 
-export function Scoreboard({ players, human, points, results, tricksWon }: ScoreboardProps) {
+export function Scoreboard({
+  players,
+  human,
+  points,
+  results,
+  tricksWon,
+  roundScored = false,
+}: ScoreboardProps) {
   // REQ-013 AC3: the trick tally is hidden until asked for. One disclosure governs the column
   // (RVW-403 — "per column", not per player), collapsed by default.
   const [showTricks, setShowTricks] = useState(false);
@@ -107,7 +120,7 @@ export function Scoreboard({ players, human, points, results, tricksWon }: Score
               </th>
               <td style={cell(false)}>{points[player] ?? 0}</td>
               <td style={cell(false)}>{result?.bid ?? "—"}</td>
-              <td style={cell(false)}>{resultMarker(result?.outcome ?? null)}</td>
+              <td style={cell(false)}>{resultMarker(result?.outcome ?? null, roundScored)}</td>
               <td style={cell(false)}>{showTricks ? (tricksWon[player] ?? 0) : null}</td>
             </tr>
           );

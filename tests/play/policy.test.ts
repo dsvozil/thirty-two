@@ -91,6 +91,41 @@ describe("TST-034 the play page imports game behaviour only from src/game/ (REQ-
   });
 });
 
+// TST-077 — the sprint-5 rules are not reimplemented in the view (REQ-007 AC6, DEC-027/028/029).
+// It extends the TST-034 import scan to the NEW rules (bidding, points) and to rank/Bid
+// arithmetic, so the bidding step, the table, the history and the points panel cannot quietly
+// grow a second copy of a rule the engine already owns.
+describe("TST-077 the revised rules (bidding + points) are not reimplemented in the view (REQ-007 AC6)", () => {
+  it("TST-077 no play-page module re-implements an engine rule (extended denylist)", () => {
+    const violations: string[] = [];
+    const rule =
+      /(?:function|const|let|var)\s+(compareCards|resolveTrick|decideCard|decideBid|legalBids|legalBidsFor|biddingOrder|validateBid|scoreRound|scoreMatch|meanRank|equalisingBid)\b/;
+    for (const { file, text } of pageSources()) {
+      const match = rule.exec(text);
+      if (match) violations.push(`${file}: defines ${match[1]} locally`);
+    }
+    expect(violations, `local rule re-implementation:\n${violations.join("\n")}`).toEqual([]);
+  });
+
+  it("TST-077 the view performs no rank / Bid arithmetic (rules stay in the engine)", () => {
+    const violations: string[] = [];
+    // A comparison/arithmetic on a raw rank or bid amount. Comments are stripped first so a
+    // prose phrase ("rank + suit") is not a false positive.
+    const arithmetic =
+      /(?:\brank\b|\bamount\b)\s*(?:[<>]=?|[-*/]=?|===|!==)|(?:[<>]=?|[-*/]=?|===|!==)\s*(?:\brank\b|\bamount\b)/;
+    for (const { file, text } of pageSources()) {
+      const code = text.replace(/\/\/[^\n]*/g, "").replace(/\/\*[\s\S]*?\*\//g, "");
+      const match = arithmetic.exec(code);
+      if (match) violations.push(`${file}: rank/Bid arithmetic “${match[0]}”`);
+    }
+    expect(violations, `rank/Bid arithmetic in the view:\n${violations.join("\n")}`).toEqual([]);
+    // not vacuously clean: the view really consumes the engine's bidding selectors (RVW-501)
+    const page = pageSources().find(({ file }) => file === "src/play/PlayPage.tsx")!;
+    expect(page.text).toMatch(/\bbiddingContext\b/);
+    expect(page.text).toMatch(/\blegalBids\b/);
+  });
+});
+
 describe("TST-045 the play page makes no network call and uses no raw HTML injection (REQ-101 / RVW-099)", () => {
   const FORBIDDEN: readonly { rule: string; pattern: RegExp }[] = [
     { rule: "network call (REQ-101)", pattern: /\b(?:fetch|XMLHttpRequest|WebSocket)\b/ },

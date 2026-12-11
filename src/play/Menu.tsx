@@ -13,11 +13,17 @@ import { colors } from "../theme";
 import { dialogPanelStyle, overlayButtonStyle, scrimStyle, trapTab } from "./overlay";
 
 const HEADING_ID = "menu-dialog-title";
-const PLAYER_COUNTS = [2, 3, 4, 5] as const;
+// The player-count options derive from the engine's bounds (RVW-505) — no hard-coded list,
+// and no dead `disabled` clause.
+const PLAYER_COUNTS: readonly number[] = Array.from(
+  { length: MAX_PLAYERS - MIN_PLAYERS + 1 },
+  (_, index) => MIN_PLAYERS + index,
+);
 const DIFFICULTIES = ["expected", "simple"] as const;
+// RVW-602/508: each option carries its concrete consequence — what the bots' bidding does.
 const DIFFICULTY_LABELS: Readonly<Record<Difficulty, string>> = {
-  expected: "Expected",
-  simple: "Simple",
+  expected: "Expected — the bot bids to its tricks",
+  simple: "Simple — the bot bids a fixed amount",
 };
 
 export interface MenuProps {
@@ -143,7 +149,6 @@ export default function Menu({
                       name="players"
                       value={count}
                       checked={playerCount === count}
-                      disabled={count < MIN_PLAYERS || count > MAX_PLAYERS}
                       onChange={() => onPlayerCountChange?.(count)}
                     />
                     {count} players

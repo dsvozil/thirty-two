@@ -95,6 +95,7 @@ export default function App({ createSession, botMoveDelayMs }: AppProps) {
             difficulty={difficulty}
             botMoveDelayMs={botMoveDelayMs}
             onOpenMenu={handleOpenMenu}
+            onHelp={handleHelp}
             onMatchContext={setContext}
             paused={screen !== null}
           />
