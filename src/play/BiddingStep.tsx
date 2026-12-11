@@ -7,7 +7,8 @@
 // Accessibility (TST-076 / RVW-401/406/502): the step is named by purpose ("Bidding"), it
 // receives focus when it opens (mirroring the post-play focus move), Tab is trapped inside
 // it while the human bids, and `Esc` is a **no-op** (bidding is required — there is nothing
-// to cancel). A "How to play" control (RVW-600/622) keeps the rules reachable mid-bid.
+// to cancel). The rules stay reachable mid-bid through the header's single "How to play"
+// control (TASK-056 / REQ-008 AC8); the older bidding-step control was a duplicate (TASK-066).
 import { useEffect, useRef, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import type { BidVsMax } from "../game";
 import { colors } from "../theme";
@@ -27,8 +28,6 @@ export interface BiddingStepProps {
   readonly bidVsMax: BidVsMax;
   /** Place a bid of `amount`. */
   readonly onBid: (amount: number) => void;
-  /** Opens the help overlay from inside the step (RVW-600). */
-  readonly onHelp?: (opener: HTMLElement) => void;
 }
 
 const bidButtonStyle: CSSProperties = {
@@ -45,7 +44,7 @@ const bidButtonStyle: CSSProperties = {
   borderRadius: 8,
 };
 
-export function BiddingStep({ tricks, legalBids, isLast, equaliser, bidVsMax, onBid, onHelp }: BiddingStepProps) {
+export function BiddingStep({ tricks, legalBids, isLast, equaliser, bidVsMax, onBid }: BiddingStepProps) {
   const sectionRef = useRef<HTMLElement>(null);
 
   // TST-076 / RVW-502: focus moves INTO the step when it opens, so the step is announced and
@@ -101,18 +100,6 @@ export function BiddingStep({ tricks, legalBids, isLast, equaliser, bidVsMax, on
         </div>
       </fieldset>
       {context !== null && <p style={{ color: colors.text }}>{context}</p>}
-      {onHelp !== undefined && (
-        <div style={{ marginTop: "0.75rem" }}>
-          {/* RVW-600/622: the rules stay reachable while bidding. */}
-          <button
-            type="button"
-            onClick={(event) => onHelp(event.currentTarget)}
-            style={bidButtonStyle}
-          >
-            How to play
-          </button>
-        </div>
-      )}
     </section>
   );
 }

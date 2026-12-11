@@ -182,7 +182,7 @@ export interface PlayPageProps {
   /** Opens the pause menu — wired to the header's `Menu` control (REQ-008 AC3/RVW-150). */
   readonly onOpenMenu?: (opener: HTMLElement) => void;
   /** Opens the help overlay — wired to the header's "How to play" control (TASK-056 / REQ-008
-   * AC8) and the bidding step's "How to play" control (RVW-600). */
+   * AC8), the single in-match help entry (TASK-066). */
   readonly onHelp?: (opener: HTMLElement) => void;
   /**
    * Reports the current round + whose turn + the match's round count, for the menu's context
@@ -570,7 +570,6 @@ export default function PlayPage({
             equaliser={biddingCtx.equaliser}
             bidVsMax={bidVsMax(session)}
             onBid={handleBid}
-            onHelp={onHelp}
           />
         ) : null
       ) : (
