@@ -3,8 +3,14 @@
 // last bidder may not choose is never offered (REQ-010 AC3) — and, when the human bids last,
 // a context line explains why a value is missing. View-only: it dispatches `onBid` and
 // derives no rule (REQ-007 AC6).
-import type { CSSProperties } from "react";
+//
+// Accessibility (TST-076 / RVW-401/406/502): the step is named by purpose ("Bidding"), it
+// receives focus when it opens (mirroring the post-play focus move), Tab is trapped inside
+// it while the human bids, and `Esc` is a **no-op** (bidding is required — there is nothing
+// to cancel). A "How to play" control (RVW-600/622) keeps the rules reachable mid-bid.
+import { useEffect, useRef, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { colors } from "../theme";
+import { trapTab } from "./overlay";
 
 export interface BiddingStepProps {
   /** The round's tricks available (r) — the top of the 0..r bid range. */
@@ -17,6 +23,8 @@ export interface BiddingStepProps {
   readonly equaliser: number | null;
   /** Place a bid of `amount`. */
   readonly onBid: (amount: number) => void;
+  /** Opens the help overlay from inside the step (RVW-600). */
+  readonly onHelp?: (opener: HTMLElement) => void;
 }
 
 const bidButtonStyle: CSSProperties = {
@@ -33,7 +41,23 @@ const bidButtonStyle: CSSProperties = {
   borderRadius: 8,
 };
 
-export function BiddingStep({ tricks, legalBids, isLast, equaliser, onBid }: BiddingStepProps) {
+export function BiddingStep({ tricks, legalBids, isLast, equaliser, onBid, onHelp }: BiddingStepProps) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const firstBidRef = useRef<HTMLButtonElement>(null);
+
+  // TST-076 / RVW-502: focus moves INTO the step when it opens, mirroring the existing
+  // post-play focus move — the first bid control is the natural landing point.
+  useEffect(() => {
+    firstBidRef.current?.focus();
+  }, []);
+
+  function handleKeyDown(event: ReactKeyboardEvent<HTMLElement>): void {
+    // Esc is a NO-OP during bidding (TST-076): bidding is required, so there is nothing to
+    // cancel — unlike the menu/help overlays, which Esc closes.
+    if (event.key === "Escape") return;
+    trapTab(event, sectionRef.current);
+  }
+
   // Built as one string (not interpolated JSX) so the context line is a single text node.
   const context =
     isLast && equaliser !== null
@@ -41,18 +65,41 @@ export function BiddingStep({ tricks, legalBids, isLast, equaliser, onBid }: Bid
       : null;
 
   return (
-    <section aria-label="Bidding" style={{ margin: "1rem 0", color: colors.text }}>
+    <section
+      ref={sectionRef}
+      aria-label="Bidding"
+      onKeyDown={handleKeyDown}
+      style={{ margin: "1rem 0", color: colors.text }}
+    >
       <fieldset style={{ border: "none", padding: 0, margin: 0 }}>
         <legend style={{ padding: 0, color: colors.text }}>Your bid</legend>
         <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", marginTop: "0.25rem" }}>
-          {legalBids.map((value) => (
-            <button key={value} type="button" onClick={() => onBid(value)} style={bidButtonStyle}>
+          {legalBids.map((value, index) => (
+            <button
+              key={value}
+              ref={index === 0 ? firstBidRef : undefined}
+              type="button"
+              onClick={() => onBid(value)}
+              style={bidButtonStyle}
+            >
               Bid {value}
             </button>
           ))}
         </div>
       </fieldset>
       {context !== null && <p style={{ color: colors.text }}>{context}</p>}
+      {onHelp !== undefined && (
+        <div style={{ marginTop: "0.75rem" }}>
+          {/* RVW-600/622: the rules stay reachable while bidding. */}
+          <button
+            type="button"
+            onClick={(event) => onHelp(event.currentTarget)}
+            style={bidButtonStyle}
+          >
+            How to play
+          </button>
+        </div>
+      )}
     </section>
   );
 }

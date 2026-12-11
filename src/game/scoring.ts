@@ -23,13 +23,14 @@ function requirePlayer(alias: PlayerId, context: string): PlayerId {
 }
 
 /**
- * The players holding the maximum value in `tally`, or an empty list when the tally is
- * empty. Used to detect a tie for the top spot.
+ * The players holding the maximum value in `tally`, among `players` (RVW-503). Every seat is
+ * considered, so a seat with **no entry** in the tally is ranked as 0 instead of being
+ * silently dropped from the tie detection.
  */
-function leaders(tally: Record<PlayerId, number>): PlayerId[] {
+function leaders(tally: Record<PlayerId, number>, players: readonly PlayerId[]): PlayerId[] {
   let best = -Infinity;
   const top: PlayerId[] = [];
-  for (const player of new Set(Object.keys(tally))) {
+  for (const player of players) {
     const value = tally[player] ?? 0;
     if (value > best) {
       best = value;
@@ -77,22 +78,36 @@ export function scoreRound(
 export function scoreMatch(rounds: readonly Round[]): MatchResult {
   const points: Record<PlayerId, number> = {};
   const tricksWon: Record<PlayerId, number> = {};
+  // The seats that appear anywhere in the match — every bid and every trick winner (RVW-503).
+  // A seat with no point entry is still ranked (as 0) rather than dropped from the tie
+  // detection; in a real match every seat bids, so this is the whole table.
+  const present: PlayerId[] = [];
+  const seen = new Set<PlayerId>();
+  const note = (player: PlayerId): void => {
+    if (!seen.has(player)) {
+      seen.add(player);
+      present.push(player);
+    }
+  };
 
   for (const round of rounds) {
     for (const [player, value] of Object.entries(round.scores)) {
       requirePlayer(player, "cannot score points for a player outside the table");
+      note(player);
       points[player] = (points[player] ?? 0) + value;
     }
+    for (const bid of round.bids) note(bid.player);
     for (const trick of round.tricks) {
       if (trick.winner === undefined) {
         throw new RuleError("cannot score a match that still has an unresolved trick");
       }
       requirePlayer(trick.winner, "cannot score a match with a trick won outside the table");
+      note(trick.winner);
       tricksWon[trick.winner] = (tricksWon[trick.winner] ?? 0) + 1;
     }
   }
 
-  const top = leaders(points);
+  const top = leaders(points, present);
   let result: PlayerId | "draw";
   if (top.length <= 1) {
     result = top[0] ?? "draw";
@@ -100,7 +115,7 @@ export function scoreMatch(rounds: readonly Round[]): MatchResult {
     // a points tie: break it by the most total tricks, compared only among the tied players
     const tieBreak: Record<PlayerId, number> = {};
     for (const player of top) tieBreak[player] = tricksWon[player] ?? 0;
-    const best = leaders(tieBreak);
+    const best = leaders(tieBreak, top);
     result = best.length === 1 ? best[0]! : "draw";
   }
 

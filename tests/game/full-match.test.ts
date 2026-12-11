@@ -107,8 +107,9 @@ describe("full match integration (TST-017 / REQ-001, REQ-002, REQ-005)", () => {
     }
 
     // ---- the match is scored by points (REQ-011). `playMatch` is the low-level composition
-    // and does not bid, so its rounds carry no bids and score zero points; `scoreMatch` then
-    // decides on the trick tie-break — the deal→trick→leader→score path this test exercises.
+    // and does not bid, so its rounds carry no bids and score zero points; `scoreMatch` ranks
+    // every seat at 0 (RVW-503) and therefore decides on the trick tie-break — the
+    // deal→trick→leader→score path this test exercises (the RVW-500 documented contract).
     for (const round of rounds) {
       expect(round.bids).toEqual([]);
       expect(round.scores).toEqual({});
@@ -116,6 +117,13 @@ describe("full match integration (TST-017 / REQ-001, REQ-002, REQ-005)", () => {
     expect(scoreMatch(rounds)).toEqual(result);
     const totalTricks = TWO.reduce((sum, player) => sum + (result.tricksWon[player] ?? 0), 0);
     expect(totalTricks).toBe(6);
+
+    // RVW-500/623: the honest contract — no bids means no prediction points, so the result is
+    // decided purely by the tricks taken (never a fabricated points total). Seed 2026 under the
+    // lowest-card policy: Player2 takes 5 of the 6 tricks and wins on the trick tie-break.
+    expect(result.points).toEqual({});
+    expect(result.tricksWon).toEqual({ [Player1]: 1, [Player2]: 5 });
+    expect(result.result).toBe(Player2);
 
     // MatchResult shape: tallies per seat + a valid outcome, consistent with the rule
     for (const player of Object.keys(result.tricksWon)) {

@@ -188,3 +188,32 @@ describe("TST-067 — the scoring boundary (RVW-030)", () => {
     expect(() => scoreMatch(rounds)).toThrow(RuleError);
   });
 });
+
+describe("RVW-503 — a seat with no points entry is still ranked", () => {
+  it("RVW-503 a seat present only through its bid counts as 0, so the top spot ties instead of going to the sole scored seat", () => {
+    // Player1 is scored 0; Player2 appears only as a bidder (no points entry) and is also 0.
+    // Both are top with 0 points and 0 tricks, so the match is a DRAW — a seat absent from the
+    // points tally must not be dropped from the tie detection (the pre-RVW-503 behaviour).
+    const round: Round = {
+      number: 1,
+      tricks: [],
+      bids: [bid(Player2, 0)],
+      scores: { [Player1]: 0 },
+    };
+    const result = scoreMatch([round]);
+    expect(result.points).toEqual({ [Player1]: 0 });
+    expect(result.result).toBe("draw");
+  });
+
+  it("RVW-503 a genuinely higher score still wins over a 0-ranked absent seat", () => {
+    const round: Round = {
+      number: 1,
+      tricks: [],
+      bids: [bid(Player2, 0)],
+      scores: { [Player1]: 11 },
+    };
+    const result = scoreMatch([round]);
+    expect(result.points).toEqual({ [Player1]: 11 });
+    expect(result.result).toBe(Player1);
+  });
+});

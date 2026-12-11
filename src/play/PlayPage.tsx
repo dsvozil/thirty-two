@@ -8,8 +8,8 @@ import {
   ROUNDS,
   RuleError,
   actingSide,
+  biddingContext,
   botStep,
-  equalisingBid,
   isBidding,
   isLeading,
   lastResolvedTrick,
@@ -80,17 +80,29 @@ function applyAction(state: PlayState, run: () => MatchSession): PlayState {
   }
 }
 
-/** Whose turn it is, as display text (null once the match is over). */
-export function turnText(session: MatchSession): string | null {
+/**
+ * The bare turn phrase, without a leading capital: `your bid` / a seat's `Player2's bid`,
+ * or `you lead` / `your turn` / `Player2 leads` / `Player2's turn` (RVW-507 — the single home
+ * of the wording shared by the status line and the menu's context line), or `null` at match
+ * over.
+ */
+function turnPhrase(session: MatchSession): string | null {
   const actor = actingSide(session);
   if (actor === null) return null;
+  const isHuman = actor === session.human;
+  const name = isHuman ? "you" : seatName(actor, session.human);
   if (isBidding(session)) {
-    return actor === session.human ? "Your bid" : `${seatName(actor, session.human)}'s bid`;
+    return isHuman ? "your bid" : `${name}'s bid`;
   }
   const leading = isLeading(session);
-  if (actor === session.human) return leading ? "You lead" : "Your turn";
-  const name = seatName(actor, session.human);
+  if (isHuman) return leading ? "you lead" : "your turn";
   return leading ? `${name} leads` : `${name}'s turn`;
+}
+
+/** Whose turn it is, as display text (null once the match is over). */
+export function turnText(session: MatchSession): string | null {
+  const phrase = turnPhrase(session);
+  return phrase === null ? null : phrase[0]!.toUpperCase() + phrase.slice(1);
 }
 
 /** The latest bid of the round, as display text (`You bid 1` / `Player2 bids 0`) — or null. */
@@ -104,12 +116,7 @@ export function latestBidText(session: MatchSession): string | null {
 
 /** The menu's context-line turn phrase: `your turn` / a seat's turn / a match-over note. */
 export function menuTurnText(session: MatchSession): string {
-  const actor = actingSide(session);
-  if (actor === null) return "the match is over";
-  if (isBidding(session)) {
-    return actor === session.human ? "your bid" : `${seatName(actor, session.human)}'s bid`;
-  }
-  return actor === session.human ? "your turn" : `${seatName(actor, session.human)}'s turn`;
+  return turnPhrase(session) ?? "the match is over";
 }
 
 /** The last trick's result line (`You take the trick with A♥`), or null. */
@@ -152,6 +159,8 @@ export interface PlayPageProps {
   readonly botMoveDelayMs?: number;
   /** Opens the pause menu — wired to the header's `Menu` control (REQ-008 AC3/RVW-150). */
   readonly onOpenMenu?: (opener: HTMLElement) => void;
+  /** Opens the help overlay — wired to the bidding step's "How to play" control (RVW-600). */
+  readonly onHelp?: (opener: HTMLElement) => void;
   /** Reports the current round + whose turn, for the menu's context line (RVW-153). */
   readonly onMatchContext?: (context: { round: number; turn: string }) => void;
   /** While true the bots do not play: the overlay is a PAUSE menu (DES-010). */
@@ -171,6 +180,7 @@ export default function PlayPage({
   createSession = () => startMatch(Math.random, playerCount, Player1, difficulty),
   botMoveDelayMs = DEFAULT_BOT_MOVE_DELAY_MS,
   onOpenMenu,
+  onHelp,
   onMatchContext,
   paused = false,
 }: PlayPageProps) {
@@ -246,10 +256,13 @@ export default function PlayPage({
     dispatch({ type: "new-match", session: createSession() });
   }
 
-  // The equalising value is only removed for the round's LAST bidder (REQ-010 AC3); the
-  // engine's `legalBids(session)` drops it from the offered set.
-  const humanBidsLast = bidding && session.bids.length === session.players.length - 1;
-  const equaliser = humanBidsLast ? equalisingBid(session.round, session.bids) : null;
+  // The round's bidding context — whether the human bids last and the equalising value
+  // removed in that case — is read from the engine selector, NOT re-derived here (RVW-501 /
+  // RVW-564 / REQ-007 AC6); the offered set comes from `legalBids(session)`.
+  const biddingCtx = biddingContext(session);
+  // The current round is scored only once it has been rolled into the match history
+  // (RVW-506/603): the Result marker is provisional until then.
+  const roundScored = session.history.some((round) => round.number === session.round);
 
   return (
     <main
@@ -312,9 +325,10 @@ export default function PlayPage({
           <BiddingStep
             tricks={session.round}
             legalBids={legalBids(session)}
-            isLast={humanBidsLast}
-            equaliser={equaliser}
+            isLast={biddingCtx.isLast}
+            equaliser={biddingCtx.equaliser}
             onBid={handleBid}
+            onHelp={onHelp}
           />
         ) : null
       ) : (
@@ -336,6 +350,7 @@ export default function PlayPage({
         points={points}
         results={results}
         tricksWon={tallies}
+        roundScored={roundScored}
       />
 
       <TrickHistory tricks={finishedTricks} human={session.human} />

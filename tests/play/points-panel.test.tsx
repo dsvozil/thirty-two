@@ -20,6 +20,7 @@ import {
   cardId,
   createDeck,
   type Bid,
+  scoreMatch,
   type Card,
   type MatchSession,
   type PlayerId,
@@ -88,6 +89,36 @@ const MID_ROUND_SESSION: MatchSession = {
   roundTricks: [ROUND2_TRICK1],
   bids: [bid(Player1, 1), bid(Player2, 1)],
   roundScores: { [Player1]: 11, [Player2]: 2 }, // the running points of the finished rounds
+  difficulty: "expected",
+};
+
+// Round 3 SCORED (the match is over): the human bid 3 and took all 3 -> a hit (10 + 3 = 13);
+// Player2 bid 0 and took 0 -> a hit (10). The Result marker must now read as FINAL (RVW-506).
+const FINAL_ROUND3: Round = {
+  number: 3,
+  tricks: [
+    { leader: Player1, plays: [{ player: Player1, card: card(14, "H") }, { player: Player2, card: card(8, "D") }], winner: Player1 },
+    { leader: Player1, plays: [{ player: Player1, card: card(13, "H") }, { player: Player2, card: card(9, "D") }], winner: Player1 },
+    { leader: Player1, plays: [{ player: Player1, card: card(12, "H") }, { player: Player2, card: card(10, "D") }], winner: Player1 },
+  ],
+  bids: [bid(Player1, 3), bid(Player2, 0)],
+  scores: { [Player1]: 13, [Player2]: 10 },
+};
+const MATCH_OVER_SESSION: MatchSession = {
+  players: [Player1, Player2],
+  human: Player1,
+  round: 3,
+  roundFirstLeader: Player1,
+  hands: { [Player1]: [], [Player2]: [] },
+  trick: FINAL_ROUND3.tricks[2]!,
+  actor: null,
+  phase: "matchOver",
+  history: [FINAL_ROUND3],
+  result: scoreMatch([FINAL_ROUND3]),
+  deck: [],
+  roundTricks: [],
+  bids: [],
+  roundScores: { [Player1]: 13, [Player2]: 10 },
   difficulty: "expected",
 };
 
@@ -162,5 +193,18 @@ describe("REQ-014 / REQ-013 AC3 (TST-074) — the points panel", () => {
     expect(toggle.getAttribute("aria-expanded")).toBe("true");
     expect(seatCell("You", /tricks/i)).toBe("2");
     expect(seatCell("Player2", /tricks/i)).toBe("0");
+  });
+
+  it("TST-074 (RVW-506/603) the Result marker is provisional mid-round and final once the round is scored", () => {
+    // mid-round: the outcome can still change, so the marker says so ("hit so far")
+    const { unmount } = render(<PlayPage createSession={() => MID_ROUND_SESSION} botMoveDelayMs={100000} />);
+    expect(seatCell("You", /result/i)).toMatch(/so far/i);
+    unmount();
+
+    // the round is scored (match over): the marker reads as final
+    render(<PlayPage createSession={() => MATCH_OVER_SESSION} botMoveDelayMs={100000} />);
+    const you = seatCell("You", /result/i);
+    expect(you).toMatch(/hit/i);
+    expect(you).not.toMatch(/so far/i);
   });
 });
