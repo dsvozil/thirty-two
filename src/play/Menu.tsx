@@ -172,6 +172,10 @@ export default function Menu({
             <button ref={startRef} type="button" onClick={() => onStart?.()} style={overlayButtonStyle()}>
               Start match
             </button>
+            {/* TASK-030 (moreideas #10): the menu credits the game's origin. */}
+            <p style={{ color: colors.text, margin: "1rem 0 0" }}>
+              Thirty-Two — a card game inspired by Neanderthaler, dsvozil
+            </p>
           </>
         )}
         <div style={{ display: "grid", gap: "0.5rem", marginTop: "0.5rem" }}>
