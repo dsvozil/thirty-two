@@ -162,25 +162,26 @@ gse:
   7. Given the player uses only the **keyboard**, when they navigate the hand and the buttons, then every interactive control is reachable and operable — per **REQ-103** (this AC states the functional requirement; the accessibility detail is single-sourced in REQ-103).
 - **Traces:** derives_from (TASK-005) | tested_by (TST-030..035, 034, 045) | supersedes (—) | superseded_by (—)
 
-### REQ-008 — Start a match from a main menu
+### REQ-008 — Start, resume and pause a match from a menu overlay
 
 - **Feature:** navigation
 - **Status:** approved
 - **Since:** sprint 4
-- **Changed:** —
+- **Changed:** sprint 4 — revised during PREVIEW after the ux-advocate pass (RVW-149/150): the menu gains a **Resume/Close** control and a distinct, confirmed **New match**, and the play page gains a **Menu** opener, so the mid-match pause/resume flow is actually reachable
 - **Type:** functional
 - **Actor:** player
-- **Capability:** start a match or open the help screen from an entry screen, and return to it
-- **Rationale:** the app currently drops straight into a match; a menu makes the rules reachable and the app self-explanatory (the RVW-103 discoverability gap)
+- **Capability:** start a match, pause it and return to it, open the help screen, or knowingly start a new match — from a menu overlay
+- **Rationale:** the app currently drops straight into a match; a menu makes the rules reachable and the app self-explanatory (the RVW-103 discoverability gap), and a **pause** menu lets the player check the rules without losing the game (DEC-023 — the board is preserved).
 - **Priority:** Should
 - **Test layer:** Vitest + **Testing Library** (jsdom) component tests — the screens are rendered with the real engine (`<App/>`), assertions query by role/accessible name. The screens live under `src/play/` (e.g. `src/play/Menu.tsx`, `src/play/HelpScreen.tsx`) so the structural policy scans (TST-034/045) cover them.
 - **Acceptance Criteria:**
-  1. Given the app is rendered (`<App/>`, no match in progress), when it loads, then it shows a menu with a button whose accessible name is **Start match** and a control named **How to play**, and it renders **no hand** and **no `role="status"` turn line**.
-  2. Given the menu, when the player activates **Start match**, then the play page appears and a match begins (REQ-007) — the hand and the `role="status"` turn line are rendered.
-  3. Given the menu, when the player activates **How to play**, then the help screen appears (REQ-009).
-  4. Given the help screen, when the player activates **Back to menu**, then the menu appears (the menu ↔ help cycle is tested in both directions).
-  5. Given a match is in progress, when the player opens the menu overlay, then the menu appears **over** the play page and the match is **preserved** — closing the overlay (or pressing Esc) resumes the same match (DES-010).
-  6. Given any screen, when the player uses only the keyboard, then every control is reachable and operable — per **REQ-103** (contrast, focus visibility and keyboard operability across all screens).
+  1. Given the app is rendered (`<App/>`, no match in progress), when it loads, then it shows the menu with a button accessible-named **Start match** and a control named **How to play**, and it renders **no hand** and **no `role="status"` turn line**.
+  2. Given the menu with no match in progress, when the player activates **Start match**, then the play page appears and a match begins (REQ-007).
+  3. Given a match in progress, when the player activates the **Menu** control on the play page, then the menu overlay appears **over** the play page with a **Resume** control and the match is **preserved**.
+  4. Given the menu overlay over a live match, when the player activates **Resume** (or presses `Esc`), then the overlay closes and the **same** match resumes — not a new one.
+  5. Given the menu overlay, when the player activates **How to play**, then the help overlay appears (REQ-009); **Back to menu** returns (the cycle is tested both ways).
+  6. Given the menu overlay over a live match, when the player activates **New match**, then a **confirmation** is required first and, once confirmed, a **fresh** match begins (the paused one is discarded knowingly — never silently).
+  7. Given any screen, when the player uses only the keyboard, then every control is reachable and operable — per **REQ-103** (contrast, focus visibility and keyboard operability across all screens).
 - **Traces:** derives_from (TASK-020) | tested_by (—) | supersedes (—) | superseded_by (—)
 
 ### REQ-009 — Learn the rules on a help screen

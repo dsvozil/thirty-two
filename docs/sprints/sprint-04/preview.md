@@ -19,7 +19,8 @@ gse:
 > A **static wireframe** (no scaffold): the sprint's UI is two small, almost entirely declarative
 > screens — a menu and a help page — rendered as an **overlay** over the play page (DES-010/DEC-023).
 > A runnable scaffold would be near-identical to the production markup, so a wireframe communicates the
-> whole design. The play page itself is unchanged (delivered in sprint 3).
+> whole design. The play page is unchanged **except for one added control — a `Menu` opener in its header**
+> (REQ-008 AC3, TASK-020).
 
 ## Scope
 
@@ -36,14 +37,15 @@ underneath and the overlay floats on top. The match is **preserved** and resumes
 
 ### A — The menu overlay (TASK-020, REQ-008)
 
+**A1 — opened on load (no match yet):**
+
 ```
 ┌───────────────────────────────────────────────────────────┐
 │  Thirty-Two                                              │
 │                                                          │
 │            ╔════════════════════════════════╗            │
-│            ║                                ║  ← overlay  │
-│            ║        Thirty-Two              ║    (modal)  │
-│            ║                                ║            │
+│            ║             Menu               ║  ← overlay  │
+│            ║                                ║    (modal)  │
 │            ║      ┌──────────────┐          ║            │
 │            ║      │  Start match │          ║            │
 │            ║      └──────────────┘          ║            │
@@ -52,15 +54,39 @@ underneath and the overlay floats on top. The match is **preserved** and resumes
 │            ║      └──────────────┘          ║            │
 │            ╚════════════════════════════════╝            │
 │                                                          │
-│   (the board behind is dimmed and inert — not reachable)  │
+│   (the board behind is empty, dimmed and inert)          │
 └───────────────────────────────────────────────────────────┘
 ```
 
-- **Opens on load** (REQ-008 AC1): no hand, no turn line are rendered until **Start match**.
-- **Start match** → the overlay closes, the play page is live (a match begins, REQ-007).
-- **How to play** → the help overlay replaces the menu (REQ-008 AC3, REQ-009).
-- **Opened from a live match** → the same overlay appears over the running board; closing it (its control
-  or `Esc`) **resumes the same match** (REQ-008 AC5) — the board is not remounted.
+**A2 — opened mid-match (the play page's new `Menu` control):**
+
+```
+┌───────────────────────────────────────────────────────────┐
+│  Thirty-Two                     [ Menu ]   [ New match ] │ ← play-page header
+│                                                          │
+│            ╔════════════════════════════════╗            │
+│            ║             Menu               ║  ← overlay  │
+│            ║  Match in progress —           ║    (modal)  │
+│            ║  Round 2 of 3 · your turn      ║            │
+│            ║                                ║            │
+│            ║      ┌──────────────┐          ║            │
+│            ║      │    Resume    │          ║ ← keeps the│
+│            ║      └──────────────┘          ║   match    │
+│            ║      ┌──────────────┐          ║            │
+│            ║      │  New match   │          ║ ← confirms │
+│            ║      └──────────────┘          ║   first    │
+│            ║      ┌──────────────┐          ║            │
+│            ║      │ How to play  │          ║            │
+│            ║      └──────────────┘          ║            │
+│            ╚════════════════════════════════╝            │
+│   (the board behind stays mounted, dimmed and inert)      │
+└───────────────────────────────────────────────────────────┘
+```
+
+- **A1 opens on load** (REQ-008 AC1): no hand, no turn line until **Start match** → the play page.
+- **A2 is the pause menu** (REQ-008 AC3–AC6): the play-page header gains a **Menu** control (RVW-150); opening it shows the **Resume** control and the mid-match context line (RVW-149/153); **Resume** (or `Esc`) closes the overlay and the **same** match continues; **New match** asks for confirmation first (RVW-149).
+- **How to play** → the help overlay (REQ-009); the menu ↔ help cycle is tested both ways.
+- **Focus** (RVW-154): on open, focus moves to the overlay's first control; on close it returns to the **Menu** control that opened it — or, for the on-load menu, to the play page's first control. `Esc` on the **on-load** menu is a no-op (there is no match to return to).
 
 ### B — The help overlay (TASK-021, REQ-009)
 
@@ -110,9 +136,26 @@ _Static wireframe — no build artefact._ The producing tasks will build the scr
 
 ## UX Notes
 
-_UX heuristic pass (Step 2.5 — ux-advocate)._
+_UX heuristic pass (Step 2.5 — ux-advocate, 2026-12-11). Nielsen's 10 heuristics + WCAG 2.1 AA + cognitive load, applied to the static wireframe._
 
-_(Filled after the UX pass.)_
+**Summary: 1 HIGH · 6 MEDIUM · 3 LOW.** Clean: the modal foundation (`role="dialog"` + `aria-modal`, focus in/out, `Esc`, background `inert`); controls are real `<button>`s consistent with the play page; the help closes the sprint-3 **RVW-103** gap with its explicit rule content and two worked examples; cognitive load is low. **The HIGH blocked Step 3 and was fixed before the Gate** (the skill's rule).
+
+| ID | Sev | Finding | Fix |
+|----|-----|---------|-----|
+| **RVW-149** | **HIGH** | The menu had **no Resume/Close** control — over a live match `Esc` was the only exit, and the only forward action (`Start match`) silently **discarded the paused match**. | **Fixed** — the menu now shows **Resume** over a live match, a distinct **New match**, and a confirmation (REQ-008 AC3/AC4/AC6; wireframe A2). |
+| RVW-150 | MED | Nothing **opened** the menu mid-match: the play-page header had no Menu control, so AC5's pause/resume was unreachable. | **Fixed** — a **Menu** control in the play-page header (REQ-008 AC3; wireframe A2). |
+| RVW-151 | MED | The help **mis-teaches the match tie-break** — it says equal rounds = draw, but REQ-003 AC2 breaks ties on **tricks** first. | *(Step 3)* — state the chain (rounds → tricks → draw) + an example; reconcile REQ-009 AC2. |
+| RVW-152 | MED | The help **omits turn order** (REQ-005): who leads, the winner leads next, the leader alternates. | *(Step 3)* — add a "Who plays first" block, or record the boundary in REQ-009. |
+| RVW-153 | MED | The overlay **hid system status** — a mid-match menu showed no round/score/turn, and the live `role="status"` is inert behind it. | **Fixed** — a context line ("Match in progress — Round 2 of 3 · your turn") in wireframe A2. |
+| RVW-154 | MED | The **on-load menu has no opener**: return-focus and `Esc` semantics were undefined. | **Fixed** — wireframe A defines initial/return focus; `Esc` is a no-op on the on-load menu. |
+| RVW-155 | MED | The **scrim/dialog colours are not tokens**, so REQ-103's Must-level contrast test cannot cover the overlay. | *(Step 3)* — add scrim + dialog-surface tokens to `src/theme.ts` (the DES-012 intent). |
+| RVW-156 | LOW | The dialog is named "Thirty-Two" (the app title), not its purpose. | Carried to PRODUCE — label it "Menu" / "How to play". |
+| RVW-157 | LOW | The help's only exit could scroll out of reach on a short viewport. | Carried to PRODUCE — cap the dialog height, keep **Back to menu** visible. |
+| RVW-158 | LOW | The overlay controls' touch-target size is unspecified. | Carried to PRODUCE — carry the play page's ≥ 44×44 px floor. |
+
+### Step 3 decision
+
+_(Pending the user's decision at the preview feedback Gate.)_
 
 ## Inform-tier Decisions
 
