@@ -1442,3 +1442,26 @@ items:
     test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
     created: "2026-12-11"
     updated: "2026-12-11"
+
+  - id: TASK-044
+    title: "Reshuffle the deck after each round (enables up to 8 rounds)"
+    description: "User request: 'reshuffle deck after each round. makes task-042 possible'. Instead of ONE shuffle per match (DEC-002), the deck is RESHUFFLED after each round, so every round deals from a FULL 32-card deck — removing the deck-depletion limit that today caps a 2-player match at 5 rounds. This is what makes TASK-042's 'up to 8 rounds' reachable for EVERY player count. WARNING: it relaxes REQ-001's 'no card dealt twice ACROSS a match' to PER-ROUND distinctness (a card may recur across rounds) — a REQ change is required. PRIORITY: enables TASK-042; sequence with the rounds work."
+    artefact_type: code
+    sprint: 7
+    priority: must
+    complexity: 2
+    traces:
+      implements: [REQ-001]
+      derives_from: [TASK-042, DEC-002]
+    acceptance_criteria: "After each round the deck is reshuffled (full 32, or the round's cards returned), so a match runs up to TASK-042's cap (8 rounds) for any player count; a round's hands are distinct (r cards per seat); the per-round shuffle is deterministic given the RNG; REQ-001 is amended to per-round distinctness."
+    status: planned
+    requires_review: true
+    delivered_at: null
+    completed_at: null
+    origin: user
+    origin_ref: "user request (chat)"
+    git: {branch: gse/sprint-07/feat/reshuffle-round, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    created: "2026-12-11"
+    updated: "2026-12-11"
