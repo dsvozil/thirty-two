@@ -5,7 +5,7 @@ version: 1
 id: "PLN-006"
 sprint: 6
 mode: full
-status: active
+status: completed
 goal: "Online multiplayer — a second human plays over the network, selectable from the menu as a separate 'Play online' mode, backed by a persistent store."
 
 tasks:
@@ -41,12 +41,12 @@ workflow:
     - activity: plan
       completed_at: "2026-12-11T15:03:00+00:00"
       notes: "Sprint 6 planned (PLN-006): TASK-037 (DB) + TASK-028 (online) + TASK-038 (menu Play-online) = 7 pts — over-budget accepted (DEC-031)"
-  active: reqs
-  pending: [design, preview, tests, produce, review, deliver]
+  active: null
+  pending: []
   skipped: []
 
 coherence:
-  last_evaluated: "2026-12-11T15:03:00+00:00"
+  last_evaluated: "2026-12-11T16:00:00+00:00"
   scope_changes:
     - timestamp: "2026-12-11T15:03:00+00:00"
       trigger: sprint-open

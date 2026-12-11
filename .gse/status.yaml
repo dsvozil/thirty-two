@@ -4,7 +4,7 @@
 
 gse_version: "0.93.7"                  # filled by /gse:hug from VERSION registry at project init
 current_sprint: 6                      # promoted by /gse:plan --strategic on 2026-12-11
-current_phase: LC01                    # LC00 | LC01 | LC02 | LC03 — sprint 5 delivered (v0.5.0)
+current_phase: LC03                    # LC00 | LC01 | LC02 | LC03 — sprint 5 delivered (v0.5.0)
 
 # Session pause state (set by /gse:pause, cleared by /gse:resume)
 session_paused: false                  # true between /gse:pause and /gse:resume
@@ -646,8 +646,8 @@ workflow_observations:
     sprint: 5
     summarized: false
 
-last_activity: "/gse:plan"               # e.g., /gse:produce
-last_activity_timestamp: "2026-12-11T15:03:00+00:00"            # ISO 8601 timestamp
+last_activity: "/gse:deliver"               # e.g., /gse:produce
+last_activity_timestamp: "2026-12-11T16:00:00+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.

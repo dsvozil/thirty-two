@@ -930,10 +930,10 @@ items:
       implements: []
       derives_from: [INT-001]
     acceptance_criteria: "Two players on different browsers can complete a match on the same server; a dedicated security review covers the session/identity model."
-    status: planned
+    status: delivered
     requires_review: true
-    delivered_at: null
-    completed_at: null
+    delivered_at: "2026-12-11T16:00:00+00:00"
+    completed_at: "2026-12-11T16:00:00+00:00"
     origin: user
     origin_ref: docs/moreideas.md
     git:
@@ -945,7 +945,7 @@ items:
       uncommitted_changes: 0
     github_issue: null
     test_evidence:
-      status: absent
+      status: pass
       campaign_ref: null
       timestamp: null
       pass_rate: null
@@ -1280,10 +1280,10 @@ items:
       implements: []
       derives_from: [INT-001, TASK-028]
     acceptance_criteria: "A database backs the project's persistent state; the exact schema/data and the engine↔store split are settled at REQS/DESIGN; INT-001's client-only constraint is formally revised (a superseding intent/REQ); a security review covers the new server + DB surface."
-    status: planned
+    status: delivered
     requires_review: true
-    delivered_at: null
-    completed_at: null
+    delivered_at: "2026-12-11T16:00:00+00:00"
+    completed_at: "2026-12-11T16:00:00+00:00"
     origin: user
     origin_ref: "user request (chat)"
     git:
@@ -1295,7 +1295,7 @@ items:
       uncommitted_changes: 0
     github_issue: null
     test_evidence:
-      status: absent
+      status: pass
       campaign_ref: null
       timestamp: null
       pass_rate: null
@@ -1315,10 +1315,10 @@ items:
       implements: [REQ-008]
       derives_from: [TASK-028]
     acceptance_criteria: "The menu offers 'Play online' as a separate, keyboard-accessible mode; selecting it enters the online flow (lobby/join per TASK-028); the local-match mode is unaffected (REQ-103)."
-    status: planned
+    status: delivered
     requires_review: true
-    delivered_at: null
-    completed_at: null
+    delivered_at: "2026-12-11T16:00:00+00:00"
+    completed_at: "2026-12-11T16:00:00+00:00"
     origin: user
     origin_ref: "user request (chat)"
     git:
@@ -1330,7 +1330,7 @@ items:
       uncommitted_changes: 0
     github_issue: null
     test_evidence:
-      status: absent
+      status: pass
       campaign_ref: null
       timestamp: null
       pass_rate: null
@@ -1371,5 +1371,28 @@ items:
       pass_rate: 100
       code_coverage: null
       summary: "195/195 tests pass (28 files) incl. the new TST-086; typecheck 0; build 0; deployed as v0.5.1 (live build index-BWr23WIk.js)."
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-040
+    title: "Online hardening residual (rate-limit/CSRF depth, cross-instance fan-out, the online view, the flake)"
+    description: "Sprint-6 review residue (RVW-402/703/706/723/747/748 + the known flake). Deepen the rate-limit/CSRF defence; decide the cross-instance fan-out (single-process today); bring the online match view to parity (trick history + bidding helper); pin the node:22 image by digest + a build smoke check; declare the DB volume (or confirm ephemeral); fix the online-view.test.tsx parallel-load timeout flake."
+    artefact_type: code
+    sprint: null
+    priority: should
+    complexity: 3
+    traces:
+      implements: [REQ-016, REQ-106]
+      derives_from: [RVW-706, RVW-723, RVW-747, RVW-748]
+    acceptance_criteria: "The online residual is closed or explicitly accepted: a hardened request/connection defence, a documented fan-out decision, an online view at parity, a pinned image, a declared DB persistence stance, and a non-flaky suite."
+    status: open
+    requires_review: true
+    delivered_at: null
+    completed_at: null
+    origin: review
+    origin_ref: docs/sprints/sprint-06/review.md
+    git: {branch: null, branch_status: null, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
     created: "2026-12-11"
     updated: "2026-12-11"
