@@ -203,3 +203,34 @@ describe("TST-044 — session boundary: out-of-phase or card-not-in-hand throws 
     expect(() => playerPlay(session, cardNotInHand(session))).toThrow(RuleError);
   });
 });
+
+// RVW-127 — the out-of-phase boundary, exercised in BOTH directions deterministically. The
+// TST-044 branch above depends on the seed (only one direction runs per run); this pins each
+// side explicitly from hand-built sessions, so the never-taken branch is actually executed.
+describe("RVW-127 — the out-of-phase boundary holds in both directions", () => {
+  const humanLeads: MatchSession = {
+    human: Player1,
+    bot: Player2,
+    round: 1,
+    roundFirstLeader: Player1,
+    hands: {
+      [Player1]: [{ value: 7, suit: "H" }],
+      [Player2]: [{ value: 3, suit: "H" }],
+    },
+    trick: null,
+    phase: "playerTurn",
+    history: [],
+    result: null,
+    deck: [],
+    roundTricks: [],
+  };
+
+  it("the bot cannot act on the human's turn, and the human cannot act on the bot's turn", () => {
+    const botTurn: MatchSession = { ...humanLeads, phase: "botTurn" };
+    expect(() => botStep(humanLeads)).toThrow(RuleError); // the bot is out of turn
+    expect(() => playerPlay(botTurn, botTurn.hands[Player1]![0]!)).toThrow(RuleError); // the human is out of turn
+    // both calls are fail-closed: the sessions are untouched
+    expect(humanLeads.trick).toBeNull();
+    expect(botTurn.trick).toBeNull();
+  });
+});
