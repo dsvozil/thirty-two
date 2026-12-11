@@ -1849,12 +1849,12 @@ items:
       implements: [REQ-007, REQ-002]
       derives_from: [REQ-007]
     acceptance_criteria: "The human's hand renders sorted by value descending (left highest, right lowest); when the human answers a trick, a vertical splitter line separates the cards that beat the current best card from those that do not (the predicate from src/game); the hand is left-aligned; the splitter is advisory (all cards remain playable) and is absent when the human leads; keyboard order and accessibility are unaffected (REQ-103)."
-    status: in-progress
+    status: review
     requires_review: true
     origin: user
     origin_ref: "user request (chat)"
-    git: {branch: gse/sprint-08/feat/hand-splitter, branch_status: active, worktree: .worktrees/sprint-08-feat-hand-splitter, worktree_status: active, last_commit: null, uncommitted_changes: 0}
+    git: {branch: gse/sprint-08/feat/hand-splitter, branch_status: merged, worktree: .worktrees/sprint-08-feat-hand-splitter, worktree_status: active, last_commit: "b0966c3", uncommitted_changes: 0}
     github_issue: null
-    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    test_evidence: {status: pass, campaign_ref: TCP-026, timestamp: "2026-12-11T21:58:18+00:00", pass_rate: 100, code_coverage: 96.01, summary: "389/389 tests pass (61 files); typecheck 0; build 0; PlayerHand.tsx 100%. ATDD: TST-114 added (RED first). Hand sorted desc + beats-the-trick splitter (predicate in src/game)."}
     created: "2026-12-11"
     updated: "2026-12-11"
