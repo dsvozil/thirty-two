@@ -1934,13 +1934,13 @@ items:
       implements: []
       derives_from: [INT-001]
     acceptance_criteria: "The entry menu shows a 'Leave a like' control opening a mask (Name, a 1–3 hearts selector, Send); on Send only, the server stores { name, hearts, date } in a JSON file on the persistent volume; the server keeps at most the last 60; the mask shows the last 10 (newest first); the name is required + length-capped and hearts ∈ 1..3; nothing is stored until Send; the endpoint is rate-limited; the deploy declares a volume so the file survives a redeploy."
-    status: in-progress
+    status: review
     requires_review: true
     origin: user
     origin_ref: "user request (chat) — reduced scope"
-    git: {branch: gse/sprint-09/feat/leave-a-like, branch_status: active, worktree: .worktrees/sprint-09-feat-leave-a-like, worktree_status: active, last_commit: null, uncommitted_changes: 0}
+    git: {branch: gse/sprint-09/feat/leave-a-like, branch_status: merged, worktree: .worktrees/sprint-09-feat-leave-a-like, worktree_status: active, last_commit: "e6fa819", uncommitted_changes: 0}
     github_issue: null
-    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    test_evidence: {status: pass, campaign_ref: TCP-027, timestamp: "2026-12-11T22:46:37+00:00", pass_rate: 100, code_coverage: 96.13, summary: "440/440 tests pass (66 files); typecheck 0; build 0; check-docs 0; server/likes 96.87%, src/likes 100%. ATDD: TST-115..125. Full security hardening (trust proxy, same-origin, 4KB cap, strict validation, atomic store, per-IP rate limit, text-safe)."}
     created: "2026-12-11"
     updated: "2026-12-11"
 
@@ -1997,11 +1997,11 @@ items:
       implements: [REQ-011, REQ-007]
       derives_from: [REQ-011, RVW-953, TASK-053, TASK-055]
     acceptance_criteria: "After a non-final trick the UI never applies the hit +10 bonus: the overlay, the compact pane and the scoreboard show a provisional/neutral state; the 'bonus + tricks = score' equation appears only when the round is complete; a round's final score equals the engine's scoreRound on the complete tricks; tests cover both a mid-round (no bonus) and a round-end (correct score) case."
-    status: planned
+    status: in-progress
     requires_review: true
     origin: user
     origin_ref: "user bug report (chat)"
-    git: {branch: gse/sprint-09/fix/round-sumup, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: null}
+    git: {branch: gse/sprint-09/fix/round-sumup, branch_status: active, worktree: .worktrees/sprint-09-fix-round-sumup, worktree_status: active, last_commit: null, uncommitted_changes: 0}
     github_issue: null
     test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
     created: "2026-12-11"
@@ -2023,6 +2023,48 @@ items:
     origin: user
     origin_ref: "user request (chat)"
     git: {branch: gse/sprint-09/feat/sumup-bid-colours, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: null}
+    github_issue: null
+    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-071
+    title: "Lean match UI: drop the redundant turn / bid / trick-result lines below 'Round N of M'"
+    description: "User request: 'do not show redundant info in UI below round x, i.e. your turn/bid and player won... I want a nice and lean match UI.' The play page's StatusRegion (src/play/StatusRegion.tsx) renders, below the visible 'Round N of M': the turn line ('your turn' / 'Player2 leads'), the bid line, and the trick-result line ('You take the trick with A-hearts'). All three are now redundant (the header carries the round+trick, the bidding step shows the bids, and the trick-result overlay shows the winner + points). FIX: keep 'Round N of M' and the match-end summary VISIBLE; make the turn/bid/result lines VISUALLY HIDDEN (sr-only, the standard clip pattern) so the role=status live region still announces them for screen readers (REQ-103) — removing them from the DOM entirely would regress the a11y announcements. Verify the existing tests (which query the text) still pass against the sr-only nodes; adjust only if needed."
+    artefact_type: code
+    sprint: 9
+    priority: should
+    complexity: 1
+    traces:
+      implements: [REQ-007, REQ-103]
+      derives_from: [REQ-007, DES-008]
+    acceptance_criteria: "The visible match UI shows 'Round N of M' (and the match-end summary) but NOT the turn, bid or trick-result lines; those three remain in the DOM as visually-hidden (sr-only) live-region content so REQ-103 announcements are preserved; no other UI regresses."
+    status: planned
+    requires_review: true
+    origin: user
+    origin_ref: "user request (chat)"
+    git: {branch: gse/sprint-09/feat/lean-status, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: null}
+    github_issue: null
+    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-072
+    title: "History: colour every player by their seat colour, emphasising the trick winner"
+    description: "User request: 'in history use player colour for all players especially for the player who took the trick.' The trick-history panel (src/play/TrickHistory.tsx) renders each finished trick's cards + the winner as plain text. FIX: colour every player's name/label by that player's SEAT colour — from the single seat-identity source (DES-026 / src/play/seatIdentity.ts) — and emphasise the WINNER (the seat that took the trick). The existing theme.seatColors are PALE background tints, unsuitable as text on white — add a text-safe DARKER per-seat variant (a small theme helper, e.g. seatTextColor(index), contrast >= 4.5:1, REQ-103). The colour is redundant with the name/glyph (never colour alone). PAIRS with TASK-067: the suit glyphs in these same lines (hearts/diamonds) must also be red — reconcile both in TrickHistory."
+    artefact_type: code
+    sprint: 9
+    priority: should
+    complexity: 2
+    traces:
+      implements: [REQ-013, REQ-103]
+      derives_from: [REQ-013, DES-026, TASK-057, TASK-061]
+    acceptance_criteria: "Every player in the history lines is shown in their seat colour (from the single seat-identity source); the trick winner is emphasised; the colours are text-safe (>= 4.5:1, REQ-103) and never colour alone (the name/glyph carries the meaning); hearts/diamonds glyphs in the same lines are red (TASK-067)."
+    status: planned
+    requires_review: true
+    origin: user
+    origin_ref: "user request (chat)"
+    git: {branch: gse/sprint-09/feat/history-colours, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: null}
     github_issue: null
     test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
     created: "2026-12-11"
