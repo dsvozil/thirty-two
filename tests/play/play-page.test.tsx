@@ -280,8 +280,14 @@ describe("REQ-007 AC5 (TST-033) — match end and New match", () => {
     expect(statusRegion().textContent).toMatch(/You 30/);
     expect(statusRegion().textContent).toMatch(/Player2 30/);
 
-    // New match starts a fresh match (a new deal / newly drawn leader)
+    // RVW-162: the header's New match asks first — the live match is not discarded silently
     fireEvent.click(screen.getByRole("button", { name: "New match" }));
+    expect(call).toBe(1); // no fresh session created yet
+    expect(screen.getByRole("alertdialog", { name: "Confirm new match" })).toBeTruthy();
+
+    // once confirmed, a fresh match starts (a new deal / newly drawn leader)
+    fireEvent.click(screen.getByRole("button", { name: "Start new match" }));
+    expect(call).toBe(2);
     expect(statusRegion().textContent).toMatch(/you lead/i);
     expect(screen.getByRole("button", { name: "K♥" })).toBeTruthy();
   });

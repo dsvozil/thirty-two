@@ -16,6 +16,8 @@ export type Screen = "menu" | "help" | "online" | null;
 export interface MatchContext {
   readonly round: number;
   readonly turn: string;
+  /** True once the match is over, so the menu's context line can stop saying "in progress" (RVW-166). */
+  readonly over: boolean;
 }
 
 export interface AppProps {
@@ -81,8 +83,10 @@ export default function App({ createSession, botMoveDelayMs }: AppProps) {
   }
 
   function handleHelp(opener: HTMLElement): void {
-    // Remember the opener and return focus there when the help closes back to the menu.
-    openerRef.current = opener;
+    // RVW-161: only a GAMEPLAY control is the "return-to-game" opener. When the help opens
+    // from the Menu its own "How to play" button is unmounted on the next screen, so it must
+    // NOT replace the gameplay opener — otherwise menu→help→back→Resume loses focus to <body>.
+    if (screen !== "menu") openerRef.current = opener;
     setMenuInitialFocus("howToPlay");
     setScreen("help");
   }
@@ -121,6 +125,7 @@ export default function App({ createSession, botMoveDelayMs }: AppProps) {
           inMatch={started}
           round={context?.round}
           turn={context?.turn}
+          matchOver={context?.over}
           playerCount={playerCount}
           onPlayerCountChange={setPlayerCount}
           difficulty={difficulty}

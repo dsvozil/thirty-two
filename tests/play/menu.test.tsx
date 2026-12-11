@@ -268,3 +268,26 @@ describe("REQ-008 (TST-078) — the menu credits the game's origin", () => {
     expect(dialog.textContent).toContain("inspired by Neanderthaler, dsvozil");
   });
 });
+
+// RVW-166 — the menu's context line must not read "Match in progress … the match is over"
+// once the paused match is finished.
+const MATCH_OVER: MatchSession = {
+  ...SESSION_A,
+  round: 3,
+  phase: "matchOver",
+  actor: null,
+  trick: null,
+  hands: { [Player1]: [], [Player2]: [] },
+};
+
+describe("RVW-166 — the menu's context line branches on match over", () => {
+  it("shows 'Match over' (never 'Match in progress') when the paused match is finished", () => {
+    render(<App createSession={() => MATCH_OVER} botMoveDelayMs={100000} />);
+    startMatch();
+    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+
+    const dialog = screen.getByRole("dialog", { name: "Menu" });
+    expect(within(dialog).getByText(/Match over/)).toBeTruthy();
+    expect(within(dialog).queryByText(/Match in progress/)).toBeNull();
+  });
+});

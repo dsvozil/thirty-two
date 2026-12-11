@@ -71,3 +71,33 @@ describe("DES-010 focus trap / Esc semantics (RVW-148/RVW-154)", () => {
     expect(screen.getByRole("dialog", { name: "Menu" })).toBeTruthy();
   });
 });
+
+// RVW-161 — the sprint-4 review found the menu→help→back→resume path lost focus to <body>:
+// `handleHelp` overwrote the single gameplay opener with the Menu's own (soon-unmounted)
+// "How to play" button. The gameplay opener must survive the whole cycle.
+describe("RVW-161 focus survives the menu → help → back → resume cycle", () => {
+  it("returning through the help keeps the gameplay opener and restores focus on Resume", () => {
+    render(<App createSession={() => SESSION} botMoveDelayMs={100000} />);
+    fireEvent.click(screen.getByRole("button", { name: "Start match" }));
+
+    const opener = screen.getByRole("button", { name: "Menu" });
+    opener.focus();
+    fireEvent.click(opener);
+
+    // menu → help
+    fireEvent.click(
+      within(screen.getByRole("dialog", { name: "Menu" })).getByRole("button", { name: "How to play" }),
+    );
+    // help → back to menu: focus lands on the way back (How to play), not <body>
+    fireEvent.click(
+      within(screen.getByRole("dialog", { name: "How to play" })).getByRole("button", { name: "Back to menu" }),
+    );
+    const menu = screen.getByRole("dialog", { name: "Menu" });
+    expect(document.activeElement).toBe(within(menu).getByRole("button", { name: "How to play" }));
+
+    // Resume → focus returns to the gameplay opener (never <body>)
+    fireEvent.click(within(menu).getByRole("button", { name: "Resume" }));
+    expect(document.activeElement).not.toBe(document.body);
+    expect(document.activeElement).toBe(opener);
+  });
+});

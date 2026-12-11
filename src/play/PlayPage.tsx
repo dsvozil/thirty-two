@@ -2,7 +2,7 @@
 // and extended with the bidding step + the minimal points display (TASK-007 / DEC-029).
 // It owns the interactive `MatchSession` in a single reducer and dispatches intents to the
 // pure session module — it holds view state only and never re-implements a rule (REQ-007 AC6).
-import { useEffect, useReducer, useRef, useState } from "react";
+import { useEffect, useReducer, useRef, useState, type CSSProperties } from "react";
 import {
   Player1,
   ROUNDS,
@@ -161,8 +161,8 @@ export interface PlayPageProps {
   readonly onOpenMenu?: (opener: HTMLElement) => void;
   /** Opens the help overlay — wired to the bidding step's "How to play" control (RVW-600). */
   readonly onHelp?: (opener: HTMLElement) => void;
-  /** Reports the current round + whose turn, for the menu's context line (RVW-153). */
-  readonly onMatchContext?: (context: { round: number; turn: string }) => void;
+  /** Reports the current round + whose turn, for the menu's context line (RVW-153 / RVW-166). */
+  readonly onMatchContext?: (context: { round: number; turn: string; over: boolean }) => void;
   /** While true the bots do not play: the overlay is a PAUSE menu (DES-010). */
   readonly paused?: boolean;
 }
@@ -173,6 +173,11 @@ export interface PlayPageProps {
  * match flowing (RVW-133). Exported so a test can pin the applied delay, not just its name.
  */
 export const DEFAULT_BOT_MOVE_DELAY_MS = 350;
+
+/** A play-page header action button (keeps the >= 44px touch floor — REQ-018 AC2 / RVW-158). */
+function headerButtonStyle(): CSSProperties {
+  return { padding: "0.4rem 0.8rem", minHeight: 44, cursor: "pointer" };
+}
 
 export default function PlayPage({
   playerCount = 2,
@@ -190,6 +195,9 @@ export default function PlayPage({
     (): PlayState => ({ session: createSession(), error: null }),
   );
   const [selected, setSelected] = useState<string | null>(null);
+  // RVW-162: the header's New match must not discard a live match on a single click — it asks
+  // for the same explicit confirmation the pause menu does (REQ-008 AC6).
+  const [confirmingNew, setConfirmingNew] = useState(false);
   const { session, error } = state;
   const bidding = isBidding(session);
   const humanTurn = !bidding && actingSide(session) === session.human;
@@ -213,6 +221,12 @@ export default function PlayPage({
   const handRef = useRef<HTMLElement>(null);
   const statusRef = useRef<HTMLDivElement>(null);
   const pendingFocus = useRef(false);
+  const confirmNewRef = useRef<HTMLButtonElement>(null);
+
+  // Focus moves to the confirmation's confirm control when it opens (keyboard-operable).
+  useEffect(() => {
+    if (confirmingNew) confirmNewRef.current?.focus();
+  }, [confirmingNew]);
 
   // Each bot acts on its turn (bid or play), after a short pause so its turn is visible
   // (RVW-017). While the overlay is open the page is PAUSED, so no bot advances behind the
@@ -225,10 +239,10 @@ export default function PlayPage({
     return () => clearTimeout(timer);
   }, [session, botMoveDelayMs, paused]);
 
-  // Report the round + whose turn for the menu's context line (RVW-153). App owns the menu,
-  // so the summary is pushed up rather than the session itself.
+  // Report the round + whose turn + whether the match is over, for the menu's context line
+  // (RVW-153 / RVW-166). App owns the menu, so the summary is pushed up rather than the session.
   useEffect(() => {
-    onMatchContext?.({ round: session.round, turn: menuTurnText(session) });
+    onMatchContext?.({ round: session.round, turn: menuTurnText(session), over: session.phase === "matchOver" });
   }, [session, onMatchContext]);
 
   useEffect(() => {
@@ -251,7 +265,10 @@ export default function PlayPage({
     dispatch({ type: "bid", amount });
   }
 
-  function handleNewMatch(): void {
+  // The confirmed New match (RVW-162): only called once the player confirms, so the existing
+  // match is discarded knowingly.
+  function handleConfirmedNewMatch(): void {
+    setConfirmingNew(false);
     setSelected(null);
     dispatch({ type: "new-match", session: createSession() });
   }
@@ -278,19 +295,47 @@ export default function PlayPage({
           <button
             type="button"
             onClick={(event) => onOpenMenu?.(event.currentTarget)}
-            style={{ padding: "0.4rem 0.8rem", minHeight: 44, cursor: "pointer" }}
+            style={headerButtonStyle()}
           >
             Menu
           </button>
-          <button
-            type="button"
-            onClick={handleNewMatch}
-            style={{ padding: "0.4rem 0.8rem", minHeight: 44, cursor: "pointer" }}
-          >
+          <button type="button" onClick={() => setConfirmingNew(true)} style={headerButtonStyle()}>
             New match
           </button>
         </div>
       </header>
+
+      {/* RVW-162: the header's New match asks first — the live match is never discarded silently. */}
+      {confirmingNew && (
+        <div
+          role="alertdialog"
+          aria-label="Confirm new match"
+          style={{
+            margin: "1rem 0",
+            padding: "1rem",
+            border: `1px solid ${colors.cardBorder}`,
+            borderRadius: 12,
+            background: colors.tableSurface,
+          }}
+        >
+          <p style={{ marginTop: 0, color: colors.text }}>
+            Start a new match? The current match will be discarded.
+          </p>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+            <button
+              ref={confirmNewRef}
+              type="button"
+              onClick={handleConfirmedNewMatch}
+              style={headerButtonStyle()}
+            >
+              Start new match
+            </button>
+            <button type="button" onClick={() => setConfirmingNew(false)} style={headerButtonStyle()}>
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
 
       <StatusRegion
         regionRef={statusRef}

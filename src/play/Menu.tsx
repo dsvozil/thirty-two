@@ -62,6 +62,8 @@ export interface MenuProps {
   readonly round?: number;
   /** Whose turn it is (mid-match) for the context line. */
   readonly turn?: string;
+  /** True when the paused match is finished, so the context line stops saying "in progress" (RVW-166). */
+  readonly matchOver?: boolean;
   /** The chosen player count for the next match (2–5) — the entry menu's selector (REQ-008). */
   readonly playerCount?: number;
   /** Sets the player count before a match starts (REQ-008 AC1/AC2). */
@@ -86,6 +88,7 @@ export default function Menu({
   inMatch = false,
   round,
   turn,
+  matchOver = false,
   playerCount = MIN_PLAYERS,
   onPlayerCountChange,
   difficulty = "expected",
@@ -120,9 +123,12 @@ export default function Menu({
     (inMatch ? resumeRef : startRef).current?.focus();
   }, [confirming, inMatch, initialFocus]);
 
-  const contextLine = inMatch
-    ? `Match in progress — Round ${round ?? "?"} of ${ROUNDS}${turn !== undefined ? ` · ${turn}` : ""}`
-    : "Thirty-Two — a trick-taking card game for 2 to 5 players.";
+  // RVW-166: the "in progress" prefix must not survive to match over.
+  const contextLine = !inMatch
+    ? "Thirty-Two — a trick-taking card game for 2 to 5 players."
+    : matchOver
+      ? `Match over — Round ${round ?? "?"} of ${ROUNDS}. Start a new match to play again.`
+      : `Match in progress — Round ${round ?? "?"} of ${ROUNDS}${turn !== undefined ? ` · ${turn}` : ""}`;
 
   return (
     <ModalDialog
