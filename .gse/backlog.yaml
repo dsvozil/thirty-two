@@ -1681,13 +1681,13 @@ items:
       implements: [REQ-014, REQ-103]
       derives_from: [INT-001, TASK-045]
     acceptance_criteria: "The points table marks each seat by its light tint; there is no 'winner' column and no green winner marker; the winner-first sort is unchanged; a non-colour cue (seat label) still distinguishes players (REQ-103)."
-    status: planned
+    status: review
     requires_review: true
     origin: user
     origin_ref: docs/moreideas.md
-    git: {branch: gse/sprint-08/feat/seat-colour-points, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: 0}
+    git: {branch: gse/sprint-08/feat/seat-colour-points, branch_status: merged, worktree: .worktrees/sprint-08-feat-seat-colour-points, worktree_status: active, last_commit: "e507d03", uncommitted_changes: 0}
     github_issue: null
-    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    test_evidence: {status: pass, campaign_ref: TCP-019, timestamp: "2026-12-11T21:23:17+00:00", pass_rate: 100, code_coverage: 95.85, summary: "327/327 tests pass (49 files); typecheck 0; build 0; coverage 95.85%. ATDD: TST-104/105 added (RED first). Seat identity single-sourced (DES-026 invariant)."}
     created: "2026-12-11"
     updated: "2026-12-11"
 
@@ -1702,11 +1702,11 @@ items:
       implements: [REQ-007, REQ-018]
       derives_from: [INT-001]
     acceptance_criteria: "In a blind round each hidden hand is represented by a compact pane showing the seat's name, its card count and its tricks/bid; no face-down card row is rendered; the layout stays within a phone-width viewport (REQ-018)."
-    status: planned
+    status: in-progress
     requires_review: true
     origin: user
     origin_ref: docs/moreideas.md
-    git: {branch: gse/sprint-08/feat/blind-hand-pane, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: 0}
+    git: {branch: gse/sprint-08/feat/blind-hand-pane, branch_status: active, worktree: .worktrees/sprint-08-feat-blind-hand-pane, worktree_status: active, last_commit: null, uncommitted_changes: 0}
     github_issue: null
     test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
     created: "2026-12-11"
