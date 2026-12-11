@@ -220,13 +220,13 @@ items:
 
   - id: TASK-007
     title: "Round prediction (bid before each round)"
-    description: "Before each round, each player predicts how many tricks they will win in that round (idea #4 in docs/moreideas.md). The round's leader does NOT predict first — the opponent predicts first; the last player to predict may not choose a number that would make the sum of all predictions equal the number of tricks available (a 'no-total-hits' constraint, as in Oh Hell / Wizard). Scoring: a correct prediction scores 10 points + the tricks won; an incorrect one scores only the tricks won. This extends the scoring model beyond REQ-003 — settle the scoring change when the sprint is planned."
+    description: "Before each round, each player predicts how many tricks they will win in that round (idea #4 in docs/moreideas.md). Bidding starts to the leader's left and the leader bids last; the last bidder may not choose a number that would make the sum of all predictions equal the number of tricks available (a 'no-total-hits' constraint, as in Oh Hell / Wizard). Scoring: a correct prediction scores 10 points + the tricks won; an incorrect one scores only the tricks won; points sum over the rounds and the match is won by most points. This REPLACES the scoring model of REQ-003 (now retired) with REQ-011."
     artefact_type: code
     sprint: 5
-    priority: could
+    priority: must
     complexity: 3
     traces:
-      implements: []
+      implements: [REQ-010, REQ-011]
       derives_from: [INT-001]
     acceptance_criteria: "Before a round starts, each player predicts their trick count (the opponent of the leader predicts first; the final predictor cannot make the predictions sum to the tricks available); the round result reports each prediction against the tricks actually won; a correct prediction scores 10 + tricks won, otherwise only the tricks won."
     status: planned
@@ -644,10 +644,10 @@ items:
     description: "Idea #1 in docs/moreideas.md: replace the project's custom 32-card deck (values 1–8, suits H D S C) with a common playing-card deck — ranks 7,8,9,10,J,Q,K,A across the four suits (32 cards). WARNING: this CONTRADICTS the delivered REQ-001 (cards are values 1–8) and the comparison/scoring model — it needs a REQ supersession (a replacement REQ carrying supersedes: REQ-001, with the old one retired) before it can be built, then an engine change (Card/Value model, deck, comparison, the bot's mean rule, docs) and re-tests."
     artefact_type: code
     sprint: 5
-    priority: could
+    priority: must
     complexity: 3
     traces:
-      implements: []
+      implements: [REQ-001, REQ-002, REQ-006]
       derives_from: [INT-001]
     acceptance_criteria: "The deck is the 32 common cards (ranks 7..A × four suits), comparison is by rank then suit, and every affected REQ (REQ-001/002/006) is superseded and re-tested; the UI shows the standard ranks."
     status: planned
@@ -819,10 +819,10 @@ items:
     description: "Idea #6 in docs/moreideas.md: a match can have up to 5 players (the human + up to 4 bots). NOTE: the engine is strictly two-player today (Player1/Player2, Deal/Trick types, resolveTrick, turn order) — this is a large architectural change to src/game/ (a players list, per-player hands, a multi-way trick winner, rotation) plus the UI. Requires REQS (a new REQ) + DESIGN."
     artefact_type: code
     sprint: 5
-    priority: could
+    priority: must
     complexity: 3
     traces:
-      implements: []
+      implements: [REQ-001, REQ-002, REQ-005, REQ-007, REQ-008, REQ-012]
       derives_from: [INT-001]
     acceptance_criteria: "A match can be started with 2–5 players; each has its own hand; a trick is won by the highest card among all played; turn order rotates; the UI shows every hand (bots face-down) and the scoreboard per player."
     status: planned
@@ -854,10 +854,10 @@ items:
     description: "Idea #7 in docs/moreideas.md: clear the shown cards once a trick has been finished, write the result to a history panel, and do not show the number of tricks in the result pane directly — show it on demand (a '+' control). UI-only (the session/engine already expose the history)."
     artefact_type: code
     sprint: 5
-    priority: could
+    priority: should
     complexity: 1
     traces:
-      implements: []
+      implements: [REQ-007, REQ-013]
       derives_from: [INT-001]
     acceptance_criteria: "After a trick resolves the table clears and the trick appears in a history panel; the scoreboard shows the trick count behind a '+' control (on demand), not directly."
     status: planned
@@ -889,10 +889,10 @@ items:
     description: "Idea #8 in docs/moreideas.md: the panel shows each player's POINTS instead of the round winners, together with the predicted tricks. Couples with TASK-007 (prediction) — the points model (10 + tricks for a hit) only exists once prediction lands."
     artefact_type: code
     sprint: 5
-    priority: could
+    priority: should
     complexity: 1
     traces:
-      implements: []
+      implements: [REQ-007, REQ-014]
       derives_from: [INT-001, TASK-007]
     acceptance_criteria: "The panel shows a Points column and the predicted tricks per player; the round-winner display is replaced."
     status: planned
