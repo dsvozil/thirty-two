@@ -2149,13 +2149,13 @@ items:
       implements: [REQ-007, REQ-010, REQ-011, REQ-103]
       derives_from: [REQ-007, TASK-055, TASK-075, TASK-052]
     acceptance_criteria: "Every seat's bid/tricks pane is shown in EVERY round, including the blind rounds (alongside the face-up reveal); it is a live indicator (neutral until the round is scored); the seat colour/name identity is single-sourced; no colour-alone (REQ-103). The pane's background is the seat's own colour tint (DES-026 single source) and every pane text colour keeps >= 4.5:1 on it (REQ-103)."
-    status: in-progress
+    status: review
     requires_review: true
     origin: user
     origin_ref: "user request (chat)"
-    git: {branch: gse/sprint-09/feat/pane-every-round, branch_status: active, worktree: .worktrees/sprint-09-feat-pane-every-round, worktree_status: active, last_commit: null, uncommitted_changes: 0}
+    git: {branch: gse/sprint-09/feat/pane-every-round, branch_status: merged, worktree: .worktrees/sprint-09-feat-pane-every-round, worktree_status: active, last_commit: "7db4413", uncommitted_changes: 0}
     github_issue: null
-    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    test_evidence: {status: partially-verified, campaign_ref: TCP-037, timestamp: "2026-12-11T23:34:56+00:00", pass_rate: null, code_coverage: null, summary: "NO test suite run (DEC-049, user directive). typecheck 0; build 0. Pane every round (new shared BlindHand) + the pane background = the seat tint; trickHit darkened to clear >=4.5:1 on every tint. UNVERIFIED by the suite - REVIEW must run the full suite."}
     created: "2026-12-11"
     updated: "2026-12-11"
 
