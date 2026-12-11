@@ -525,9 +525,17 @@ workflow_observations:
     timestamp: "2026-12-11T10:33:48+00:00"
     sprint: 4
     summarized: false
+  - axis: process_deviation
+    moment: "activity_deferral:/gse:fix (sprint 4)"
+    observation: "The sprint-4 FIX was POSTPONED by the user (DEC-025) — a deliberate methodology deviation: the 10 HIGH+MEDIUM (and 17 LOW) findings are carried by TASK-024 to a rules-settled sprint, and DELIVER is deferred. The four TASKs stay `fixing`; the sprint stays at the `fix` stage. The user's rationale: a future rules change (the common deck / prediction) may rewrite the help content. The orchestrator disclosed that only the help copy is rules-coupled — the HIGH (the reverse-trace recurrence) and 8 other MEDIUMs are rules-independent — but the user chose to postpone all; recorded with the excluded alternative. Consequence: DELIVER is blocked by the open HIGH (RVW-159) until TASK-024 or an override."
+    evidence: ".gse/decisions.md DEC-025; TASK-024"
+    severity: medium
+    timestamp: "2026-12-11T10:40:00+00:00"
+    sprint: 4
+    summarized: false
 
-last_activity: "/gse:review"               # e.g., /gse:produce
-last_activity_timestamp: "2026-12-11T10:33:48+00:00"            # ISO 8601 timestamp
+last_activity: "/gse:fix"               # e.g., /gse:produce
+last_activity_timestamp: "2026-12-11T10:40:00+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.

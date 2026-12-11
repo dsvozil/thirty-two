@@ -779,6 +779,41 @@ items:
     created: "2026-12-10"
     updated: "2026-12-11"
 
+  - id: TASK-024
+    title: "Resolve the sprint-4 review findings (RVW-159..185)"
+    description: "The sprint-4 review produced 27 findings (1 HIGH, 9 MEDIUM, 17 LOW), postponed by DEC-025 to a rules-settled sprint. The HIGH is the reverse-trace recurrence (RVW-159: REQ-008/009/104/105 tested_by + matrix empty) + RVW-168 (a test to enforce it). MEDIUMs: the focus-return bug (RVW-161), the silent header New match (RVW-162), the help focus (RVW-163), TST-053's honesty + the help's untested keydown (RVW-164/165), the matchOver copy (RVW-166), the stale design contracts (RVW-167). Full list + the rejected finding in docs/sprints/sprint-04/review.md. NOTE: RVW-159/168 are rules-independent — they must be fixed whatever the rules become."
+    artefact_type: code
+    sprint: null
+    priority: must
+    complexity: 2
+    traces:
+      implements: []
+      derives_from: [RVW-159, DEC-025]
+    acceptance_criteria: "All 10 HIGH+MEDIUM findings of the sprint-4 review are resolved (or explicitly closed), the reverse-trace links are synced and enforced by a test, and the sprint-4 review.md is updated."
+    status: open
+    requires_review: true
+    delivered_at: null
+    completed_at: null
+    origin: review
+    origin_ref: docs/sprints/sprint-04/review.md
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
   - id: TASK-023
     title: "Fix the v0.3.0 typecheck defect; gate DELIVER on typecheck (advisor #4)"
     description: "Advisor ticket #4: `npm run typecheck` fails on v0.3.0 — 4 errors (TS2322) in tests/theme.test.ts (99-104): 'Type CSSProperties is not assignable to type Record<string, unknown>'. Introduced by the sprint-3 fix e75929a (RVW-109/110), AFTER TCP-003 recorded 'typecheck: clean'; vitest does not type-check and `npm run build` compiles only the server sources. Fix: give the helper a parameter type that accepts CSSProperties, and add `npm run typecheck` to the DELIVER preflight (the config custom_check, next to the DEC-020 check)."
