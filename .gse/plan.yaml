@@ -17,11 +17,13 @@ tasks:
   - {id: TASK-057, order: 6, complexity: 1, branch: gse/sprint-08/feat/history-pane}
   - {id: TASK-058, order: 7, complexity: 3, branch: gse/sprint-08/feat/online-parity}
   - {id: TASK-060, order: 8, complexity: 1, branch: gse/sprint-08/feat/bid-indicator}
+  - {id: TASK-061, order: 9, complexity: 1, branch: gse/sprint-08/feat/card-colours}
+  - {id: TASK-062, order: 10, complexity: 2, branch: gse/sprint-08/feat/hand-splitter}
 
 budget:
-  total: 12
+  total: 15
   consumed: 0
-  remaining: 12
+  remaining: 15
   # NOTE: total (11) EXCEEDS config budget_per_sprint (4) — the user's "take everything
   # else" at the sprint-8 PLAN Gate (accepted over-budget; TASK-059 demo design skipped).
   # Precedent: DEC-034 (sprint 7, 37 vs 4). A DEC records this acceptance at the approval Gate.
@@ -62,6 +64,14 @@ coherence:
       trigger: tactical-replan
       description: "TASK-060 added during the sprint-8 PREVIEW review (user request): a bid-vs-max +/- indicator (blue '+' below the round's cards, red '-' above), explained in the help. +1 pt (budget 11 -> 12). Adds REQ-010 AC4 + REQ-009 AC6."
       budget_impact: "+1 pt"
+    - timestamp: "2026-12-11T21:05:43+00:00"
+      trigger: tactical-replan
+      description: "TASK-061 added during PRODUCE (user request): card faces render hearts/diamonds in red and clubs/spades in black (REQ-103 contrast holds; the suit glyph stays the non-colour cue). +1 pt (budget 12 -> 13)."
+      budget_impact: "+1 pt"
+    - timestamp: "2026-12-11T21:06:47+00:00"
+      trigger: tactical-replan
+      description: "TASK-062 added during PRODUCE (user request): the human's hand is sorted by value descending + a vertical splitter marking cards that beat the current trick (predicate from src/game, view holds no rule — REQ-007 AC6). +2 pts (budget 13 -> 15)."
+      budget_impact: "+2 pts"
   alerts: [budget_pressure]
 
 risks:
