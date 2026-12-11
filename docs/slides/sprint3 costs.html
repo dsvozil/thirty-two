@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sprint 3 — where the time went</title>
+    <style>
+      :root {
+        --ink: #0f172a; --muted: #64748b; --line: #e2e8f0; --accent: #2563eb; --accent2: #7c3aed;
+        --good: #16a34a; --warn: #d97706; --bad: #dc2626; --dark: #0b1220; --dark2: #131c2e;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; }
+      body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink);
+        background: #0a0f1a; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+      #stage { flex: 1; position: relative; display: grid; place-items: center; padding: 2.2vmin; }
+      .slide { position: absolute; inset: 2.2vmin; background: #fff; border-radius: 14px; overflow: hidden;
+        display: none; flex-direction: column; box-shadow: 0 20px 60px rgba(0,0,0,.45); }
+      .slide.active { display: flex; animation: fade .18s ease; }
+      @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; } }
+      .pad { padding: clamp(1rem, 3.6vmin, 3rem) clamp(1.2rem, 4.5vmin, 4rem); overflow: auto; flex: 1; }
+      h1 { font-size: clamp(1.7rem, 4.8vmin, 3.1rem); margin: .2em 0 .3em; line-height: 1.06; letter-spacing: -.02em; }
+      h2 { font-size: clamp(1.15rem, 3vmin, 1.9rem); margin: 0 0 .1em; letter-spacing: -.01em; }
+      h3 { font-size: clamp(.8rem, 1.5vmin, 1rem); margin: 1em 0 .35em; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+      p { font-size: clamp(.72rem, 1.55vmin, 1rem); line-height: 1.55; margin: .45em 0; }
+      ul { margin: .3em 0; padding-left: 1.2em; }
+      li { font-size: clamp(.72rem, 1.5vmin, .98rem); line-height: 1.5; margin: .24em 0; }
+      code { background: #f1f5f9; border: 1px solid var(--line); border-radius: 5px; padding: .06em .34em; font-size: .9em; }
+      .kicker { font-size: clamp(.68rem, 1.3vmin, .85rem); letter-spacing: .16em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+      .muted { color: var(--muted); }
+      .lead { font-size: clamp(.82rem, 1.8vmin, 1.15rem); color: var(--muted); }
+      table { border-collapse: collapse; width: 100%; margin: .4em 0; }
+      th, td { border: 1px solid var(--line); padding: .38em .55em; text-align: left; font-size: clamp(.68rem, 1.4vmin, .95rem); }
+      th { background: #f8fafc; font-weight: 700; }
+      td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+      .ok { color: var(--good); font-weight: 700; } .no { color: var(--bad); font-weight: 700; }
+      .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(.7rem, 1.8vmin, 1.3rem); }
+      .card { border: 1px solid var(--line); border-radius: 11px; padding: clamp(.55rem, 1.5vmin, 1.05rem); background: #f8fafc; }
+      .card h4 { margin: 0 0 .3em; font-size: clamp(.85rem, 1.75vmin, 1.12rem); }
+      .card p, .card li { font-size: clamp(.68rem, 1.4vmin, .92rem); }
+      .tag { display: inline-block; font-size: .72em; color: #fff; background: #334155; border-radius: 999px; padding: .1em .6em; margin-right: .4em; }
+      /* bars */
+      .bars { margin: .6em 0; }
+      .bar { display: grid; grid-template-columns: 5.4em 1fr 3.6em; align-items: center; gap: .6em; margin: .38em 0; }
+      .bar .lbl { font-size: clamp(.68rem, 1.4vmin, .92rem); text-align: right; color: var(--ink); }
+      .bar .track { display: block; background: #eef2f7; border-radius: 999px; height: clamp(14px, 2.6vmin, 22px); overflow: hidden; }
+      .bar .fill { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+      .bar .val { font-size: clamp(.68rem, 1.35vmin, .9rem); font-variant-numeric: tabular-nums; color: var(--muted); }
+      .bar.em .fill { background: linear-gradient(90deg, #f59e0b, #dc2626); }
+      .bar.calm .fill { background: linear-gradient(90deg, #22c55e, #0ea5e9); }
+      .slide.title { background: radial-gradient(1200px 600px at 20% -10%, #1d4ed8 0%, transparent 55%), linear-gradient(160deg, var(--dark), var(--dark2)); color: #fff; }
+      .slide.title .pad { display: flex; flex-direction: column; justify-content: center; }
+      .slide.title h1, .slide.title h2 { color: #fff; }
+      .slide.title .kicker { color: #93c5fd; }
+      .slide.title .lead { color: #cbd5e1; }
+      a { color: var(--accent); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); }
+      #bar { height: 3px; background: #1e293b; }
+      #bar > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width .18s; }
+      #foot { display: flex; align-items: center; gap: 1rem; padding: .5rem 1rem; color: #94a3b8; font-size: .78rem; background: #0a0f1a; }
+      #foot .sp { flex: 1; }
+      #foot button { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 7px; padding: .3em .7em; cursor: pointer; font-size: .8rem; }
+      #foot button:hover { background: #263449; }
+      #dots { display: flex; gap: .35rem; }
+      #dots i { width: 8px; height: 8px; border-radius: 50%; background: #334155; cursor: pointer; }
+      #dots i.on { background: #93c5fd; }
+      @media print {
+        @page { size: landscape; margin: 8mm; }
+        html, body { display: block; height: auto; overflow: visible; background: #fff; }
+        #stage { display: block; padding: 0; }
+        .slide { position: static; display: flex !important; inset: auto; box-shadow: none; border-radius: 0; page-break-after: always; break-after: page; min-height: 176mm; }
+        .slide.title, .card, #bar > i { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        #bar, #foot { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="bar"><i></i></div>
+    <div id="stage">
+
+      <!-- 1 -->
+      <section class="slide title active">
+        <div class="pad">
+          <div class="kicker">Post-mortem · sprint 3</div>
+          <h1>“Why did sprint 3 take twice as long?”</h1>
+          <p class="lead" style="font-size:clamp(.9rem,2vmin,1.25rem)">
+            Short answer: it didn't — <b>the earlier slide's numbers were rough estimates, and they were wrong.</b><br />
+            Sprint 3 ran about as long as Sprint 1. The <i>outlier</i> was Sprint 2, which was short.
+          </p>
+          <p class="muted" style="color:#94a3b8;margin-top:1em">All figures below are recomputed from the sprint activity timestamps, not estimated.</p>
+        </div>
+      </section>
+
+      <!-- 2 — the correction -->
+      <section class="slide">
+        <div class="pad">
+          <div class="kicker">First, the correction</div>
+          <h2>Real durations (collect → deliver)</h2>
+          <table>
+            <tr><th>Sprint</th><th>Window</th><th class="num">Real</th><th class="num">Earlier slide said</th></tr>
+            <tr><td><b>Sprint 1</b> · engine</td><td>09:55 → 11:35</td><td class="num">1 h 40 m</td><td class="num muted">1 h 25 m</td></tr>
+            <tr><td><b>Sprint 2</b> · bot</td><td>12:35 → 13:28</td><td class="num">53 m</td><td class="num muted">1 h 05 m</td></tr>
+            <tr><td><b>Sprint 3</b> · page + a11y</td><td>13:40 → 15:21</td><td class="num">1 h 41 m</td><td class="num muted">2 h 40 m</td></tr>
+          </table>
+          <div class="bars">
+            <div class="bar calm"><span class="lbl">Sprint 1</span><span class="track"><span class="fill" style="width:99%"></span></span><span class="val">100 m</span></div>
+            <div class="bar"><span class="lbl">Sprint 2</span><span class="track"><span class="fill" style="width:52%"></span></span><span class="val">53 m</span></div>
+            <div class="bar em"><span class="lbl">Sprint 3</span><span class="track"><span class="fill" style="width:100%"></span></span><span class="val">101 m</span></div>
+          </div>
+          <p><b>Sprint 3 ≈ Sprint 1.</b> Sprint 2 is the outlier — Sprint 3 was ~1.9× <b>Sprint 2</b>, which is where the “twice as long” impression comes from.</p>
+        </div>
+      </section>
+
+      <!-- 3 — the shape -->
+      <section class="slide">
+        <div class="pad">
+          <div class="kicker">The shape of the time</div>
+          <h2>Front half vs back half</h2>
+          <table>
+            <tr><th>Half</th><th class="num">Sprint 1</th><th class="num">Sprint 2</th><th class="num">Sprint 3</th></tr>
+            <tr><td><b>Front</b> — plan + requirements + design</td><td class="num">19 m</td><td class="num">16 m</td><td class="num"><b>50 m</b></td></tr>
+            <tr><td><b>Back</b> — preview + tests + build + review + fix</td><td class="num"><b>81 m</b></td><td class="num">37 m</td><td class="num">51 m</td></tr>
+          </table>
+          <p class="lead">Sprint 1 and Sprint 3 are about equally long — but their weight sits in <b>different halves</b>.</p>
+          <div class="grid2">
+            <div class="card">
+              <h4>Sprint 1 — weight in the <span style="color:var(--warn)">back half</span></h4>
+              <p>Four tasks (the whole engine) built from scratch. The cost was <b>produce / review / fix</b>: 81 m.</p>
+            </div>
+            <div class="card">
+              <h4>Sprint 3 — weight in the <span style="color:var(--accent)">front half</span></h4>
+              <p>Two tasks, but a new <i>kind</i> of work (a UI + accessibility). The cost was <b>requirements / design</b>: 50 m — 3× Sprint 2's.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4 — where S3's front half went -->
+      <section class="slide">
+        <div class="pad">
+          <div class="kicker">Sprint 3 · the 50-minute front half</div>
+          <h2>Why requirements &amp; design took 3× longer</h2>
+          <div class="grid2">
+            <div>
+              <div class="bars">
+                <div class="bar"><span class="lbl">plan 9 m</span><span class="track"><span class="fill" style="width:18%"></span></span><span class="val"></span></div>
+                <div class="bar em"><span class="lbl">reqs 20 m</span><span class="track"><span class="fill" style="width:40%"></span></span><span class="val"></span></div>
+                <div class="bar em"><span class="lbl">design 21 m</span><span class="track"><span class="fill" style="width:42%"></span></span><span class="val"></span></div>
+              </div>
+              <p class="muted">Sprint 2's whole front half was <b>16 m</b> (1 REQ, 1 design decision).</p>
+            </div>
+            <div class="card">
+              <h4>Four reasons, all specific to a <i>first UI</i> sprint</h4>
+              <ul>
+                <li><b>Bigger requirements.</b> Two new REQs (the page + <b>WCAG-AA</b>), and the requirements-analyst pass found <b>10 issues — 1 HIGH</b> — all reworked.</li>
+                <li><b>Real architecture.</b> A new layer — the pure <b>interactive session</b> module — plus accessibility structure and colour tokens → <b>DEC-017/018/019</b>, and a security design pass.</li>
+                <li><b>A UX preview pass</b> (4 MEDIUM) that fed three fixes back into the design.</li>
+                <li><b>A mid-sprint replan</b> — you dropped the deploy and added <code>docs/ideas.md</code> + new tasks.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5 — sprint 2 -->
+      <section class="slide">
+        <div class="pad">
+          <div class="kicker">The outlier</div>
+          <h2>Why Sprint 2 was fast — 53 m</h2>
+          <div class="grid2">
+            <div class="card">
+              <h4>It was the narrowest possible sprint</h4>
+              <ul>
+                <li><b>One small pure function</b> (<code>decideCard</code>) + a doc — the same 4 points, a fraction of the surface.</li>
+                <li>The <b>preview was a text walkthrough</b> — no UI, so no UX pass, no component tests.</li>
+                <li><b>One design decision</b> (DEC-013: stateless pure strategy). Design took 4 m.</li>
+                <li>A <b>straight continuation</b> of sprint 1's engine — no replan, no new technology.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h4>The numbers</h4>
+              <p>62 tests · 18 review findings / 2 tasks · one fix round · health 8.8.</p>
+              <p class="muted">Nothing went wrong — there was simply much less to decide. Even its review+fix (37 m back half) was short.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6 — sprint 1 -->
+      <section class="slide">
+        <div class="pad">
+          <div class="kicker">The other long one</div>
+          <h2>Why Sprint 1 was long — 1 h 40 m</h2>
+          <div class="grid2">
+            <div class="card">
+              <h4>A different reason entirely</h4>
+              <ul>
+                <li><b>Four tasks from scratch</b> — deck, trick resolution, scoring, turn order.</li>
+                <li>Its front half was <b>fast (19 m)</b> — first sprint, simple requirements, three design decisions.</li>
+                <li>Its weight was all in <b>produce / review / fix (81 m)</b>: four acceptance-tested implementations and <b>33 review findings</b>.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h4>So the two long sprints differ</h4>
+              <p><b>Sprint 1</b> = lots of <i>building</i>.<br /><b>Sprint 3</b> = lots of <i>thinking</i> (requirements, architecture, accessibility).</p>
+              <p class="muted">Same duration, opposite shape.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7 — timeline -->
+      <section class="slide">
+        <div class="pad">
+          <div class="kicker">Evidence</div>
+          <h2>The three sprint flows, on one clock</h2>
+          <table>
+            <tr><th>Stage (close time)</th><th class="num">Sprint 1</th><th class="num">Sprint 2</th><th class="num">Sprint 3</th></tr>
+            <tr><td>collect</td><td class="num">09:55</td><td class="num">12:35</td><td class="num">13:40</td></tr>
+            <tr><td>plan</td><td class="num">10:02</td><td class="num">12:41</td><td class="num">13:49</td></tr>
+            <tr><td>reqs</td><td class="num">10:08</td><td class="num">12:47</td><td class="num">14:09</td></tr>
+            <tr><td>design</td><td class="num">10:14</td><td class="num">12:51</td><td class="num">14:30</td></tr>
+            <tr><td>tests</td><td class="num">10:26</td><td class="num">12:58</td><td class="num">14:37</td></tr>
+            <tr><td>produce</td><td class="num">11:08</td><td class="num">13:06</td><td class="num">14:59</td></tr>
+            <tr><td>review</td><td class="num">11:18</td><td class="num">13:07</td><td class="num">15:07</td></tr>
+            <tr><td>deliver</td><td class="num">11:35</td><td class="num">13:28</td><td class="num">15:21</td></tr>
+          </table>
+          <p class="muted">The widening happens at <b>plan → reqs → design</b> in sprint 3 (13:49 → 14:30), and at <b>produce</b> in sprint 1 (10:29 → 11:08).</p>
+        </div>
+      </section>
+
+      <!-- 8 — takeaway -->
+      <section class="slide title">
+        <div class="pad">
+          <div class="kicker">Takeaway</div>
+          <h1 style="font-size:clamp(1.4rem,4vmin,2.6rem)">A new <i>kind</i> of work costs in thinking, not typing.</h1>
+          <p class="lead" style="font-size:clamp(.85rem,1.9vmin,1.15rem);color:#dbeafe">
+            Sprint 3 wasn't slow at the keyboard — the page's code built in ~20 minutes. It was slow in the <b>front half</b>: two requirements (one a WCAG target), a new architecture layer, a UX pass, and a mid-sprint replan.
+          </p>
+          <p class="lead" style="font-size:clamp(.85rem,1.9vmin,1.15rem);color:#dbeafe">
+            Practical consequence: when a sprint introduces a UI, a new layer, or a hard non-functional goal, <b>budget the thinking half</b> — or split it (design/UX in one sprint, build in the next).
+          </p>
+          <p class="muted" style="color:#94a3b8;margin-top:1em">
+            This deck corrects the per-sprint split on slide 10 of the main presentation. Source: <code>docs/sprints/sprint-0{1,2,3}/plan-summary.md</code> activity flows.
+          </p>
+        </div>
+      </section>
+
+    </div>
+
+    <footer id="foot">
+      <button id="prev" title="Previous (←)">‹ Prev</button>
+      <button id="next" title="Next (→ or Space)">Next ›</button>
+      <span id="dots"></span>
+      <span class="sp"></span>
+      <span id="counter" class="muted"></span>
+      <button onclick="window.print()" title="Print / Save as PDF">Print</button>
+    </footer>
+
+    <script>
+      (function () {
+        const slides = Array.from(document.querySelectorAll(".slide"));
+        const dots = document.getElementById("dots");
+        const bar = document.querySelector("#bar > i");
+        const counter = document.getElementById("counter");
+        let i = 0;
+        slides.forEach((_, n) => { const d = document.createElement("i"); d.addEventListener("click", () => go(n)); dots.appendChild(d); });
+        function render() {
+          slides.forEach((s, n) => s.classList.toggle("active", n === i));
+          Array.from(dots.children).forEach((d, n) => d.classList.toggle("on", n === i));
+          bar.style.width = ((i + 1) / slides.length) * 100 + "%";
+          counter.textContent = (i + 1) + " / " + slides.length;
+          location.hash = "" + (i + 1);
+        }
+        function go(n) { i = Math.max(0, Math.min(slides.length - 1, n)); render(); }
+        function next() { if (i < slides.length - 1) go(i + 1); }
+        function prev() { if (i > 0) go(i - 1); }
+        document.getElementById("next").addEventListener("click", next);
+        document.getElementById("prev").addEventListener("click", prev);
+        addEventListener("keydown", (e) => {
+          if (["ArrowRight", "ArrowDown", " ", "PageDown", "Enter"].includes(e.key)) { e.preventDefault(); next(); }
+          else if (["ArrowLeft", "ArrowUp", "PageUp"].includes(e.key)) { e.preventDefault(); prev(); }
+          else if (e.key === "Home") { e.preventDefault(); go(0); }
+          else if (e.key === "End") { e.preventDefault(); go(slides.length - 1); }
+          else if (e.key === "f") { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); }
+        });
+        document.getElementById("stage").addEventListener("click", (e) => {
+          if (e.target.closest("a")) return;
+          const r = e.currentTarget.getBoundingClientRect();
+          (e.clientX - r.left) / r.width < 0.28 ? prev() : next();
+        });
+        const h = parseInt(location.hash.replace("#", ""), 10);
+        if (h >= 1) i = Math.min(slides.length - 1, h - 1);
+        render();
+      })();
+    </script>
+  </body>
+</html>
