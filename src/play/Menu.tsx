@@ -48,6 +48,8 @@ export interface MenuProps {
   readonly onPlayOnline?: () => void;
   readonly onResume?: () => void;
   readonly onNewMatch?: () => void;
+  /** Leaves the match and returns to the main (entry) menu — the pause overlay's exit. */
+  readonly onMainMenu?: () => void;
   readonly onHelp?: (opener: HTMLElement) => void;
 }
 
@@ -64,6 +66,7 @@ export default function Menu({
   onPlayOnline,
   onResume,
   onNewMatch,
+  onMainMenu,
   onHelp,
 }: MenuProps) {
   // The New-match confirmation step (REQ-008 AC6) — inline, so the paused match is only
@@ -134,6 +137,9 @@ export default function Menu({
                   </button>
                   <button type="button" onClick={() => setConfirming(true)} style={overlayButtonStyle()}>
                     New match
+                  </button>
+                  <button type="button" onClick={() => onMainMenu?.()} style={overlayButtonStyle()}>
+                    Main menu
                   </button>
                 </>
               )}
