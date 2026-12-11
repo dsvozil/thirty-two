@@ -2,74 +2,64 @@
 # Created by /gse:plan --strategic. Maintained by orchestrator throughout sprint.
 
 version: 1
-id: "PLN-007"
-sprint: 7
+id: "PLN-008"
+sprint: 8
 mode: full
-status: completed
-goal: "The final sprint — close the backlog: the remaining features (LLM opponent, blind round 1, configurable rounds, display names, bot difficulty), the maintenance, the audit/security/checker residue, the online hardening, and a mobile-responsive UI for smartphones."
+status: active
+goal: "Sprint 8 — table feedback and polish: a trick-result overlay, seat-coloured points, a compact blind-hand pane, an in-match 'How to play' control, a sorted/scrollable history, the last-round blind variant, and online parity with the single-human game. The GUI may be revised if it is not to the user's liking (recorded at PLAN)."
 
 tasks:
-  - {id: TASK-024, order: 1,  complexity: 2, branch: gse/sprint-07/fix/review-residue}
-  - {id: TASK-031, order: 2,  complexity: 1, branch: gse/sprint-07/chore/csp}
-  - {id: TASK-032, order: 3,  complexity: 1, branch: gse/sprint-07/chore/non-root}
-  - {id: TASK-033, order: 4,  complexity: 1, branch: gse/sprint-07/test/audit-residual}
-  - {id: TASK-034, order: 5,  complexity: 2, branch: gse/sprint-07/test/checker-selftest}
-  - {id: TASK-018, order: 6,  complexity: 1, branch: gse/sprint-07/chore/compact-backlog}
-  - {id: TASK-013, order: 7,  complexity: 1, branch: gse/sprint-07/feat/scorematch-crosscheck}
-  - {id: TASK-012, order: 8,  complexity: 1, branch: gse/sprint-07/feat/sprint1-lows}
-  - {id: TASK-016, order: 9,  complexity: 1, branch: gse/sprint-07/feat/sprint2-lows}
-  - {id: TASK-011, order: 10, complexity: 1, branch: gse/sprint-07/feat/display-names}
-  - {id: TASK-008, order: 11, complexity: 2, branch: gse/sprint-07/feat/configurable-rounds}
-  - {id: TASK-015, order: 12, complexity: 2, branch: gse/sprint-07/feat/bot-difficulty}
-  - {id: TASK-035, order: 13, complexity: 2, branch: gse/sprint-07/feat/blind-round-one}
-  - {id: TASK-036, order: 14, complexity: 2, branch: gse/sprint-07/feat/menu-help-polish}
-  - {id: TASK-041, order: 15, complexity: 2, branch: gse/sprint-07/feat/mobile-ui}
-  - {id: TASK-040, order: 16, complexity: 3, branch: gse/sprint-07/feat/online-hardening}
-  - {id: TASK-009, order: 17, complexity: 3, branch: gse/sprint-07/feat/llm-opponent}
-  - {id: TASK-042, order: 18, complexity: 2, branch: gse/sprint-07/feat/rounds}
-  - {id: TASK-044, order: 19, complexity: 2, branch: gse/sprint-07/feat/reshuffle-round}
-  - {id: TASK-045, order: 20, complexity: 3, branch: gse/sprint-07/feat/pyramid-rounds}
-  - {id: TASK-046, order: 21, complexity: 2, branch: gse/sprint-07/feat/online-lobby}
+  - {id: TASK-052, order: 1, complexity: 2, branch: gse/sprint-08/feat/last-round-blind}
+  - {id: TASK-053, order: 2, complexity: 2, branch: gse/sprint-08/feat/trick-overlay}
+  - {id: TASK-054, order: 3, complexity: 1, branch: gse/sprint-08/feat/seat-colour-points}
+  - {id: TASK-055, order: 4, complexity: 1, branch: gse/sprint-08/feat/blind-hand-pane}
+  - {id: TASK-056, order: 5, complexity: 1, branch: gse/sprint-08/feat/inmatch-help}
+  - {id: TASK-057, order: 6, complexity: 1, branch: gse/sprint-08/feat/history-pane}
+  - {id: TASK-058, order: 7, complexity: 3, branch: gse/sprint-08/feat/online-parity}
 
 budget:
-  total: 37
-  consumed: 37
-  remaining: 37
-  # NOTE: total (37) EXCEEDS config budget_per_sprint (4) — the user's explicit
-  # "integrate all remaining tasks" for the final sprint (DEC-034).
+  total: 11
+  consumed: 0
+  remaining: 11
+  # NOTE: total (11) EXCEEDS config budget_per_sprint (4) — the user's "take everything
+  # else" at the sprint-8 PLAN Gate (accepted over-budget; TASK-059 demo design skipped).
+  # Precedent: DEC-034 (sprint 7, 37 vs 4). A DEC records this acceptance at the approval Gate.
 
 workflow:
   expected: [collect, assess, plan, reqs, design, preview, tests, produce, review, deliver]
   completed:
-    - activity: collect
-      completed_at: "2026-12-11T16:40:00+00:00"
-      notes: "Sprint 7 opening inventory: the seeded sprint-07 folder; the 16-task pool + TASK-041 (mobile)"
-    - activity: assess
-      completed_at: "2026-12-11T16:40:30+00:00"
-      notes: "Gap: clear the whole backlog in the final sprint + a mobile-responsive UI; the LLM opponent needs a key-handling security review; blind round 1 needs a REQ"
     - activity: plan
-      completed_at: "2026-12-11T16:41:00+00:00"
-      notes: "Sprint 7 planned (PLN-007): all 17 remaining tasks = 28 pts — over-budget accepted (DEC-034)"
-  active: null
-  pending: []
+      completed_at: "2026-12-11T20:10:42+00:00"
+      notes: "Sprint 8 planned (PLN-008): 7 tasks / 11 pts (TASK-052..058), over-budget vs 4 (user-accepted). OQ-010 resolved (accepted-deferred). TASK-059 (demo design) kept in the pool."
+  active: reqs
+  pending: [design, preview, tests, produce, review, deliver]
   skipped: []
+  # NOTE: COLLECT and ASSESS were not run as separate sprint-8 activities — their substance was
+  # covered inline by the /gse:go moreideas capture (pool TASK-052..059) + the sprint-7 alignment
+  # report + the coach sprint-promotion analysis. Recorded in coherence.scope_changes (FC01 opening note).
 
 coherence:
-  last_evaluated: "2026-12-11T16:41:00+00:00"
+  last_evaluated: "2026-12-11T20:10:42+00:00"
   scope_changes:
-    - timestamp: "2026-12-11T16:41:00+00:00"
+    - timestamp: "2026-12-11T20:10:42+00:00"
       trigger: sprint-open
-      description: "Sprint 7 = the final sprint: every remaining pool task (16) + TASK-041 (a mobile-responsive UI) = 17 tasks / 28 pts vs budget 4 — over-budget accepted (DEC-034). The LLM opponent (TASK-009) carries a key-handling security review."
-      budget_impact: "+24 pts over the 4-point budget"
+      description: "Sprint 8 opened with 7 tasks (TASK-052..058) = 11 pts vs budget 4 (over-budget, user-accepted). TASK-059 (demo design, priority) deferred to the pool per the user. FC01 opening note: COLLECT/ASSESS satisfied inline (moreideas capture + alignment + coach); no separate artefacts."
+      budget_impact: "+7 pts over the 4-point budget"
   alerts: [budget_pressure]
 
 risks:
-  - description: "28 pts in one sprint (a 7× over-commit) — partial delivery is likely; the mobile UI and the security-sensitive LLM opponent are the riskiest."
-    likelihood: high
-    mitigation: "Order by risk/size; the small maintenance first; the LLM opponent gets a dedicated key-handling security review."
-  - description: "The LLM opponent (TASK-009) handles a player-supplied API key — the project's first secret-handling surface."
+  - description: "11 pts vs a 4-pt budget (a 2.75x over-commit) — partial delivery is possible; the items are small and mostly independent."
     likelihood: medium
-    mitigation: "REQS fixes the key-handling ACs (in-memory only, never logged, browser→provider direct); a security review before PRODUCE."
+    mitigation: "Order small-to-large; the online parity (TASK-058) is the riskiest and gets the exhaustive checks + a real-browser check."
+  - description: "The pool is almost entirely the substrate-blind UI/layout class jsdom cannot see (TASK-047/049 precedent: green tests, caught only by a user report)."
+    likelihood: medium
+    mitigation: "Each layout item needs a visibility assertion, not just a wiring test; consider a Playwright real-browser check (OQ-009, resolves_in TESTS)."
+  - description: "TASK-052 amends REQ-020, TASK-054 reverses part of TASK-045/REQ-014, TASK-058 overlaps the delivered TASK-040 — intent reversals needing explicit scoping (the 'scoped reversal' check / LRN-009)."
+    likelihood: medium
+    mitigation: "Sprint-8 REQS raises one OQ per reversal + a REQ amendment for REQ-020/REQ-014 before PRODUCE."
+  - description: "The GUI deliverable is a taste judgement — the user may not like the result and may request revisions."
+    likelihood: medium
+    mitigation: "Recorded by the user at PLAN: the GUI may be revised if not to the user's liking (a PREVIEW pass + iterative revision expected)."
 
-created: "2026-12-11T16:41:00+00:00"
-updated: "2026-12-11T16:41:00+00:00"
+created: "2026-12-11T20:10:42+00:00"
+updated: "2026-12-11T20:10:42+00:00"

@@ -570,6 +570,6 @@ _Structured entries auto-consumed by the activity-entry scan (spec P6). Four que
 - **OQ-007** — the LLM provider CORS wall (verify the browser-direct call or proxy) — `resolves_in: DESIGN` · `impact: architectural` · `status: pending`.
 - **OQ-008** — the online DB volume / TTL decision (rooms are ephemeral in the container) — `resolves_in: DESIGN` · `impact: architectural` · `status: pending`.
 - **OQ-009** — the online live verification (the lobby seats/bots + a real two-human match) — `resolves_in: TESTS` · `impact: behavioral` · `status: pending`.
-- **OQ-010** — compact the backlog (TASK-018, deferred) — `resolves_in: PLAN` · `impact: cosmetic` · `status: pending`.
+- **OQ-010** — compact the backlog (TASK-018, deferred) — `resolves_in: PLAN` · `impact: cosmetic` · `status: resolved` (2026-12-11, PLAN: accepted-deferred — no compaction task scheduled; TASK-018's delivered-vs-deferred discrepancy reconciled in `docs/sprints/sprint-07/open-questions.md`).
 
 _Resolved earlier: OQ-001 (PLAN), OQ-002 (REQS), OQ-003 (DESIGN — resolved at sprint 7, the TASK-009 sprint, with the key-handling security review), OQ-004 (DESIGN, sprint 4), OQ-005 and OQ-006 (DESIGN, sprint 5 — DEC-030 / DEC-027). The next `/gse:reqs` may raise new ones._

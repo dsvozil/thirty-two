@@ -3,8 +3,8 @@
 # Schema aligned with current spec (see VERSION file at repository root)
 
 gse_version: "0.93.7"                  # filled by /gse:hug from VERSION registry at project init
-current_sprint: 7                      # promoted by /gse:plan --strategic on 2026-12-11
-current_phase: LC03                    # LC00 | LC01 | LC02 | LC03 — sprint 5 delivered (v0.5.0)
+current_sprint: 8                      # promoted by /gse:plan --strategic on 2026-12-11
+current_phase: LC01                    # LC00 | LC01 | LC02 | LC03 — sprint 8 opening (sprint 7 delivered v0.7.0…) 
 
 # Session pause state (set by /gse:pause, cleared by /gse:resume)
 session_paused: false                  # true between /gse:pause and /gse:resume
@@ -734,33 +734,89 @@ workflow_observations:
     timestamp: "2026-12-11T15:05:00+00:00"
     sprint: 7
     summarized: false
-last_activity: "/gse:task --quick"               # e.g., /gse:produce
-last_activity_timestamp: "2026-12-11T15:05:00+00:00"            # ISO 8601 timestamp
+  - axis: process_deviation
+    moment: "activity_closure:/gse:go after recovery check"
+    observation: "[coach advise, high] The measurement substrate - not code quality - was the recurring weakness in all 7 sprints (ai_integrity 6/10, the only dimension < 8; the 7th reverse-trace recurrence + the CSP x direct-LLM composition + an inert checker). The response has been to accrete 18 ad-hoc review.custom_checks rather than fix the source. Recommended: one canonical reverse-trace check + one declared-vs-implemented check wired into sprint-close (candidate /gse:audit coverage), then retire the checks it subsumes."
+    evidence: "coach advise; status.health.ai_integrity=6; .gse/config.yaml review.custom_checks (18)"
+    severity: high
+    timestamp: "2026-12-11T20:07:08+00:00"
+    sprint: 7
+    summarized: false
+  - axis: process_deviation
+    moment: "activity_closure:/gse:go after recovery check"
+    observation: "[coach advise, medium] docs/moreideas.md grew with items #14-#22 (new user feature requests) absent from the backlog, so the sprint-8 planning pass would not see them. Recommended: capture them (e.g. /gse:backlog add) before /gse:plan --strategic, so the pool reflects the real candidate set."
+    evidence: "coach advise; docs/moreideas.md lines 15-22"
+    severity: medium
+    timestamp: "2026-12-11T20:07:08+00:00"
+    sprint: 7
+    summarized: false
+  - axis: workflow_health
+    moment: "activity_closure:/gse:go after recovery check"
+    observation: "[coach advise, medium] Sprint 7 closed but the state carries unresolved consistency signals - the RVW-843 release.md/backlog discrepancy (TASK-018/OQ-010) and 4 carried OQs (OQ-007 LLM CORS, OQ-008 DB volume/TTL, OQ-009 live browser verification, OQ-010 compaction). Recommended: resolve them at the sprint-8 entry Gate; treat OQ-007 as scope-shaping."
+    evidence: "coach advise; docs/sprints/sprint-07/open-questions.md; RVW-843"
+    severity: medium
+    timestamp: "2026-12-11T20:07:08+00:00"
+    sprint: 7
+    summarized: false
+  - axis: workflow_health
+    moment: "activity_closure:/gse:go after recovery check"
+    observation: "[coach skip] profile_calibration, sprint_velocity, quality_trends, engagement_pattern, sustainability suppressed as already recorded (advise 2026-12-11T14:31) under the non-saturation rule; the budget recalibration belongs to /gse:hug --update and stays pending."
+    evidence: "coach skip"
+    severity: info
+    timestamp: "2026-12-11T20:07:08+00:00"
+    sprint: 7
+    summarized: false
+  - axis: sprint_velocity
+    moment: "sprint_promotion:/gse:plan --strategic (sprint 8)"
+    observation: "[coach advise, medium] Velocity is bimodal (4/4/4/4 then 13/13/37 vs budget_per_sprint 4). The sprint-8 pool (TASK-052..059) is entirely unestimated (complexity null) so the velocity-vs-budget check cannot be computed. Also flagged: TWO health dims sit at 6 (complexity_budget AND ai_integrity). Recommendation: estimate the 8 items before assigning them; then size a coherent ~4-pt slice, or re-anchor budget via /gse:hug --update."
+    evidence: "coach advise; plan-summary sprint 7; backlog TASK-052..059 complexity null; status.yaml health L22/L25"
+    severity: medium
+    timestamp: "2026-12-11T20:10:42+00:00"
+    sprint: 8
+    summarized: false
+  - axis: quality_trends
+    moment: "sprint_promotion:/gse:plan --strategic (sprint 8)"
+    observation: "[coach advise, medium] The sprint-8 pool is almost entirely the substrate-blind UI/layout class jsdom cannot see (TASK-053/055/057 overlay/blind-pane/history, 054/056 tints/format); TASK-047/049 both shipped green and were caught only by a user report. TASK-058's AC already names a real-browser check; OQ-009 (live-browser verification) is carried. Recommendation: promote a real-browser check (Playwright/OQ-009) to a first-class sprint-8 deliverable and require a visibility assertion per layout item."
+    evidence: "coach advise; status.yaml L675/L723; docs/sprints/sprint-07/open-questions.md OQ-009"
+    severity: medium
+    timestamp: "2026-12-11T20:10:42+00:00"
+    sprint: 8
+    summarized: false
+  - axis: workflow_health
+    moment: "sprint_promotion:/gse:plan --strategic (sprint 8)"
+    observation: "[coach advise, medium] The captured pool reverses/amends just-delivered intent without a corresponding OQ (TASK-052 amends REQ-020; TASK-054 reverses part of TASK-045/REQ-014; TASK-058 overlaps delivered TASK-040). Recommendation: at the entry Gate or sprint-8 REQS, raise one OQ per reversal + a REQ amendment for REQ-020/REQ-014 (the project's 'Scoped reversal' check + LRN-009 precedent); the same Gate consumes the 4 carried OQs."
+    evidence: "coach advise; TASK-052/054/058; .gse/config.yaml review.custom_checks (scoped reversal)"
+    severity: medium
+    timestamp: "2026-12-11T20:10:42+00:00"
+    sprint: 8
+    summarized: false
+  - axis: sustainability
+    moment: "sprint_promotion:/gse:plan --strategic (sprint 8)"
+    observation: "[coach skip] cadence/oversized-sprint already recorded (coach advise 2026-12-11T14:31). No new cadence signal since."
+    evidence: "coach skip"
+    severity: info
+    timestamp: "2026-12-11T20:10:42+00:00"
+    sprint: 8
+    summarized: false
+  - axis: workflow_health
+    moment: "activity_closure:/gse:plan (sprint 8 promotion)"
+    observation: "[coach skip] The coach already ran at sprint_promotion:/gse:plan --strategic (Step 0.6) this session and returned 3 advisories (sprint_velocity, quality_trends, workflow_health) plus a sustainability skip. Closure re-invocation suppressed as redundant under the non-saturation rule."
+    evidence: "coach skip; status.yaml workflow_observations 2026-12-11T20:10:42"
+    severity: info
+    timestamp: "2026-12-11T20:10:42+00:00"
+    sprint: 8
+    summarized: false
+last_activity: "/gse:plan"               # e.g., /gse:produce
+last_activity_timestamp: "2026-12-11T20:10:42+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
 # Scoped to the current sprint — reset when `/gse:plan --strategic` creates a new sprint.
 activity_history:
-  - activity: "/gse:task --quick"
-    completed_at: "2026-12-11T15:05:00+00:00"
-    sprint: 7
-    notes: "TASK-050 (round-1 reveal all opponents) + TASK-051 (per-seat light colours). v0.7.4 delivered + deployed."
-  - activity: "/gse:task --quick"
-    completed_at: "2026-12-11T14:52:00+00:00"
-    sprint: 7
-    notes: "TASK-049 (quick): one compact row for the opponents' hands (in-match phone layout). v0.7.3 delivered + deployed. Session resumed."
-  - activity: "/gse:task --quick"
-    completed_at: "2026-12-11T18:40:00+00:00"
-    sprint: 7
-    notes: "TASK-048 (quick): the scoreboard Tricks column now shows the current round's tricks per player. v0.7.2 delivered + deployed."
-  - activity: "/gse:task --quick"
-    completed_at: "2026-12-11T18:10:00+00:00"
-    sprint: 7
-    notes: "TASK-047 (quick): menu player-count + bidding-difficulty as dropdowns; fixes the scroll-fold bug. v0.7.1 delivered + deployed."
   - activity: /gse:plan
-    completed_at: "2026-12-11T16:41:00+00:00"
-    sprint: 7
-    notes: "Sprint 7 (PLN-007): the final sprint — all 17 remaining tasks (16 pool + TASK-041 mobile), 28 pts (over-budget, DEC-034)."
+    completed_at: "2026-12-11T20:10:42+00:00"
+    sprint: 8
+    notes: "Sprint 8 (PLN-008) opened: table feedback + polish — 7 tasks / 11 pts (TASK-052..058); over budget vs config 4, user-accepted. TASK-059 (demo design, priority) deferred to the pool per the user; the GUI may be revised if not to the user's liking."
 sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change
 task_status_snapshot:                  # map TASK-id -> status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress
   TASK-001: delivered
@@ -770,33 +826,49 @@ task_status_snapshot:                  # map TASK-id -> status at the end of the
   TASK-005: delivered
   TASK-006: delivered
   TASK-007: delivered
-  TASK-008: open
-  TASK-009: open
+  TASK-008: delivered
+  TASK-009: delivered
   TASK-010: delivered
-  TASK-011: open
-  TASK-012: open
-  TASK-013: open
+  TASK-011: delivered
+  TASK-012: delivered
+  TASK-013: delivered
   TASK-014: delivered
-  TASK-015: open
-  TASK-016: open
+  TASK-015: delivered
+  TASK-016: delivered
   TASK-017: delivered
-  TASK-018: open
+  TASK-018: delivered
   TASK-019: delivered
   TASK-020: delivered
   TASK-021: delivered
   TASK-022: delivered
-  TASK-024: open
+  TASK-024: delivered
   TASK-025: delivered
   TASK-026: delivered
   TASK-027: delivered
-  TASK-028: open
+  TASK-028: delivered
   TASK-023: delivered
   TASK-029: delivered
   TASK-030: delivered
-  TASK-031: open
-  TASK-032: open
-  TASK-033: open
-  TASK-034: open
+  TASK-031: delivered
+  TASK-032: delivered
+  TASK-033: delivered
+  TASK-034: delivered
+  TASK-035: delivered
+  TASK-036: delivered
+  TASK-037: delivered
+  TASK-038: delivered
+  TASK-039: delivered
+  TASK-040: delivered
+  TASK-041: delivered
+  TASK-042: delivered
+  TASK-044: delivered
+  TASK-045: delivered
+  TASK-046: delivered
+  TASK-047: delivered
+  TASK-048: delivered
+  TASK-049: delivered
+  TASK-050: delivered
+  TASK-051: delivered
 # Review findings counter (used by hooks)
 review_findings_open: 0
 

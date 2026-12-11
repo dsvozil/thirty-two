@@ -1626,3 +1626,172 @@ items:
     test_evidence: {status: pass, campaign_ref: TCP-016, timestamp: "2026-12-11T15:05:00+00:00", pass_rate: 100, code_coverage: null, summary: "309/309 after the change (v0.7.4)"}
     created: "2026-12-11"
     updated: "2026-12-11"
+
+  # --- Captured from docs/moreideas.md (lines 15-22) on 2026-12-11 via /gse:go → /gse:backlog add ---
+  - id: TASK-052
+    title: "Last-round blind variant: the final round follows the round-1 rule (show opponents' hands)"
+    description: "Idea #14 in docs/moreideas.md: on the LAST possible round, apply the same rule as round 1 - the player does not see their own hand but sees the opponents' hands, then bids as usual; all other rounds are unchanged. NOTE: extends the round-1 blind rule (REQ-020 / TASK-035 / DES-023 was superseded) to the final round; may require a REQ amendment and a round-dependent view rule in the engine/UI. Settle at REQS whether 'last possible round' is the pyramid peak or the final descending round."
+    artefact_type: code
+    sprint: 8
+    priority: could
+    complexity: 2
+    traces:
+      implements: []
+      derives_from: [INT-001, REQ-020, TASK-035]
+    acceptance_criteria: "In the last round the player sees the opponents' hands (not their own) before bidding, mirroring round 1; all other rounds are unchanged; the N-player meaning of 'the opponents' hands' is settled at REQS."
+    status: planned
+    requires_review: true
+    origin: user
+    origin_ref: docs/moreideas.md
+    git: {branch: gse/sprint-08/feat/last-round-blind, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-053
+    title: "Trick-result overlay: played cards in seat colours, the trick winner, and the round score"
+    description: "Idea #15 in docs/moreideas.md: after each trick is finished (the last player has played), show an overlay with the cards played (in the players' colours), who won the trick, and the final scores for the round as tricks + bonus. UI-only; the engine already exposes the trick history and round results."
+    artefact_type: code
+    sprint: 8
+    priority: could
+    complexity: 2
+    traces:
+      implements: [REQ-007]
+      derives_from: [INT-001, TASK-026]
+    acceptance_criteria: "After each trick resolves an overlay shows the played cards tinted by seat, the trick winner, and the round's running tricks+bonus per player; it is dismissible and keyboard-accessible (REQ-103)."
+    status: planned
+    requires_review: true
+    origin: user
+    origin_ref: docs/moreideas.md
+    git: {branch: gse/sprint-08/feat/trick-overlay, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-054
+    title: "Points table: mark players by their seat colour (no green winner, no winner column)"
+    description: "Idea #16 in docs/moreideas.md: the points table should no longer mark the winner in green; it should mark each player by their seat colour, keeping the winner-first sort but dropping the explicit 'winner' column. REVERSES part of TASK-045 (the green winner marker + non-colour cue). Must preserve REQ-103 (never colour alone) via the existing seat labels."
+    artefact_type: code
+    sprint: 8
+    priority: should
+    complexity: 1
+    traces:
+      implements: [REQ-014, REQ-103]
+      derives_from: [INT-001, TASK-045]
+    acceptance_criteria: "The points table marks each seat by its light tint; there is no 'winner' column and no green winner marker; the winner-first sort is unchanged; a non-colour cue (seat label) still distinguishes players (REQ-103)."
+    status: planned
+    requires_review: true
+    origin: user
+    origin_ref: docs/moreideas.md
+    git: {branch: gse/sprint-08/feat/seat-colour-points, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-055
+    title: "Blind view: replace hidden hand cards with a compact 'playerX ncards tricks/bid' pane"
+    description: "Idea #17 in docs/moreideas.md: instead of rendering the hidden (blind) hand cards in the GUI, show a small pane reading 'playerX ncards tricks/bid'. Saves GUI space on the blind round(s). UI-only."
+    artefact_type: code
+    sprint: 8
+    priority: could
+    complexity: 1
+    traces:
+      implements: [REQ-007, REQ-018]
+      derives_from: [INT-001]
+    acceptance_criteria: "In a blind round each hidden hand is represented by a compact pane showing the seat's name, its card count and its tricks/bid; no face-down card row is rendered; the layout stays within a phone-width viewport (REQ-018)."
+    status: planned
+    requires_review: true
+    origin: user
+    origin_ref: docs/moreideas.md
+    git: {branch: gse/sprint-08/feat/blind-hand-pane, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-056
+    title: "In-match: 'How to play' control beside 'New match' (same format)"
+    description: "Idea #18 in docs/moreideas.md: during a match, show the 'How to play' button beside 'New match', rendered in the same format/style as the 'New match' control. UI-only. Currently help is reachable only via the menu overlay."
+    artefact_type: code
+    sprint: 8
+    priority: could
+    complexity: 1
+    traces:
+      implements: [REQ-008, REQ-009]
+      derives_from: [INT-001]
+    acceptance_criteria: "In the in-match header, a 'How to play' control sits beside 'New match' in the same visual format; it opens the help overlay; keyboard-accessible (REQ-103)."
+    status: planned
+    requires_review: true
+    origin: user
+    origin_ref: docs/moreideas.md
+    git: {branch: gse/sprint-08/feat/inmatch-help, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-057
+    title: "History panel: newest entry first, scrollable, showing only five records"
+    description: "Idea #19 in docs/moreideas.md: the history should be sorted last-output-first and placed in a scrollable pane that shows only five records at a time. UI-only; the history data already exists."
+    artefact_type: code
+    sprint: 8
+    priority: could
+    complexity: 1
+    traces:
+      implements: [REQ-013]
+      derives_from: [INT-001, TASK-026]
+    acceptance_criteria: "The history panel lists the most recent trick first, is scrollable, and displays at most five records without growing the page."
+    status: planned
+    requires_review: true
+    origin: user
+    origin_ref: docs/moreideas.md
+    git: {branch: gse/sprint-08/feat/history-pane, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-058
+    title: "Online mode: align game logic + GUI with the single-human game; exhaustive checks"
+    description: "Idea #20 in docs/moreideas.md: in online mode the game logic and GUI should be nearly the same as the one-human-player game; do exhaustive checks/testing. NOTE: overlaps TASK-040 (the 'online view at parity' residual, delivered in v0.7.0) - reconcile at REQS; carries a testing emphasis (the live-browser verification, OQ-009)."
+    artefact_type: code
+    sprint: 8
+    priority: should
+    complexity: 3
+    traces:
+      implements: [REQ-016]
+      derives_from: [INT-001, TASK-040]
+    acceptance_criteria: "The online match view and flow match the local single-human game (history, bidding helper, overlays); the parity is proven by tests, including a real-browser check (OQ-009)."
+    status: planned
+    requires_review: true
+    origin: user
+    origin_ref: docs/moreideas.md
+    git: {branch: gse/sprint-08/feat/online-parity, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-059
+    title: "Demo design: rounds 1-2 of a 3-player match as an HTML (playing, scoring, bidding)"
+    description: "Idea #21 in docs/moreideas.md (marked 'priority'): produce a demo design of the first and second round of a three-player match, rendered as HTML, demonstrating playing, scoring and bidding. A PREVIEW artefact (visual design), not production code."
+    artefact_type: design
+    sprint: null
+    priority: must
+    complexity: null
+    traces:
+      implements: []
+      derives_from: [INT-001]
+    acceptance_criteria: "An HTML demo shows round 1 and round 2 of a 3-player match, illustrating the bidding step, the playing step and the scoring step."
+    status: open
+    requires_review: false
+    origin: user
+    origin_ref: docs/moreideas.md
+    git: {branch: null, branch_status: null, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    created: "2026-12-11"
+    updated: "2026-12-11"

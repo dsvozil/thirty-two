@@ -845,3 +845,24 @@
 - **Traces:** derives_from [PLN-007]; impacts []; supersedes [].
 - **Status:** accepted
 - **Decided by:** user (directive "go very quick")
+
+### DEC-036 — Sprint 8 scope: 7 tasks (11 pts) accepted over budget; the demo design deferred
+
+- **Sprint:** 8
+- **Type:** methodology-deviation
+- **Tier:** Gate
+- **Date:** 2026-12-11
+- **Activity:** /gse:plan --strategic
+- **Branch:** gse/sprint-08/integration
+- **Decision:** at the sprint-8 PLAN Gate the user chose "take everything else" from the 8 captured moreideas items — **TASK-052..058 = 11 pts vs the 4-pt budget (2.75x, accepted over-budget)** — and **skipped TASK-059** (the "priority" demo design), which stays in the pool. Additionally the user recorded that **the GUI may be revised if it is not to their liking**.
+- **Context:** the /gse:go capture pass added 8 user requests (docs/moreideas.md lines 15-22) to the pool; the sprint-8 promotion estimated them and presented the budget guardrail (11/4).
+- **Options considered:** (A) a coherent 4-pt slice; (B) the blind-round family (4 pts); (C) all 8 items over-budget; (D) a custom scope.
+- **Chosen:** D — the 7 non-demo items (11 pts), accept over-budget.
+- **Excluded alternative:** A/B coherent 4-pt slices — rejected by the user; they wanted the whole set except the demo design.
+- **Rationale:** the items are small and largely independent; a smaller slice would leave the pool fragmented across many sprints.
+- **Consequence horizon:** Now — a 2.75x over-commit; partial delivery is possible; the health `complexity_budget` dimension is penalised by the 37-vs-4 and 11-vs-4 compares (the coach flagged `budget_per_sprint: 4` as no longer describing reality → /gse:hug --update). 3 months — over-budget sprints are now the norm (13/13/37/11); the budget config should be re-anchored. 1 year — an un-re-anchored budget keeps scoring the health dashboard against a fiction.
+- **Reversibility:** Low cost (tactical replan can defer items).
+- **Review trigger:** the sprint-8 close (velocity) and the pending /gse:hug --update.
+- **Traces:** derives_from [PLN-008, TASK-052, TASK-053, TASK-054, TASK-055, TASK-056, TASK-057, TASK-058]; impacts [TASK-059]; supersedes [].
+- **Status:** accepted
+- **Decided by:** user

@@ -47,8 +47,13 @@ gse:
 - **Question:** `backlog.yaml` is large (~1 500 lines); the sprint-7 release notes list **TASK-018** (move delivered TASKs to `backlog-archive.yaml`, keep the active backlog under ~200 lines — spec §13 resilience) as **deferred**. Complete the compaction so the active backlog stays bounded.
 - **resolves_in:** PLAN
 - **impact:** cosmetic
-- **status:** pending
-- **raised_at:** sprint 7 (release.md → Known Issues / carried to Sprint 8); origin TASK-018 / `docs/ideas.md`
+- **status:** resolved
+- **resolved_at:** "2026-12-11"
+- **resolved_in:** PLAN
+- **answer:** "Accepted-deferred (user decision at the sprint-8 PLAN Gate). The compaction is NOT scheduled as a sprint-8 task; the backlog stays large for now — a deliberate deferral, not an oversight. TASK-018 status reconciled: it is recorded `delivered` in `.gse/backlog.yaml` but the compaction it describes was never executed (no `.gse/backlog-archive.yaml` exists; `backlog.yaml` is ~1,797 lines), so the `release.md` listing it as 'deferred' is the accurate state. A future sprint should either execute the compaction or retire TASK-018 with a superseding note. Recorded so the RVW-843 drift cannot recur silently."
+- **answered_by:** user
+- **confidence:** verified
 - **traces:** [TASK-018]
+- **raised_at:** sprint 7 (release.md → Known Issues / carried to Sprint 8); origin TASK-018 / `docs/ideas.md`
 
 > **Note on TASK-018 state.** `release.md` lists TASK-018 as **deferred**, while `.gse/backlog.yaml` records it `status: delivered` — a state/artefact discrepancy of the kind flagged at the sprint-7 review (RVW-843, "the backlog state was never advanced"). Recorded here as carried, per the release notes, so the next `/gse:plan`/`/gse:reqs` reconciles it.
