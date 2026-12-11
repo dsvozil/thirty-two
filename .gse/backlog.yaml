@@ -1000,7 +1000,7 @@ items:
       implements: [REQ-009]
       derives_from: [RVW-400]
     acceptance_criteria: "The help screen's rendered text covers the ranks 7–A and suit order, 2–5 players, round prediction (bidding + no-total-hits) and the points model (REQ-009 AC1–AC3); it is reachable from the menu and the bidding step; keyboard-operable (REQ-103)."
-    status: planned
+    status: in-progress
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -1008,9 +1008,9 @@ items:
     origin_ref: docs/sprints/sprint-05/preview.md
     git:
       branch: gse/sprint-05/feat/help-refresh
-      branch_status: planned
-      worktree: null
-      worktree_status: null
+      branch_status: active
+      worktree: .worktrees/sprint-05-feat-help-refresh
+      worktree_status: active
       last_commit: null
       uncommitted_changes: 0
     github_issue: null
@@ -1035,7 +1035,7 @@ items:
       implements: [REQ-008]
       derives_from: [INT-001]
     acceptance_criteria: "The menu shows the info line 'Thirty-Two — a card game inspired by Neanderthaler, dsvozil'."
-    status: planned
+    status: in-progress
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -1043,9 +1043,9 @@ items:
     origin_ref: docs/moreideas.md
     git:
       branch: gse/sprint-05/feat/menu-credit
-      branch_status: planned
-      worktree: null
-      worktree_status: null
+      branch_status: active
+      worktree: .worktrees/sprint-05-feat-menu-credit
+      worktree_status: active
       last_commit: null
       uncommitted_changes: 0
     github_issue: null
