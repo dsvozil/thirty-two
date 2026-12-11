@@ -2105,13 +2105,13 @@ items:
       implements: [REQ-016]
       derives_from: [REQ-016, TASK-058, OQ-009]
     acceptance_criteria: "An updated online-parity test asserts the online view renders the same components/roles as the local game including the sprint-9 UI; the sprint-8 parity fixes (RVW-926/927) still hold; OQ-009 is closed with a live two-client check (or explicitly deferred with a recorded reason); TST-112 holds; the 'Leave a like' overlay's local-only scope is confirmed or extended."
-    status: in-progress
+    status: review
     requires_review: true
     origin: user
     origin_ref: "user directive (chat)"
-    git: {branch: gse/sprint-09/test/online-parity-verify, branch_status: active, worktree: .worktrees/sprint-09-test-online-parity-verify, worktree_status: active, last_commit: null, uncommitted_changes: 0}
+    git: {branch: gse/sprint-09/test/online-parity-verify, branch_status: merged, worktree: .worktrees/sprint-09-test-online-parity-verify, worktree_status: active, last_commit: "610636e", uncommitted_changes: 0}
     github_issue: null
-    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    test_evidence: {status: pass, campaign_ref: TCP-036, timestamp: "2026-12-11T23:31:46+00:00", pass_rate: 100, code_coverage: 96.2, summary: "495/495 tests (74 files); typecheck/build/check-docs 0. +30 tests for TASK-071/072/073/075 + the online parity test (11) + a served-build smoke (TST-131, 22 checks). ONLINE PARITY GAP FIXED: the online hand routes through the shared PlayerHand. OQ-009 PARTIALLY resolved (served-build half closed; browser half deferred)."}
     created: "2026-12-11"
     updated: "2026-12-11"
 
