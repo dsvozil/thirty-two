@@ -23,7 +23,7 @@ health:
     traceability: 10                   # reverse links synced; the check is now executed at DELIVER (DEC-020)
     git_hygiene: 9                     # main clean; integration carries the sprint + the fixes
     ai_integrity: 8                    # the recurrence fixed at the root; unfalsifiable tests made falsifiable
-  last_computed: "2026-12-11T10:12:09+00:00"                    # ISO 8601 timestamp
+  last_computed: "2026-12-11T10:21:40+00:00"                    # ISO 8601 timestamp
 
 # (Sprint complexity budget lives in plan.yaml.budget, per gse-orchestrator.md Sprint Plan
 # Maintenance. Micro mode — no plan.yaml — has no budget by design.
@@ -50,7 +50,7 @@ counters_last_write: "2026-12-10T15:20:25.845216Z"                # ISO 8601 —
 # P6 scope reconciliation — recorded at start of creator activities (produce, task)
 # Used at closure to compute `git diff --name-status <sha>..HEAD` and detect scope drift
 # Cleared at activity closure; empty when not in a creator activity
-activity_start_sha: "65fa1a105521417b0cdaa3e76d9df07ab58461fd"                 # HEAD SHA at the start of the current creator activity (cleared at closure)
+activity_start_sha: ""                 # HEAD SHA at the start of the current creator activity (cleared at closure)
 
 # P14 coach agent — pedagogy-axis history (spec P14 + agents/coach.md)
 # Each entry records a preamble offered by the coach and the user's response.
@@ -501,9 +501,17 @@ workflow_observations:
     timestamp: "2026-12-11T10:12:09+00:00"
     sprint: 4
     summarized: false
+  - axis: quality_trends
+    moment: "activity_closure:/gse:produce (TASK-020)"
+    observation: "TASK-020 (the menu overlay) produced ATDD: 8 acceptance tests committed failing first, then the overlay shell (App's Screen state, no router, board not remounted), Menu.tsx (on-load + the mid-match pause menu with Resume and a confirmed New match), the play-page Menu opener, the modal surface (dialog role, focus in/back, Esc, inert background) and the overlay colour tokens. 133/133 tests, typecheck 0, build 0, coverage 92.83% (the drop from 98.64 is the new UI). The UX pass's HIGH gap (RVW-149/150) is now real code. One sprint-3 test was legitimately re-pointed at the new entry (flagged)."
+    evidence: "docs/sprints/sprint-04/test-reports/TCP-007-2026-12-11.md; branch gse/sprint-04/feat/main-menu"
+    severity: info
+    timestamp: "2026-12-11T10:21:40+00:00"
+    sprint: 4
+    summarized: false
 
 last_activity: "/gse:produce"               # e.g., /gse:produce
-last_activity_timestamp: "2026-12-11T10:12:09+00:00"            # ISO 8601 timestamp
+last_activity_timestamp: "2026-12-11T10:21:40+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.

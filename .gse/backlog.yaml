@@ -685,7 +685,7 @@ items:
       implements: []
       derives_from: [INT-001]
     acceptance_criteria: "The app opens on a menu overlay; **Start match** begins a match; the play page's **Menu** control opens it mid-match with **Resume** (the match is preserved) and a confirmed **New match**; **How to play** opens the help overlay; the overlay is a modal (focus trap, Esc, inert background) and every control is keyboard operable (REQ-008, REQ-103)."
-    status: in-progress
+    status: review
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -696,18 +696,18 @@ items:
       branch_status: active
       worktree: .worktrees/sprint-04-feat-main-menu
       worktree_status: active
-      last_commit: null
+      last_commit: "6f27f54"
       uncommitted_changes: 0
     github_issue: null
     test_evidence:
-      status: absent
-      campaign_ref: null
-      timestamp: null
-      pass_rate: null
-      code_coverage: null
-      summary: null
+      status: pass
+      campaign_ref: TCP-007
+      timestamp: "2026-12-11T10:21:00+00:00"
+      pass_rate: 100
+      code_coverage: 92.83
+      summary: "133/133 tests pass (18 files); typecheck 0; build 0; coverage 92.83%. Menu overlay + modal shell (REQ-008); help placeholder."
     created: "2026-12-10"
-    updated: "2026-12-10"
+    updated: "2026-12-11"
 
   - id: TASK-021
     title: "Help screen (how to play, suit and card values, worked examples)"
