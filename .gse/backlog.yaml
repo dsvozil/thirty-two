@@ -1639,7 +1639,9 @@ items:
       implements: []
       derives_from: [INT-001, REQ-020, TASK-035]
     acceptance_criteria: "In the last round the player sees the opponents' hands (not their own) before bidding, mirroring round 1; all other rounds are unchanged; the N-player meaning of 'the opponents' hands' is settled at REQS."
-    status: fixing
+    status: done
+    completed_at: "2026-12-11T22:23:50+00:00"
+    review_findings_fixed: 14
     requires_review: true
     origin: user
     origin_ref: docs/moreideas.md
@@ -1660,7 +1662,9 @@ items:
       implements: [REQ-007]
       derives_from: [INT-001, TASK-026]
     acceptance_criteria: "After each trick resolves an overlay shows the played cards tinted by seat, the trick winner, and the round's running tricks+bonus per player; it is dismissible and keyboard-accessible (REQ-103)."
-    status: fixing
+    status: done
+    completed_at: "2026-12-11T22:23:50+00:00"
+    review_findings_fixed: 14
     requires_review: true
     origin: user
     origin_ref: docs/moreideas.md
@@ -1681,7 +1685,9 @@ items:
       implements: [REQ-014, REQ-103]
       derives_from: [INT-001, TASK-045]
     acceptance_criteria: "The points table marks each seat by its light tint; there is no 'winner' column and no green winner marker; the winner-first sort is unchanged; a non-colour cue (seat label) still distinguishes players (REQ-103)."
-    status: fixing
+    status: done
+    completed_at: "2026-12-11T22:23:50+00:00"
+    review_findings_fixed: 9
     requires_review: true
     origin: user
     origin_ref: docs/moreideas.md
@@ -1702,7 +1708,9 @@ items:
       implements: [REQ-007, REQ-018]
       derives_from: [INT-001]
     acceptance_criteria: "In a blind round each hidden hand is represented by a compact pane showing the seat's name, its card count and its tricks/bid; no face-down card row is rendered; the layout stays within a phone-width viewport (REQ-018)."
-    status: fixing
+    status: done
+    completed_at: "2026-12-11T22:23:50+00:00"
+    review_findings_fixed: 10
     requires_review: true
     origin: user
     origin_ref: docs/moreideas.md
@@ -1765,7 +1773,9 @@ items:
       implements: [REQ-016]
       derives_from: [INT-001, TASK-040]
     acceptance_criteria: "The online match view and flow match the local single-human game (history, bidding helper, overlays); the parity is proven by tests, including a real-browser check (OQ-009)."
-    status: fixing
+    status: done
+    completed_at: "2026-12-11T22:23:50+00:00"
+    review_findings_fixed: 13
     requires_review: true
     origin: user
     origin_ref: docs/moreideas.md
@@ -1807,7 +1817,9 @@ items:
       implements: [REQ-010, REQ-009]
       derives_from: [REQ-010]
     acceptance_criteria: "While bidding, a badge shows the total bids vs r: blue '+' (gap) when below, red '-' (gap) when above; the equal case is unreachable (no-total-hits); the sign is the non-colour cue (REQ-103); the help screen explains it (REQ-009)."
-    status: fixing
+    status: done
+    completed_at: "2026-12-11T22:23:50+00:00"
+    review_findings_fixed: 8
     requires_review: true
     origin: user
     origin_ref: "user request (sprint-8 preview review)"

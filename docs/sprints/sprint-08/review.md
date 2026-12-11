@@ -242,3 +242,20 @@ RVW-961 [INFO] — "389/389 green" is UNVERIFIED by the reviews: the DA was sand
 | TASK-062 | RVW-954, 960 (LOW); 944 (LOW) | reviewed |
 
 Doc-level MEDIUMs (RVW-931..937) are fixed at FIX (artefact edits).
+
+## Fix resolution (sprint 8)
+
+FIX on `gse/sprint-08/fix/review-findings` (merged into integration at `98be8ef`) + the doc fixes on `main` (`829c2ce`).
+
+| Findings | Resolution |
+|---|---|
+| RVW-924, 925, 926, 927, 928, 938, 939, 940, 941, 942 (MEDIUM, code) | **fixed** — commits `71311ce`, `f698264`, `5a90910` |
+| RVW-943, 944, 945, 946, 947, 948, 950, 951, 953, 954 (LOW, code) | **fixed** — commits `5a90910`, `f698264`, `363a001` |
+| RVW-929, 930, 931, 932, 933, 934, 935, 937, 949, 957, 958, 959, 962 (MEDIUM/LOW, docs) | **fixed** — on `main` (`829c2ce`) |
+| RVW-956 (LOW) | **fixed** — TST-009/010/011 retired (`829c2ce`) |
+| RVW-952, 960 (LOW, ATDD letter) | **accepted** — type-only test edit; nil behavioural risk; recorded |
+| RVW-955 (LOW) | **accepted** — pre-existing sprint-6 read-path rate-limit gap (TASK-040 lineage) |
+| RVW-961 (INFO) | **discharged** — the suite was re-run on the fix branch: **409/409 green**, typecheck 0, build 0 |
+| RVW-936 (MEDIUM) | **FALSE POSITIVE / discharged** — TST-097/098/099 ARE present in `tests/play/trick-result-overlay*.test.tsx` from the TASK-053 test commit `0c6ab30` (12 occurrences); the review's grep was incomplete |
+
+**Outcome: 0 HIGH (none raised) and all 19 MEDIUM resolved (18 fixed, 1 false positive).** Tests 389 → **409**; typecheck 0; build 0.
