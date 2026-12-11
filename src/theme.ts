@@ -30,4 +30,24 @@ export const colors = {
   /** The face-down bot card's diagonal pattern: the two stripe colours. */
   botPatternLight: "#c9c9cf",
   botPatternDark: "#8f8f96",
+  /**
+   * The modal overlay's scrim — the dim laid over the board behind a dialog (RVW-155).
+   * Stored as a colour plus an opacity so TST-055 can composite it over the board.
+   */
+  scrim: "#000000",
+  /** The scrim's opacity over the board. */
+  scrimAlpha: 0.45,
+  /** The dialog panel surface the menu and the help screen sit on (RVW-155). */
+  dialogSurface: "#ffffff",
+  /** The dialog panel / overlay control boundary — >= 3:1 on the dialog surface. */
+  dialogBorder: "#8a8a8a",
 } as const;
+
+/** The scrim as a CSS `rgba()` colour — the declared token composited at its alpha. */
+export function scrimColor(): string {
+  const clean = colors.scrim.replace("#", "");
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${colors.scrimAlpha})`;
+}

@@ -1,8 +1,112 @@
-// The application entry screen: the playable match page (DES-007 / DEC-019). The starter
-// item-list UI is retired; `src/api.ts` and `server/` stay in place but unreferenced until
-// the deploy task (TASK-006).
+// The application entry and overlay host (DES-010 / DEC-023). App owns the single overlay
+// state `Screen`; the play page (and its match session) lives one level below and is NOT
+// remounted when an overlay opens or closes, so a paused match resumes unchanged
+// (REQ-008 AC4/AC5, TST-058). No router, no new dependency.
+import { useEffect, useRef, useState } from "react";
+import type { MatchSession } from "./game";
 import PlayPage from "./play/PlayPage";
+import Menu from "./play/Menu";
+import HelpScreen from "./play/HelpScreen";
 
-export default function App() {
-  return <PlayPage />;
+/** Which overlay (if any) covers the play page. `null` = gameplay, no overlay. */
+export type Screen = "menu" | "help" | null;
+
+/** The mid-match summary the menu's context line shows (round + whose turn). */
+export interface MatchContext {
+  readonly round: number;
+  readonly turn: string;
+}
+
+export interface AppProps {
+  /** How a fresh match is created (forwarded to PlayPage). Defaults to a real shuffle. */
+  readonly createSession?: () => MatchSession;
+  /** How long the bot "thinks" (forwarded to PlayPage). */
+  readonly botMoveDelayMs?: number;
+}
+
+export default function App({ createSession, botMoveDelayMs }: AppProps) {
+  // The app OPENS on the menu, before any match exists (REQ-008 AC1).
+  const [screen, setScreen] = useState<Screen>("menu");
+  const [started, setStarted] = useState(false);
+  // Bumped only on a confirmed "New match": a fresh PlayPage (and a fresh deal). It is NOT
+  // touched when an overlay opens or closes — that preserves the match (TST-058).
+  const [matchKey, setMatchKey] = useState(0);
+  const [context, setContext] = useState<MatchContext | null>(null);
+  const [menuInitialFocus, setMenuInitialFocus] = useState<"first" | "howToPlay">("first");
+
+  // The control to return focus to when an overlay closes (RVW-154).
+  const openerRef = useRef<HTMLElement | null>(null);
+  const previousScreen = useRef<Screen>("menu");
+
+  useEffect(() => {
+    // Focus returns to the opener only when an overlay closes back to gameplay.
+    if (previousScreen.current !== null && screen === null) {
+      const opener = openerRef.current;
+      if (opener !== null && opener.isConnected) opener.focus();
+    }
+    previousScreen.current = screen;
+  }, [screen]);
+
+  function handleStart(): void {
+    setStarted(true);
+    setScreen(null);
+  }
+
+  function handleOpenMenu(opener: HTMLElement): void {
+    openerRef.current = opener;
+    setMenuInitialFocus("first");
+    setScreen("menu");
+  }
+
+  function handleResume(): void {
+    setScreen(null);
+  }
+
+  function handleNewMatch(): void {
+    setMatchKey((key) => key + 1);
+    setScreen(null);
+  }
+
+  function handleHelp(opener: HTMLElement): void {
+    // Remember the opener and return focus there when the help closes back to the menu.
+    openerRef.current = opener;
+    setMenuInitialFocus("howToPlay");
+    setScreen("help");
+  }
+
+  function handleBackToMenu(): void {
+    setScreen("menu");
+  }
+
+  return (
+    <>
+      {started && (
+        // The background is `inert` while an overlay is open, so a covered control cannot be
+        // focused or clicked (RVW-148). `inert` is a React 19 boolean attribute.
+        <div inert={screen !== null}>
+          <PlayPage
+            key={matchKey}
+            createSession={createSession}
+            botMoveDelayMs={botMoveDelayMs}
+            onOpenMenu={handleOpenMenu}
+            onMatchContext={setContext}
+            paused={screen !== null}
+          />
+        </div>
+      )}
+      {screen === "menu" && (
+        <Menu
+          inMatch={started}
+          round={context?.round}
+          turn={context?.turn}
+          initialFocus={menuInitialFocus}
+          onStart={handleStart}
+          onResume={handleResume}
+          onNewMatch={handleNewMatch}
+          onHelp={handleHelp}
+        />
+      )}
+      {screen === "help" && <HelpScreen onBack={handleBackToMenu} />}
+    </>
+  );
 }

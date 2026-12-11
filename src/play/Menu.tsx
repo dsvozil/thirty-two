@@ -1,0 +1,132 @@
+// The menu overlay (REQ-008, DES-010): a modal dialog shown over the play page. On load it
+// offers Start match + How to play; mid-match it is the PAUSE menu — a context line, Resume
+// (keeps the match), a confirmed New match (discards it knowingly) and How to play.
+//
+// It is view-only chrome: it holds no match state — App owns the overlay state and the
+// match lives one level below, unchanged while the menu is open (REQ-008 AC5 / TST-058).
+import { useEffect, useRef, useState } from "react";
+import type { KeyboardEvent as ReactKeyboardEvent } from "react";
+import { colors } from "../theme";
+import { dialogPanelStyle, overlayButtonStyle, scrimStyle, trapTab } from "./overlay";
+
+const HEADING_ID = "menu-dialog-title";
+
+export interface MenuProps {
+  /** Whether a match is in progress (the pause menu) or not (the entry menu). */
+  readonly inMatch?: boolean;
+  /** The current round (mid-match) for the context line. */
+  readonly round?: number;
+  /** Whose turn it is (mid-match) for the context line. */
+  readonly turn?: string;
+  /** Which control receives focus on open: the first one, or How to play (menu↔help return). */
+  readonly initialFocus?: "first" | "howToPlay";
+  readonly onStart?: () => void;
+  readonly onResume?: () => void;
+  readonly onNewMatch?: () => void;
+  readonly onHelp?: (opener: HTMLElement) => void;
+}
+
+export default function Menu({
+  inMatch = false,
+  round,
+  turn,
+  initialFocus = "first",
+  onStart,
+  onResume,
+  onNewMatch,
+  onHelp,
+}: MenuProps) {
+  // The New-match confirmation step (REQ-008 AC6) — inline, so the paused match is only
+  // discarded once the player explicitly confirms.
+  const [confirming, setConfirming] = useState(false);
+  const scrimRef = useRef<HTMLDivElement>(null);
+  const startRef = useRef<HTMLButtonElement>(null);
+  const resumeRef = useRef<HTMLButtonElement>(null);
+  const howToPlayRef = useRef<HTMLButtonElement>(null);
+  const confirmRef = useRef<HTMLButtonElement>(null);
+
+  // RVW-154: focus moves INTO the overlay on open.
+  useEffect(() => {
+    if (confirming) {
+      confirmRef.current?.focus();
+      return;
+    }
+    if (initialFocus === "howToPlay") {
+      howToPlayRef.current?.focus();
+      return;
+    }
+    (inMatch ? resumeRef : startRef).current?.focus();
+  }, [confirming, inMatch, initialFocus]);
+
+  function handleKeyDown(event: ReactKeyboardEvent<HTMLDivElement>): void {
+    if (event.key === "Escape") {
+      // Esc closes the pause menu only when there is a match to return to (RVW-154).
+      if (inMatch) onResume?.();
+      return;
+    }
+    trapTab(event, scrimRef.current);
+  }
+
+  return (
+    <div ref={scrimRef} style={scrimStyle()} onKeyDown={handleKeyDown}>
+      <div role="dialog" aria-modal="true" aria-labelledby={HEADING_ID} style={dialogPanelStyle()}>
+        <h2 id={HEADING_ID} style={{ marginTop: 0 }}>
+          Menu
+        </h2>
+        {inMatch ? (
+          <>
+            {/* RVW-153: the overlay keeps the paused match's status visible. */}
+            <p style={{ color: colors.text }}>
+              Match in progress — Round {round ?? "?"} of 3{turn !== undefined ? ` · ${turn}` : ""}
+            </p>
+            <div style={{ display: "grid", gap: "0.5rem", marginTop: "1rem" }}>
+              {confirming ? (
+                <>
+                  <p style={{ color: colors.text }}>
+                    Start a new match? The current match will be discarded.
+                  </p>
+                  <button
+                    ref={confirmRef}
+                    type="button"
+                    onClick={() => onNewMatch?.()}
+                    style={overlayButtonStyle()}
+                  >
+                    Start new match
+                  </button>
+                  <button type="button" onClick={() => setConfirming(false)} style={overlayButtonStyle()}>
+                    Cancel
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button ref={resumeRef} type="button" onClick={() => onResume?.()} style={overlayButtonStyle()}>
+                    Resume
+                  </button>
+                  <button type="button" onClick={() => setConfirming(true)} style={overlayButtonStyle()}>
+                    New match
+                  </button>
+                </>
+              )}
+            </div>
+          </>
+        ) : (
+          <div style={{ display: "grid", gap: "0.5rem", marginTop: "1rem" }}>
+            <button ref={startRef} type="button" onClick={() => onStart?.()} style={overlayButtonStyle()}>
+              Start match
+            </button>
+          </div>
+        )}
+        <div style={{ display: "grid", gap: "0.5rem", marginTop: "0.5rem" }}>
+          <button
+            ref={howToPlayRef}
+            type="button"
+            onClick={(event) => onHelp?.(event.currentTarget)}
+            style={overlayButtonStyle()}
+          >
+            How to play
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

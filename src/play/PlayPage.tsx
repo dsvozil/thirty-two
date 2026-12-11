@@ -75,6 +75,13 @@ export function turnText(session: MatchSession): string | null {
   return leading ? "The bot leads" : "The bot's turn";
 }
 
+/** The menu's context-line turn phrase: `your turn` / `the bot's turn` / a match-over note. */
+export function menuTurnText(session: MatchSession): string {
+  const actor = actingSide(session);
+  if (actor === null) return "the match is over";
+  return actor === session.human ? "your turn" : "the bot's turn";
+}
+
 /** The last trick's result line (`7♥ beats 3♥ — you take the trick`), or null. */
 export function resultText(session: MatchSession): string | null {
   const trick = lastResolvedTrick(session);
@@ -103,6 +110,12 @@ export interface PlayPageProps {
   readonly createSession?: () => MatchSession;
   /** How long the bot "thinks" before playing (ms). Default {@link DEFAULT_BOT_MOVE_DELAY_MS}; tests pass 0. */
   readonly botMoveDelayMs?: number;
+  /** Opens the pause menu — wired to the header's `Menu` control (REQ-008 AC3/RVW-150). */
+  readonly onOpenMenu?: (opener: HTMLElement) => void;
+  /** Reports the current round + whose turn, for the menu's context line (RVW-153). */
+  readonly onMatchContext?: (context: { round: number; turn: string }) => void;
+  /** While true the bot does not play: the overlay is a PAUSE menu (DES-010). */
+  readonly paused?: boolean;
 }
 
 /**
@@ -115,6 +128,9 @@ export const DEFAULT_BOT_MOVE_DELAY_MS = 350;
 export default function PlayPage({
   createSession = () => startMatch(Math.random),
   botMoveDelayMs = DEFAULT_BOT_MOVE_DELAY_MS,
+  onOpenMenu,
+  onMatchContext,
+  paused = false,
 }: PlayPageProps) {
   const [state, dispatch] = useReducer(
     playReducer,
@@ -134,12 +150,20 @@ export default function PlayPage({
   const statusRef = useRef<HTMLDivElement>(null);
   const pendingFocus = useRef(false);
 
-  // The bot plays on its turn, after a short pause so its turn is visible (RVW-017).
+  // The bot plays on its turn, after a short pause so its turn is visible (RVW-017). While
+  // the overlay is open the page is PAUSED, so the bot does not advance behind the dialog.
   useEffect(() => {
+    if (paused) return undefined;
     if (actingSide(session) !== session.bot) return undefined;
     const timer = setTimeout(() => dispatch({ type: "bot-step" }), botMoveDelayMs);
     return () => clearTimeout(timer);
-  }, [session, botMoveDelayMs]);
+  }, [session, botMoveDelayMs, paused]);
+
+  // Report the round + whose turn for the menu's context line (RVW-153). App owns the menu,
+  // so the summary is pushed up rather than the session itself.
+  useEffect(() => {
+    onMatchContext?.({ round: session.round, turn: menuTurnText(session) });
+  }, [session, onMatchContext]);
 
   useEffect(() => {
     if (!pendingFocus.current) return;
@@ -174,13 +198,22 @@ export default function PlayPage({
     >
       <header style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
         <h1 style={{ margin: 0 }}>Thirty-Two</h1>
-        <button
-          type="button"
-          onClick={handleNewMatch}
-          style={{ padding: "0.4rem 0.8rem", minHeight: 44, cursor: "pointer" }}
-        >
-          New match
-        </button>
+        <div style={{ display: "flex", gap: "0.5rem" }}>
+          <button
+            type="button"
+            onClick={(event) => onOpenMenu?.(event.currentTarget)}
+            style={{ padding: "0.4rem 0.8rem", minHeight: 44, cursor: "pointer" }}
+          >
+            Menu
+          </button>
+          <button
+            type="button"
+            onClick={handleNewMatch}
+            style={{ padding: "0.4rem 0.8rem", minHeight: 44, cursor: "pointer" }}
+          >
+            New match
+          </button>
+        </div>
       </header>
 
       <StatusRegion
