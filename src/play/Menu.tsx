@@ -54,6 +54,22 @@ const creditStyle: CSSProperties = {
   fontSize: "0.8rem",
   opacity: 0.8,
 };
+const textInputStyle: CSSProperties = {
+  minHeight: 44,
+  width: "100%",
+  padding: "0.5rem 0.75rem",
+  font: "inherit",
+  border: `1px solid ${colors.dialogBorder}`,
+  borderRadius: 8,
+  background: colors.dialogSurface,
+  color: colors.text,
+};
+const hintStyle: CSSProperties = {
+  color: colors.text,
+  fontSize: "0.75rem",
+  margin: "0.5rem 0 0",
+  opacity: 0.85,
+};
 
 export interface MenuProps {
   /** Whether a match is in progress (the pause menu) or not (the entry menu). */
@@ -72,6 +88,16 @@ export interface MenuProps {
   readonly difficulty?: Difficulty;
   /** Sets the bots' bid policy before a match starts (REQ-015 AC1). */
   readonly onDifficultyChange?: (difficulty: Difficulty) => void;
+  /** Whether the optional LLM opponent is enabled (REQ-019, TASK-009). */
+  readonly llmEnabled?: boolean;
+  /** Enables/disables the LLM opponent before a match starts. */
+  readonly onLlmEnabledChange?: (enabled: boolean) => void;
+  /**
+   * Reports the API key as it is typed (memory only; never persisted — REQ-107). The key input
+   * is deliberately UNCONTROLLED: React binds no `value`, so the secret is never serialised
+   * into the DOM's markup (only the browser's live property holds it).
+   */
+  readonly onLlmKeyChange?: (key: string) => void;
   /** Which control receives focus on open: the first one, or How to play (menu↔help return). */
   readonly initialFocus?: "first" | "howToPlay";
   readonly onStart?: () => void;
@@ -93,6 +119,9 @@ export default function Menu({
   onPlayerCountChange,
   difficulty = "expected",
   onDifficultyChange,
+  llmEnabled = false,
+  onLlmEnabledChange,
+  onLlmKeyChange,
   initialFocus = "first",
   onStart,
   onPlayOnline,
@@ -203,6 +232,43 @@ export default function Menu({
                 </label>
               ))}
             </div>
+          </fieldset>
+          {/* TASK-009 / REQ-019: optionally drive the opponent with an LLM. The key is held in
+              memory only and sent browser→provider directly — never saved, never proxied (REQ-107). */}
+          <fieldset style={fieldsetStyle}>
+            <legend style={legendStyle}>Opponent</legend>
+            <label style={optionStyle}>
+              <input
+                type="checkbox"
+                checked={llmEnabled}
+                onChange={(event) => onLlmEnabledChange?.(event.target.checked)}
+              />
+              Play against an LLM (bring your own key)
+            </label>
+            {llmEnabled && (
+              <div style={{ marginTop: "0.5rem" }}>
+                <label
+                  htmlFor="llm-api-key"
+                  style={{ color: colors.text, display: "block", marginBottom: "0.25rem" }}
+                >
+                  API key
+                </label>
+                <input
+                  id="llm-api-key"
+                  name="llm-api-key"
+                  type="password"
+                  autoComplete="off"
+                  spellCheck={false}
+                  placeholder="Paste your API key"
+                  onChange={(event) => onLlmKeyChange?.(event.target.value)}
+                  style={textInputStyle}
+                />
+                <p style={hintStyle}>
+                  Your key stays in this browser tab: it is never saved, and it is sent straight
+                  to the provider — never to this app's server.
+                </p>
+              </div>
+            )}
           </fieldset>
           <div className="overlay-actions">
             <button ref={startRef} type="button" onClick={() => onStart?.()} style={overlayButtonStyle()}>

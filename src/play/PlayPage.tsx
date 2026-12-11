@@ -8,7 +8,9 @@ import {
   ROUNDS,
   RuleError,
   actingSide,
+  applyBotPlay,
   biddingContext,
+  botDecisionView,
   botStep,
   isBidding,
   isLeading,
@@ -21,6 +23,7 @@ import {
   startMatch,
   tricksWon,
   type Card,
+  type CardChooser,
   type Difficulty,
   type MatchSession,
 } from "../game";
@@ -51,6 +54,7 @@ export type PlayAction =
   | { readonly type: "play"; readonly card: Card }
   | { readonly type: "bid"; readonly amount: number }
   | { readonly type: "bot-step" }
+  | { readonly type: "bot-play"; readonly card: Card }
   | { readonly type: "new-match"; readonly session: MatchSession };
 
 /**
@@ -66,6 +70,9 @@ export function playReducer(state: PlayState, action: PlayAction): PlayState {
       return applyAction(state, () => placeBid(state.session, action.amount));
     case "bot-step":
       return applyAction(state, () => botStep(state.session));
+    case "bot-play":
+      // The async LLM path chose `card` for the acting bot (TASK-009); the session applies it.
+      return applyAction(state, () => applyBotPlay(state.session, action.card));
     case "new-match":
       return { session: action.session, error: null };
   }
@@ -165,6 +172,12 @@ export interface PlayPageProps {
   readonly onMatchContext?: (context: { round: number; turn: string; over: boolean }) => void;
   /** While true the bots do not play: the overlay is a PAUSE menu (DES-010). */
   readonly paused?: boolean;
+  /**
+   * An optional LLM card chooser (REQ-019, TASK-009). When provided, a bot's PLAY turn is
+   * decided by the async chooser (which itself falls back to the rule-based bot on failure);
+   * bidding stays rule-based. Absent → the pure rule-based bot, unchanged.
+   */
+  readonly llm?: CardChooser;
 }
 
 /**
@@ -188,6 +201,7 @@ export default function PlayPage({
   onHelp,
   onMatchContext,
   paused = false,
+  llm,
 }: PlayPageProps) {
   const [state, dispatch] = useReducer(
     playReducer,
@@ -230,14 +244,32 @@ export default function PlayPage({
 
   // Each bot acts on its turn (bid or play), after a short pause so its turn is visible
   // (RVW-017). While the overlay is open the page is PAUSED, so no bot advances behind the
-  // dialog.
+  // dialog. With an LLM chooser (TASK-009) a bot's PLAY turn asks the chooser asynchronously;
+  // a stale answer is dropped via `cancelled` if the page moved on. Bidding stays rule-based.
   useEffect(() => {
     if (paused) return undefined;
     const actor = actingSide(session);
     if (actor === null || actor === session.human) return undefined;
-    const timer = setTimeout(() => dispatch({ type: "bot-step" }), botMoveDelayMs);
-    return () => clearTimeout(timer);
-  }, [session, botMoveDelayMs, paused]);
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      const view = llm !== undefined && !isBidding(session) ? botDecisionView(session) : null;
+      if (view === null) {
+        dispatch({ type: "bot-step" });
+        return;
+      }
+      llm!(view)
+        .then((card) => {
+          if (!cancelled) dispatch({ type: "bot-play", card });
+        })
+        .catch(() => {
+          if (!cancelled) dispatch({ type: "bot-step" });
+        });
+    }, botMoveDelayMs);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [session, botMoveDelayMs, paused, llm]);
 
   // Report the round + whose turn + whether the match is over, for the menu's context line
   // (RVW-153 / RVW-166). App owns the menu, so the summary is pushed up rather than the session.

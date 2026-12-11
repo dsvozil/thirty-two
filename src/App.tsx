@@ -2,8 +2,8 @@
 // state `Screen`; the play page (and its match session) lives one level below and is NOT
 // remounted when an overlay opens or closes, so a paused match resumes unchanged
 // (REQ-008 AC4/AC5, TST-058). No router, no new dependency.
-import { useEffect, useRef, useState } from "react";
-import type { Difficulty, MatchSession } from "./game";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { createLlmChooser, type CardChooser, type Difficulty, type MatchSession } from "./game";
 import PlayPage from "./play/PlayPage";
 import Menu from "./play/Menu";
 import HelpScreen from "./play/HelpScreen";
@@ -40,6 +40,19 @@ export default function App({ createSession, botMoveDelayMs }: AppProps) {
   const [matchKey, setMatchKey] = useState(0);
   const [context, setContext] = useState<MatchContext | null>(null);
   const [menuInitialFocus, setMenuInitialFocus] = useState<"first" | "howToPlay">("first");
+  // The optional LLM opponent (REQ-019, TASK-009). The chosen settings live in memory only —
+  // the API key is NEVER persisted (REQ-107): it is held here (a useState), used by the chooser
+  // as a request header, and never written to storage, logs, the DOM or the URL.
+  const [llmEnabled, setLlmEnabled] = useState(false);
+  const [llmKey, setLlmKey] = useState("");
+
+  // Rebuild the chooser only when the key or enablement changes; the chooser closes over the
+  // key. With no key (or disabled) it is undefined → the pure rule-based bot.
+  const llmChooser = useMemo<CardChooser | undefined>(
+    () =>
+      llmEnabled && llmKey.trim() !== "" ? createLlmChooser({ apiKey: llmKey.trim() }) : undefined,
+    [llmEnabled, llmKey],
+  );
 
   // The control to return focus to when an overlay closes (RVW-154).
   const openerRef = useRef<HTMLElement | null>(null);
@@ -117,6 +130,7 @@ export default function App({ createSession, botMoveDelayMs }: AppProps) {
             onHelp={handleHelp}
             onMatchContext={setContext}
             paused={screen !== null}
+            llm={llmChooser}
           />
         </div>
       )}
@@ -130,6 +144,9 @@ export default function App({ createSession, botMoveDelayMs }: AppProps) {
           onPlayerCountChange={setPlayerCount}
           difficulty={difficulty}
           onDifficultyChange={setDifficulty}
+          llmEnabled={llmEnabled}
+          onLlmEnabledChange={setLlmEnabled}
+          onLlmKeyChange={setLlmKey}
           initialFocus={menuInitialFocus}
           onStart={handleStart}
           onPlayOnline={handlePlayOnline}

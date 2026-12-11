@@ -40,7 +40,7 @@ import { firstLeader, roundFirstLeader } from "./match.js";
 import { removeCard, resolveTrick, strongestPlayed } from "./trick.js";
 import { scoreMatch, scoreRound } from "./scoring.js";
 import { biddingOrder, validateBid } from "./bidding.js";
-import { decideBid, decideCard } from "./bot.js";
+import { decideBid, decideCard, type BotInput } from "./bot.js";
 
 /**
  * The interactive session's phase — the single discriminator the UI renders from (DES-005):
@@ -314,6 +314,40 @@ export function botStep(session: MatchSession): MatchSession {
     playedCard === undefined
       ? decideCard({ hand, unseen })
       : decideCard({ hand, unseen, playedCard });
+  return playCard(session, actor, card);
+}
+
+/**
+ * The public-information view of the acting BOT's card decision (`null` when it is not a bot's
+ * play turn). The async LLM path (TASK-009) reads this and applies the chosen card via
+ * {@link applyBotPlay}; the rule-based path uses {@link botStep} directly. The view never
+ * contains another player's hand (REQ-006 AC3 / REQ-019 AC4).
+ */
+export function botDecisionView(session: MatchSession): BotInput | null {
+  const actor = actingSide(session);
+  if (actor === null || actor === session.human || isBidding(session)) return null;
+  const hand = session.hands[actor] ?? [];
+  const unseen = unseenFor(hand);
+  const open = session.trick;
+  // When following, the bot beats the STRONGEST card played so far (REQ-006 AC1); when it
+  // leads there is no played card. `strongestPlayed` is the single home of that rule.
+  const playedCard =
+    open !== null && open.winner === undefined ? strongestPlayed(open.plays) : undefined;
+  return playedCard === undefined ? { hand, unseen } : { hand, unseen, playedCard };
+}
+
+/**
+ * Apply a card chosen for the acting bot — the async LLM path (TASK-009). It mirrors the play
+ * half of {@link botStep} and throws the typed `RuleError` when it is not a bot's play turn.
+ */
+export function applyBotPlay(session: MatchSession, card: Card): MatchSession {
+  const actor = actingSide(session);
+  if (actor === null || actor === session.human) {
+    throw new RuleError("not a bot's turn: the session is out of phase");
+  }
+  if (isBidding(session)) {
+    throw new RuleError("not a play phase: the round's bidding is not finished");
+  }
   return playCard(session, actor, card);
 }
 
