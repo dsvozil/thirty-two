@@ -8,7 +8,7 @@ gse:
     derives_from: [TASK-019, TASK-025, TASK-007, TASK-026, TASK-027, TASK-029]
     implements: [REQ-001, REQ-002, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015, REQ-101, REQ-102, REQ-103, REQ-104, REQ-105]
     decided_by: [DEC-027, DEC-028, DEC-029, DEC-030]
-  status: draft
+  status: approved
   created: "2026-12-11"
   updated: "2026-12-11"
 ---

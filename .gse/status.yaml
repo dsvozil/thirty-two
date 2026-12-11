@@ -597,9 +597,17 @@ workflow_observations:
     timestamp: "2026-12-11T11:45:00+00:00"
     sprint: 5
     summarized: false
+  - axis: workflow_health
+    moment: "activity_closure:/gse:tests (sprint 5)"
+    observation: "Sprint 5 test strategy approved: 17 TSTs (TST-061..077) covering the rules revision — the rank deck, the N-player deal/trick/rotation, the bidding order + the no-total-hits boundary (incl. r=1), the points chain, the bot card + bid (both policies), and the menu/bidding/table/points/help UI. REQ-003's tests retired; TST-050/051 superseded by TST-075. Both review passes skipped (no auto-trigger). Tests are written ATDD during PRODUCE (config strategy: auto)."
+    evidence: "docs/sprints/sprint-05/test-strategy.md; TST-061..077"
+    severity: info
+    timestamp: "2026-12-11T12:00:00+00:00"
+    sprint: 5
+    summarized: false
 
-last_activity: "/gse:preview"               # e.g., /gse:produce
-last_activity_timestamp: "2026-12-11T11:45:00+00:00"            # ISO 8601 timestamp
+last_activity: "/gse:tests"               # e.g., /gse:produce
+last_activity_timestamp: "2026-12-11T12:00:00+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -629,6 +637,10 @@ activity_history:                   # sprint-5 activities (reset at promotion; s
     completed_at: "2026-12-11T11:45:00+00:00"
     sprint: 5
     notes: "Sprint 5 preview approved (static wireframes); UX pass 1 HIGH/6 MED/3 LOW; the HIGH (RVW-400) → TASK-029 (help refresh, budget 12) + a discoverable bid constraint; MEDIUMs fixed in the wireframe; LOWs → UX Notes."
+  - activity: /gse:tests
+    completed_at: "2026-12-11T12:00:00+00:00"
+    sprint: 5
+    notes: "Sprint 5 test strategy approved: 17 TSTs (TST-061..077); REQ-003 tests retired; both review passes skipped; ATDD during PRODUCE."
 sessions_without_progress: 1           # incremented each /gse:go or /gse:resume with no TASK status change
 task_status_snapshot:                  # map TASK-id → status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress
   TASK-001: delivered

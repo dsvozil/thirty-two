@@ -64,8 +64,11 @@ workflow:
     - activity: preview
       completed_at: "2026-12-11T11:45:00+00:00"
       notes: "Sprint 5 preview approved (static wireframes): the menu selectors, the bidding step, the N-player table, the cleared table + history + points panel. UX pass 1 HIGH/6 MED/3 LOW — the HIGH (RVW-400: the bid rule undiscoverable + REQ-009's help refresh had no implementing task) fixed in the preview and scoped as TASK-029 (+1 pt → budget 12). The grid was updated for the pass."
-  active: tests
-  pending: [produce, review, deliver]
+    - activity: tests
+      completed_at: "2026-12-11T12:00:00+00:00"
+      notes: "Sprint 5 test strategy approved: 17 TSTs (TST-061..077) — the rank deck, N-player deal/trick/rotation, bidding order + no-total-hits (incl. r=1), points scoring, the bot card+bid, and the menu/bidding/table/points/help UI; REQ-003's tests retired (TST-009/010/011/017), TST-050/051 superseded by TST-075; both review passes skipped (no trigger)"
+  active: produce
+  pending: [review, deliver]
   skipped: []
 
 coherence:
