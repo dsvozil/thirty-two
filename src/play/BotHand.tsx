@@ -7,7 +7,7 @@
 // TASK-055 (REQ-007 AC10): the pane's bid value is blue; the tricks value is GREEN when it
 // equals the bid and RED otherwise (the numeric values stay the non-colour cue — REQ-103).
 import type { CSSProperties } from "react";
-import { cardId, type Card } from "../game";
+import { cardId, type Card, type Suit } from "../game";
 import { colors } from "../theme";
 import { cardFace } from "./cardFace";
 import { cardLabel } from "./labels";
@@ -32,8 +32,8 @@ export interface BotHandProps {
 }
 
 /** The face-up card box of a revealed seat — the shared card face, tinted to the seat. */
-function revealedFace(tint?: string): CSSProperties {
-  return { ...cardFace, background: tint ?? colors.cardFace };
+function revealedFace(tint: string | undefined, suit: Suit): CSSProperties {
+  return { ...cardFace(suit), background: tint ?? colors.cardFace };
 }
 
 /** The compact pane — a white card face, so the bid/tricks colours stay legible (REQ-103). */
@@ -84,7 +84,7 @@ export function BotHand({
     >
       {cards ? (
         cards.map((card) => (
-          <span key={cardId(card)} role="img" aria-label={cardLabel(card)} style={revealedFace(tint)}>
+          <span key={cardId(card)} role="img" aria-label={cardLabel(card)} style={revealedFace(tint, card.suit)}>
             {cardLabel(card)}
           </span>
         ))

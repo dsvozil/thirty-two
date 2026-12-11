@@ -172,7 +172,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, error }: Online
                 type="button"
                 disabled={!canPlay}
                 onClick={() => onPlay(card)}
-                style={{ ...cardFace, cursor: canPlay ? "pointer" : "not-allowed" }}
+                style={{ ...cardFace(card.suit), cursor: canPlay ? "pointer" : "not-allowed" }}
               >
                 {cardLabel(card)}
               </button>

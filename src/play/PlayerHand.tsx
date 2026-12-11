@@ -9,7 +9,7 @@
 // The focus ring (the browser's default outline) and the selection cue (an inset
 // box-shadow) coexist and are distinguished by SHAPE, not colour (RVW-105).
 import type { CSSProperties, Ref } from "react";
-import { cardId, type Card } from "../game";
+import { cardId, type Card, type Suit } from "../game";
 import { colors } from "../theme";
 import { cardFace } from "./cardFace";
 import { cardLabel } from "./labels";
@@ -30,21 +30,28 @@ export interface PlayerHandProps {
   readonly tint?: string;
 }
 
-const base: CSSProperties = {
-  ...cardFace,
+const base = (suit: Suit): CSSProperties => ({
+  ...cardFace(suit),
   background: colors.cardFace,
-};
+});
 
 /**
  * The rendered style of one hand card. Exported so the contrast test (TST-038) can assert
  * the ACTUAL composed pairs (the label on its surface) rather than only isolated hex
  * (RVW-109). A disabled card dims its **surface**, never its label — dimming the text
  * (the old `opacity: .5`) dropped the pair to ~3.36:1. TASK-051: an interactive card wears
- * the seat's tint; a disabled card keeps the neutral dimmed surface.
+ * the seat's tint; a disabled card keeps the neutral dimmed surface. TASK-061: the label
+ * colour is the suit's (hearts/diamonds red — `cardFace`/`theme.cardColor`); the default `C`
+ * keeps the dark text colour for callers that pass no suit.
  */
-export function handCardStyle(interactive: boolean, selected: boolean, tint?: string): CSSProperties {
+export function handCardStyle(
+  interactive: boolean,
+  selected: boolean,
+  tint?: string,
+  suit: Suit = "C",
+): CSSProperties {
   return {
-    ...base,
+    ...base(suit),
     cursor: interactive ? "pointer" : "not-allowed",
     background: interactive ? (tint ?? colors.cardFace) : colors.disabledSurface,
     boxShadow: selected ? `inset 0 0 0 3px ${colors.selectionRing}` : undefined,
@@ -78,7 +85,7 @@ export function PlayerHand({
             disabled={!interactive}
             aria-pressed={selected}
             onClick={() => (selected ? onPlay(card) : onSelect(id))}
-            style={handCardStyle(interactive, selected, tint)}
+            style={handCardStyle(interactive, selected, tint, card.suit)}
           >
             {cardLabel(card)}
           </button>

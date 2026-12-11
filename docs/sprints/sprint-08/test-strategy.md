@@ -156,4 +156,11 @@ _Review passes (sprint 8): the **Strategy review pass** (spec §6.5) is **skippe
 - **Validates:** REQ-016 AC5, REQ-020 AC1 — **Enforces:** DES-030 (DEC-041)
 - **Given** an online room, **when** no blind bidding window is active, **then** each client's projection carries **no** other player's hand; during the blind window the reveal is a scoped payload that is dropped when bidding ends (never persisted).
 
-<small>_TST-spec review pass: not auto-triggered (16 new TSTs < 20; no `quality_gap` TST). Force with `--review-specs` if wanted._</small>
+### TST-113 — Hearts and diamonds render red; the pair keeps ≥4.5:1
+
+- **Level:** component (integration)
+- **Validates:** REQ-007, REQ-103
+- **Traces:** DES-026
+- **Given** a card face rendered anywhere it is drawn — the human hand, the table, a revealed blind hand and the trick-result overlay — **when** the card's suit is **hearts** or **diamonds**, **then** its label renders in the red card colour (`theme.cardColor`); **when** it is **clubs** or **spades**, **then** the dark text colour (`theme.colors.text`); the suit **glyph** is always shown (the non-colour cue — REQ-103, never colour alone), and the red-on-white pair keeps **≥ 4.5:1** (the same pair is also asserted by TST-038).
+
+<small>_TST-spec review pass: not auto-triggered (17 new TSTs < 20; no `quality_gap` TST). Force with `--review-specs` if wanted._</small>

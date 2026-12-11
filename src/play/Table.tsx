@@ -3,7 +3,7 @@
 // shows an empty placeholder. Purely presentational — no rule logic (the order is the engine's
 // `plays`; the page derives nothing).
 import type { CSSProperties } from "react";
-import { type Card, type PlayerId, type TrickPlay } from "../game";
+import { type Card, type PlayerId, type Suit, type TrickPlay } from "../game";
 import { colors } from "../theme";
 import { cardFace } from "./cardFace";
 import { cardLabel, seatName } from "./labels";
@@ -25,10 +25,14 @@ export interface TableProps {
  * The rendered style of one table card slot. Exported so the contrast test (TST-038) can
  * assert the ACTUAL composed pair (the placeholder's foreground on its surface), not only the
  * isolated hex tokens (RVW-109). TASK-051: a played card wears the player's tint; the `—`
- * placeholder of an empty slot keeps the neutral card face.
+ * placeholder of an empty slot keeps the neutral card face. TASK-061: a played card's label
+ * colour is the suit's (hearts/diamonds red); the empty placeholder stays the dark text colour.
  */
-export function tableFaceStyle(isEmpty: boolean, tint?: string): CSSProperties {
-  const box: CSSProperties = { ...cardFace, background: isEmpty ? colors.cardFace : tint ?? colors.cardFace };
+export function tableFaceStyle(isEmpty: boolean, tint?: string, suit: Suit = "C"): CSSProperties {
+  const box: CSSProperties = {
+    ...cardFace(suit),
+    background: isEmpty ? colors.cardFace : tint ?? colors.cardFace,
+  };
   return isEmpty ? { ...box, color: colors.text } : box;
 }
 
@@ -47,7 +51,7 @@ export function Table({ plays, players, human, names, tintFor }: TableProps) {
             {slot.player === null ? "\u00a0" : seatName(slot.player, human, names)}
           </div>
           <span
-            style={tableFaceStyle(slot.card === null, slot.player ? tintFor?.(slot.player) : undefined)}
+            style={tableFaceStyle(slot.card === null, slot.player ? tintFor?.(slot.player) : undefined, slot.card?.suit ?? "C")}
             aria-label={slot.card === null ? "empty table slot" : undefined}
           >
             {slot.card === null ? "—" : cardLabel(slot.card)}
