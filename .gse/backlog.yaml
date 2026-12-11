@@ -1465,3 +1465,26 @@ items:
     test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
     created: "2026-12-11"
     updated: "2026-12-11"
+
+  - id: TASK-045
+    title: "Pyramid round sequence (up then down) + a sorted, winner-highlighted scoreboard"
+    description: "User request: 'new round rule: after maxround continue rounds with DECREASING maxroundcards, i.e. for 4 players 1,2,3,4,5,6,7,8,8,7,6,5,4,3,2,1. then mark the winner in green. and re-order the results table (winner-loser).' So the round card counts form a PYRAMID: ascending 1..M, then descending M..1 (the peak M appears twice), where M = min(8, floor(32/players)) (TASK-042) and each round deals from a full deck via the per-round reshuffle (TASK-044). For 4 players: M=8 -> 16 rounds (1..8, 8..1); for 5 players M=6 -> 12 rounds. SUPERSEDES/extends the TASK-042/044 round model (the round COUNT is now 2*M, not M). Plus a UI change: the results/scoreboard table is sorted WINNER->LOSER (by score desc) and the winner is marked in GREEN."
+    artefact_type: code
+    sprint: 7
+    priority: must
+    complexity: 3
+    traces:
+      implements: [REQ-001, REQ-011, REQ-014]
+      derives_from: [TASK-042, TASK-044]
+    acceptance_criteria: "The match deals a pyramid of round card counts: 1..M then M..1 (the peak twice), with M = min(8, floor(32/players)); e.g. 4 players -> 1,2,3,4,5,6,7,8,8,7,6,5,4,3,2,1 (16 rounds); each round deals r cards per seat from the reshuffled full deck. The results table is sorted winner-first by score and the winner is highlighted in GREEN + a non-colour cue (REQ-103: never colour alone); a test pins the pyramid for each player count and the sort/winner marker."
+    status: planned
+    requires_review: true
+    delivered_at: null
+    completed_at: null
+    origin: user
+    origin_ref: "user request (chat)"
+    git: {branch: gse/sprint-07/feat/pyramid-rounds, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    created: "2026-12-11"
+    updated: "2026-12-11"
