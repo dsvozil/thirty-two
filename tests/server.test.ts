@@ -19,7 +19,10 @@ import { createApp } from "../server/app";
 let clientDir: string;
 
 beforeAll(() => {
-  clientDir = mkdtempSync(path.join(tmpdir(), "tst060-client-"));
+  // The fixture dir is dot-prefixed ON PURPOSE: `send`'s dotfile filter applies to the served
+  // pathname, so a checkout under a dot-directory (e.g. `.worktrees/…`, or a CI cache dir)
+  // would break an absolute-path `sendFile`. The dot name keeps the SPA fallback honest there.
+  clientDir = mkdtempSync(path.join(tmpdir(), ".tst060-client-"));
   writeFileSync(
     path.join(clientDir, "index.html"),
     "<!doctype html><html><head><title>Thirty-Two — card duel</title></head><body><div id=\"root\"></div></body></html>",
