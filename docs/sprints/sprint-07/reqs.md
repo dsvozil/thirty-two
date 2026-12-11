@@ -8,7 +8,7 @@ gse:
   traces:
     derives_from: [PLN-006]
     decided_by: [DEC-031, DEC-032, DEC-033]
-  status: seeded
+  status: draft
   created: "2026-12-11"
   updated: "2026-12-11"
 ---
@@ -337,6 +337,58 @@ gse:
   3. Keyboard-operable (REQ-103).
 - **Traces:** derives_from (TASK-038) | tested_by (—) | supersedes (—) | superseded_by (—)
 
+### REQ-018 — Play on a smartphone screen
+
+- **Feature:** mobile-ui
+- **Status:** draft
+- **Since:** sprint 7
+- **Changed:** —
+- **Type:** functional
+- **Actor:** player
+- **Capability:** play the whole game on a phone-sized screen without horizontal scrolling
+- **Rationale:** the UI is a fixed 720-wide layout; the 2–5-player table overflows a phone (RVW-405)
+- **Priority:** Must
+- **Acceptance Criteria:**
+  1. Given a phone-width viewport (≤ 480 px), when the play page renders (2–5 players), then there is **no horizontal scroll** and the table + hands fit.
+  2. Given any interactive control, when rendered at phone width, then its touch target is ≥ 44 px and it stays keyboard-reachable (REQ-103).
+  3. Given the menu, help, bidding step, points panel and history, when rendered at phone width, then they are legible and usable (the panels stack).
+- **Traces:** derives_from (TASK-041) | tested_by (—) | supersedes (—) | superseded_by (—)
+
+### REQ-019 — Face an LLM opponent (player-supplied key)
+
+- **Feature:** llm-opponent
+- **Status:** draft
+- **Since:** sprint 7
+- **Changed:** —
+- **Type:** functional
+- **Actor:** player
+- **Capability:** optionally drive the opponent with an LLM using an API key **I type in**, without a key falling back to the rule-based bot
+- **Rationale:** a smarter opponent for the last sprint (a project goal; TASK-009)
+- **Priority:** Must
+- **Acceptance Criteria:**
+  1. Given no key, when a match runs, then the opponent is the existing rule-based bot (unchanged).
+  2. Given a valid key, when it is the opponent's turn, then it is driven by an LLM response; a malformed/refused response falls back to the rule-based bot for that turn.
+  3. Given the key, then it is held **in memory only** (never localStorage/sessionStorage, never logged, never in an error string or the URL) and sent **browser→provider directly**, never through the project's server.
+  4. Given the outgoing prompt, then it carries **public information only** (never the human's hand).
+- **Traces:** derives_from (TASK-009) | tested_by (—) | supersedes (—) | superseded_by (—)
+
+### REQ-020 — See the opponent's hand in round 1 (blind round)
+
+- **Feature:** blind-round
+- **Status:** draft
+- **Since:** sprint 7
+- **Changed:** — *(amends REQ-010 AC1 / REQ-007 AC1 for round 1 only)*
+- **Type:** functional
+- **Actor:** player
+- **Capability:** in **round 1 only**, see the opponent's hand (not my own) before bidding as usual
+- **Rationale:** a variant rule the user asked for (moreideas #12); rounds 2–3 unchanged
+- **Priority:** Should
+- **Acceptance Criteria:**
+  1. Given round 1, when a player bids, then they see the **opponent's** hand (for N players: the seat to their left — settled at DESIGN) and **not** their own.
+  2. Given rounds 2–3, when a player bids, then they see **their own** hand (unchanged).
+  3. Given the bot in round 1, then it bids using the visible (opponent) hand — the round-1 bid policy is settled at DESIGN.
+- **Traces:** derives_from (TASK-035) | tested_by (—) | supersedes (—) | superseded_by (—)
+
 ## Non-Functional Requirements
 
 ### REQ-101 — Immediate, offline play
@@ -427,6 +479,21 @@ gse:
 - **Measurement:** an integration test reloads a client mid-match and resumes the same state
 - **Priority:** Must
 - **Traces:** derives_from (TASK-037) | tested_by (—) | supersedes (—) | superseded_by (—)
+
+### REQ-107 — A player-supplied API key never leaves the browser
+
+- **Feature:** llm-opponent
+- **Status:** draft
+- **Since:** sprint 7
+- **Changed:** —
+- **Type:** non-functional
+- **Category:** security
+- **Rationale:** the project's first secret-handling surface (REQ-019)
+- **Metric:** key exposure (storage, logs, DOM, URL, the project's server)
+- **Target:** the key lives in memory only; it is never written to storage, never logged, never rendered, and never sent to the project's own server — the browser calls the provider directly. A policy test asserts no `localStorage`/`sessionStorage` reference to the key and no project-server proxy for it.
+- **Measurement:** a policy test + a key-handling security review before PRODUCE
+- **Priority:** Must
+- **Traces:** derives_from (TASK-009) | tested_by (—) | supersedes (—) | superseded_by (—)
 
 ## Retired Requirements
 
