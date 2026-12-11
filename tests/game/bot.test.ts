@@ -19,12 +19,15 @@ import {
   compareCards,
   createDeck,
   createRng,
+  decideBid,
   decideCard,
   lowestCard,
   meanRank,
   playMatch,
   seats,
   shuffle,
+  type Bid,
+  type BidInput,
   type BotInput,
   type Card,
   type Rank,
@@ -248,5 +251,98 @@ describe("bot within a full match (TST-028 / REQ-006, REQ-002, REQ-005)", () => 
     // over the five matches the bot must have exercised both roles
     expect(botLed).toBeGreaterThan(0);
     expect(botFollowed).toBeGreaterThan(0);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// TASK-007 — the bot's BID (REQ-006 AC8, REQ-015 / DEC-030). Two deterministic policies:
+// "expected" (the count of the bot's cards whose rank strictly beats the unseen mean) and
+// "simple" (⌊r/2⌋); both clamp to 0..r and adjust off an equalising total when bidding last.
+// ---------------------------------------------------------------------------
+describe("TST-069 — the bot's bid follows the selected policy and the constraint (REQ-006 AC8, REQ-015)", () => {
+  /** The public unseen set implied by a hand (REQ-006). */
+  function unseenOf(hand: readonly Card[]): Card[] {
+    const owned = new Set(hand.map(cardId));
+    return createDeck().filter((c) => !owned.has(cardId(c)));
+  }
+  const bidsOf = (amounts: readonly number[]): Bid[] =>
+    amounts.map((amount, index) => ({ player: `Player${index + 2}` as PlayerId, amount }));
+  const input = (overrides: Partial<BidInput> & Pick<BidInput, "hand" | "r">): BidInput => ({
+    unseen: unseenOf(overrides.hand),
+    bidsSoFar: [],
+    difficulty: "expected",
+    isLast: false,
+    ...overrides,
+  });
+
+  it('TST-069 expected: bids the count of its cards whose rank strictly beats the unseen mean', () => {
+    // hand [A♠, 8♦, Q♥]: mean(unseen) ≈ 10.41; Q (12) and A (14) strictly beat it -> 2
+    const hand = [card(14, "S"), card(8, "D"), card(12, "H")];
+    expect(meanRank(unseenOf(hand))).toBeGreaterThan(10.4);
+    expect(decideBid(input({ hand, r: 3, difficulty: "expected" }))).toBe(2);
+    // hand [10♠, 9♥, 8♦]: mean ≈ 10.66; nothing strictly beats it -> 0
+    const low = [card(10, "S"), card(9, "H"), card(8, "D")];
+    expect(decideBid(input({ hand: low, r: 3, difficulty: "expected" }))).toBe(0);
+  });
+
+  it("TST-069 expected clamps the count to 0..r", () => {
+    const hand = [card(14, "S"), card(12, "H"), card(8, "D")]; // 2 cards beat the mean
+    // r = 1 -> the raw count 2 is clamped to 1
+    expect(decideBid(input({ hand, r: 1, difficulty: "expected" }))).toBe(1);
+  });
+
+  it("TST-069 simple: bids a fixed ⌊r/2⌋, clamped to 0..r", () => {
+    const hand = [card(14, "S"), card(8, "D")];
+    expect(decideBid(input({ hand, r: 3, difficulty: "simple" }))).toBe(1);
+    expect(decideBid(input({ hand, r: 2, difficulty: "simple" }))).toBe(1);
+    expect(decideBid(input({ hand, r: 1, difficulty: "simple" }))).toBe(0);
+  });
+
+  it("TST-069 when bidding LAST it moves off an equalising total (bid−1, or 1 when the bid is 0)", () => {
+    // simple r = 2 -> 1; earlier bids total 1, so the equaliser is 1 -> step down to 0
+    const hand = [card(14, "S"), card(8, "D")];
+    expect(
+      decideBid(input({ hand, r: 2, difficulty: "simple", bidsSoFar: bidsOf([1]), isLast: true })),
+    ).toBe(0);
+    // simple r = 1 -> 0; earlier bids total 1, so the equaliser is 0 -> step up to 1
+    expect(
+      decideBid(input({ hand, r: 1, difficulty: "simple", bidsSoFar: bidsOf([1]), isLast: true })),
+    ).toBe(1);
+    // expected r = 3 -> 2; earlier bids total 1, equaliser 2 -> step down to 1
+    const rich = [card(14, "S"), card(8, "D"), card(12, "H")];
+    expect(
+      decideBid(input({ hand: rich, r: 3, difficulty: "expected", bidsSoFar: bidsOf([1]), isLast: true })),
+    ).toBe(1);
+  });
+
+  it("TST-069 the bid is legal, honours the last-bidder constraint, and is deterministic", () => {
+    const hands = [
+      [card(14, "S"), card(8, "D"), card(12, "H")],
+      [card(10, "S"), card(9, "H"), card(8, "D")],
+    ];
+    for (const difficulty of ["expected", "simple"] as const) {
+      for (const hand of hands) {
+        for (const r of [1, 2, 3]) {
+          for (const isLast of [false, true]) {
+            const bidsSoFar = bidsOf(r === 1 ? [1] : [0]);
+            const args = input({ hand, r, difficulty, bidsSoFar, isLast });
+            const value = decideBid(args);
+            expect(Number.isInteger(value)).toBe(true);
+            expect(value).toBeGreaterThanOrEqual(0);
+            expect(value).toBeLessThanOrEqual(r);
+            if (isLast) {
+              const equaliser = r - bidsSoFar.reduce((sum, b) => sum + b.amount, 0);
+              expect(value, `must not equalise (r=${r})`).not.toBe(equaliser);
+            }
+            // deterministic: the same public input yields the same bid
+            expect(decideBid(args)).toBe(value);
+          }
+        }
+      }
+    }
+  });
+
+  it("TST-069 an empty hand raises the engine's RuleError (no bid to make)", () => {
+    expect(() => decideBid(input({ hand: [], r: 1 }))).toThrow(RuleError);
   });
 });
