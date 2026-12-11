@@ -175,15 +175,34 @@ export function botUnseen(session: MatchSession, hand: readonly Card[]): Card[] 
 }
 
 /**
- * The hand a seat **sees** this round (TASK-035 / REQ-020). In **round 1 only** every player
- * sees the hand of the seat to their **left** (the blind round); rounds 2+ show their own hand.
+ * The blind-round rule (TASK-052 / REQ-020 / DES-025): a round is blind when it is the match's
+ * **first** round (`roundIndex === 0`) or its **final deal** (`roundIndex === totalRounds − 1`),
+ * using **0-based** round indices. The final deal mirrors round 1 (it is the pyramid's last,
+ * 1-card round), which is why it follows the round-1 rule. In a blind round the player sees the
+ * **opponents'** hands before bidding. The **single home** of the rule — the view reads it and
+ * holds no rule of its own (REQ-007 AC6).
+ *
+ * @param roundIndex the round's 0-based index (`session.round − 1`).
+ * @param totalRounds the match's round count (`matchRounds(session)`).
+ * @returns true when the round is blind (round 1 or the final deal).
+ */
+export function isBlindRound(roundIndex: number, totalRounds: number): boolean {
+  return roundIndex === 0 || roundIndex === totalRounds - 1;
+}
+
+/**
+ * The hand a seat **sees** for its bid this round (TASK-035 / TASK-052 / REQ-020). In a
+ * **blind round** (round 1 and the final deal — {@link isBlindRound}) every player bids from the
+ * hand of the seat to their **left** (the revealed opponent hand); in the other rounds they bid
+ * from their own hand.
  *
  * @param session the match.
  * @param seat the viewing seat.
- * @returns the seat's visible hand (its left neighbour's in round 1, else its own).
+ * @returns the seat's bidding hand (its left neighbour's in a blind round, else its own).
  */
 export function visibleHandFor(session: MatchSession, seat: PlayerId): readonly Card[] {
-  const shown = session.round === 1 ? nextSeat(seat, session.players) : seat;
+  const blind = isBlindRound(session.round - 1, matchRounds(session));
+  const shown = blind ? nextSeat(seat, session.players) : seat;
   return session.hands[shown] ?? [];
 }
 
@@ -476,8 +495,9 @@ function isLastBidder(session: MatchSession, actor: PlayerId): boolean {
 
 /** A bot's bid for the current round, via its difficulty policy (REQ-006 AC8 / REQ-015). */
 function botBid(session: MatchSession, actor: PlayerId): MatchSession {
-  // TASK-035 / REQ-020: in round 1 the bot bids from the hand it SEES — its left neighbour's
-  // (the blind round). Its card play still uses its own hand (it must play a legal card).
+  // TASK-035 / TASK-052 / REQ-020: in a blind round (round 1 and the final deal) the bot bids
+  // from the hand it SEES — its left neighbour's. Its card play still uses its own hand (it must
+  // play a legal card).
   const hand = visibleHandFor(session, actor);
   const isLast = isLastBidder(session, actor);
   // The single home of the difficulty→unseen rule (RVW-802).
