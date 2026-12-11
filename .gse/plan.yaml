@@ -42,8 +42,8 @@ tasks:
 
 budget:
   total: 13                               # TASK-019 (3) + TASK-025 (3) + TASK-007 (3) + TASK-026 (1) + TASK-027 (1) + TASK-029 (1) + TASK-030 (1)
-  consumed: 12                            # + TASK-026 delivered
-  remaining: 1                            # total - consumed
+  consumed: 13                            # all seven tasks delivered
+  remaining: 0                            # total - consumed
   # NOTE: total (11) EXCEEDS config.yaml complexity.budget_per_sprint (4) — an explicit Hard-guardrail
   # override accepted by the user (DEC-026). Velocity reference: sprints 1–4 each planned/delivered 4/4.
 
@@ -71,8 +71,11 @@ workflow:
     - activity: tests
       completed_at: "2026-12-11T12:00:00+00:00"
       notes: "Sprint 5 test strategy approved: 17 TSTs (TST-061..077) — the rank deck, N-player deal/trick/rotation, bidding order + no-total-hits (incl. r=1), points scoring, the bot card+bid, and the menu/bidding/table/points/help UI; REQ-003's tests retired (TST-009/010/011/017), TST-050/051 superseded by TST-075; both review passes skipped (no trigger)"
-  active: produce
-  pending: [review, deliver]
+    - activity: produce
+      completed_at: "2026-12-11T13:35:00+00:00"
+      notes: "All seven sprint-5 tasks produced ATDD and merged into integration: TASK-019 (rank deck 7..14), TASK-025 (N-player engine 2–5), TASK-007 (prediction + points), TASK-026 (history panel), TASK-029 (help refresh), TASK-030 (menu credit), TASK-027 (points panel); 181 tests, typecheck 0, build 0; TCP-009..015; budget 13/13"
+  active: review
+  pending: [deliver]
   skipped: []
 
 coherence:
