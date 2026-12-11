@@ -1,11 +1,10 @@
 // The help overlay (REQ-009, DES-010/DES-012) — the rules a first-time player needs.
 //
-// TASK-020 built the modal shell (heading, scrim, focus trap, Esc, Back to menu); this file
-// owns the rules CONTENT only (REQ-009 AC1/AC2): the suit order and values, the 3-round deal,
-// who takes a trick (value then suit) with worked examples, the full round/match winner chain
-// (RVW-151) with the drawn and tie-broken examples, and turn order (RVW-152, REQ-005). The
-// modal shell, the ≥ 44px control floor and the height-capped scrolling panel come from
-// `./overlay` and are deliberately not changed here (RVW-157/158).
+// TASK-020 built the modal shell (heading, scrim, focus trap, Esc, Back to menu); TASK-029
+// refreshed the rules CONTENT for the sprint-5 revision (REQ-009 AC1–AC3): the common rank deck
+// 7–A, 2–5 players, who takes a trick (rank then suit) with worked examples, and round
+// prediction + the points model. The modal shell, the ≥ 44px control floor and the height-capped
+// scrolling panel come from `./overlay` and are deliberately not changed here (RVW-157/158).
 import { useEffect, useRef } from "react";
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent } from "react";
 import { colors } from "../theme";
@@ -54,31 +53,33 @@ export default function HelpScreen({ onBack }: HelpScreenProps) {
         </h2>
 
         <section>
-          <h3 style={sectionHeadingStyle}>Suits and values</h3>
+          <h3 style={sectionHeadingStyle}>The cards and the match</h3>
           <ul style={listStyle}>
+            <li>{"Ranks, from low to high: 7 8 9 10 J Q K A (A highest)."}</li>
             <li>{"Suits, from low to high: ♥ < ♦ < ♠ < ♣"}</li>
-            <li>Card values: 1–8.</li>
-            <li>A match has 3 rounds, dealing 1, 2 then 3 cards.</li>
+            <li>A match has 3 rounds, dealing 1, 2 then 3 cards, and can have 2–5 players.</li>
           </ul>
         </section>
 
         <section>
           <h3 style={sectionHeadingStyle}>Who takes a trick</h3>
           <ul style={listStyle}>
-            <li>The higher value first, then the higher suit.</li>
-            <li>{"7♥ vs 4♣ → 7♥ wins"}</li>
-            <li>{"5♥ vs 5♣ → 5♣ wins (equal value, the higher suit takes it)"}</li>
+            <li>The higher rank first, then the higher suit.</li>
+            <li>{"8♥ vs 7♣ → 8♥ wins (the higher rank takes it)"}</li>
+            <li>{"8♥ vs 8♣ → 8♣ wins (equal rank, the higher suit takes it)"}</li>
           </ul>
         </section>
 
         <section>
-          <h3 style={sectionHeadingStyle}>Who wins the round and the match</h3>
+          <h3 style={sectionHeadingStyle}>Predict and score</h3>
           <ul style={listStyle}>
-            <li>The player with the most tricks wins the round.</li>
-            <li>The player with the most rounds wins the match.</li>
-            <li>If the rounds are equal, the most tricks decides; if both are equal, the match is a draw.</li>
-            <li>{"1–1 rounds / 3–3 tricks → draw"}</li>
-            <li>{"1–1 rounds, 4–2 tricks → the trick leader wins"}</li>
+            <li>Before each round, every player bids how many tricks they will take, seeing only their own hand.</li>
+            <li>
+              The last bidder may not make the total of all bids equal the tricks available — the
+              no-total-hits rule; the leader bids last.
+            </li>
+            <li>A hit (bid equal to the tricks taken) scores 10 + tricks; a miss scores just the tricks taken.</li>
+            <li>Points add up over the rounds; the player with the most points wins the match.</li>
           </ul>
         </section>
 
@@ -87,7 +88,7 @@ export default function HelpScreen({ onBack }: HelpScreenProps) {
           <ul style={listStyle}>
             <li>The first leader of a match is chosen at random.</li>
             <li>The winner of a trick leads the next trick.</li>
-            <li>The first leader alternates each round.</li>
+            <li>The round's leader rotates around the table.</li>
           </ul>
         </section>
 

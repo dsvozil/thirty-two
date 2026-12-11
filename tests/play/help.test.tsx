@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
-// Acceptance tests for TASK-021 / REQ-009 (the help screen's RULES CONTENT) + REQ-103
-// (accessibility). Derived from REQ-009 AC1..AC4 (docs/sprints/sprint-04/reqs.md), the
-// preview's panel B and its PRODUCE checklist (docs/sprints/sprint-04/preview.md — RVW-151
-// the full match tie-break, RVW-152 turn order, RVW-157 the reachable exit, RVW-158 the
-// >= 44px floor) and the TST-050..052 definitions in docs/sprints/sprint-04/test-strategy.md.
+// Acceptance tests for TASK-029 / REQ-009 (the help screen's RULES CONTENT refresh) + REQ-103
+// (accessibility). Derived from REQ-009 AC1..AC5 (docs/sprints/sprint-05/reqs.md), the sprint-5
+// rules revision (ranks 7–A, 2–5 players, round prediction + the points model) and TST-075 in
+// docs/sprints/sprint-05/test-strategy.md.
 //
-// Written BEFORE the rules body exists (atdd, Step 3.1): HelpScreen ships as a placeholder
-// with an empty body (TASK-020), so TST-050/TST-051 fail on the missing copy while TST-052
-// (the Back control, already final) passes as a regression test.
+// TST-075 **supersedes** TST-050/051 (the old help content taught values 1–8 and the retired
+// round/match winner rule). Written BEFORE the revised copy exists (atdd, Step 3.1): the
+// rendered text still teaches the retired rules, so TST-075 fails on the missing copy while
+// TST-052 (the Back control, unchanged) passes as a regression test.
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import App from "../../src/App";
@@ -20,61 +20,40 @@ function text(container: HTMLElement): string {
 
 afterEach(cleanup);
 
-describe("REQ-009 AC1 (TST-050) — the help states the rules it must", () => {
-  it("TST-050 the rendered text carries the suit order, the card values and the 3-round deal", () => {
+describe("REQ-009 AC1–AC3 (TST-075) — the help teaches the revised rules", () => {
+  it("TST-075 the card order, the players, the trick rule, the prediction and the points are present", () => {
     const { container } = render(<HelpScreen />);
     const body = text(container);
 
-    // the suit order, low -> high (REQ-009 AC1)
+    // the card order — ranks 7 8 9 10 J Q K A (A highest), suit order ♥ < ♦ < ♠ < ♣ (REQ-009 AC1)
+    expect(body).toContain("7 8 9 10 J Q K A");
     expect(body).toContain("♥ < ♦ < ♠ < ♣");
-    // the card values (REQ-009 AC1)
-    expect(body).toContain("1–8");
-    // a match has 3 rounds, dealing 1, 2 then 3 cards (REQ-009 AC1)
+
+    // a match has 3 rounds dealing 1, 2 then 3 cards and can have 2–5 players (REQ-009 AC1)
     expect(body).toContain("3 rounds");
     expect(body).toContain("1, 2 then 3 cards");
+    expect(body).toContain("2–5 players");
+
+    // who takes a trick — higher rank first, then the higher suit (REQ-009 AC2)
+    expect(body).toMatch(/higher rank first, then the higher suit/i);
+    // the worked examples (REQ-009 AC2): rank first, then suit on an equal rank
+    expect(body).toContain("8♥ vs 7♣");
+    expect(body).toContain("8♥ wins");
+    expect(body).toContain("8♥ vs 8♣");
+    expect(body).toContain("8♣ wins");
+
+    // round prediction — bidding before each round, the no-total-hits rule, the leader bids last (REQ-009 AC3)
+    expect(body).toMatch(/bid/i);
+    expect(body).toMatch(/no.total.hits/i);
+    expect(body).toMatch(/leader bids last/i);
+
+    // the points model — a hit = 10 + tricks; the match is won by points (REQ-009 AC3)
+    expect(body).toContain("10 + tricks");
+    expect(body).toMatch(/most points/i);
   });
 });
 
-describe("REQ-009 AC2 (TST-051) — the help explains the winners with worked examples", () => {
-  it("TST-051 the trick winner, the FULL round/match chain and the worked examples are present", () => {
-    const { container } = render(<HelpScreen />);
-    const body = text(container);
-
-    // who takes a trick — value first, then suit (REQ-009 AC2)
-    expect(body).toMatch(/higher value first, then the higher suit/i);
-    // trick worked examples (REQ-009 AC2)
-    expect(body).toContain("7♥ vs 4♣");
-    expect(body).toContain("7♥ wins");
-    expect(body).toContain("5♥ vs 5♣");
-    expect(body).toContain("5♣ wins");
-
-    // who wins a round and the match — the FULL chain (RVW-151)
-    expect(body).toMatch(/most tricks wins the round/i);
-    expect(body).toMatch(/most rounds wins the match/i);
-    expect(body).toMatch(/most tricks decides/i);
-    expect(body).toMatch(/draw/i);
-
-    // the drawn-match example (REQ-003 AC3) and the rounds-tied, tricks-decided example
-    expect(body).toContain("1–1 rounds / 3–3 tricks");
-    expect(body).toContain("draw");
-    expect(body).toContain("1–1 rounds, 4–2 tricks");
-    expect(body).toMatch(/trick leader wins/i);
-  });
-
-  it("TST-051 (RVW-152) the help covers turn order", () => {
-    const { container } = render(<HelpScreen />);
-    const body = text(container);
-
-    // the first leader of a match is chosen at random (REQ-005 AC1)
-    expect(body).toMatch(/chosen at random/i);
-    // the winner of a trick leads the next trick (REQ-005 AC3)
-    expect(body).toMatch(/winner of a trick leads the next/i);
-    // the first leader alternates each round (REQ-005 AC2)
-    expect(body).toMatch(/alternates each round/i);
-  });
-});
-
-describe("REQ-009 AC3 (TST-052) — Back to menu returns to the menu", () => {
+describe("REQ-009 AC4 (TST-052) — Back to menu returns to the menu", () => {
   it("TST-052 activating Back to menu from the help overlay shows the menu", () => {
     render(<App />);
 
