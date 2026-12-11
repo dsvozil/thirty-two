@@ -646,8 +646,16 @@ workflow_observations:
     sprint: 5
     summarized: false
 
-last_activity: "/gse:deliver"               # e.g., /gse:produce
-last_activity_timestamp: "2026-12-11T16:00:00+00:00"            # ISO 8601 timestamp
+  - axis: workflow_health
+    moment: "activity_closure:/gse:integrate (sprint 6)"
+    observation: "INTEGRATE closed LC03. 3 config review.custom_checks (review co-location = the LRN-008 lesson; design-overview freshness; scoped reversal) + TASK-034 extended; LRN-008 (the review substrate). Fixed the 6th reverse-trace recurrence in the sprint-6 REQs. Sprint 6 delivered v0.6.0 AND deployed live (the online API answers 201). Sprint-07 seeded."
+    evidence: ".gse/config.yaml review.custom_checks; LRN-008; TASK-034; tag v0.6.0"
+    severity: medium
+    timestamp: "2026-12-11T16:30:00+00:00"
+    sprint: 6
+    summarized: false
+last_activity: "/gse:integrate"               # e.g., /gse:produce
+last_activity_timestamp: "2026-12-11T16:30:00+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
