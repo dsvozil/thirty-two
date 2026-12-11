@@ -6,14 +6,16 @@ gse:
   carried_from: 5
   elicitation_summary: "Rules revision & table UX (seeded from sprint 5 — not re-elicited). The deck is the common ranks 7–A, a match supports 2–5 players, each round is preceded by a bidding phase under the no-total-hits constraint, the match is scored by prediction points (a hit = 10 + tricks, a miss = tricks; the match is won by most points → most tricks → draw), and the table shows a trick history panel, a points panel, a refreshed help screen and a menu credit line. Sprint 6 has not yet run REQS; this file is the complete carried state until the next `/gse:reqs`."
   traces:
-    derives_from: [PLN-001, PLN-002, PLN-003, PLN-004, PLN-005]
-    decided_by: [DEC-026]
-  status: seeded
+    derives_from: [PLN-001, PLN-002, PLN-003, PLN-004, PLN-005, PLN-006]
+    decided_by: [DEC-026, DEC-031, DEC-032]
+  status: draft
   created: "2026-12-11"
   updated: "2026-12-11"
 ---
 
 # Requirements — Sprint 6
+
+> **Intent revision (sprint 6 — the multiplayer epic).** This sprint **reverses INT-001** ("client-only, no server, no persistence"): online play (REQ-016) requires a **stateful server**, and persistent match state (REQ-106) requires a **database** — the surface deliberately removed in sprint 4 (REQ-105/DEC-024). The reversal is recorded as **DEC-032**; INT-001's client-only clause is superseded for the online mode only (the local match stays client-only).
 
 > **SEEDED FILE** — written by `/gse:compound` Step 4.5 — Sprint Consolidation (Full mode) at the close of sprint 5. It holds the **complete current state of the project's requirements**, carried from `docs/sprints/sprint-05/reqs.md` (`carried_from: 5`). Sprint 6 has not yet run `/gse:reqs`; the next `/gse:reqs` may add/change/retire REQs, but the ids below stay reserved.
 >
@@ -299,6 +301,42 @@ gse:
   4. Given the **simple** policy, then the bot bids a fixed deterministic value (e.g. ⌊*r*/2⌋), clamped to 0..*r* and adjusted likewise.
 - **Traces:** derives_from (TASK-007) | tested_by (TST-069, TST-071) | supersedes (—) | superseded_by (—)
 
+### REQ-016 — Play a match against another human online
+
+- **Feature:** online-play
+- **Status:** draft
+- **Since:** sprint 6
+- **Changed:** —
+- **Type:** functional
+- **Actor:** player
+- **Capability:** play a match against another human on a different browser over the network, from a shared room
+- **Rationale:** the duel is local-only today (you + bots); the user wants real human opponents
+- **Priority:** Must
+- **Acceptance Criteria:**
+  1. Given two players on different browsers, when one creates a room and shares its code, and the other joins, then both are seated in the **same** match.
+  2. Given an online match, when a player plays or bids, then the other player sees the move within a short, bounded time (relayed by the server).
+  3. Given a player disconnects, then the match state is **held** for a bounded window so the player can rejoin (the exact policy is settled at DESIGN).
+  4. Given an online match ends, then the result is shown to both players.
+  5. Given the online mode, then a player's hand is **never** sent to the opponent's client — the **server is authoritative** over the hidden state (DESIGN; the security review covers this).
+- **Traces:** derives_from (TASK-028) | tested_by (—) | supersedes (—) | superseded_by (—)
+
+### REQ-017 — A "Play online" mode in the menu
+
+- **Feature:** online-menu
+- **Status:** draft
+- **Since:** sprint 6
+- **Changed:** — *(amends REQ-008 with a second, separate mode)*
+- **Type:** functional
+- **Actor:** player
+- **Capability:** choose **Play online** as a separate mode from the menu, distinct from the local match
+- **Rationale:** the online mode is a distinct feature; the menu (REQ-008) is the entry point
+- **Priority:** Should
+- **Acceptance Criteria:**
+  1. Given the menu, when it renders, then a control accessible-named **Play online** is present alongside **Start match** (the local mode).
+  2. Given the player activates **Play online**, then the online flow (create/join a room) begins; the local-match mode is unaffected.
+  3. Keyboard-operable (REQ-103).
+- **Traces:** derives_from (TASK-038) | tested_by (—) | supersedes (—) | superseded_by (—)
+
 ## Non-Functional Requirements
 
 ### REQ-101 — Immediate, offline play
@@ -374,6 +412,21 @@ gse:
 - **Measurement:** a static policy test (level: policy) + the updated `package.json` scripts
 - **Priority:** Must
 - **Traces:** derives_from (TASK-022) | tested_by (TST-057, TST-060) | supersedes (—) | superseded_by (—)
+
+### REQ-106 — The online match state is persisted server-side
+
+- **Feature:** persistence
+- **Status:** draft
+- **Since:** sprint 6
+- **Changed:** —
+- **Type:** non-functional
+- **Category:** reliability (data) + security
+- **Rationale:** an online match spans two clients and a disconnect/reload; the state must survive beyond one browser tab
+- **Metric:** the online match state survives a client reload / reconnect for a bounded window
+- **Target:** a match's state is stored server-side (a database); a client that reloads mid-match resumes the **same** state within the hold window (REQ-016 AC3). The exact store (engine choice, schema, retention) is settled at DESIGN.
+- **Measurement:** an integration test reloads a client mid-match and resumes the same state
+- **Priority:** Must
+- **Traces:** derives_from (TASK-037) | tested_by (—) | supersedes (—) | superseded_by (—)
 
 ## Retired Requirements
 
