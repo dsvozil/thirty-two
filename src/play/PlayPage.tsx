@@ -9,16 +9,24 @@ import {
   actingSide,
   applyBotPlay,
   biddingContext,
+  bidVsMax,
   botDecisionView,
+  botSeats,
   botStep,
+  currentTrickBest,
+  finishedTricks,
   isBidding,
+  isBlindRound,
   isLeading,
   lastResolvedTrick,
   legalBids,
   matchRounds,
   placeBid,
   playerPlay,
+  resolvedTrickNumber,
+  roundProgress,
   roundResults,
+  roundScored,
   roundSize,
   scoredPoints,
   startMatch,
@@ -29,7 +37,8 @@ import {
   type MatchSession,
   type PlayerId,
 } from "../game";
-import { colors, seatColor } from "../theme";
+import { colors } from "../theme";
+import BidVsMaxBadge from "./BidVsMaxBadge";
 import { BiddingStep } from "./BiddingStep";
 import { BotHand } from "./BotHand";
 import { PlayerHand } from "./PlayerHand";
@@ -37,7 +46,9 @@ import { Scoreboard } from "./Scoreboard";
 import { StatusRegion } from "./StatusRegion";
 import { Table } from "./Table";
 import { TrickHistory } from "./TrickHistory";
+import TrickResultOverlay from "./TrickResultOverlay";
 import { cardLabel, seatName } from "./labels";
+import { seatIdentity, tintFor as makeTintFor } from "./seatIdentity";
 
 /**
  * The fixed, generic error message (RVW-097 / RVW-104): a caught `RuleError` renders it
@@ -170,7 +181,8 @@ export interface PlayPageProps {
   readonly botMoveDelayMs?: number;
   /** Opens the pause menu — wired to the header's `Menu` control (REQ-008 AC3/RVW-150). */
   readonly onOpenMenu?: (opener: HTMLElement) => void;
-  /** Opens the help overlay — wired to the bidding step's "How to play" control (RVW-600). */
+  /** Opens the help overlay — wired to the header's "How to play" control (TASK-056 / REQ-008
+   * AC8) and the bidding step's "How to play" control (RVW-600). */
   readonly onHelp?: (opener: HTMLElement) => void;
   /**
    * Reports the current round + whose turn + the match's round count, for the menu's context
@@ -204,7 +216,7 @@ function headerButtonStyle(): CSSProperties {
   return { padding: "0.4rem 0.8rem", minHeight: 44, cursor: "pointer" };
 }
 
-/** TASK-050: the round-1 blind note that stands in for the player's (hidden) own hand. */
+/** TASK-050/TASK-052: the blind-round note that stands in for the player's (hidden) own hand. */
 const blindNoteStyle: CSSProperties = {
   color: colors.text,
   textAlign: "center",
@@ -243,14 +255,12 @@ export default function PlayPage({
   const tallies = tricksWon(session);
   const points = scoredPoints(session);
   const results = roundResults(session);
-  // The finished tricks of the match, in order: the completed rounds plus the tricks resolved
-  // in the round in progress (the session's `history` + `roundTricks`). A composition of
-  // session data — the view resolves no rule (REQ-007 AC6 / REQ-013 AC2).
-  const finishedTricks = [
-    ...session.history.flatMap((round) => round.tricks),
-    ...session.roundTricks,
-  ];
-  const botSeats = session.players.filter((player) => player !== session.human);
+  // RVW-926: the finished tricks, the opponent seats and the round-scored flag come from the
+  // SHARED selectors (the online view consumes the same ones), so the two views cannot drift.
+  const finished = finishedTricks(session);
+  const opponents = botSeats(session.players, session.human);
+  // RVW-948: the in-match header's "Round N of M · trick x/y" progress (a pure selector).
+  const progress = roundProgress(session);
 
   // RVW-115: the played button unmounts and the rest disable, so focus would fall back to
   // <body>. After a play we move focus deliberately — to the first remaining enabled card
@@ -260,6 +270,16 @@ export default function PlayPage({
   const statusRef = useRef<HTMLDivElement>(null);
   const pendingFocus = useRef(false);
   const confirmNewRef = useRef<HTMLButtonElement>(null);
+  // TASK-053 (REQ-007 AC9 / DES-024): the trick-result overlay opens when a trick RESOLVES
+  // mid-round. `resolvedCountRef` remembers the finished-trick count across renders (`null` on
+  // the first render, so a resumed/reloaded session never pops the overlay for an old trick);
+  // `resultOpenerRef` is the control focus returns to when the overlay is dismissed.
+  const [resultOpen, setResultOpen] = useState(false);
+  const resolvedCountRef = useRef<number | null>(null);
+  const resultOpenerRef = useRef<HTMLElement | null>(null);
+  // RVW-942: set when the overlay is dismissed, so the focus-restore effect runs after the
+  // board's `inert` has been lifted (see the effect below).
+  const restoreFocus = useRef(false);
 
   // Focus moves to the confirmation's confirm control when it opens (keyboard-operable).
   useEffect(() => {
@@ -271,7 +291,7 @@ export default function PlayPage({
   // dialog. With an LLM chooser (TASK-009) a bot's PLAY turn asks the chooser asynchronously;
   // a stale answer is dropped via `cancelled` if the page moved on. Bidding stays rule-based.
   useEffect(() => {
-    if (paused) return undefined;
+    if (paused || resultOpen) return undefined;
     const actor = actingSide(session);
     if (actor === null || actor === session.human) return undefined;
     let cancelled = false;
@@ -293,7 +313,7 @@ export default function PlayPage({
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [session, botMoveDelayMs, paused, llm]);
+  }, [session, botMoveDelayMs, paused, llm, resultOpen]);
 
   // Report the round + whose turn + whether the match is over, for the menu's context line
   // (RVW-153 / RVW-166). App owns the menu, so the summary is pushed up rather than the session.
@@ -313,6 +333,46 @@ export default function PlayPage({
     if (firstCard) firstCard.focus();
     else statusRef.current?.focus();
   }, [session]);
+
+  // TASK-053 (REQ-007 AC9 / DES-024): when a trick RESOLVES, open the trick-result overlay. A
+  // trick resolves when the finished-trick count grows (a completed round moves its tricks from
+  // `roundTricks` into `history`, so the count still grows by one). RVW-928: the overlay is shown
+  // UNCONDITIONALLY, including for a round's FINAL trick (REQ-007 AC9 is unconditional) — the
+  // old `roundOver`/`matchOver` suppression is gone; `lastResolvedTrick` still returns the
+  // just-resolved trick at those boundaries. Declared AFTER the pending-focus effect so the
+  // opener is the control the play moved focus to. The view adds no rule (REQ-007 AC6).
+  useEffect(() => {
+    const count = finished.length;
+    if (resolvedCountRef.current === null) {
+      resolvedCountRef.current = count; // first render — announce nothing for an existing trick
+      return;
+    }
+    if (count > resolvedCountRef.current) {
+      resolvedCountRef.current = count;
+      const trick = lastResolvedTrick(session);
+      if (trick !== null && trick.winner !== undefined) {
+        resultOpenerRef.current =
+          document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        setResultOpen(true);
+      }
+    } else {
+      resolvedCountRef.current = count;
+    }
+  }, [finished.length, session]);
+
+  // RVW-942: while the result overlay is open the board is `inert`/`aria-hidden`, so a covered
+  // control is neither focusable nor announced (SC 2.4.3 / 1.3.2 — mirrors App's pattern).
+  // Focus is restored AFTER that inert is lifted (a real browser ignores `.focus()` on an inert
+  // element), so the restore is deferred to an effect rather than done synchronously in the
+  // dismiss handler.
+  useEffect(() => {
+    if (resultOpen || !restoreFocus.current) return;
+    restoreFocus.current = false;
+    const opener = resultOpenerRef.current;
+    if (opener !== null && opener.isConnected) opener.focus();
+    else statusRef.current?.focus();
+    resultOpenerRef.current = null;
+  }, [resultOpen]);
 
   function handlePlay(card: Card): void {
     setSelected(null);
@@ -334,20 +394,33 @@ export default function PlayPage({
     dispatch({ type: "new-match", session: createSession() });
   }
 
+  // TASK-053 (REQ-007 AC9): dismiss the trick-result overlay on any click/tap, Continue, or Esc.
+  // RVW-942: focus restoration is DEFERRED to the effect above, which runs after the board's
+  // `inert` is lifted — restoring to the control focused when the overlay opened (falling back
+  // to the status region if that control has since unmounted — REQ-103).
+  function handleDismissResult(): void {
+    restoreFocus.current = true;
+    setResultOpen(false);
+  }
+
   // The round's bidding context — whether the human bids last and the equalising value
   // removed in that case — is read from the engine selector, NOT re-derived here (RVW-501 /
   // RVW-564 / REQ-007 AC6); the offered set comes from `legalBids(session)`.
   const biddingCtx = biddingContext(session);
-  // The current round is scored only once it has been rolled into the match history
-  // (RVW-506/603): the Result marker is provisional until then.
-  const roundScored = session.history.some((round) => round.number === session.round);
 
-  // TASK-035 / REQ-020 / TASK-050: in round 1 the blind rule applies to BIDDING information —
-  // every opponent's hand is revealed (each in its own seat area) and the player's own hand is
-  // hidden. Rounds 2+ and the play phase show the player's own (playable) hand.
-  const blindRound = session.round === 1 && bidding;
-  // TASK-051: each seat's light tint, so a player's hand and cards are identifiable at a glance.
-  const tintFor = (seat: PlayerId): string => seatColor(session.players.indexOf(seat));
+  // TASK-052 / REQ-020 / DES-025: the blind rule covers **round 1 and the final round** — the
+  // single source is the session selector `isBlindRound` (0-based; `session.round − 1`), so the
+  // page holds no rule of its own (REQ-007 AC6). It applies to BIDDING information only: every
+  // opponent's hand is revealed (each in its own seat area) and the player's own hand is hidden.
+  // In the other rounds and during play, the player's own (playable) hand is shown.
+  const blindRound = isBlindRound(session.round - 1, matchRounds(session)) && bidding;
+  // TASK-051 / RVW-926: each seat's light tint from the shared seat-index helper, so the local
+  // and online views read the same mapping (DES-026).
+  const tintFor = makeTintFor(session.players);
+
+  // TASK-053 (REQ-007 AC9): the just-resolved trick the overlay shows — read from the session
+  // selector, never reached for directly (REQ-007 AC6). Null before a trick has resolved.
+  const resultTrick = resultOpen ? lastResolvedTrick(session) : null;
 
   return (
     <main
@@ -357,8 +430,18 @@ export default function PlayPage({
         background: colors.background,
       }}
     >
+      {/* RVW-942: while the trick-result overlay is open the whole board is `inert` (mirroring
+          App's overlay pattern, RVW-148), so a covered control is neither focusable nor
+          announced (SC 2.4.3 / 1.3.2) — `inert` removes the subtree from the a11y tree too.
+          The overlay itself sits OUTSIDE this wrapper below. */}
+      <div className="play-board" inert={resultOpen}>
       <header className="game-header">
         <h1 style={{ margin: 0 }}>Thirty-Two</h1>
+        {/* RVW-948: the in-match appbar meta — the round of the match and the trick of the
+            round (REQ-008 header; the same pyramid/round arithmetic as the status region). */}
+        <p className="game-header-meta" style={{ margin: 0, color: colors.text, fontSize: "0.85rem" }}>
+          Round {progress.round} of {progress.rounds} · trick {progress.trick}/{progress.tricks}
+        </p>
         <div className="game-header-actions">
           <button
             type="button"
@@ -366,6 +449,16 @@ export default function PlayPage({
             style={headerButtonStyle()}
           >
             Menu
+          </button>
+          {/* TASK-056 / REQ-008 AC8 / DES-029: an in-match "How to play" control of the SAME
+              control type/role as "New match", adjacent in this header row, opens the help
+              overlay (REQ-009) — the rules stay reachable without pausing (DEC-023). */}
+          <button
+            type="button"
+            onClick={(event) => onHelp?.(event.currentTarget)}
+            style={headerButtonStyle()}
+          >
+            How to play
           </button>
           <button type="button" onClick={() => setConfirmingNew(true)} style={headerButtonStyle()}>
             New match
@@ -424,19 +517,49 @@ export default function PlayPage({
       {/* TASK-049 (REQ-018): the opponents' hands share ONE wrapping row — on a phone they
           stay visible side by side instead of each stacking as a full-width block that pushes
           the table and the player's own hand below the fold.
-          TASK-050 (REQ-020): in round 1's blind reveal their cards are shown face-up.
-          TASK-051: each seat's hand carries its light tint. */}
+          TASK-050/TASK-052 (REQ-020): in a blind round (round 1 and the final round) their cards
+          are shown face-up.
+          TASK-051: each seat's hand carries its light tint.
+          TASK-055 (REQ-007 AC10): otherwise a hidden hand is a COMPACT PANE — the seat identity,
+          its card count, its bid and its tricks — never a face-down card row. The seat index
+          drives both the swatch and the name (DES-026), and the current-round bid/tricks come
+          from the session's `roundResults` selector (the view resolves no rule — REQ-007 AC6). */}
       <div className="bot-hands">
-        {botSeats.map((seat) => (
-          <BotHand
-            key={seat}
-            count={session.hands[seat]?.length ?? 0}
-            cards={blindRound ? (session.hands[seat] ?? []) : undefined}
-            tint={tintFor(seat)}
-            label={`${seatName(seat, session.human, displayNames)} hand`}
-          />
-        ))}
+        {opponents.map((seat) => {
+          const identity = seatIdentity(
+            session.players.indexOf(seat),
+            seat,
+            session.human,
+            displayNames,
+          );
+          const result = results[seat];
+          return (
+            <BotHand
+              key={seat}
+              count={session.hands[seat]?.length ?? 0}
+              cards={blindRound ? (session.hands[seat] ?? []) : undefined}
+              tint={identity.color}
+              name={identity.name}
+              tag={identity.tag}
+              bid={result?.bid ?? null}
+              tricks={result?.tricks ?? 0}
+              // RVW-924: the engine's outcome drives the hit/miss colour (no re-derivation).
+              outcome={result?.outcome ?? null}
+              label={`${identity.name} hand`}
+            />
+          );
+        })}
       </div>
+
+      {/* REQ-010 AC7 / RVW-941: the bid-vs-max badge is shown whenever the round is BIDDING —
+          including while the BOTS bid, so the running total stays visible exactly when it
+          changes. On the human's own turn the BiddingStep carries it (no duplicate). */}
+      {bidding && !humanBidding && (
+        <p style={{ margin: "0 0 0.75rem", color: colors.text }}>
+          <BidVsMaxBadge bidVsMax={bidVsMax(session)} />{" "}
+          <span>of {roundSize(session)} cards bid</span>
+        </p>
+      )}
 
       {bidding ? (
         humanBidding ? (
@@ -445,6 +568,7 @@ export default function PlayPage({
             legalBids={legalBids(session)}
             isLast={biddingCtx.isLast}
             equaliser={biddingCtx.equaliser}
+            bidVsMax={bidVsMax(session)}
             onBid={handleBid}
             onHelp={onHelp}
           />
@@ -461,7 +585,7 @@ export default function PlayPage({
 
       {blindRound ? (
         <p role="note" style={blindNoteStyle}>
-          Blind round 1 — your own hand is hidden; the opponents' hands are shown above.
+          Blind round — your own hand is hidden; the opponents' hands are shown above.
         </p>
       ) : (
         <PlayerHand
@@ -470,6 +594,10 @@ export default function PlayPage({
           interactive={humanTurn}
           selectedId={selected}
           tint={tintFor(session.human)}
+          // TASK-062 (REQ-007 AC6 / REQ-002): only while the human is ANSWERING — the selector
+          // returns the open trick's best card (null when leading), so the splitter is the engine's
+          // rule, not the view's.
+          currentBest={humanTurn ? currentTrickBest(session) : null}
           onSelect={setSelected}
           onPlay={handlePlay}
         />
@@ -481,11 +609,34 @@ export default function PlayPage({
         points={points}
         results={results}
         tricksWon={tallies}
-        roundScored={roundScored}
+        // RVW-506/603: scored only once the round has been rolled into the match history, so
+        // the Result marker is provisional until then (shared `roundScored` selector).
+        roundScored={roundScored(session)}
         names={displayNames}
+        result={session.result}
       />
 
-      <TrickHistory tricks={finishedTricks} human={session.human} names={displayNames} />
+      <TrickHistory tricks={finished} human={session.human} names={displayNames} />
+      </div>
+
+      {/* TASK-053 (REQ-007 AC9 / DES-024): the trick-result overlay, shown over the preserved
+          board after a trick resolves. It sits OUTSIDE the inert board wrapper (RVW-942).
+          Dismissible by any click, Continue, or Esc. */}
+      {resultTrick !== null && resultTrick.winner !== undefined && (
+        <TrickResultOverlay
+          trick={resultTrick}
+          players={session.players}
+          human={session.human}
+          names={displayNames}
+          results={results}
+          round={session.round}
+          // RVW-928: the round's FINAL trick still reads as its last trick (roundTricks is
+          // emptied into history at the boundary), so the shared selector is used here.
+          trickNumber={resolvedTrickNumber(session)}
+          tintFor={tintFor}
+          onDismiss={handleDismissResult}
+        />
+      )}
     </main>
   );
 }

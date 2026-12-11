@@ -74,11 +74,6 @@ const PAIRS: readonly { name: string; fg: string; bg: string; min: number }[] = 
     bg: colors.background,
     min: 3,
   },
-  // TASK-045: the winner row's surface + boundary (colour is never the only cue, but the
-  // composed green must still meet the text and non-text contrast thresholds).
-  { name: "text on the winner row surface", fg: colors.text, bg: colors.winnerSurface, min: 4.5 },
-  { name: "winner row border on the winner surface", fg: colors.winnerBorder, bg: colors.winnerSurface, min: 3 },
-  { name: "winner row border on the page background", fg: colors.winnerBorder, bg: colors.background, min: 3 },
   // TASK-051: every seat tint keeps the dark text legible (seat-coloured hands and cards).
   ...seatColors.map((tint, index) => ({
     name: `text on seat tint ${index + 1}`,
@@ -86,6 +81,24 @@ const PAIRS: readonly { name: string; fg: string; bg: string; min: number }[] = 
     bg: tint,
     min: 4.5,
   })),
+  // TASK-061 (REQ-007 / REQ-103): the red card faces (hearts, diamonds) keep >= 4.5:1 on the
+  // card face AND on every pale seat tint (a tinted hand/table card keeps its red legible).
+  { name: "card red on the card face", fg: colors.cardRed, bg: colors.cardFace, min: 4.5 },
+  ...seatColors.map((tint, index) => ({
+    name: `card red on seat tint ${index + 1}`,
+    fg: colors.cardRed,
+    bg: tint,
+    min: 4.5,
+  })),
+  // TASK-055 (REQ-007 AC10): the compact pane's bid/tricks values sit on the card face; each
+  // clears 4.5:1 there (the pane's white surface, not the seat tint).
+  { name: "pane bid value on the pane surface", fg: colors.bid, bg: colors.cardFace, min: 4.5 },
+  { name: "pane tricks-hit value on the pane surface", fg: colors.trickHit, bg: colors.cardFace, min: 4.5 },
+  { name: "pane tricks-miss value on the pane surface", fg: colors.trickMiss, bg: colors.cardFace, min: 4.5 },
+  // TASK-060 (REQ-010 AC7): the bid-vs-max badge — the blue "+" / red "−" foreground on its
+  // own tinted surface (the sign is the non-colour cue, so the colour is secondary).
+  { name: "bid-vs-max below value on its surface", fg: colors.bidBelowText, bg: colors.bidBelowSurface, min: 4.5 },
+  { name: "bid-vs-max above value on its surface", fg: colors.bidAboveText, bg: colors.bidAboveSurface, min: 4.5 },
 ];
 
 describe("TST-038 declared colour tokens meet the WCAG contrast thresholds (REQ-103)", () => {
@@ -120,6 +133,11 @@ describe("TST-038 composed/rendered pairs meet the thresholds (RVW-109)", () => 
     // TASK-051: a seat-tinted card (hand or table) keeps the label legible on its tint.
     { name: "hand card label on a seat tint", style: handCardStyle(true, false, seatColors[0]), min: 4.5 },
     { name: "played card label on a seat tint", style: tableFaceStyle(false, seatColors[0]), min: 4.5 },
+    // TASK-061: a heart's RED label clears 4.5:1 on the card face and on a seat tint, and a
+    // club keeps the dark text colour (the suit-colour helper is the single source).
+    { name: "heart card label on the card face", style: handCardStyle(true, false, undefined, "H"), min: 4.5 },
+    { name: "diamond card label on a seat tint", style: tableFaceStyle(false, seatColors[0], "D"), min: 4.5 },
+    { name: "club card label on the card face", style: handCardStyle(true, false, undefined, "C"), min: 4.5 },
   ];
 
   for (const { name, style, min } of renderedPairs) {

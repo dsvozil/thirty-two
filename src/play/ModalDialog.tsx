@@ -27,10 +27,18 @@ export interface ModalDialogProps {
   readonly title: string;
   /** Called when Escape is pressed. When omitted, Escape is ignored (the screen decides). */
   readonly onEscape?: () => void;
+  /**
+   * Called when the scrim (or anything inside it, by bubbling) is clicked — TASK-053's
+   * trick-result overlay dismisses on any click/tap. Omitted by the menu and help, which do not
+   * dismiss on a stray click.
+   */
+  readonly onScrimClick?: () => void;
   /** Focus this control on open instead of the panel (unchanged RVW-154 focus behaviour). */
   readonly initialFocusRef?: RefObject<HTMLElement | null>;
   /** A lead paragraph shown under the heading (a short "what is this" line). */
   readonly lead?: ReactNode;
+  /** The panel's max width in px (default 360). The trick-result overlay passes ~600 (RVW-938). */
+  readonly maxWidth?: number;
   readonly children: ReactNode;
 }
 
@@ -38,8 +46,10 @@ export default function ModalDialog({
   headingId,
   title,
   onEscape,
+  onScrimClick,
   initialFocusRef,
   lead,
+  maxWidth,
   children,
 }: ModalDialogProps) {
   const scrimRef = useRef<HTMLDivElement>(null);
@@ -60,7 +70,13 @@ export default function ModalDialog({
   }
 
   return (
-    <div ref={scrimRef} className="overlay-scrim" style={scrimStyle()} onKeyDown={handleKeyDown}>
+    <div
+      ref={scrimRef}
+      className="overlay-scrim"
+      style={scrimStyle()}
+      onKeyDown={handleKeyDown}
+      onClick={onScrimClick}
+    >
       <div
         ref={panelRef}
         role="dialog"
@@ -68,7 +84,7 @@ export default function ModalDialog({
         aria-labelledby={headingId}
         tabIndex={-1}
         className="overlay-panel"
-        style={dialogPanelStyle()}
+        style={dialogPanelStyle(maxWidth)}
       >
         <h2 id={headingId} style={{ marginTop: 0, marginBottom: lead === undefined ? "1rem" : "0.35rem" }}>
           {title}

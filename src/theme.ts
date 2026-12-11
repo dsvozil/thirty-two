@@ -5,6 +5,8 @@
 // The card border must clear WCAG non-text contrast (1.4.11, >= 3:1) against **both**
 // surfaces a played card touches: the page background AND the table surface (RVW-101 —
 // the mockup's #949494 was 3.03:1 on white but only 2.76:1 on the #f4f4f5 table).
+import type { Suit } from "./game";
+
 export const colors = {
   /** The page background (behind the header, hand and the bot's cards). */
   background: "#ffffff",
@@ -14,6 +16,12 @@ export const colors = {
   tableSurface: "#f4f4f5",
   /** A card's face (the human's cards and the table cards). */
   cardFace: "#ffffff",
+  /**
+   * The card face's **red** text — hearts and diamonds (TASK-061 / REQ-007). Clears 4.5:1 on
+   * the card face and on every pale seat tint (TST-038). The suit **glyph** stays the
+   * non-colour cue (REQ-103 — never colour alone).
+   */
+  cardRed: "#b3261e",
   /** A card's border — >= 3:1 on the page background AND on the table surface. */
   cardBorder: "#8a8a8a",
   /**
@@ -42,14 +50,40 @@ export const colors = {
   /** The dialog panel / overlay control boundary — >= 3:1 on the dialog surface. */
   dialogBorder: "#8a8a8a",
   /**
-   * The scoreboard's winner row surface (TASK-045 / REQ-014 / REQ-103). A light green so the
-   * body text keeps >= 4.5:1 on it; the winning row ALSO carries a non-colour cue
-   * ("🏆 winner"), so the result is never conveyed by colour alone (SC 1.4.1).
+   * The compact pane's **bid value** (REQ-007 AC10, TASK-055) — the preview's blue. The pane
+   * sits on the card face, so the value clears 4.5:1 there (TST-038).
    */
-  winnerSurface: "#dff3e4",
-  /** The winner row's cell boundary — >= 3:1 on both the winner surface and the page background. */
-  winnerBorder: "#237a3b",
+  bid: "#1a5fb4",
+  /** The compact pane's **tricks value** on a HIT (tricks === bid) — green (REQ-007 AC10). */
+  trickHit: "#1a7f37",
+  /**
+   * The compact pane's **tricks value** on a MISS (tricks !== bid) — red (REQ-007 AC10). The
+   * numeric values stay the non-colour cue (REQ-103 — never colour alone).
+   */
+  trickMiss: "#b3261e",
+  /**
+   * The bid-vs-max badge (REQ-010 AC7 / TASK-060) — the running total of the round's bids
+   * against its cards *r*. A blue **"+"** badge when below *r*, a red **"−"** badge when
+   * above (the equal case is unreachable — the no-total-hits rule, REQ-010 AC3), so the
+   * **sign** is the non-colour cue (REQ-103); the colour is secondary. Each foreground
+   * clears 4.5:1 on its surface and the border reuses the foreground (>= 3:1, TST-038).
+   */
+  bidBelowSurface: "#e8f0fe",
+  bidBelowText: "#1a5fb4",
+  bidAboveSurface: "#fdeaea",
+  bidAboveText: "#b3261e",
 } as const;
+
+/**
+ * The ONE suit→colour decision for a card face (TASK-061 / REQ-007): **hearts and diamonds are
+ * red** (`colors.cardRed`); **clubs and spades** keep the dark text colour (`colors.text`). Every
+ * card face — the hand, the table, the revealed blind hands and the trick-result overlay — reads
+ * its colour from here (via `cardFace`), so the mapping is never duplicated. The suit glyph is
+ * always rendered, so colour is never the only cue (REQ-103).
+ */
+export function cardColor(suit: Suit): string {
+  return suit === "H" || suit === "D" ? colors.cardRed : colors.text;
+}
 
 /** The scrim as a CSS `rgba()` colour — the declared token composited at its alpha. */
 export function scrimColor(): string {

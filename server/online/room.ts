@@ -2,8 +2,11 @@
 //
 // The SERVER is authoritative (DEC-032): it holds the full `MatchSession` and runs the RULE
 // ENGINE (`src/game/`, unchanged, imported — never re-implemented) for every intent. Clients
-// only ever receive a per-player PROJECTION (DES-019): their own hand plus the public table —
-// the opponent's hand is never serialised into a client payload (REQ-016 AC5).
+// only ever receive a per-player PROJECTION (DES-019): their own hand plus the public table.
+// The opponent's hand is NOT serialised into a client payload (REQ-016 AC5) — the ONE scoped
+// exception is `blindReveal` (DES-030 / DEC-041 / DEC-044): the other players' hands appear
+// ONLY during a blind round's bidding window (round 1 and the final deal) and are NEVER
+// persisted into the stored room row.
 //
 // This module is transport-agnostic (no express, no HTTP): it deals in rooms, seats, tokens
 // and intents. `router.ts` is the thin HTTP/SSE skin over it. Rooms are persisted through the
@@ -18,12 +21,19 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import {
   RuleError,
+  biddingContext,
   botStep,
   isBidding,
+  isBlindRound,
+  lastResolvedTrick,
   legalBids,
+  matchRounds,
   placeBid,
   playerPlay,
+  roundResults,
+  roundSize,
   startMatch,
+  tricksWon,
   type Card,
   type MatchSession,
   type PlayerId,
@@ -146,13 +156,29 @@ export function project(room: RoomState, seat: PlayerId): Projection {
   const handCounts: Record<PlayerId, number> = {};
   for (const player of session.players) handCounts[player] = (session.hands[player] ?? []).length;
   const yourTurn = session.actor === seat;
-  const bids = yourTurn && isBidding(session) ? legalBids({ ...session, human: seat }) : [];
+  const bidding = isBidding(session);
+  const bids = yourTurn && bidding ? legalBids({ ...session, human: seat }) : [];
+  // The per-viewer bidding context (REQ-010 AC2/AC3) — computed by the engine, never re-derived.
+  const ctx = biddingContext({ ...session, human: seat });
+
+  // DES-030 / DEC-041 (REQ-016 AC5, REQ-020): the blind reveal is a SCOPED server decision — the
+  // OTHER players' hands are included ONLY in a blind round's bidding window. It is computed here
+  // on the fly and never stored, so it is absent outside the window and never persisted. This is
+  // an explicit reveal, NOT a projection collapse: the default projection carries no other hand.
+  const blind = bidding && isBlindRound(session.round - 1, matchRounds(session));
+  const blindReveal: Record<PlayerId, readonly Card[]> = {};
+  if (blind) {
+    for (const player of session.players) {
+      if (player !== seat) blindReveal[player] = session.hands[player] ?? [];
+    }
+  }
 
   return {
     ...base,
     session: {
       players: session.players,
       round: session.round,
+      rounds: matchRounds(session),
       roundFirstLeader: session.roundFirstLeader,
       phase: session.phase,
       actor: session.actor,
@@ -167,6 +193,13 @@ export function project(room: RoomState, seat: PlayerId): Projection {
       difficulty: session.difficulty,
       legalBids: bids,
       yourTurn,
+      roundSize: roundSize(session),
+      isLastBidder: ctx.isLast,
+      bidEqualiser: ctx.equaliser,
+      roundResults: roundResults(session),
+      tricksWon: tricksWon(session),
+      lastResolvedTrick: lastResolvedTrick(session),
+      ...(blind ? { blindReveal } : {}),
     },
   };
 }

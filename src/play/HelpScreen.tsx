@@ -71,6 +71,13 @@ export default function HelpScreen({ onBack, rounds }: HelpScreenProps) {
             The last bidder may not make the total of all bids equal the tricks available — the
             no-total-hits rule; the leader bids last.
           </li>
+          {/* TASK-060 / REQ-009 AC6: the bid-vs-max indicator. The "+" / "−" sign is the
+              non-colour cue (REQ-103). */}
+          <li>
+            While bidding, a badge shows the total of the bids against the round's tricks: a blue
+            + means the table has bid fewer tricks than the round offers; a red − means it has bid
+            more. The total never equals the round's tricks.
+          </li>
           <li>A hit (bid equal to the tricks taken) scores 10 + tricks; a miss scores just the tricks taken.</li>
           <li>Points add up over the rounds; the player with the most points wins the match.</li>
         </ul>

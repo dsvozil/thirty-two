@@ -1,19 +1,37 @@
-// The online match view (TASK-038 / REQ-017, REQ-016): a thin client over the server's
-// projection (DES-019). It renders the pushed view — its own hand, the public bids/tricks and
-// the running points — and dispatches intents (`onPlay` / `onBid`). It re-derives no rule
-// (REQ-007 AC6): the legal bids and whose turn it is come from the projection.
-import { rankLabel, type Card, type PlayerId } from "../game";
+// The online match view (TASK-038 / REQ-017, REQ-016 AC6 / DES-027): a thin client over the
+// server's projection (DES-019). It reuses the SAME view components as the local single-human
+// game — the bidding step, the trick-result overlay, the history panel and the points panel —
+// so there is NO reduced "minimal" online view. It still re-derives no rule (REQ-007 AC6): the
+// legal bids, the bidding context, the per-seat results and the resolved trick all come from the
+// projection the server built with the engine's own selectors.
+//
+// SECURITY (REQ-016 AC5 / DES-030): the view never derives a hidden hand. The only point at which
+// another player's hand is rendered is the server's SCOPED `blindReveal` payload, present during a
+// blind round's bidding window only — the view simply renders what the server chose to reveal.
+import { useEffect, useRef, useState } from "react";
+import {
+  bidVsMaxFromBids,
+  botSeats,
+  finishedTricks,
+  isBidding,
+  resolvedTrickNumber,
+  roundScored,
+  type Card,
+  type PlayerId,
+} from "../game";
 import { colors } from "../theme";
+import { BiddingStep } from "../play/BiddingStep";
+import { BotHand } from "../play/BotHand";
+import { Scoreboard } from "../play/Scoreboard";
+import { StatusRegion } from "../play/StatusRegion";
+import { Table } from "../play/Table";
+import { TrickHistory } from "../play/TrickHistory";
+import TrickResultOverlay from "../play/TrickResultOverlay";
 import { cardFace } from "../play/cardFace";
+import { cardLabel } from "../play/labels";
 import { overlayButtonStyle } from "../play/overlay";
+import { seatIdentity, tintFor as makeTintFor } from "../play/seatIdentity";
 import type { Projection, SessionView } from "./protocol";
-
-const SUIT_SYMBOL: Readonly<Record<Card["suit"], string>> = { H: "♥", D: "♦", S: "♠", C: "♣" };
-
-/** The card's display label, e.g. `A♥` (presentation only — the label rule lives in the engine). */
-function cardLabel(card: Card): string {
-  return `${rankLabel(card.rank)}${SUIT_SYMBOL[card.suit]}`;
-}
 
 export interface OnlineMatchProps {
   readonly projection: Projection;
@@ -23,24 +41,53 @@ export interface OnlineMatchProps {
   readonly error?: string | null;
 }
 
-/** The turn phrase for the status line, from the server's `actor` (no rule re-derived). */
-function turnText(session: SessionView, seat: PlayerId): string {
-  if (session.actor === null) {
-    if (session.result === null) return "the match is over";
-    return session.result.result === "draw"
-      ? "Draw"
-      : session.result.result === seat
-        ? "You win"
-        : `${session.result.result} wins`;
-  }
+/** The bare turn phrase from the server's `actor` (no rule re-derived). */
+function turnPhrase(session: SessionView, seat: PlayerId): string | null {
+  if (session.actor === null) return null;
   const mine = session.actor === seat;
-  const bidding = session.phase === "bidding" || session.phase === "roundOver";
+  // RVW-925: the engine's `isBidding` predicate, not an inlined `phase` pair (REQ-007 AC6).
+  const bidding = isBidding(session);
   if (mine) return bidding ? "Your bid" : "Your turn";
   return bidding ? `${session.actor} is bidding` : `${session.actor}'s turn`;
 }
 
+/** The final match summary (match end only), from the server's result — named, never colour alone. */
+function summaryText(session: SessionView, seat: PlayerId): string | null {
+  if (session.result === null) return null;
+  const { result, points } = session.result;
+  const outcome =
+    result === "draw" ? "Draw" : result === seat ? "You win" : `${result} wins`;
+  const tally = session.players
+    .map((player) => `${player === seat ? "You" : player} ${points[player] ?? 0}`)
+    .join(" · ");
+  return `${outcome} — points ${tally}`;
+}
+
 export function OnlineMatch({ projection, onPlay, onBid, onBack, error }: OnlineMatchProps) {
   const session = projection.session;
+  // TASK-053: remember the trick whose overlay the player dismissed, so a re-pushed projection
+  // does not re-open it; a NEW resolved trick carries a new key and re-opens it.
+  const [dismissedKey, setDismissedKey] = useState<string | null>(null);
+  // RVW-927: mirror the local page's first-render guard — a client that joins/reconnects while
+  // `lastResolvedTrick` is already set must NOT pop the overlay for an already-resolved trick.
+  // The overlay only opens when the finished-trick COUNT grows across pushed projections.
+  const [showResult, setShowResult] = useState(false);
+  const resolvedCountRef = useRef<number | null>(null);
+  useEffect(() => {
+    if (session === null) return;
+    const count = finishedTricks(session).length;
+    if (resolvedCountRef.current === null) {
+      resolvedCountRef.current = count; // first projection — announce nothing for an existing trick
+      return;
+    }
+    if (count > resolvedCountRef.current) {
+      resolvedCountRef.current = count;
+      setShowResult(true);
+    } else {
+      resolvedCountRef.current = count;
+    }
+  }, [session]);
+
   if (session === null) {
     return (
       <div style={{ display: "grid", gap: "0.75rem" }}>
@@ -55,68 +102,140 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, error }: Online
     );
   }
 
+  const seat = projection.seat;
   // Gate on the server-pushed `phase` (RVW-710), never on `legalBids.length`: an empty bid
   // list during bidding must not be read as "play is allowed".
-  const bidding = session.phase === "bidding" && session.yourTurn;
+  const bidding = isBidding(session) && session.yourTurn;
   const canPlay = session.phase === "playerTurn" && session.yourTurn;
+  // The scoped blind reveal (DES-030): present only in a blind round's bidding window.
+  const blind = session.blindReveal !== undefined;
+  // RVW-926: the projection→props helpers are the SHARED selectors (the same ones PlayPage
+  // uses), so the two views cannot drift (REQ-016 AC6).
+  const opponents = botSeats(session.players, seat);
+  const tintFor = makeTintFor(session.players);
+  const finished = finishedTricks(session);
+
+  // The shared trick-result overlay (DES-024): the just-resolved trick from the projection.
+  const resolved = session.lastResolvedTrick;
+  const resolvedKey =
+    resolved !== null && resolved.winner !== undefined
+      ? `${session.round}:${resolved.plays.map((play) => `${play.player}${cardLabel(play.card)}`).join(",")}`
+      : null;
+  const showOverlay =
+    showResult &&
+    resolvedKey !== null &&
+    resolvedKey !== dismissedKey &&
+    session.phase !== "roundOver" &&
+    session.phase !== "matchOver";
 
   return (
     <div style={{ display: "grid", gap: "0.75rem" }}>
       <p style={{ margin: 0, color: colors.text }}>
-        Room <strong style={{ letterSpacing: "0.15em" }}>{projection.code}</strong> · you are {projection.seat}
-      </p>
-      <p role="status" style={{ margin: 0, color: colors.text }}>
-        Round {session.round} of 3 — {turnText(session, projection.seat)}
+        Room <strong style={{ letterSpacing: "0.15em" }}>{projection.code}</strong> · you are {seat}
       </p>
 
-      <table style={{ borderCollapse: "collapse", color: colors.text }} aria-label="Points">
-        <thead>
-          <tr>
-            <th scope="col" style={{ textAlign: "left", padding: "0.25rem 0.5rem" }}>Player</th>
-            <th scope="col" style={{ textAlign: "left", padding: "0.25rem 0.5rem" }}>Points</th>
-            <th scope="col" style={{ textAlign: "left", padding: "0.25rem 0.5rem" }}>Cards</th>
-          </tr>
-        </thead>
-        <tbody>
-          {session.players.map((player) => (
-            <tr key={player}>
-              <th scope="row" style={{ textAlign: "left", padding: "0.25rem 0.5rem" }}>
-                {player}
-                {player === projection.seat ? " (you)" : ""}
-              </th>
-              <td style={{ padding: "0.25rem 0.5rem" }}>{session.roundScores[player] ?? 0}</td>
-              <td style={{ padding: "0.25rem 0.5rem" }}>{session.handCounts[player] ?? 0}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      {/* The shared status region (DES-008) — the same live region as the local game. */}
+      <StatusRegion
+        round={session.round}
+        rounds={session.rounds}
+        turn={turnPhrase(session, seat)}
+        result={null}
+        summary={summaryText(session, seat)}
+      />
 
-      {bidding && (
-        <div role="group" aria-label="Your bid" style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-          {session.legalBids.map((amount) => (
-            <button key={amount} type="button" onClick={() => onBid(amount)} style={overlayButtonStyle()}>
-              Bid {amount}
-            </button>
-          ))}
+      {/* The opponents' hands — the SAME component as the local game: face-up only when the
+          server sent a scoped blind reveal, otherwise the compact pane (REQ-007 AC10). */}
+      <div className="bot-hands">
+        {opponents.map((player) => {
+          const identity = seatIdentity(session.players.indexOf(player), player, seat);
+          const result = session.roundResults[player];
+          return (
+            <BotHand
+              key={player}
+              count={session.handCounts[player] ?? 0}
+              cards={session.blindReveal?.[player]}
+              tint={identity.color}
+              name={identity.name}
+              tag={identity.tag}
+              bid={result?.bid ?? null}
+              tricks={result?.tricks ?? 0}
+              // RVW-924: the engine's outcome, never re-derived from bid/tricks in the view.
+              outcome={result?.outcome ?? null}
+              label={`${identity.name} hand`}
+            />
+          );
+        })}
+      </div>
+
+      {bidding ? (
+        <BiddingStep
+          tricks={session.roundSize}
+          legalBids={session.legalBids}
+          isLast={session.isLastBidder}
+          equaliser={session.bidEqualiser}
+          bidVsMax={bidVsMaxFromBids(session.bids, session.roundSize)}
+          onBid={onBid}
+        />
+      ) : (
+        <Table
+          plays={session.trick?.plays ?? []}
+          players={session.players}
+          human={seat}
+          tintFor={tintFor}
+        />
+      )}
+
+      {blind ? (
+        <p
+          role="note"
+          style={{ color: colors.text, textAlign: "center", fontStyle: "italic", margin: "1rem 0" }}
+        >
+          Blind round — your own hand is hidden; the opponents' hands are shown above.
+        </p>
+      ) : (
+        <div>
+          <h3 style={{ margin: "0.5rem 0", color: colors.text }}>Your hand</h3>
+          <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+            {session.hand.map((card) => (
+              <button
+                key={cardLabel(card)}
+                type="button"
+                disabled={!canPlay}
+                onClick={() => onPlay(card)}
+                style={{ ...cardFace(card.suit), cursor: canPlay ? "pointer" : "not-allowed" }}
+              >
+                {cardLabel(card)}
+              </button>
+            ))}
+          </div>
         </div>
       )}
 
-      <div>
-        <h3 style={{ margin: "0.5rem 0", color: colors.text }}>Your hand</h3>
-        <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-          {session.hand.map((card) => (
-            <button
-              key={cardLabel(card)}
-              type="button"
-              disabled={!canPlay}
-              onClick={() => onPlay(card)}
-              style={{ ...cardFace, cursor: canPlay ? "pointer" : "not-allowed" }}
-            >
-              {cardLabel(card)}
-            </button>
-          ))}
-        </div>
-      </div>
+      {/* The shared points panel (Scoreboard, REQ-014) and history panel (TrickHistory, REQ-013). */}
+      <Scoreboard
+        players={session.players}
+        human={seat}
+        points={session.roundScores}
+        results={session.roundResults}
+        tricksWon={session.tricksWon}
+        roundScored={roundScored(session)}
+        result={session.result}
+      />
+
+      <TrickHistory tricks={finished} human={seat} />
+
+      {showOverlay && resolved !== null && resolved.winner !== undefined && (
+        <TrickResultOverlay
+          trick={resolved}
+          players={session.players}
+          human={seat}
+          results={session.roundResults}
+          round={session.round}
+          trickNumber={resolvedTrickNumber(session)}
+          tintFor={tintFor}
+          onDismiss={() => setDismissedKey(resolvedKey)}
+        />
+      )}
 
       {error !== null && error !== undefined && (
         <p role="alert" style={{ margin: 0, color: colors.text }}>

@@ -211,14 +211,17 @@ const DRAW_MATCH: MatchSession = {
   difficulty: "expected",
 };
 
-describe("REQ-007 AC1 (TST-030) — initial render: hand, face-down bot hand, whose turn", () => {
-  it("TST-030 shows the player's hand, r face-down bot cards, and one role=status turn line", () => {
+describe("REQ-007 AC1 (TST-030) — initial render: hand, compact bot pane, whose turn", () => {
+  it("TST-030 shows the player's hand, r-card bot pane, and one role=status turn line", () => {
     render(<PlayPage createSession={() => ROUND1_HUMAN_LEADS} botMoveDelayMs={0} />);
 
     // the player's hand is playable
     expect(screen.getByRole("button", { name: "K♥" })).toBeTruthy();
-    // the bot's hand is exactly r = 1 face-down card (REQ-001: round r deals r cards)
-    expect(screen.getAllByLabelText("face-down card")).toHaveLength(1);
+    // TASK-055 (REQ-007 AC10): the hidden bot hand is a compact pane showing its count (r = 1),
+    // never a face-down card row
+    const botPane = screen.getByLabelText("Player2 hand");
+    expect(within(botPane).getByText(/1 card\b/)).toBeTruthy();
+    expect(screen.queryAllByLabelText("face-down card")).toHaveLength(0);
     // the single role="status" region names whose turn it is (the leader)
     expect(statusRegion().textContent).toMatch(/you lead/i);
     // the bot's seat is labelled, and no card id is exposed
@@ -230,8 +233,9 @@ describe("REQ-007 AC3 (TST-031) — the player leads and the bot answers", () =>
   it("TST-031 the bot must CHOOSE from two cards: it answers with decideCard's card (9♥), not the other (J♣)", async () => {
     render(<PlayPage createSession={() => ROUND2_HUMAN_LEADS} botMoveDelayMs={0} />);
 
-    // the bot holds TWO face-down cards, so this assertion is not tautological (RVW-111)
-    expect(screen.getAllByLabelText("face-down card")).toHaveLength(2);
+    // the bot holds TWO cards, so this assertion is not tautological (RVW-111); TASK-055
+    // renders them as a compact pane (no face-down row)
+    expect(within(screen.getByLabelText("Player2 hand")).getByText(/2 cards\b/)).toBeTruthy();
 
     playCard("A♥");
     await flushBot(); // the bot cannot beat A, so decideCard returns its lowest card (9♥)
@@ -310,6 +314,9 @@ describe("RVW-115 — focus is moved deliberately after a play (never lost to <b
     render(<PlayPage createSession={() => ROUND2_BOT_LEADS} botMoveDelayMs={0} />);
     playCard("J♥"); // beats 10♦ -> the human leads the next trick
 
+    // TASK-053: a trick resolved mid-round, so the trick-result overlay is up with focus inside
+    // it. Dismiss it (Esc) and focus is restored to the opener — the first remaining card.
+    fireEvent.keyDown(screen.getByRole("dialog", { name: /trick won by/i }), { key: "Escape" });
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "8♣" }));
   });
 });
@@ -321,8 +328,8 @@ describe("REQ-007 AC7 (TST-035) — the bot's hand exposes no card id", () => {
     // the bot holds 9♥; neither its symbol label nor its engine id may appear anywhere
     expect(document.body.textContent).not.toContain("9♥");
     expect(document.body.innerHTML).not.toContain("9H");
-    // only the count is exposed
-    expect(screen.getAllByLabelText("face-down card")).toHaveLength(1);
+    // only the count is exposed (TASK-055: the compact pane shows the card count, no card id)
+    expect(within(screen.getByLabelText("Player2 hand")).getByText(/1 card\b/)).toBeTruthy();
   });
 });
 
@@ -534,7 +541,7 @@ describe("RVW-129/133 — the round indicator and the bot move delay", () => {
     vi.useFakeTimers();
     try {
       render(<PlayPage createSession={() => ROUND1_BOT_LEADS} />); // the default delay
-      // before the delay elapses, the bot has not led — only its face-down card is on screen
+      // before the delay elapses, the bot has not led — only its compact pane is on screen
       expect(screen.queryAllByText("9♥")).toHaveLength(0);
 
       act(() => {

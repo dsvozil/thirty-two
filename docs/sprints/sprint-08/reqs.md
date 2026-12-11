@@ -67,7 +67,7 @@ gse:
   3. Given a trick whose played cards number 2–5 (one per player), when it resolves, then the single highest card by (rank, then suit) takes the trick.
   4. Given a trick, when a player chooses, then its card is chosen **with the cards already played known**, and afterwards every player's hand has shrunk by exactly one card.
   5. Given any two distinct cards, when compared, then exactly one is stronger — a comparison is never a tie.
-- **Traces:** derives_from (TASK-002, TASK-019, TASK-025) | tested_by (TST-005, TST-006, TST-007, TST-008, TST-016, TST-017, TST-063) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-002, TASK-019, TASK-025) | tested_by (TST-005, TST-006, TST-007, TST-008, TST-016, TST-017, TST-063, TST-114) | supersedes (—) | superseded_by (—)
 
 ### REQ-004 — Per-sprint feature document
 
@@ -152,7 +152,7 @@ gse:
   8. Given the player uses only the **keyboard**, when they navigate the hand, the bidding controls and the buttons, then every interactive control is reachable and operable — per **REQ-103**.
   9. Given a trick resolves (the last card is played), when the result is shown, then a **trick-result overlay** presents the cards played (each tinted by the player's **seat colour** — the `theme.seatColors` set, confirmed at DESIGN), **who won the trick**, and, per player, the **points this round (REQ-011 scoring) and the tricks taken**; it is dismissible and keyboard-operable (REQ-103). *(sprint 8 — TASK-053)*
   10. Given a hand **hidden from the viewer** (a non-blind round — in a blind round the opponents' hands are instead revealed face-up, REQ-020 AC1), when it is shown, then it is represented by a **compact pane** naming the seat, its card count and its tricks/bid — **no face-down card row** is rendered — and the layout stays within a phone-width viewport (REQ-018). *(sprint 8 — TASK-055)*
-- **Traces:** derives_from (TASK-005, TASK-025, TASK-007, TASK-053, TASK-055) | tested_by (TST-030..033, TST-034, TST-045, TST-072, TST-073, TST-077) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-005, TASK-025, TASK-007, TASK-053, TASK-055) | tested_by (TST-030..033, TST-034, TST-045, TST-072, TST-073, TST-077, TST-097, TST-098, TST-099, TST-100, TST-101, TST-113, TST-114) | supersedes (—) | superseded_by (—)
 
 ### REQ-008 — Start, resume and pause a match from a menu overlay
 
@@ -175,7 +175,7 @@ gse:
   6. Given the menu overlay over a live match, when the player activates **New match**, then a **confirmation** is required first and, once confirmed, a **fresh** match begins (never silently).
   7. Given any screen, when the player uses only the keyboard, then every control is reachable and operable — per **REQ-103**.
   8. Given a match in progress, when the play page renders, then a **How to play** control of the **same control type/role as New match**, **adjacent to New match in the same header**, opens the help overlay (REQ-009); keyboard-operable (REQ-103). *(sprint 8 — TASK-056)*
-- **Traces:** derives_from (TASK-020, TASK-025, TASK-056) | tested_by (TST-046, TST-047, TST-048, TST-049, TST-053, TST-058, TST-071, TST-078) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-020, TASK-025, TASK-056) | tested_by (TST-046, TST-047, TST-048, TST-049, TST-053, TST-058, TST-071, TST-078, TST-102) | supersedes (—) | superseded_by (—)
 
 ### REQ-009 — Learn the rules on a help screen
 
@@ -196,7 +196,7 @@ gse:
   4. Given the help screen, when the player activates a control whose accessible name is **Back to menu**, then the menu appears (REQ-008).
   5. Given any control on the help screen, when the player uses only the keyboard, then it is reachable and operable — per **REQ-103**.
   6. Given the help screen, then its rendered text explains the **bid-vs-max indicator** (REQ-010 AC7): a blue **+** means the table has bid **fewer** tricks than the round offers, a red **−** means **more**; the total never equals the round's tricks. *(sprint 8 — TASK-060)*
-- **Traces:** derives_from (TASK-021, TASK-007, TASK-025, TASK-029, TASK-060) | tested_by (TST-052, TST-053, TST-075, TST-078) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-021, TASK-007, TASK-025, TASK-029, TASK-060) | tested_by (TST-052, TST-053, TST-075, TST-078, TST-110) | supersedes (—) | superseded_by (—)
 
 ### REQ-010 — Predict the round's tricks (bidding)
 
@@ -217,7 +217,7 @@ gse:
   5. Given a bot, then it bids a legal value (REQ-006 AC8); the bid policy is fixed in DESIGN.
   6. Given the boundary *r* = 1 (round 1), when the first bidder bids 0 then the leader (the last bidder) is forced to bid 0, and when the first bidder bids 1 the leader is forced to bid 1 — the constraint always leaves at least one legal value for the last bidder.
   7. Given the bidding in progress, then a **bid-vs-max indicator** shows the total of the bids against *r*: a **blue “+”** badge with the gap when the total is **below** *r*, a **red “−”** badge with the gap when **above** *r*; while bids are still being placed the running total may **equal** *r* (a neutral **“=”** badge), but once all bids are in the total can never equal *r* (AC3). The **sign** is the non-colour cue (REQ-103). *(sprint 8 — TASK-060)*
-- **Traces:** derives_from (TASK-007, TASK-060) | tested_by (TST-065, TST-066) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-007, TASK-060) | tested_by (TST-065, TST-066, TST-111) | supersedes (—) | superseded_by (—)
 
 ### REQ-011 — Score the match by prediction points
 
@@ -271,7 +271,7 @@ gse:
   1. Given a trick resolves, when the next trick begins, then the played cards are **cleared** from the table and the finished trick is recorded in a **history panel** (the cards played and the winner).
   2. Given the history panel, then it lists the finished tricks **newest first**, **retaining the full match history**, in a **scrollable pane that shows at most five records at once** (the page does not grow with the history). *(sprint 8 — TASK-057)*
   3. Given the points panel (REQ-014), then each player's **trick count is shown on demand** (behind a labelled, `aria-expanded` disclosure, collapsed by default) — a distinct value from the predicted-tricks row (REQ-014) — not displayed directly.
-- **Traces:** derives_from (TASK-026, TASK-057) | tested_by (TST-073) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-026, TASK-057) | tested_by (TST-073, TST-103) | supersedes (—) | superseded_by (—)
 
 ### REQ-014 — A points panel
 
@@ -289,7 +289,7 @@ gse:
   2. Given a round ends, when the panel updates, then the points are updated and the **round-winner display is removed**.
   3. Given the match ends, then the final points and the winner are shown.
   4. Given the points panel at any time, then each player's row is marked by that player's **seat colour** (a light tint from `theme.seatColors`, confirmed at DESIGN) **with a non-colour cue** (the seat's name/label); there is **no "winner" column** and no green winner marker; rows are sorted by points ("winner-first") throughout, and the winner is **named only at match end** (REQ-011 AC2) — mid-match no winner cue is shown — REQ-103 (never colour alone). *(sprint 8 — TASK-054)*
-- **Traces:** derives_from (TASK-027, TASK-007, TASK-054) | tested_by (TST-074) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-027, TASK-007, TASK-054) | tested_by (TST-074, TST-104, TST-105) | supersedes (—) | superseded_by (—)
 
 ### REQ-015 — Select the bot's bidding difficulty
 
@@ -327,7 +327,7 @@ gse:
   4. Given an online match ends, then the result is shown to both players.
   5. Given the online mode, then a player's hand is **never** sent to an opponent's client **outside a blind-round bidding window** — the single exception is the scoped, never-persisted `blindReveal` sent only during a blind bidding window (DES-030 / DEC-041); the **server is authoritative** over the hidden state (the security review covers this).
   6. Given an online match, when it renders, then it uses the **same view components as the local single-human game** — the trick-result overlay (REQ-007 AC9), the bidding step, the history panel (REQ-013) and the points panel (REQ-014) — with **no reduced "minimal" online view**; parity is asserted per component (the same roles / accessible names as the local tests), not merely "similar". *(sprint 8 — TASK-058; reconciles the TASK-040 residue. A live-browser verification remains OQ-009, resolves_in TESTS.)*
-- **Traces:** derives_from (TASK-028, TASK-058) | tested_by (TST-079, TST-080, TST-081, TST-082, TST-085, TST-096) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-028, TASK-058) | tested_by (TST-079, TST-080, TST-081, TST-082, TST-085, TST-096, TST-106, TST-112) | supersedes (—) | superseded_by (—)
 
 ### REQ-017 — A "Play online" mode in the menu
 
@@ -397,7 +397,7 @@ gse:
   2. Given the **other rounds**, when a player bids, then they see **their own** hand (unchanged).
   3. Given the bot in a blind round, then it bids using the **visible hand it is dealt** — the delivered policy (DES-025) is the seat's **left neighbour's** hand (`visibleHandFor`). The human sees **all** opponents' hands (AC1); the rule-based bot reads that single hand. Pinned here so code and requirement agree; the LLM adapter's prompt stays public-info-only (DES-031). *(sprint 8 — TASK-052)*
   4. Given the **"last possible round"**, it is the **final deal of the pyramid** (round 2·M — the pyramid's last, 1-card deal, which mirrors round 1), **not** the pyramid peak (round M). *(sprint 8 — settles the TASK-052 ambiguity.)*
-- **Traces:** derives_from (TASK-035, TASK-050, TASK-052) | tested_by (TST-091) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-035, TASK-050, TASK-052) | tested_by (TST-091, TST-107, TST-108, TST-109, TST-112) | supersedes (—) | superseded_by (—)
 
 ## Non-Functional Requirements
 
@@ -443,7 +443,7 @@ gse:
 - **Target:** every interactive control on **every screen (menu, help, play page — including the new bidding, history and points controls)** is keyboard-reachable and operable with a visible focus indicator; all screen text contrast ≥ 4.5:1; interactive-control boundaries/indicators ≥ 3:1; no state conveyed by colour alone.
 - **Measurement:** keyboard operability via Testing Library (jsdom, each screen); contrast via a unit test on the declared + composed colour pairs from `src/theme.ts`; focus **visibility** is a **manual browser check** (TST-039) since jsdom does not compute CSS. **No axe-core** (DEC-018).
 - **Priority:** Must
-- **Traces:** derives_from (TASK-005, TASK-020, TASK-021, TASK-026, TASK-027) | tested_by (TST-036..040, TST-053, TST-054, TST-055, TST-076) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-005, TASK-020, TASK-021, TASK-026, TASK-027) | tested_by (TST-036..040, TST-053, TST-054, TST-055, TST-076, TST-113) | supersedes (—) | superseded_by (—)
 
 ### REQ-104 — The project's static checks pass
 

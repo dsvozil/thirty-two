@@ -9,7 +9,9 @@
 // it while the human bids, and `Esc` is a **no-op** (bidding is required — there is nothing
 // to cancel). A "How to play" control (RVW-600/622) keeps the rules reachable mid-bid.
 import { useEffect, useRef, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import type { BidVsMax } from "../game";
 import { colors } from "../theme";
+import BidVsMaxBadge from "./BidVsMaxBadge";
 import { trapTab } from "./overlay";
 
 export interface BiddingStepProps {
@@ -21,6 +23,8 @@ export interface BiddingStepProps {
   readonly isLast: boolean;
   /** The equalising value removed when the human bids last (`null` otherwise). */
   readonly equaliser: number | null;
+  /** The running total of the round's bids vs `tricks` (from the `bidVsMax` selector, REQ-010 AC7). */
+  readonly bidVsMax: BidVsMax;
   /** Place a bid of `amount`. */
   readonly onBid: (amount: number) => void;
   /** Opens the help overlay from inside the step (RVW-600). */
@@ -41,14 +45,15 @@ const bidButtonStyle: CSSProperties = {
   borderRadius: 8,
 };
 
-export function BiddingStep({ tricks, legalBids, isLast, equaliser, onBid, onHelp }: BiddingStepProps) {
+export function BiddingStep({ tricks, legalBids, isLast, equaliser, bidVsMax, onBid, onHelp }: BiddingStepProps) {
   const sectionRef = useRef<HTMLElement>(null);
-  const firstBidRef = useRef<HTMLButtonElement>(null);
 
-  // TST-076 / RVW-502: focus moves INTO the step when it opens, mirroring the existing
-  // post-play focus move — the first bid control is the natural landing point.
+  // TST-076 / RVW-502: focus moves INTO the step when it opens, so the step is announced and
+  // its controls are nearby. RVW-947: focus lands on the STEP (tabIndex −1), not on "Bid 0" —
+  // the first bid control must not be activated/announced as pressed on every mount. Declared
+  // to run after the pending-focus effect so this is the settled location.
   useEffect(() => {
-    firstBidRef.current?.focus();
+    sectionRef.current?.focus();
   }, []);
 
   function handleKeyDown(event: ReactKeyboardEvent<HTMLElement>): void {
@@ -67,18 +72,25 @@ export function BiddingStep({ tricks, legalBids, isLast, equaliser, onBid, onHel
   return (
     <section
       ref={sectionRef}
+      role="region"
       aria-label="Bidding"
+      tabIndex={-1}
       className="bidding-step"
       onKeyDown={handleKeyDown}
       style={{ color: colors.text }}
     >
+      {/* REQ-010 AC7 / TASK-060: the bid-vs-max badge — the running total of the round's bids
+          against the tricks available, with the +/− sign as the non-colour cue (REQ-103). */}
+      <p style={{ margin: "0 0 0.75rem", color: colors.text }}>
+        <BidVsMaxBadge bidVsMax={bidVsMax} />{" "}
+        <span>of {tricks} cards bid</span>
+      </p>
       <fieldset style={{ border: "none", padding: 0, margin: 0 }}>
         <legend style={{ padding: 0, color: colors.text }}>Your bid</legend>
         <div className="bid-options">
-          {legalBids.map((value, index) => (
+          {legalBids.map((value) => (
             <button
               key={value}
-              ref={index === 0 ? firstBidRef : undefined}
               type="button"
               onClick={() => onBid(value)}
               style={bidButtonStyle}

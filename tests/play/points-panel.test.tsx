@@ -14,7 +14,6 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import PlayPage from "../../src/play/PlayPage";
-import { colors } from "../../src/theme";
 import {
   Player1,
   Player2,
@@ -123,7 +122,7 @@ const MATCH_OVER_SESSION: MatchSession = {
   difficulty: "expected",
 };
 
-// TASK-045 fixtures — the scoreboard display order + winner highlight.
+// TASK-045 fixtures — the scoreboard display order.
 // The bot leads on points (20 vs the human's 5); the human still holds more tricks.
 const BOT_LEADS_POINTS: MatchSession = {
   ...MID_ROUND_SESSION,
@@ -132,13 +131,6 @@ const BOT_LEADS_POINTS: MatchSession = {
 // Equal points (10 each), but the human took more tricks -> the human wins the tie-break.
 const POINTS_TIE: MatchSession = {
   ...MID_ROUND_SESSION,
-  roundScores: { [Player1]: 10, [Player2]: 10 },
-};
-// Equal points AND equal tricks -> a draw, so nobody is highlighted.
-const EVEN_DRAW: MatchSession = {
-  ...MID_ROUND_SESSION,
-  history: [],
-  roundTricks: [],
   roundScores: { [Player1]: 10, [Player2]: 10 },
 };
 
@@ -231,26 +223,21 @@ describe("REQ-014 / REQ-013 AC3 (TST-074) — the points panel", () => {
   });
 });
 
-// TASK-045 (REQ-014 / REQ-103) — the scoreboard is a leaderboard: rows ordered winner → loser
-// and the winner marked by a green surface AND a non-colour cue.
-describe("TASK-045 — the scoreboard sorts winner → loser and marks the winner (REQ-014 / REQ-103)", () => {
-  /** The scoreboard's seat names, in rendered (sorted) order. */
+// TASK-045 / TASK-054 (REQ-014 / REQ-103) — the scoreboard is a leaderboard: rows ordered
+// winner → loser, each row marked by its SEAT colour with a non-colour (Pn) tag + name. The
+// "winner" column and the green winner marker are removed (REQ-014 AC4, sprint 8); the winner
+// is named only at match end.
+describe("TASK-045 — the scoreboard sorts winner → loser and marks each row (REQ-014 / REQ-103)", () => {
+  /** The scoreboard's seat names, in rendered (sorted) order, with the (Pn) tag stripped. */
   function rowNames(): string[] {
     const table = screen.getByRole("table", { name: /scoreboard/i });
     return within(table)
       .getAllByRole("rowheader")
-      .map((head) => (head.textContent ?? "").trim());
+      .map((head) => (head.textContent ?? "").replace(/\(P\d\)/g, "").trim());
   }
 
   function scoreboard(): HTMLElement {
     return screen.getByRole("table", { name: /scoreboard/i });
-  }
-
-  /** jsdom normalises a hex `background` to `rgb(...)`; compare in the same form. */
-  function toRgb(hex: string): string {
-    const clean = hex.replace("#", "");
-    const [r, g, b] = [0, 2, 4].map((index) => parseInt(clean.slice(index, index + 2), 16));
-    return `rgb(${r}, ${g}, ${b})`;
   }
 
   it("TST-074 (TASK-045) orders the rows by points descending (winner → loser)", () => {
@@ -265,36 +252,28 @@ describe("TASK-045 — the scoreboard sorts winner → loser and marks the winne
     expect(rowNames()).toEqual(["You", "Player2"]);
   });
 
-  it("TST-074 (TASK-045) marks the winner in green AND with a non-colour cue", () => {
+  it("TST-074 (TASK-054) marks every row with its seat colour AND a non-colour (Pn) tag — no winner column", () => {
     render(<PlayPage createSession={() => BOT_LEADS_POINTS} botMoveDelayMs={100000} />);
 
-    const winnerRow = within(scoreboard()).getByRole("rowheader", { name: "Player2" }).closest("tr")!;
-    // the non-colour cue is real text (REQ-103 SC 1.4.1), not colour alone
-    expect(winnerRow.textContent).toMatch(/🏆 winner/i);
-    // the row is tinted with the declared green token
-    const winnerHead = within(winnerRow).getByRole("rowheader", { name: "Player2" }) as HTMLElement;
-    expect(winnerHead.style.background).toBe(toRgb(colors.winnerSurface));
-    // every cell of the winner row is tinted (a whole-row highlight)
-    for (const tinted of Array.from(winnerRow.querySelectorAll<HTMLElement>("td, th"))) {
-      expect(tinted.style.background).toBe(toRgb(colors.winnerSurface));
-    }
+    // the explicit "winner" column is gone (REQ-014 AC4)
+    expect(headers().some((head) => /winner/i.test(head))).toBe(false);
 
-    // the loser's row carries neither the colour nor the cue
-    const loserRow = within(scoreboard()).getByRole("rowheader", { name: "You" }).closest("tr")!;
-    expect(loserRow.textContent).not.toMatch(/🏆/);
-    const loserHead = within(loserRow).getByRole("rowheader", { name: "You" }) as HTMLElement;
-    expect(loserHead.style.background).not.toBe(toRgb(colors.winnerSurface));
+    // each row carries a compact (Pn) tag + a seat colour (never colour alone, REQ-103)
+    for (const seat of ["Player2", "You"]) {
+      const head = within(scoreboard()).getByRole("rowheader", { name: seat }) as HTMLElement;
+      expect(head.textContent).toMatch(/\(P\d\)/);
+      expect(head.textContent).toContain(seat);
+      expect(head.dataset.seatColor).toBeTruthy();
+    }
   });
 
-  it("TST-074 (TASK-045) highlights nobody on a draw (equal points and tricks)", () => {
-    render(<PlayPage createSession={() => EVEN_DRAW} botMoveDelayMs={100000} />);
+  it("TST-074 (TASK-054) shows no green winner marker and no winner cue mid-match", () => {
+    render(<PlayPage createSession={() => BOT_LEADS_POINTS} botMoveDelayMs={100000} />);
     const table = scoreboard();
-
-    // no non-colour winner cue anywhere in the body
+    // no trophy, no "winner" text and no "wins" cue before the match ends (the winner is named
+    // only at match end, REQ-011 AC2 / REQ-014 AC4)
     expect(within(table).queryByText(/🏆/)).toBeNull();
-    // and no row is tinted green
-    for (const head of within(table).getAllByRole("rowheader")) {
-      expect((head as HTMLElement).style.background).not.toBe(toRgb(colors.winnerSurface));
-    }
+    expect(within(table).queryByText(/winner/i)).toBeNull();
+    expect(within(table).queryByText(/wins?\b/i)).toBeNull();
   });
 });
