@@ -104,11 +104,19 @@ const PAIRS: readonly { name: string; fg: string; bg: string; min: number }[] = 
     bg: tint,
     min: 4.5,
   })),
-  // TASK-055 (REQ-007 AC10): the compact pane's bid/tricks values sit on the card face; each
-  // clears 4.5:1 there (the pane's white surface, not the seat tint).
+  // TASK-055 (REQ-007 AC10): the compact pane's bid/tricks values sit on the pane surface; each
+  // clears 4.5:1 there.
   { name: "pane bid value on the pane surface", fg: colors.bid, bg: colors.cardFace, min: 4.5 },
   { name: "pane tricks-hit value on the pane surface", fg: colors.trickHit, bg: colors.cardFace, min: 4.5 },
   { name: "pane tricks-miss value on the pane surface", fg: colors.trickMiss, bg: colors.cardFace, min: 4.5 },
+  // TASK-076 (REQ-103): the compact pane's BACKGROUND is now the seat tint, so its bid and its
+  // tricks values must clear 4.5:1 on EVERY seat tint — the pane can sit on any seat's colour.
+  // (The pane's NAME uses colors.text, already covered by "text on seat tint N" above.)
+  ...seatColors.flatMap((tint, index) => [
+    { name: `pane bid value on seat tint ${index + 1}`, fg: colors.bid, bg: tint, min: 4.5 },
+    { name: `pane tricks-hit value on seat tint ${index + 1}`, fg: colors.trickHit, bg: tint, min: 4.5 },
+    { name: `pane tricks-miss value on seat tint ${index + 1}`, fg: colors.trickMiss, bg: tint, min: 4.5 },
+  ]),
   // TASK-060 (REQ-010 AC7): the bid-vs-max badge — the blue "+" / red "−" foreground on its
   // own tinted surface (the sign is the non-colour cue, so the colour is secondary).
   { name: "bid-vs-max below value on its surface", fg: colors.bidBelowText, bg: colors.bidBelowSurface, min: 4.5 },

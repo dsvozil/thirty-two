@@ -39,6 +39,7 @@ import {
 import { colors } from "../theme";
 import BidVsMaxBadge from "./BidVsMaxBadge";
 import { BiddingStep } from "./BiddingStep";
+import { BlindHand } from "./BlindHand";
 import { BotHand } from "./BotHand";
 import { PlayerHand } from "./PlayerHand";
 import { Scoreboard } from "./Scoreboard";
@@ -214,17 +215,6 @@ export const DEFAULT_BOT_MOVE_DELAY_MS = 350;
 function headerButtonStyle(): CSSProperties {
   return { padding: "0.4rem 0.8rem", minHeight: 44, cursor: "pointer" };
 }
-
-/** TASK-050/TASK-052: the blind-round note that stands in for the player's (hidden) own hand. */
-const blindNoteStyle: CSSProperties = {
-  color: colors.text,
-  textAlign: "center",
-  fontStyle: "italic",
-  minHeight: 92,
-  display: "grid",
-  placeItems: "center",
-  margin: "1rem 0",
-};
 
 export default function PlayPage({
   playerCount = 2,
@@ -594,9 +584,19 @@ export default function PlayPage({
       )}
 
       {blindRound ? (
-        <p role="note" style={blindNoteStyle}>
-          Blind round — your own hand is hidden; the opponents' hands are shown above.
-        </p>
+        // TASK-076 (REQ-007 / REQ-010 / REQ-011 / REQ-103): the human's OWN bid/tricks pane is
+        // shown in a blind round too (the shared `BlindHand` = the shared `SeatPane` + the blind
+        // note), so the per-seat overview is present in EVERY round. Same identity + engine
+        // `outcome` as the non-blind hand panel and the opponents' panes (DES-026 / TASK-068).
+        <BlindHand
+          name={humanIdentity.name}
+          tag={humanIdentity.tag}
+          tint={tintFor(session.human)}
+          count={session.hands[session.human]?.length ?? 0}
+          bid={humanResult?.bid ?? null}
+          tricks={humanResult?.tricks ?? 0}
+          outcome={humanResult?.outcome ?? null}
+        />
       ) : (
         <PlayerHand
           sectionRef={handRef}

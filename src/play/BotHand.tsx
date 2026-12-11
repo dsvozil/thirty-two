@@ -1,9 +1,12 @@
-// The bot's hand (REQ-007 AC7/AC10). A hand HIDDEN from the viewer — a NON-blind round — is a
-// **COMPACT PANE**: the seat's identity (swatch + `(Pn)` tag + name, DES-026), its card count,
-// its bid and its tricks. **No face-down card row** is rendered, and no rank or suit ever
-// reaches the DOM or an accessible name (REQ-007 AC7), so the bot still plays from public
-// information. TASK-050/TASK-052 (REQ-020): in a blind round (round 1 and the final round) the
-// seat's cards ARE shown face-up instead — the `cards` path below renders the real faces.
+// The bot's hand (REQ-007 AC7/AC10). A hand HIDDEN from the viewer is a **COMPACT PANE**: the
+// seat's identity (swatch + `(Pn)` tag + name, DES-026), its card count, its bid and its tricks.
+// **No face-down card row** is rendered, and no rank or suit ever reaches the DOM or an
+// accessible name (REQ-007 AC7), so the bot still plays from public information.
+// TASK-050/TASK-052 (REQ-020): in a blind round (round 1 and the final round) the seat's cards
+// ARE shown face-up — the `cards` path below renders the real faces.
+// TASK-076: the compact pane is shown in EVERY round — including the blind rounds — ALONGSIDE
+// the face-up reveal (never instead of it), so the player always has a per-seat bid/tricks
+// overview. The pane's background is the seat's own tint (SeatPane, DES-026).
 // TASK-055 (REQ-007 AC10): the pane's bid value is blue; the tricks value is GREEN when it
 // equals the bid and RED otherwise (the numeric values stay the non-colour cue — REQ-103).
 import type { CSSProperties } from "react";
@@ -63,15 +66,12 @@ export function BotHand({
       data-revealed={cards ? "true" : "false"}
       style={cards && tint ? { background: tint } : undefined}
     >
-      {cards ? (
-        cards.map((card) => (
-          <span key={cardId(card)} role="img" aria-label={cardLabel(card)} style={revealedFace(tint, card.suit)}>
-            {cardLabel(card)}
-          </span>
-        ))
-      ) : (
-        // The compact pane (REQ-007 AC10) — the shared `SeatPane`, so a hidden hand and the human's
-        // own hand panel (TASK-075) show the identical seat identity + bid + tricks.
+      {/* The compact pane (REQ-007 AC10 / TASK-076) — the shared `SeatPane`, shown in EVERY
+          round. A hidden hand and the human's own hand panel (TASK-075) show the identical seat
+          identity + bid + tricks. TASK-076: the pane keeps rendering alongside the face-up reveal
+          (below), so a blind round still carries the per-seat bid/tricks overview. When the cards
+          are revealed the pane takes its own full-width row, the faces wrapping beneath it. */}
+      <div className="bot-hand-pane" style={cards ? { flexBasis: "100%" } : undefined}>
         <SeatPane
           name={name ?? label}
           tag={tag}
@@ -81,7 +81,12 @@ export function BotHand({
           tricks={tricks}
           outcome={outcome}
         />
-      )}
+      </div>
+      {cards?.map((card) => (
+        <span key={cardId(card)} role="img" aria-label={cardLabel(card)} style={revealedFace(tint, card.suit)}>
+          {cardLabel(card)}
+        </span>
+      ))}
     </section>
   );
 }
