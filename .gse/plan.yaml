@@ -68,7 +68,7 @@ coherence:
       budget_impact: "+7 pts over the 4-point budget"
     - timestamp: "2026-12-11T20:52:04+00:00"
       trigger: tactical-replan
-      description: "TASK-060 added during the sprint-8 PREVIEW review (user request): a bid-vs-max +/- indicator (blue '+' below the round's cards, red '-' above), explained in the help. +1 pt (budget 11 -> 12). Adds REQ-010 AC4 + REQ-009 AC6."
+      description: "TASK-060 added during the sprint-8 PREVIEW review (user request): a bid-vs-max +/- indicator (blue '+' below the round's cards, red '-' above), explained in the help. +1 pt (budget 11 -> 12). Adds REQ-010 AC7 + REQ-009 AC6."
       budget_impact: "+1 pt"
     - timestamp: "2026-12-11T21:05:43+00:00"
       trigger: tactical-replan

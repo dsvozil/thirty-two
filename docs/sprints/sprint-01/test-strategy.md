@@ -89,21 +89,21 @@ gse:
 
 ### TST-009 — round scoring, including the drawn round
 
-- **Validates:** REQ-003
+- **Validates:** — *(retired; was REQ-003, superseded by REQ-011 — the points model replaced the round/match scoring)*
 - **Component:** `src/game/scoring.ts`
 - **Given:** trick outcomes for a round; **When:** `scoreRound` runs; **Then:** most tricks wins; equal tricks = drawn, no point.
 - **Level:** unit
 
 ### TST-010 — match scoring, including the draw
 
-- **Validates:** REQ-003
+- **Validates:** — *(retired; was REQ-003, superseded by REQ-011 — the points model replaced the round/match scoring)*
 - **Component:** `src/game/scoring.ts`
 - **Given:** the rounds of a match; **When:** `scoreMatch` runs; **Then:** most rounds wins; ties break on tricks; a full tie is a draw.
 - **Level:** unit
 
 ### TST-011 — the worked example yields a drawn match
 
-- **Validates:** REQ-003
+- **Validates:** — *(retired; was REQ-003, superseded by REQ-011 — the points model replaced the round/match scoring)*
 - **Component:** `src/game/scoring.ts`
 - **Given:** human wins R1, R2 drawn 1–1, human loses R3 1–2; **When:** scored; **Then:** rounds 1–1, tricks 3–3, result "draw".
 - **Level:** unit
@@ -184,7 +184,7 @@ gse:
 |-------------|-----------|-------------|--------|------------|
 | REQ-001 | TST-001, TST-002, TST-003, TST-004 | TST-017 | — | high |
 | REQ-002 | TST-005, TST-006, TST-007, TST-008 | TST-017 | — | high |
-| REQ-003 | TST-009, TST-010, TST-011 | TST-017 | — | high |
+| REQ-003 (retired) | TST-009, TST-010, TST-011 *(retired — superseded by REQ-011)* | TST-017 | — | high |
 | REQ-004 | — | — | TST-019 | medium |
 | REQ-005 | TST-012, TST-013, TST-014 | TST-017 | — | high |
 | REQ-101 | TST-015, TST-016 | — | — | medium |
