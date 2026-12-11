@@ -410,13 +410,18 @@ export default function PlayPage({
         </p>
       )}
 
-      {botSeats.map((seat) => (
-        <BotHand
-          key={seat}
-          count={session.hands[seat]?.length ?? 0}
-          label={`${seatName(seat, session.human, displayNames)} hand`}
-        />
-      ))}
+      {/* TASK-049 (REQ-018): the opponents' hands share ONE wrapping row — on a phone they
+          stay visible side by side instead of each stacking as a full-width block that pushes
+          the table and the player's own hand below the fold. */}
+      <div className="bot-hands">
+        {botSeats.map((seat) => (
+          <BotHand
+            key={seat}
+            count={session.hands[seat]?.length ?? 0}
+            label={`${seatName(seat, session.human, displayNames)} hand`}
+          />
+        ))}
+      </div>
 
       {bidding ? (
         humanBidding ? (

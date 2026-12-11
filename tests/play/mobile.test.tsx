@@ -94,6 +94,9 @@ describe("TST-088 the stylesheet declares one phone breakpoint and wraps/stacks 
     // the panels/cards are allowed to wrap rather than overflow on one line
     expect(STYLE).toMatch(/\.game-table\s*\{[^}]*flex-wrap\s*:\s*wrap/s);
     expect(STYLE).toMatch(/\.player-hand[\s\S]*?flex-wrap\s*:\s*wrap/);
+    // TASK-049: the opponents' hands are a wrapping row (compact on a phone)
+    expect(STYLE).toMatch(/\.bot-hands\s*\{[^}]*display\s*:\s*flex/s);
+    expect(STYLE).toMatch(/\.bot-hands\s*\{[^}]*flex-wrap\s*:\s*wrap/s);
   });
 });
 
@@ -115,6 +118,11 @@ describe("TST-088 the rendered play page uses the responsive structure (REQ-018)
     expect(container.querySelector("section.player-hand")).not.toBeNull();
     // 4 bot seats for 5 players, each its own wrapping hand section
     expect(container.querySelectorAll("section.bot-hand")).toHaveLength(4);
+    // TASK-049: the opponents' hands live in ONE wrapping row (so 2–5 bots stay visible at once
+    // on a phone, instead of each stacking as a full-width block above the table)
+    const botRow = container.querySelector(".bot-hands");
+    expect(botRow).not.toBeNull();
+    expect(botRow!.querySelectorAll("section.bot-hand")).toHaveLength(4);
     expect(container.querySelector(".scoreboard-wrap")).not.toBeNull();
     expect(container.querySelector("table.scoreboard")).not.toBeNull();
   });
