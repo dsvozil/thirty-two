@@ -206,12 +206,14 @@ describe("REQ-014 / REQ-013 AC3 (TST-074) — the points panel", () => {
     const toggle = screen.getByRole("button", { name: "Tricks" });
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
 
-    // collapsed: the tally is not displayed (the finished tricks of the match: the human won 2)
+    // collapsed: the tally is not displayed
     expect(seatCell("You", /tricks/i)).toBe("");
 
     fireEvent.click(toggle);
     expect(toggle.getAttribute("aria-expanded")).toBe("true");
-    expect(seatCell("You", /tricks/i)).toBe("2");
+    // TASK-048: the column is the CURRENT ROUND's tricks taken (the human won the round-2 trick so
+    // far: 1), NOT the match-cumulative tally (which would be 2 — the round-1 trick plus this one).
+    expect(seatCell("You", /tricks/i)).toBe("1");
     expect(seatCell("Player2", /tricks/i)).toBe("0");
   });
 
