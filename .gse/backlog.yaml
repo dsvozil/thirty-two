@@ -1198,3 +1198,38 @@ items:
       summary: null
     created: "2026-12-11"
     updated: "2026-12-11"
+
+  - id: TASK-035
+    title: "Round-1 blind-hand variant: see the opponent's hand, not your own (idea #12)"
+    description: "Idea #12 in docs/moreideas.md: ONLY in round 1, a player does not see their own hand but sees the opponent's hand, then bids as usual; rounds 2-3 keep the current rules. WARNING: this inverts the round-1 information and CONTRADICTS the delivered REQ-010 AC1 ('a player sees their own hand before bidding') and REQ-007 AC1 (the player sees their own hand) — it needs a REQ change (a round-1 information rule) before it can be built, then an engine/UI change (the round-1 view shows the opponent's cards face-up and hides your own; the bot's round-1 bid policy would use the visible opponent hand). ALSO AMBIGUOUS for N>2 players — which opponent's hand is shown? Settle at REQS."
+    artefact_type: code
+    sprint: null
+    priority: could
+    complexity: 2
+    traces:
+      implements: []
+      derives_from: [INT-001]
+    acceptance_criteria: "In round 1 only, a player sees the opponent's hand (not their own) before bidding and bids as usual; rounds 2-3 are unchanged (the player sees their own hand). The N-player meaning of 'the opponent's hand' is settled in REQS."
+    status: open
+    requires_review: true
+    delivered_at: null
+    completed_at: null
+    origin: user
+    origin_ref: docs/moreideas.md
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-11"
+    updated: "2026-12-11"
