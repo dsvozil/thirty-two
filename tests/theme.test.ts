@@ -86,6 +86,10 @@ const PAIRS: readonly { name: string; fg: string; bg: string; min: number }[] = 
   { name: "pane bid value on the pane surface", fg: colors.bid, bg: colors.cardFace, min: 4.5 },
   { name: "pane tricks-hit value on the pane surface", fg: colors.trickHit, bg: colors.cardFace, min: 4.5 },
   { name: "pane tricks-miss value on the pane surface", fg: colors.trickMiss, bg: colors.cardFace, min: 4.5 },
+  // TASK-060 (REQ-010 AC7): the bid-vs-max badge — the blue "+" / red "−" foreground on its
+  // own tinted surface (the sign is the non-colour cue, so the colour is secondary).
+  { name: "bid-vs-max below value on its surface", fg: colors.bidBelowText, bg: colors.bidBelowSurface, min: 4.5 },
+  { name: "bid-vs-max above value on its surface", fg: colors.bidAboveText, bg: colors.bidAboveSurface, min: 4.5 },
 ];
 
 describe("TST-038 declared colour tokens meet the WCAG contrast thresholds (REQ-103)", () => {

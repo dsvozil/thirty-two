@@ -73,6 +73,24 @@ describe("RVW-801/806 — the help describes the pyramid and the live round coun
   });
 });
 
+// TASK-060 / REQ-009 AC6 (TST-110) — the help explains the bid-vs-max indicator. Written BEFORE
+// the copy exists (atdd, Step 3.1): the help screen still teaches the rules without it.
+describe("REQ-009 AC6 (TST-110) — the help explains the bid-vs-max indicator", () => {
+  it("TST-110 the help text explains the blue + / red − badge and the never-equal rule", () => {
+    const { container } = render(<HelpScreen />);
+    const body = text(container);
+
+    // a blue "+" means FEWER tricks bid than the round offers (REQ-009 AC6 / REQ-010 AC7)
+    expect(body).toMatch(/blue\s*\+/i);
+    expect(body).toMatch(/fewer/i);
+    // a red "−" (or a plain hyphen) means MORE — the sign is the non-colour cue (REQ-103)
+    expect(body).toMatch(/red\s*[−-]/i);
+    expect(body).toMatch(/more/i);
+    // the no-total-hits rule means the total never equals the round's tricks (REQ-010 AC3)
+    expect(body).toMatch(/never equals/i);
+  });
+});
+
 describe("REQ-009 AC4 (TST-052) — Back to menu returns to the menu", () => {
   it("TST-052 activating Back to menu from the help overlay shows the menu", () => {
     render(<App />);
