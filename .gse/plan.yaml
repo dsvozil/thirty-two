@@ -2,78 +2,57 @@
 # Created by /gse:plan --strategic. Maintained by orchestrator throughout sprint.
 
 version: 1
-id: "PLN-003"                             # PLN-NNN — artefact ID for traceability
-sprint: 3                                 # Sprint number (integer, 1+)
+id: "PLN-004"                             # PLN-NNN — artefact ID for traceability
+sprint: 4                                 # Sprint number (integer, 1+)
 mode: full                                # full | lightweight (micro has no plan.yaml)
-status: completed                         # active | completed | abandoned — delivered 2026-12-10 (v0.3.0)
-goal: "Playable page + deploy: a full 3-round match playable in the browser against the bot, deployed to the course server."
+status: active                            # active | completed | abandoned — approved 2026-12-11
+goal: "Release hygiene & discoverability — a true build on v0.3.0, the shipped API surface cleaned, and a game a newcomer can start and understand."
 
 tasks:
-  - id: TASK-005
+  - id: TASK-023
     order: 1
-    complexity: 3
-    branch: gse/sprint-03/feat/play-page
-  - id: TASK-017
+    complexity: 1
+    branch: gse/sprint-04/fix/typecheck-gate
+  - id: TASK-022
     order: 2
     complexity: 1
-    branch: gse/sprint-03/docs/feature-doc
+    branch: gse/sprint-04/feat/cleanups
+  - id: TASK-020
+    order: 3
+    complexity: 1
+    branch: gse/sprint-04/feat/main-menu
+  - id: TASK-021
+    order: 4
+    complexity: 1
+    branch: gse/sprint-04/feat/help-screen
 
 budget:
-  total: 4                                # page 3 + docs 1 (deploy deferred to a later sprint — docs/ideas.md)
-  consumed: 4                             # sum of completed task complexity (TASK-005 + TASK-017)
-  remaining: 0                            # total - consumed
+  total: 4                                # config budget_per_sprint; TASK-023 (1) + TASK-022 (1) + TASK-020 (1) + TASK-021 (1)
+  consumed: 0                             # sum of completed task complexity
+  remaining: 4                            # total - consumed
 
 workflow:
   expected: [collect, assess, plan, reqs, design, preview, tests, produce, review, deliver]
   completed:
     - activity: collect
-      completed_at: "2026-12-10T13:40:52+00:00"
-      notes: "LC01 sprint-3 opening inventory (9 src/game files; UI scaffold present; sprint-03 seeded)"
+      completed_at: "2026-12-11T09:27:00+00:00"
+      notes: "LC01 sprint-4 opening inventory (22 src files; sprint-04 seeded; 5 LRN notes)"
     - activity: assess
-      completed_at: "2026-12-10T13:41:06+00:00"
-      notes: "Gap analysis: 6/6 delivered REQs covered; sprint-3 goals (page, deploy) uncovered → REQS/DESIGN/TESTS"
+      completed_at: "2026-12-11T09:27:30+00:00"
+      notes: "Gap analysis: the released v0.3.0 has a typecheck defect (advisor #4); the deploy is live but unrecorded; discoverability (RVW-103) and cleanups remain"
     - activity: plan
-      completed_at: "2026-12-10T13:49:22+00:00"
-      notes: "Sprint 3 planned: TASK-005 (page, 3) + TASK-006 (deploy, 1) + TASK-017 (docs, 1); budget 5; advisor #2 accepted (DEC-016, push branches at sprint end)"
-    - activity: reqs
-      completed_at: "2026-12-10T14:09:19+00:00"
-      notes: "REQ-007 (playable page) + REQ-103 (WCAG 2.1 AA, Must) added; requirements-analyst pass found 10 issues (RVW-086..095, 1 HIGH/6 MED/3 LOW), all resolved; both approved"
-    - activity: design
-      completed_at: "2026-12-10T14:30:16+00:00"
-      notes: "Design approved: DES-005..009 (interactive session module; no new dep; page replaces starter App; a11y structure; colour tokens) + DEC-017..019; security pass 0 HIGH/0 MED (4 LOW routed)"
-    - activity: preview
-      completed_at: "2026-12-10T14:35:57+00:00"
-      notes: "Preview approved: scaffold re-validated (build exit 0); UX pass 0 HIGH/4 MED/3 LOW — 3 a11y MEDIUMs folded into DES-008/009, rules legend deferred (TASK-021)"
-    - activity: tests
-      completed_at: "2026-12-10T14:37:57+00:00"
-      notes: "Test strategy approved: 16 TSTs (TST-030..045) — session unit tests, page↔engine integration, import-graph + no-network policy, manual focus check; review passes skipped (no trigger)"
-    - activity: produce
-      completed_at: "2026-12-10T14:59:17+00:00"
-      notes: "TASK-005 (play page, TCP-003) + TASK-017 (feature doc, TCP-004) produced; 94 tests pass; budget 4/4"
-    - activity: review
-      completed_at: "2026-12-10T15:07:34+00:00"
-      notes: "Review: 29 findings (1 HIGH, 12 MEDIUM, 16 LOW) via 6 isolated perspectives + devil's advocate; fix inserted. TASK-005/017 → fixing."
-    - activity: fix
-      completed_at: "2026-12-10T15:20:00+00:00"
-      notes: "FIX: 13/13 HIGH+MEDIUM resolved (RVW-107..119); 109 tests pass; src/game 98.13%, src/play 97.5%. TASK-005/017 → done."
-  active: deliver
-  pending: []
+      completed_at: "2026-12-11T09:28:05+00:00"
+      notes: "Sprint 4 planned: TASK-023 (defect) + TASK-022 (cleanups + RVW-096) + TASK-020 (menu) + TASK-021 (help); budget 4; advisor #4 accepted (DEC-021), #3 accepted-reframed (DEC-022)"
+  active: reqs
+  pending: [design, preview, tests, produce, review, deliver]
   skipped: []
 
 coherence:
-  last_evaluated: "2026-12-10T15:20:00+00:00"
-  scope_changes:
-    - timestamp: "2026-12-10T13:52:00+00:00"
-      trigger: user-replan
-      description: "Deploy (TASK-006) deferred from sprint 3 to a later sprint; budget 5 → 4. Recorded in docs/ideas.md."
-      budget_impact: "-1"
-    - timestamp: "2026-12-10T15:07:34+00:00"
-      trigger: review
-      description: "13 findings (1 HIGH, 12 MEDIUM) → fix inserted at the head of workflow.pending; TASK-005/017 → fixing."
-      budget_impact: "0"
+  last_evaluated: "2026-12-11T09:28:05+00:00"
+  scope_changes: []
   alerts: []
 
 risks: []
 
-created: "2026-12-10T13:49:22+00:00"
-updated: "2026-12-10T15:20:00+00:00"
+created: "2026-12-11T09:28:05+00:00"
+updated: "2026-12-11T09:28:05+00:00"

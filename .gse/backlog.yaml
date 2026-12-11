@@ -193,11 +193,11 @@ items:
     traces:
       implements: []
       derives_from: [INT-001, RVW-096]
-    acceptance_criteria: "Image builds; container serves / with HTTP 200 within 2 min on the course server. Also (RVW-096, [DESIGN-SECURITY]): the unused starter server is removed — delete server/, src/api.ts and the build's server step (or document that they are never built, started or exposed) — so the shipped artefact carries no unauthenticated write endpoint."
-    status: open
+    acceptance_criteria: "Image builds; container serves / with HTTP 200 — MET out-of-band on 2026-12-10: deployed to the shared server via Coolify, https://miniproject-v07.gse.streamtex.org (healthy). The RVW-096 starter-API cleanup moved to TASK-022 (advisor #3)."
+    status: delivered
     requires_review: true
-    delivered_at: null
-    completed_at: null
+    delivered_at: "2026-12-10T15:45:00+00:00"
+    completed_at: "2026-12-10T15:45:00+00:00"
     origin: user
     origin_ref: docs/project.md
     git:
@@ -678,22 +678,22 @@ items:
     title: "Main menu"
     description: "Idea #2 in docs/moreideas.md: a start screen shown before a match — controls to start a game, open the help/how-to-play screen, and (later) pick opponent/difficulty. UI-only; no engine change."
     artefact_type: code
-    sprint: null
+    sprint: 4
     priority: could
     complexity: 1
     traces:
       implements: []
       derives_from: [INT-001]
     acceptance_criteria: "The app opens on a menu offering 'Start match' (leading to the play page) and a link to the help screen; every control is keyboard operable."
-    status: open
+    status: planned
     requires_review: true
     delivered_at: null
     completed_at: null
     origin: user
     origin_ref: docs/moreideas.md
     git:
-      branch: null
-      branch_status: null
+      branch: gse/sprint-04/feat/main-menu
+      branch_status: planned
       worktree: null
       worktree_status: null
       last_commit: null
@@ -713,22 +713,22 @@ items:
     title: "Help screen (how to play, suit and card values, worked examples)"
     description: "Idea #3 in docs/moreideas.md: a help frame explaining how to play — the suit ordering and card values, how many rounds a match has, who takes a trick, and who wins a round — with worked examples."
     artefact_type: code
-    sprint: null
+    sprint: 4
     priority: could
     complexity: 1
     traces:
       implements: []
       derives_from: [INT-001]
     acceptance_criteria: "A help screen documents the rules — suit order, card values, rounds per match, the trick winner and the round winner — with at least one worked example; it is reachable from the menu and keyboard operable."
-    status: open
+    status: planned
     requires_review: true
     delivered_at: null
     completed_at: null
     origin: user
     origin_ref: docs/moreideas.md
     git:
-      branch: null
-      branch_status: null
+      branch: gse/sprint-04/feat/help-screen
+      branch_status: planned
       worktree: null
       worktree_status: null
       last_commit: null
@@ -746,24 +746,24 @@ items:
 
   - id: TASK-022
     title: "Clear the sprint-3 LOW findings; record the manual focus check"
-    description: "The 16 LOW findings from the sprint-3 review (RVW-120..135): doc-consistency and minor-upkeep items — AC2's notation, REQ-102's stale coverage figure, the unused exports, style.css starter residue, the missing round indicator, the index.html title, New match without confirmation, the magic numbers, and the dangling comment. Plus record the manual TST-039 focus-visibility browser check as sprint evidence."
+    description: "The 16 LOW findings from the sprint-3 review (RVW-120..135): doc-consistency and minor-upkeep items — AC2's notation, REQ-102's stale coverage figure, the unused exports, style.css starter residue, the missing round indicator, the index.html title, New match without confirmation, the magic numbers, and the dangling comment. Plus the RVW-096 starter-API cleanup (advisor #3): remove the unused express server / src/api.ts and the unauthenticated /api/items surface from the shipped artefact. Plus record the manual TST-039 focus-visibility browser check as sprint evidence."
     artefact_type: code
-    sprint: null
+    sprint: 4
     priority: could
     complexity: 1
     traces:
       implements: []
       derives_from: [RVW-120, RVW-135]
     acceptance_criteria: "The 16 sprint-3 LOW findings are resolved or explicitly closed, and the TST-039 focus check is recorded."
-    status: open
+    status: planned
     requires_review: false
     delivered_at: null
     completed_at: null
     origin: review
     origin_ref: docs/sprints/sprint-03/review.md
     git:
-      branch: null
-      branch_status: null
+      branch: gse/sprint-04/feat/cleanups
+      branch_status: planned
       worktree: null
       worktree_status: null
       last_commit: null
@@ -778,3 +778,38 @@ items:
       summary: null
     created: "2026-12-10"
     updated: "2026-12-10"
+
+  - id: TASK-023
+    title: "Fix the v0.3.0 typecheck defect; gate DELIVER on typecheck (advisor #4)"
+    description: "Advisor ticket #4: `npm run typecheck` fails on v0.3.0 — 4 errors (TS2322) in tests/theme.test.ts (99-104): 'Type CSSProperties is not assignable to type Record<string, unknown>'. Introduced by the sprint-3 fix e75929a (RVW-109/110), AFTER TCP-003 recorded 'typecheck: clean'; vitest does not type-check and `npm run build` compiles only the server sources. Fix: give the helper a parameter type that accepts CSSProperties, and add `npm run typecheck` to the DELIVER preflight (the config custom_check, next to the DEC-020 check)."
+    artefact_type: code
+    sprint: 4
+    priority: must
+    complexity: 1
+    traces:
+      implements: []
+      derives_from: [REQ-102, RVW-107]
+    acceptance_criteria: "`npm run typecheck` exits 0 on main, and the DELIVER preflight runs it so a type error cannot ship again."
+    status: planned
+    requires_review: true
+    delivered_at: null
+    completed_at: null
+    origin: advisor
+    origin_ref: "https://github.com/dsvozil/thirty-two/issues/4"
+    git:
+      branch: gse/sprint-04/fix/typecheck-gate
+      branch_status: planned
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: 4
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-11"
+    updated: "2026-12-11"

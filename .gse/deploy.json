@@ -1,0 +1,62 @@
+{
+  "version": "1.0",
+  "plugin": "gse-one",
+  "created_at": "2026-12-10T15:30:06.285071Z",
+  "last_updated_at": "2026-12-10T15:33:30.810192Z",
+  "user_role": "instructor",
+  "phases_completed": {
+    "setup": "",
+    "provision": "",
+    "secure": "",
+    "coolify": "",
+    "dns": ""
+  },
+  "server": {
+    "name": "",
+    "id": null,
+    "ipv4": "",
+    "ipv6": "",
+    "type": "cax21",
+    "datacenter": "fsn1"
+  },
+  "coolify": {
+    "url": "",
+    "version": ""
+  },
+  "domain": {
+    "base": "",
+    "registrar": ""
+  },
+  "cdn": {
+    "provider": "",
+    "enabled": false,
+    "bot_protection": false
+  },
+  "applications": [
+    {
+      "name": "miniproject-v07",
+      "project_name": "miniproject",
+      "deploy_user": "v07",
+      "subdomain": "miniproject-v07.gse.streamtex.org",
+      "url": "https://miniproject-v07.gse.streamtex.org",
+      "github_repo": "dsvozil/thirty-two",
+      "branch": "main",
+      "type": "node",
+      "port": 3000,
+      "source_type": "public",
+      "coolify": {
+        "project_uuid": "ip57buge7y7vgwlhiqkz94iz",
+        "environment_uuid": "rpoy5meglugubfydyxtrysje",
+        "app_uuid": "cfqi8m9qt7ityqxytruz3b53",
+        "server_uuid": "somdqy2zx1lhqhwcgeynpadq"
+      },
+      "resources": {
+        "memory_limit": "512m",
+        "cpu_limit": "0.5"
+      },
+      "created_at": "2026-12-10T15:33:30.810142Z",
+      "last_deploy_at": "2026-12-10T15:33:30.810142Z",
+      "status": "healthy"
+    }
+  ]
+}

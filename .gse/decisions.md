@@ -510,3 +510,57 @@
   - supersedes: []
 - **Status:** accepted
 - **Decided by:** agent
+
+### DEC-021 — Advisor ticket #4 accepted: the v0.3.0 typecheck defect is a must-fix, and DELIVER runs the typecheck
+
+- **Sprint:** 4
+- **Type:** scope-shaping
+- **Tier:** Gate
+- **Date:** 2026-12-11
+- **Activity:** /gse:plan
+- **Branch:** gse/sprint-04/integration
+- **Decision:** accept advisor ticket #4 — fix the `npm run typecheck` defect on v0.3.0 (4 TS2322 errors in `tests/theme.test.ts`, introduced by the sprint-3 fix `e75929a`), and add `npm run typecheck` to the DELIVER preflight (the config custom_check, next to the DEC-020 reverse-trace check) so a type error cannot ship again. Tracked as **TASK-023**.
+- **Context:** a fix made *after* TCP-003's "typecheck: clean" broke the type-check; vitest does not type-check and `npm run build` compiles only the server sources, so nothing caught it before delivery. One line of the sprint-3 delivery evidence is no longer true.
+- **Options considered:** (A) accept into sprint 4; (B) keep in the pool; (C) decline.
+- **Chosen:** A — accept into sprint 4 (as recommended by the agent).
+- **Excluded alternative:** C (decline) — the defect is on a *delivered* release; leaving it means the next test refactor has no type safety net.
+- **Rationale:** cheap (1 point), restores a true delivery-evidence line, and turns a recurring evidence gap (checks run before the last change) into an executed gate.
+- **Consequence horizon:**
+  - **Now:** `npm run typecheck` is green; DELIVER runs it.
+  - **3 months:** type errors are caught at delivery, not after.
+  - **1 year:** the evidence claim is mechanical.
+- **Reversibility:** Low cost
+- **Review trigger:** if the DELIVER preflight grows slow.
+- **Traces:**
+  - derives_from: [REQ-102]
+  - impacts: [TASK-023]
+  - supersedes: []
+- **Status:** accepted
+- **Decided by:** user
+
+### DEC-022 — Advisor ticket #3 accepted, reframed: TASK-006 is delivered (the deploy is live); the leftovers move to TASK-022
+
+- **Sprint:** 4
+- **Type:** scope-shaping
+- **Tier:** Gate
+- **Date:** 2026-12-11
+- **Activity:** /gse:plan
+- **Branch:** gse/sprint-04/integration
+- **Decision:** accept advisor #3's intent but reframe it — the deploy was performed **out-of-band** on 2026-12-10 (`/gse:deploy` → the shared server, `https://miniproject-v07.gse.streamtex.org`, healthy, Coolify built the course Dockerfile), so **TASK-006's acceptance criterion is met** and TASK-006 is marked `delivered`. Its residual (the RVW-096 starter-API cleanup: `server/`, `src/api.ts`, the unauthenticated `/api/items`) is folded into **TASK-022**, which already carried the sprint-3 cleanups.
+- **Context:** advisor #3 (written against `origin/main` at `34a2942`) said "the deploy left sprint 3 — take it first in sprint 4". It could not see the out-of-band deploy (and no `.gse/deploy.json` is committed). The *advice* — secure the demo deploy and its leftovers — is honoured; the *letter* (a full deploy task) is already satisfied.
+- **Options considered:** (A) accept as recommended (reframed); (B) accept #4 only and decline #3; (C) keep both in the pool.
+- **Chosen:** A.
+- **Excluded alternative:** B (decline #3) — it would drop the RVW-096 security-surface cleanup that TASK-006 owned.
+- **Rationale:** records the real deploy state honestly, keeps the security cleanup, and frees the sprint budget for the defect + discoverability work.
+- **Consequence horizon:**
+  - **Now:** TASK-006 closed as delivered; TASK-022 owns the starter-API cleanup.
+  - **3 months:** the shipped artefact's API surface is cleaned.
+  - **1 year:** no lasting effect.
+- **Reversibility:** Low cost
+- **Review trigger:** at TASK-022.
+- **Traces:**
+  - derives_from: [RVW-096]
+  - impacts: [TASK-006, TASK-022]
+  - supersedes: []
+- **Status:** accepted
+- **Decided by:** user
