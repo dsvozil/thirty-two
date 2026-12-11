@@ -11,7 +11,7 @@
 // match settings, and the match lives one level below, unchanged while the menu is open
 // (REQ-008 AC5 / TST-058).
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { MAX_PLAYERS, MIN_PLAYERS, ROUNDS, type Difficulty } from "../game";
+import { MAX_PLAYERS, MIN_PLAYERS, matchRoundCount, type Difficulty } from "../game";
 import { colors } from "../theme";
 import { overlayButtonStyle } from "./overlay";
 import ModalDialog from "./ModalDialog";
@@ -77,6 +77,12 @@ export interface MenuProps {
   readonly inMatch?: boolean;
   /** The current round (mid-match) for the context line. */
   readonly round?: number;
+  /**
+   * The running match's round count for the context line (RVW-801/806, TASK-045). Derived from
+   * the session by the caller; omitted (or mid-match) it falls back to the full pyramid for the
+   * chosen player count, never the retired fixed "3".
+   */
+  readonly rounds?: number;
   /** Whose turn it is (mid-match) for the context line. */
   readonly turn?: string;
   /** True when the paused match is finished, so the context line stops saying "in progress" (RVW-166). */
@@ -118,6 +124,7 @@ export interface MenuProps {
 export default function Menu({
   inMatch = false,
   round,
+  rounds,
   turn,
   matchOver = false,
   playerCount = MIN_PLAYERS,
@@ -159,12 +166,15 @@ export default function Menu({
     (inMatch ? resumeRef : startRef).current?.focus();
   }, [confirming, inMatch, initialFocus]);
 
-  // RVW-166: the "in progress" prefix must not survive to match over.
+  // RVW-801/806: the round total is the match's real count (the pyramid 2·M), never the retired
+  // fixed "3". The caller supplies it from the session; when absent it is the full pyramid for
+  // the chosen player count. RVW-166: the "in progress" prefix must not survive to match over.
+  const roundTotal = rounds ?? matchRoundCount(playerCount);
   const contextLine = !inMatch
     ? "Thirty-Two — a trick-taking card game for 2 to 5 players."
     : matchOver
-      ? `Match over — Round ${round ?? "?"} of ${ROUNDS}. Start a new match to play again.`
-      : `Match in progress — Round ${round ?? "?"} of ${ROUNDS}${turn !== undefined ? ` · ${turn}` : ""}`;
+      ? `Match over — Round ${round ?? "?"} of ${roundTotal}. Start a new match to play again.`
+      : `Match in progress — Round ${round ?? "?"} of ${roundTotal}${turn !== undefined ? ` · ${turn}` : ""}`;
 
   return (
     <ModalDialog

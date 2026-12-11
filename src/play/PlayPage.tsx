@@ -173,8 +173,16 @@ export interface PlayPageProps {
   readonly onOpenMenu?: (opener: HTMLElement) => void;
   /** Opens the help overlay — wired to the bidding step's "How to play" control (RVW-600). */
   readonly onHelp?: (opener: HTMLElement) => void;
-  /** Reports the current round + whose turn, for the menu's context line (RVW-153 / RVW-166). */
-  readonly onMatchContext?: (context: { round: number; turn: string; over: boolean }) => void;
+  /**
+   * Reports the current round + whose turn + the match's round count, for the menu's context
+   * line and the help screen's round line (RVW-153 / RVW-166 / RVW-801).
+   */
+  readonly onMatchContext?: (context: {
+    round: number;
+    turn: string;
+    over: boolean;
+    rounds: number;
+  }) => void;
   /** While true the bots do not play: the overlay is a PAUSE menu (DES-010). */
   readonly paused?: boolean;
   /**
@@ -280,7 +288,12 @@ export default function PlayPage({
   // Report the round + whose turn + whether the match is over, for the menu's context line
   // (RVW-153 / RVW-166). App owns the menu, so the summary is pushed up rather than the session.
   useEffect(() => {
-    onMatchContext?.({ round: session.round, turn: menuTurnText(session), over: session.phase === "matchOver" });
+    onMatchContext?.({
+      round: session.round,
+      turn: menuTurnText(session),
+      over: session.phase === "matchOver",
+      rounds: matchRounds(session),
+    });
   }, [session, onMatchContext]);
 
   useEffect(() => {

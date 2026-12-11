@@ -18,6 +18,8 @@ export interface MatchContext {
   readonly turn: string;
   /** True once the match is over, so the menu's context line can stop saying "in progress" (RVW-166). */
   readonly over: boolean;
+  /** The match's round count (the pyramid 2·M), for the menu + help lines (RVW-801/806). */
+  readonly rounds: number;
 }
 
 export interface AppProps {
@@ -142,6 +144,7 @@ export default function App({ createSession, botMoveDelayMs }: AppProps) {
         <Menu
           inMatch={started}
           round={context?.round}
+          rounds={context?.rounds}
           turn={context?.turn}
           matchOver={context?.over}
           playerCount={playerCount}
@@ -162,7 +165,10 @@ export default function App({ createSession, botMoveDelayMs }: AppProps) {
           onHelp={handleHelp}
         />
       )}
-      {screen === "help" && <HelpScreen onBack={handleBackToMenu} />}
+      {/* RVW-801: only a live match has a concrete round count; the entry-menu help stays generic. */}
+      {screen === "help" && (
+        <HelpScreen onBack={handleBackToMenu} rounds={started ? context?.rounds : undefined} />
+      )}
       {screen === "online" && <OnlinePage onBack={handleBackToMenu} />}
     </>
   );

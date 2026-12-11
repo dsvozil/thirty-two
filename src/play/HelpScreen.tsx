@@ -25,22 +25,32 @@ const listStyle: CSSProperties = {
 
 export interface HelpScreenProps {
   readonly onBack?: () => void;
+  /**
+   * The running match's actual round count (RVW-801/806, TASK-045). Omitted when the help opens
+   * with no match in progress (the entry menu), where the pyramid bound is described generically.
+   */
+  readonly rounds?: number;
 }
 
-export default function HelpScreen({ onBack }: HelpScreenProps) {
+export default function HelpScreen({ onBack, rounds }: HelpScreenProps) {
   return (
     <ModalDialog
       headingId={HEADING_ID}
       title="How to play"
       onEscape={onBack}
-      lead="A three-round trick-taking game for 2–5 players. Win tricks with the highest card, and predict how many you will take to score points."
+      lead="A trick-taking game for 2–5 players. Win tricks with the highest card, and predict how many you will take to score points."
     >
       <section>
         <h3 style={sectionHeadingStyle}>The cards and the match</h3>
         <ul style={listStyle}>
           <li>{"Ranks, from low to high: 7 8 9 10 J Q K A (A highest)."}</li>
           <li>{"Suits, from low to high: ♥ < ♦ < ♠ < ♣"}</li>
-          <li>A match has 3 rounds, dealing 1, 2 then 3 cards, and can have 2–5 players.</li>
+          <li>A match plays a <strong>pyramid</strong> of rounds: the deal grows one card per seat each round up to a peak, then shrinks back down to one.</li>
+          <li>
+            {rounds === undefined
+              ? "A full match is 16 rounds for 2–4 players, or 12 for 5 players."
+              : `This match has ${rounds} rounds.`}
+          </li>
         </ul>
       </section>
 

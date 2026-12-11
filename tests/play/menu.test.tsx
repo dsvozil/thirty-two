@@ -115,9 +115,10 @@ describe("REQ-008 AC3/AC4 (TST-047) — the Menu opener + Resume preserve a live
     fireEvent.click(screen.getByRole("button", { name: "Menu" }));
     const dialog = screen.getByRole("dialog", { name: "Menu" });
     expect(within(dialog).getByRole("button", { name: "Resume" })).toBeTruthy();
-    // the mid-match context line (RVW-153): round + whose turn
+    // the mid-match context line (RVW-153): round + whose turn. RVW-801/806: the total is the
+    // match's real round count (the full pyramid 2·M = 16 for 2 players), not the retired "3".
     expect(within(dialog).getByText(/Match in progress/)).toBeTruthy();
-    expect(within(dialog).getByText(/Round 1 of 3/)).toBeTruthy();
+    expect(within(dialog).getByText(/Round 1 of 16/)).toBeTruthy();
 
     // Resume closes the overlay and the SAME match continues (AC4)
     fireEvent.click(within(dialog).getByRole("button", { name: "Resume" }));
@@ -289,5 +290,19 @@ describe("RVW-166 — the menu's context line branches on match over", () => {
     const dialog = screen.getByRole("dialog", { name: "Menu" });
     expect(within(dialog).getByText(/Match over/)).toBeTruthy();
     expect(within(dialog).queryByText(/Match in progress/)).toBeNull();
+  });
+});
+
+// RVW-801/806 — the pause menu's round total is DERIVED from the running session, so a shorter
+// match (an explicit `rounds`) shows its own count, never the retired fixed "3".
+describe("RVW-801/806 — the pause menu derives its round total from the session", () => {
+  it("a 3-round session shows 'Round 1 of 3' (derived, not the pyramid default)", () => {
+    const threeRounds: MatchSession = { ...SESSION_A, rounds: 3 };
+    render(<App createSession={() => threeRounds} botMoveDelayMs={100000} />);
+    startMatch();
+    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+
+    const dialog = screen.getByRole("dialog", { name: "Menu" });
+    expect(within(dialog).getByText(/Round 1 of 3\b/)).toBeTruthy();
   });
 });
