@@ -52,9 +52,9 @@ interface SseReader {
   close(): void;
 }
 
-function openSse(code: string, token: string): Promise<SseReader> {
+function openSse(code: string, token: string, atBase: string = base): Promise<SseReader> {
   return new Promise((resolve, reject) => {
-    const req = http.get(`${base}/api/online/rooms/${code}/events?token=${encodeURIComponent(token)}`, (res) => {
+    const req = http.get(`${atBase}/api/online/rooms/${code}/events?token=${encodeURIComponent(token)}`, (res) => {
       if (res.statusCode !== 200) {
         reject(new Error(`SSE handshake failed: ${res.statusCode}`));
         return;
@@ -122,6 +122,18 @@ function collectCards(value: unknown): Card[] {
 }
 
 const cardKey = (card: Card): string => `${card.rank}${card.suit}`;
+
+/** The HTTP status of a GET that we do NOT want to keep open (e.g. a refused SSE stream). */
+function rawStatus(url: string): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const req = http.get(url, (res) => {
+      const status = res.statusCode ?? 0;
+      res.resume();
+      resolve(status);
+    });
+    req.on("error", reject);
+  });
+}
 
 async function createRoom(app: ReturnType<typeof createApp>, body?: Record<string, unknown>) {
   const res = await request(app).post("/api/online/rooms").send(body ?? {});
@@ -344,5 +356,146 @@ describe("TST-084 the match state is persisted server-side (REQ-106)", () => {
     const created = await createRoom(app);
     const row = store.loadRoom(created.body.code)!;
     expect(row.state).not.toContain(created.body.token);
+  });
+});
+
+describe("TST-087 a room is reclaimed after the held window (REQ-016 AC3, REQ-106, RVW-700/746)", () => {
+  it("TST-087 a room older than the TTL is swept on the next create; one inside the window survives", () => {
+    let clock = "2026-12-11T00:00:00.000Z";
+    const ttlService = createRoomService({ store, now: () => clock, ttlMs: 30 * 60 * 1000 });
+    const first = ttlService.createRoom();
+    expect(ttlService.getRoom(first.code)).not.toBeNull();
+
+    // 29 minutes later a new room is created — `first` is still inside the window.
+    clock = new Date(Date.parse("2026-12-11T00:00:00.000Z") + 29 * 60 * 1000).toISOString();
+    const second = ttlService.createRoom();
+    expect(ttlService.getRoom(first.code)).not.toBeNull();
+
+    // 31 minutes after `first`: the next create sweeps it; `second` is still inside the window.
+    clock = new Date(Date.parse("2026-12-11T00:00:00.000Z") + 31 * 60 * 1000).toISOString();
+    ttlService.createRoom();
+    expect(ttlService.getRoom(first.code)).toBeNull();
+    expect(ttlService.getRoom(second.code)).not.toBeNull();
+  });
+
+  it("TST-087 a finished room is reclaimed once its window elapses too", () => {
+    let clock = "2026-12-11T00:00:00.000Z";
+    const ttlService = createRoomService({ store, now: () => clock, ttlMs: 30 * 60 * 1000 });
+    // a solo room with a bot finishes; its `updatedAt` then stops advancing.
+    const solo = ttlService.createRoom({ playerCount: 2, bots: 1 });
+    const finished = ttlService.getRoom(solo.code)!;
+    expect(finished.status === "over" || finished.status === "active").toBe(true);
+
+    clock = new Date(Date.parse("2026-12-11T00:00:00.000Z") + 31 * 60 * 1000).toISOString();
+    ttlService.createRoom();
+    expect(ttlService.getRoom(solo.code)).toBeNull();
+  });
+});
+
+describe("RVW-703/722 the create / join / stream surface is bounded (DoS guards)", () => {
+  it("RVW-703 the total-room cap rejects further creates with 503", async () => {
+    const capped = createRoomService({ store, maxRooms: 1 });
+    const app = createApp({ clientDir: null, online: capped });
+    const first = await request(app).post("/api/online/rooms").send({});
+    expect(first.status).toBe(201);
+    const second = await request(app).post("/api/online/rooms").send({});
+    expect(second.status).toBe(503);
+  });
+
+  it("RVW-703 a per-IP token bucket answers 429 once the bucket is exhausted", async () => {
+    const app = createApp({
+      clientDir: null,
+      online: service,
+      onlineLimits: { rateLimit: { capacity: 2, refillPerSecond: 0 } },
+    });
+    expect((await request(app).post("/api/online/rooms").send({})).status).toBe(201);
+    expect((await request(app).post("/api/online/rooms").send({})).status).toBe(201);
+    expect((await request(app).post("/api/online/rooms").send({})).status).toBe(429);
+  });
+
+  it("RVW-722 a second live stream beyond the per-room cap is refused with 503", async () => {
+    const capped = createApp({
+      clientDir: null,
+      online: service,
+      onlineLimits: { maxSsePerRoom: 1 },
+    });
+    const created = await request(capped).post("/api/online/rooms").send({});
+    await request(capped).post(`/api/online/rooms/${created.body.code}/join`).send({});
+    const code: string = created.body.code;
+    const cappedServer = await new Promise<Server>((resolve) => {
+      const s = capped.listen(0, "127.0.0.1", () => resolve(s));
+    });
+    const cappedBase = `http://127.0.0.1:${(cappedServer.address() as AddressInfo).port}`;
+    try {
+      const first = await openSse(code, created.body.token, cappedBase);
+      await first.next(); // the stream is live and counted
+      const refused = await rawStatus(
+        `${cappedBase}/api/online/rooms/${code}/events?token=${encodeURIComponent(created.body.token)}`,
+      );
+      expect(refused).toBe(503);
+      first.close();
+    } finally {
+      cappedServer.closeAllConnections();
+      await new Promise<void>((resolve) => cappedServer.close(() => resolve()));
+    }
+  });
+});
+
+describe("RVW-723/724/725 the online responses carry the private / hardened baseline", () => {
+  it("RVW-724 create, join and poll are no-store with nosniff and no framework banner", async () => {
+    const app = createApp({ clientDir: null, online: service });
+    const created = await createRoom(app);
+    expect(created.headers["cache-control"]).toBe("no-store");
+    expect(created.headers["x-content-type-options"]).toBe("nosniff");
+    expect(created.headers["x-frame-options"]).toBe("DENY");
+    expect(created.headers["referrer-policy"]).toBe("no-referrer");
+    expect(created.headers["x-powered-by"]).toBeUndefined();
+
+    const joined = await request(app).post(`/api/online/rooms/${created.body.code}/join`).send({});
+    expect(joined.headers["cache-control"]).toBe("no-store");
+
+    const poll = await request(app)
+      .get(`/api/online/rooms/${created.body.code}`)
+      .query({ token: created.body.token });
+    expect(poll.headers["cache-control"]).toBe("no-store");
+  });
+
+  it("RVW-725 a cross-origin Origin on a state-changing route is refused (403); same-origin passes", async () => {
+    const app = createApp({ clientDir: null, online: service });
+    const cross = await request(app)
+      .post("/api/online/rooms")
+      .set("Host", "game.test")
+      .set("Origin", "https://evil.example")
+      .send({});
+    expect(cross.status).toBe(403);
+
+    const same = await request(app)
+      .post("/api/online/rooms")
+      .set("Host", "game.test")
+      .set("Origin", "http://game.test")
+      .send({});
+    expect(same.status).toBe(201);
+  });
+
+  it("RVW-702 a play intent accepts the bearer token in an Authorization header (no body token)", async () => {
+    const app = createApp({ clientDir: null, online: service });
+    const created = await createRoom(app, { playerCount: 2, bots: 1 });
+    const code: string = created.body.code;
+    const token: string = created.body.token;
+
+    const view = (await request(app).get(`/api/online/rooms/${code}`).query({ token })).body as Projection;
+    // The header carries the token; the body does NOT (the hardened client transport).
+    const session = view.session!;
+    const response =
+      session.legalBids.length > 0
+        ? await request(app)
+            .post(`/api/online/rooms/${code}/bid`)
+            .set("Authorization", `Bearer ${token}`)
+            .send({ amount: session.legalBids[0] })
+        : await request(app)
+            .post(`/api/online/rooms/${code}/play`)
+            .set("Authorization", `Bearer ${token}`)
+            .send({ card: session.hand[0] });
+    expect(response.status, JSON.stringify(response.body)).toBe(200);
   });
 });

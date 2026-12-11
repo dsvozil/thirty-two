@@ -9,6 +9,12 @@
 // and intents. `router.ts` is the thin HTTP/SSE skin over it. Rooms are persisted through the
 // repository seam (`db.ts`, TASK-037), so a client that reconnects reads the same state back
 // (REQ-016 AC3, REQ-106).
+//
+// SINGLE-PROCESS FAN-OUT INVARIANT (RVW-706, see DESIGN DES-018): the change listeners live in
+// an IN-PROCESS Map, so one Node process must serve every client of a room. A second process
+// holds its own Map and its subscribers would miss the other process's broadcasts — they would
+// render stale state until their next reconnect poll. Horizontal scale-out therefore needs a
+// shared broker (or sticky routing + polling) and is explicitly out of scope for this sprint.
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import {
   RuleError,
@@ -18,23 +24,55 @@ import {
   placeBid,
   playerPlay,
   startMatch,
-  type Bid,
   type Card,
-  type Difficulty,
-  type MatchResult,
   type MatchSession,
-  type Phase,
   type PlayerId,
   type Rng,
-  type Round,
-  type Trick,
 } from "../../src/game/index.js";
-import { type OnlineStore } from "./db.js";
+import type { OnlineStore } from "./db.js";
+// The projection types have ONE source of truth (RVW-705): the protocol module the client also
+// renders. `room.ts` re-exports them below so existing server-side imports keep working.
+import type { Projection, SeatView, SessionView } from "../../src/online/protocol.js";
+export type { Projection, SeatView, SessionView } from "../../src/online/protocol.js";
 
 /** How long a room code is (chars from {@link ROOM_CODE_ALPHABET}). */
 export const ROOM_CODE_LENGTH = 8;
 /** Unambiguous base32 alphabet — 32 chars, so `byte % 32` is unbiased (no 0/O/1/I). */
 export const ROOM_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+/**
+ * The room-code shape, derived from the alphabet + length constants (RVW-709) — never a
+ * hand-written literal that could drift from the generator (the sprint-6 defect admitted
+ * `I`/`O` and lengths 4–32 while the generator emits 8 chars from an `I`/`O`-free alphabet).
+ */
+export const ROOM_CODE_PATTERN = new RegExp(`^[${ROOM_CODE_ALPHABET}]{${ROOM_CODE_LENGTH}}$`);
+
+/** Normalise an untrusted room code (coerce + trim + upper-case) before validating it. */
+export function normalizeRoomCode(code: unknown): string {
+  return String(code ?? "").trim().toUpperCase();
+}
+
+/** The default hold window for a room, in ms — 30 minutes (RVW-700/746, REQ-106). */
+export const DEFAULT_ROOM_TTL_MS = 30 * 60 * 1000;
+/** The default cap on simultaneously stored rooms — the create-capacity guard (RVW-703). */
+export const DEFAULT_MAX_ROOMS = 500;
+
+/** Read a positive number from the environment, falling back when unset or malformed. */
+function envNumber(raw: string | undefined, fallback: number): number {
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
+}
+
+/**
+ * Thrown by {@link RoomService.createRoom} when the store is at capacity (RVW-703). The router
+ * maps it to `503 Service Unavailable` — the create surface is bounded, not unbounded.
+ */
+export class RoomCapacityError extends Error {
+  constructor(limit: number) {
+    super(`room capacity reached (${limit})`);
+    this.name = "RoomCapacityError";
+  }
+}
 
 /** A cryptographically strong room code (REQ-016: unguessable — DES-019). */
 export function generateRoomCode(random: (size: number) => Buffer = randomBytes): string {
@@ -81,48 +119,8 @@ function tokenMatches(candidateHash: string, storedHash: string): boolean {
 }
 
 // --- the per-player projection (DES-019 — the single most important invariant) ---
-
-/** One seat's public seat row (no token, no hand): is it taken, and is it you? */
-export interface SeatView {
-  readonly seat: PlayerId;
-  readonly occupied: boolean;
-  readonly you: boolean;
-}
-
-/** The public match view the client renders (bids/tricks/scores are public). */
-export interface SessionView {
-  readonly players: readonly PlayerId[];
-  readonly round: number;
-  readonly roundFirstLeader: PlayerId;
-  readonly phase: Phase;
-  readonly actor: PlayerId | null;
-  /** The **viewer's own** hand only — the opponent's hand never appears (REQ-016 AC5). */
-  readonly hand: readonly Card[];
-  /** Every seat's hand SIZE (public), never its cards (REQ-007 AC7). */
-  readonly handCounts: Record<PlayerId, number>;
-  readonly bids: readonly Bid[];
-  readonly trick: Trick | null;
-  readonly history: readonly Round[];
-  readonly roundTricks: readonly Trick[];
-  readonly roundScores: Record<PlayerId, number>;
-  readonly result: MatchResult | null;
-  readonly difficulty: Difficulty;
-  /** The viewer's legal bids this round (engine-derived; empty unless it is their bid turn). */
-  readonly legalBids: number[];
-  /** True when it is the viewer's turn to bid or play. */
-  readonly yourTurn: boolean;
-}
-
-/** The whole payload pushed to one client — built ONLY from what that seat may see. */
-export interface Projection {
-  readonly type: "state";
-  readonly code: string;
-  readonly seat: PlayerId;
-  readonly status: RoomState["status"];
-  readonly playerCount: number;
-  readonly seats: readonly SeatView[];
-  readonly session: SessionView | null;
-}
+// The view types live in `src/online/protocol.ts` (the shared source of truth, RVW-705) and are
+// re-exported above; `project()` below builds them from the authoritative room.
 
 /**
  * Build the per-player projection (DES-019). Explicitly copies each public field and the
@@ -192,12 +190,12 @@ function advanceBots(room: RoomState): RoomState {
   const humanSeats = room.seats.filter((entry) => entry.tokenHash !== null).map((e) => e.seat);
   const fallback = humanSeats[0] ?? session.players[0]!;
   let guard = 0;
-  while (
-    session.phase !== "matchOver" &&
-    session.actor !== null &&
-    botSeats.has(session.actor) &&
-    guard++ < 1000
-  ) {
+  while (session.phase !== "matchOver" && session.actor !== null && botSeats.has(session.actor)) {
+    // A full match is bounded well below this; blowing the guard means the bot loop is STUCK
+    // (a real engine defect). Fail loudly instead of silently truncating the match (RVW-707).
+    if (guard++ >= BOT_STEP_LIMIT) {
+      throw new Error(`advanceBots exceeded ${BOT_STEP_LIMIT} steps — the bot loop did not terminate`);
+    }
     session = botStep({ ...session, human: fallback });
   }
   return { ...room, session, status: session.phase === "matchOver" ? "over" : room.status };
@@ -267,8 +265,12 @@ export interface RoomService {
   play(code: string, token: string, card: Card): IntentOutcome;
   bid(code: string, token: string, amount: number): IntentOutcome;
   getRoom(code: string): RoomState | null;
-  /** Register a change listener for a room; returns an unsubscribe function (SSE push, REQ-016 AC2). */
-  subscribe(code: string, listener: () => void): () => void;
+  /**
+   * Register a change listener for a room; returns an unsubscribe function (SSE push, REQ-016
+   * AC2). The listener receives the freshly loaded authoritative room — ONE load+parse per
+   * broadcast, however many subscribers (RVW-711).
+   */
+  subscribe(code: string, listener: (room: RoomState) => void): () => void;
 }
 
 export interface RoomServiceOptions {
@@ -279,10 +281,16 @@ export interface RoomServiceOptions {
   readonly now?: () => string;
   /** Room-code generator — injected so tests can pin a code / force a collision. */
   readonly codeGen?: () => string;
+  /** The hold window in ms (RVW-700/746); defaults to `ONLINE_ROOM_TTL_MS` or 30 min. */
+  readonly ttlMs?: number;
+  /** The maximum stored rooms (RVW-703); defaults to `ONLINE_MAX_ROOMS` or {@link DEFAULT_MAX_ROOMS}. */
+  readonly maxRooms?: number;
 }
 
 const MAX_PLAYERS = 5;
 const MIN_PLAYERS = 2;
+/** The bot-advance guard (RVW-707): a stuck loop throws rather than truncating silently. */
+const BOT_STEP_LIMIT = 1000;
 
 /** The seat alias for the n-th seat (matches the engine's `Player1`…`Player5` aliases). */
 function seatAlias(index: number): PlayerId {
@@ -295,14 +303,50 @@ export function createRoomService(options: RoomServiceOptions): RoomService {
   const rng = options.rng ?? Math.random;
   const now = options.now ?? (() => new Date().toISOString());
   const codeGen = options.codeGen ?? generateRoomCode;
-  const listeners = new Map<string, Set<() => void>>();
+  const ttlMs = options.ttlMs ?? envNumber(process.env.ONLINE_ROOM_TTL_MS, DEFAULT_ROOM_TTL_MS);
+  const maxRooms = options.maxRooms ?? envNumber(process.env.ONLINE_MAX_ROOMS, DEFAULT_MAX_ROOMS);
+  const listeners = new Map<string, Set<(room: RoomState) => void>>();
+
+  /**
+   * Reclaim every room whose hold window has elapsed (RVW-700/746 — the bounded hold REQ-106
+   * promises). Cheap: one indexed-free `updated_at < ?` scan, then a delete per stale code.
+   * Runs on create and on join, so a long-lived process never accumulates dead rooms.
+   */
+  function sweep(): void {
+    const cutoff = new Date(Date.parse(now()) - ttlMs).toISOString();
+    for (const code of store.listStale(cutoff)) store.deleteRoom(code);
+  }
+
+  /**
+   * Structural validation of a persisted room (RVW-708): a JSON-parsesable payload is NOT
+   * enough — a row missing `seats`, carrying an unknown `status`, or a non-object session
+   * would crash the projection. Only a well-formed room V1 is accepted; anything else → null.
+   */
+  function isRoomState(value: unknown): value is RoomState {
+    if (typeof value !== "object" || value === null) return false;
+    const room = value as Record<string, unknown>;
+    if (room.version !== 1 || typeof room.code !== "string") return false;
+    if (typeof room.playerCount !== "number") return false;
+    if (room.status !== "waiting" && room.status !== "active" && room.status !== "over") return false;
+    if (typeof room.createdAt !== "string" || typeof room.updatedAt !== "string") return false;
+    if (!Array.isArray(room.seats)) return false;
+    const seatsOk = room.seats.every(
+      (entry) =>
+        typeof entry === "object" &&
+        entry !== null &&
+        typeof (entry as Record<string, unknown>).seat === "string",
+    );
+    if (!seatsOk) return false;
+    if (room.session !== null && typeof room.session !== "object") return false;
+    return true;
+  }
 
   function load(code: string): RoomState | null {
     const row = store.loadRoom(code);
     if (row === null) return null;
     try {
-      const parsed = JSON.parse(row.state) as RoomState;
-      if (parsed.version !== 1 || parsed.code !== code) return null;
+      const parsed: unknown = JSON.parse(row.state);
+      if (!isRoomState(parsed) || parsed.code !== code) return null;
       return parsed;
     } catch {
       return null;
@@ -316,7 +360,10 @@ export function createRoomService(options: RoomServiceOptions): RoomService {
   function broadcast(code: string): void {
     const roomListeners = listeners.get(code);
     if (roomListeners === undefined) return;
-    for (const listener of roomListeners) listener();
+    // ONE load + parse for the whole fan-out — not once per subscriber (RVW-711).
+    const room = load(code);
+    if (room === null) return;
+    for (const listener of roomListeners) listener(room);
   }
 
   function freshCode(): string {
@@ -328,6 +375,8 @@ export function createRoomService(options: RoomServiceOptions): RoomService {
   }
 
   function createRoom(opts: CreateRoomOptions = {}): CreatedRoom {
+    sweep(); // reclaim any expired rooms before we measure capacity (RVW-700/746)
+    if (store.countRooms() >= maxRooms) throw new RoomCapacityError(maxRooms);
     const playerCount = Math.min(Math.max(Math.trunc(opts.playerCount ?? MIN_PLAYERS), MIN_PLAYERS), MAX_PLAYERS);
     const bots = Math.min(Math.max(Math.trunc(opts.bots ?? 0), 0), playerCount - 1);
     const code = freshCode();
@@ -358,6 +407,7 @@ export function createRoomService(options: RoomServiceOptions): RoomService {
   }
 
   function joinRoom(code: string): JoinedRoom | "not-found" | "full" {
+    sweep(); // a cheap check on join too, so an aged room is reclaimed before it is served
     const room = load(code);
     if (room === null) return "not-found";
     const free = room.seats.find((entry) => !entry.bot && entry.tokenHash === null);

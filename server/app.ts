@@ -9,9 +9,9 @@
 //     asset-looking request (which would otherwise answer HTML where a script/css was asked).
 // express.static(…, { setHeaders }) sets the security/caching headers: hashed assets are
 // immutable, index.html is no-cache, and every response carries X-Content-Type-Options: nosniff.
-import express, { type Express, type Request } from "express";
+import express, { type Express, type NextFunction, type Request, type Response } from "express";
 import path from "node:path";
-import { createOnlineRouter } from "./online/router.js";
+import { createOnlineRouter, type OnlineRouterLimits } from "./online/router.js";
 import type { RoomService } from "./online/room.js";
 
 /** Where `vite build` writes the SPA (see vite.config.ts → build.outDir). */
@@ -32,6 +32,8 @@ export interface CreateAppOptions {
    * the sprint-4 static host only (no online surface); `index.ts` injects the real service.
    */
   readonly online?: RoomService;
+  /** Overrides for the online DoS bounds (RVW-703/722) — tests pin them; production uses env. */
+  readonly onlineLimits?: OnlineRouterLimits;
 }
 
 /** True for a GET/HEAD request that reads as an HTML navigation, not an asset fetch. */
@@ -42,14 +44,25 @@ function isHtmlNavigation(req: Request): boolean {
   return !lastSegment.includes("."); // "/rules" → navigation; "/app.js" → asset
 }
 
-export function createApp({ clientDir = DEFAULT_CLIENT_DIR, online }: CreateAppOptions = {}): Express {
+export function createApp({ clientDir = DEFAULT_CLIENT_DIR, online, onlineLimits }: CreateAppOptions = {}): Express {
   const app = express();
+
+  // Baseline security headers on every response (RVW-723): no framework banner, no MIME
+  // sniffing, no framing, no referrer. The online router layers `Cache-Control: no-store` on
+  // top for its private projections.
+  app.disable("x-powered-by");
+  app.use((_req: Request, res: Response, next: NextFunction) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("X-Frame-Options", "DENY");
+    res.setHeader("Referrer-Policy", "no-referrer");
+    next();
+  });
 
   // The online mode (TASK-028 / REQ-016): a stateful, server-authoritative surface mounted
   // ahead of the /api 404. Absent unless a service is injected (the static host stays
   // unchanged for the local match — REQ-105, DEC-024).
   if (online !== undefined) {
-    app.use("/api/online", createOnlineRouter({ service: online }));
+    app.use("/api/online", createOnlineRouter({ service: online, ...onlineLimits }));
   }
 
   // The removed starter API (REQ-105): every other /api/* path is explicitly 404 — no route,

@@ -39,6 +39,13 @@ export interface OnlineStore {
   roomExists(code: string): boolean;
   /** Delete a room; returns true when a row was removed. */
   deleteRoom(code: string): boolean;
+  /** How many room rows are currently stored (the capacity guard — RVW-703). */
+  countRooms(): number;
+  /**
+   * The codes of rooms whose `updated_at` is strictly older than `cutoff` (an ISO 8601
+   * instant), oldest first — the reclaim sweep for the bounded hold window (RVW-700/746).
+   */
+  listStale(cutoff: string): string[];
   /** Close the underlying database handle. */
   close(): void;
 }
@@ -80,6 +87,9 @@ export function openStore(dbPath: string = process.env.ONLINE_DB ?? DEFAULT_DB_P
   );
   const existsByCode = db.prepare(`SELECT 1 AS present FROM rooms WHERE code = ?`);
   const deleteByCode = db.prepare(`DELETE FROM rooms WHERE code = ?`);
+  const countAll = db.prepare(`SELECT COUNT(*) AS n FROM rooms`);
+  // ISO 8601 UTC instants sort lexicographically, so `<` is a correct time comparison.
+  const selectStale = db.prepare(`SELECT code FROM rooms WHERE updated_at < ? ORDER BY updated_at`);
 
   return {
     path: dbPath,
@@ -101,6 +111,14 @@ export function openStore(dbPath: string = process.env.ONLINE_DB ?? DEFAULT_DB_P
     },
     deleteRoom(code) {
       return Number(deleteByCode.run(code).changes) > 0;
+    },
+    countRooms() {
+      const row = countAll.get() as { n: unknown } | undefined;
+      return row === undefined ? 0 : Number(row.n);
+    },
+    listStale(cutoff) {
+      const rows = selectStale.all(cutoff) as { code: unknown }[];
+      return rows.map((row) => String(row.code));
     },
     close() {
       db.close();

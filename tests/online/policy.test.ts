@@ -78,8 +78,12 @@ describe("TST-085 the online layer imports the engine; it does not re-implement 
     for (const { file, text } of clientSources) {
       for (const match of text.matchAll(/from\s+["']([^"']+)["']/g)) {
         const specifier = match[1]!;
-        // The client may type-import the engine surface, but must not import a deep game module.
-        if (/(^|\/)game\//.test(specifier)) violations.push(`${file}: deep game import "${specifier}"`);
+        // The client may type-import the engine SURFACE — the barrel `../game` or its explicit
+        // `../game/index.js` form (RVW-705 makes that explicit import the shared protocol's
+        // source) — but must not reach into a deep game MODULE (`../game/trick`, …).
+        const isGamePath = /(^|\/)game\//.test(specifier);
+        const isGameBarrel = /(^|\/)game\/index(?:\.[cm]?[jt]s)?$/.test(specifier);
+        if (isGamePath && !isGameBarrel) violations.push(`${file}: deep game import "${specifier}"`);
       }
     }
     expect(violations, `deep game imports in the online client:\n${violations.join("\n")}`).toEqual([]);

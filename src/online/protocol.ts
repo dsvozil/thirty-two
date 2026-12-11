@@ -1,10 +1,16 @@
-// The online protocol the client renders (TASK-038 / REQ-017). These types mirror the
-// server's per-player PROJECTION (`server/online/room.ts`) — the client is a thin view over
-// the stream: it renders exactly what the server pushes and derives no rule (REQ-007 AC6).
+// The online protocol — the SINGLE SOURCE OF TRUTH for the wire types (RVW-705).
+//
+// These are the types the client renders AND the types the server builds: `server/online/room.ts`
+// imports them with `import type` and re-exports them, so the projection the server produces and
+// the projection the client consumes can no longer drift apart (the sprint-6 defect: the client
+// hand-mirrored this file, and a server-side field change was invisible to the suite).
 //
 // The projection deliberately carries only the viewer's own hand plus the public table
 // (bids/tricks/scores); the opponent's hand is never sent (REQ-016 AC5, DES-019).
-import type { Bid, Card, Difficulty, MatchResult, Phase, PlayerId, Round, Trick } from "../game";
+//
+// The game import is explicit (`.js`) so this module also type-checks under the server's
+// NodeNext program (tsconfig.server.json), not only the client's bundler program.
+import type { Bid, Card, Difficulty, MatchResult, Phase, PlayerId, Round, Trick } from "../game/index.js";
 
 /** One seat's public row: taken, and whether it is the viewer. */
 export interface SeatView {

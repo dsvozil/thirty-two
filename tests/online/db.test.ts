@@ -72,3 +72,23 @@ describe("TST-084 the online store persists rooms (REQ-106, TASK-037)", () => {
     file.close();
   });
 });
+
+describe("RVW-700/746 countRooms + listStale back the reclaim sweep and capacity guard", () => {
+  it("RVW-700 listStale returns only rooms older than the cutoff; countRooms tracks the table", () => {
+    const store = openStore(dbPath);
+    store.saveRoom("OLD00001", "{}", "2026-12-11T00:00:00.000Z");
+    store.saveRoom("NEW00001", "{}", "2026-12-11T01:00:00.000Z");
+    expect(store.countRooms()).toBe(2);
+
+    // A cutoff between the two timestamps reclaims only the older room.
+    expect(store.listStale("2026-12-11T00:30:00.000Z")).toEqual(["OLD00001"]);
+    // Everything is stale at a cutoff after both.
+    expect(store.listStale("2026-12-12T00:00:00.000Z")).toEqual(["OLD00001", "NEW00001"]);
+    // Nothing is stale before both.
+    expect(store.listStale("2026-12-10T00:00:00.000Z")).toEqual([]);
+
+    store.deleteRoom("OLD00001");
+    expect(store.countRooms()).toBe(1);
+    store.close();
+  });
+});
