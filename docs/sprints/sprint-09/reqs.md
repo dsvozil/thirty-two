@@ -615,7 +615,7 @@ _Results of the ISO 25010-inspired quality assurance checklist (Step 7 of `/gse:
 
 _Structured entries auto-consumed by the activity-entry scan (spec P6). **Only pending questions are carried** from the sprint-8 close; OQ-007 (DEC-037), OQ-008 (DEC-038) and OQ-010 (accepted-deferred) were resolved at sprint 8. Full entries in [docs/sprints/sprint-07/open-questions.md](../sprint-07/open-questions.md)._
 
-- **OQ-009** — the online live verification (the lobby seats/bots + a real two-human match in a browser) — `resolves_in: TESTS` · `impact: behavioral` · `status: pending`.
+- **OQ-009** — the online live verification (the lobby seats/bots + a real two-human match in a browser) — `resolves_in: TESTS` · `impact: behavioral` · **`status: resolved (partial)`** (2026-12-11, TESTS/TASK-074): the **served-build half is closed** — `tools/smoke-served-build.mjs` builds + serves the real `dist/client` through the production express host and probes 22 checks (200 HTML, the CSP + nosniff/XFO/Referrer-Policy, hashed-asset integrity, the SPA fallback, `/api/*` 404), wired as `npm run smoke:served` + **TST-131**; the **browser half (a real two-client match) is deferred** — Playwright is off (`testing.visual.enabled: false`) with no offline browser download. No browser check is claimed (P15).
 
 _Resolved earlier: OQ-001 (PLAN), OQ-002 (REQS), OQ-003 (DESIGN — resolved at sprint 7, the TASK-009 sprint, with the key-handling security review), OQ-004 (DESIGN, sprint 4), OQ-005 and OQ-006 (DESIGN, sprint 5 — DEC-030 / DEC-027), OQ-007 and OQ-008 (DESIGN, sprint 8 — DEC-037 / DEC-038), OQ-010 (PLAN, sprint 8 — accepted-deferred). The next `/gse:reqs` may raise new ones._
 

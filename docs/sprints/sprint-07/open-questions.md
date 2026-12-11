@@ -48,9 +48,14 @@ gse:
 - **Question:** the online mode (REQ-016) is exercised at the **server seam** (supertest) and the client UI in **jsdom**, but never end-to-end in a real browser: the **lobby seats/bots** selector (TASK-046) and a **real two-human match** on two browsers have not been observed live. Verify the lobby (seat + bot count) and a genuine two-client match in a browser.
 - **resolves_in:** TESTS
 - **impact:** behavioral
-- **status:** pending
+- **status:** resolved (partial)
+- **resolved_at:** "2026-12-11"
+- **resolved_in:** TESTS
+- **answer:** "Served-build half CLOSED at sprint 9 (TASK-074): `tools/smoke-served-build.mjs` builds + serves the real `dist/client` through the production express host and probes 22 checks (200 HTML, the CSP + nosniff/XFO/Referrer-Policy, hashed-asset integrity, the SPA fallback, `/api/*` 404), wired as `npm run smoke:served` + TST-131. Browser half DEFERRED — a real two-client browser match needs Playwright (currently off, `testing.visual.enabled: false`) which requires a browser download unavailable offline; no such check is claimed."
+- **answered_by:** agent
+- **confidence:** verified
+- **traces:** [REQ-016, TASK-074, TST-131]
 - **raised_at:** sprint 7 (release.md → Known Issues / carried to Sprint 8)
-- **traces:** [REQ-016, TASK-046]
 
 ## OQ-010 — Compact the backlog (TASK-018, deferred)
 

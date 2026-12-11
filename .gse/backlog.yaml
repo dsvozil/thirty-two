@@ -2105,13 +2105,13 @@ items:
       implements: [REQ-016]
       derives_from: [REQ-016, TASK-058, OQ-009]
     acceptance_criteria: "An updated online-parity test asserts the online view renders the same components/roles as the local game including the sprint-9 UI; the sprint-8 parity fixes (RVW-926/927) still hold; OQ-009 is closed with a live two-client check (or explicitly deferred with a recorded reason); TST-112 holds; the 'Leave a like' overlay's local-only scope is confirmed or extended."
-    status: planned
+    status: review
     requires_review: true
     origin: user
     origin_ref: "user directive (chat)"
-    git: {branch: gse/sprint-09/test/online-parity-verify, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: 0}
+    git: {branch: gse/sprint-09/test/online-parity-verify, branch_status: merged, worktree: .worktrees/sprint-09-test-online-parity-verify, worktree_status: active, last_commit: "610636e", uncommitted_changes: 0}
     github_issue: null
-    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    test_evidence: {status: pass, campaign_ref: TCP-036, timestamp: "2026-12-11T23:31:46+00:00", pass_rate: 100, code_coverage: 96.2, summary: "495/495 tests (74 files); typecheck/build/check-docs 0. +30 tests for TASK-071/072/073/075 + the online parity test (11) + a served-build smoke (TST-131, 22 checks). ONLINE PARITY GAP FIXED: the online hand routes through the shared PlayerHand. OQ-009 PARTIALLY resolved (served-build half closed; browser half deferred)."}
     created: "2026-12-11"
     updated: "2026-12-11"
 
@@ -2134,5 +2134,27 @@ items:
     git: {branch: gse/sprint-09/feat/human-hand-pane, branch_status: merged, worktree: .worktrees/sprint-09-feat-human-hand-pane, worktree_status: active, last_commit: "3cba403", uncommitted_changes: 0}
     github_issue: null
     test_evidence: {status: pass, campaign_ref: TCP-034, timestamp: "2026-12-11T23:21:31+00:00", pass_rate: 100, code_coverage: 96.2, summary: "465/465 tests; typecheck/build/check-docs 0. Tests omitted per DEC-047. New shared SeatPane; the human's hand gains the bid/tricks pane. PARITY GAP for TASK-074: the online hand is inline (not via PlayerHand)."}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-076
+    title: "Show the bid/tricks pane in EVERY round (a persistent per-seat overview) — must-have"
+    description: "User request: 'show the bid tricks pane in every round as a musthave nice overview.' The SeatPane (the per-seat bid + tricks display introduced by TASK-055 for opponents and TASK-075 for the human) is currently HIDDEN in a blind round (round 1 / the final round): the opponents' panes are replaced by the face-up reveal, and the human's hand pane by a 'blind' note. FIX: show the bid/tricks pane for EVERY seat in EVERY round — including blind rounds (alongside the face-up reveal, NOT instead of it) — so the player always has a per-seat bid/tricks overview. It stays a LIVE indicator (TASK-068: neutral until the round is scored; it must never imply the +10 bonus). Keep the seat identity single-sourced (DES-026) and a non-colour cue (REQ-103). ADD (user request, within this task): the pane's BACKGROUND colour should be that seat's colour — use the seat tint (theme.seatColors / seatIdentity, DES-026) as the pane background, so each seat's pane is visually identifiable; verify every pane text colour (name, blue bid, green/red tricks) keeps >= 4.5:1 on the seat tint (REQ-103, extend the TST-038 pairs if a pair is not yet covered)."
+    artefact_type: code
+    sprint: 9
+    priority: must
+    complexity: 2
+    tests: omitted — its test lands in TASK-074's test home if sequenced after 074, else add per the pattern
+    traces:
+      implements: [REQ-007, REQ-010, REQ-011, REQ-103]
+      derives_from: [REQ-007, TASK-055, TASK-075, TASK-052]
+    acceptance_criteria: "Every seat's bid/tricks pane is shown in EVERY round, including the blind rounds (alongside the face-up reveal); it is a live indicator (neutral until the round is scored); the seat colour/name identity is single-sourced; no colour-alone (REQ-103). The pane's background is the seat's own colour tint (DES-026 single source) and every pane text colour keeps >= 4.5:1 on it (REQ-103)."
+    status: planned
+    requires_review: true
+    origin: user
+    origin_ref: "user request (chat)"
+    git: {branch: gse/sprint-09/feat/pane-every-round, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: null}
+    github_issue: null
+    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
     created: "2026-12-11"
     updated: "2026-12-11"
