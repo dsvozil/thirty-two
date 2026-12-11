@@ -46,16 +46,19 @@ workflow:
     - activity: reqs
       completed_at: "2026-12-11T09:33:34+00:00"
       notes: "REQ-008 (menu), REQ-009 (help), REQ-104 (static checks), REQ-105 (no starter API) added; REQ-103 widened to all screens; REQ-007 re-anchored; analyst 10 findings (1 HIGH) resolved"
-  active: design
-  pending: [preview, tests, produce, review, deliver]
+    - activity: design
+      completed_at: "2026-12-11T09:43:47+00:00"
+      notes: "DES-010 (overlay, no router) + DES-011 (express static-only, API stripped) + DES-012 (screens under src/play, reuse tokens); DEC-023/024; carried overview reconciled (OQ-004); security pass 0 HIGH/0 MED, 3 LOW recorded"
+  active: preview
+  pending: [tests, produce, review, deliver]
   skipped: []
 
 coherence:
-  last_evaluated: "2026-12-11T09:33:34+00:00"
+  last_evaluated: "2026-12-11T09:43:47+00:00"
   scope_changes: []
   alerts: []
 
 risks: []
 
 created: "2026-12-11T09:28:05+00:00"
-updated: "2026-12-11T09:33:34+00:00"
+updated: "2026-12-11T09:43:47+00:00"

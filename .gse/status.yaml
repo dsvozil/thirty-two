@@ -461,9 +461,17 @@ workflow_observations:
     timestamp: "2026-12-11T09:33:34+00:00"
     sprint: 4
     summarized: false
+  - axis: workflow_health
+    moment: "activity_closure:/gse:design (sprint 4)"
+    observation: "Sprint 4 design approved: DES-010 (menu/help as overlays over a preserved board, no router — DEC-023, the user's overlay proposal), DES-011 (express stays as the static host, the /api surface + db stripped — DEC-024, switched from the minimal-server approach A to B on the user's call), DES-012 (screens under src/play, reuse the tokens). The carried 'single screen' overview was reconciled (OQ-004). Security design pass: 0 HIGH/0 MED, 3 LOW (RVW-146..148) with actions folded into DES-011/DES-010."
+    evidence: "docs/sprints/sprint-04/design.md; DEC-023/024; RVW-146..148"
+    severity: info
+    timestamp: "2026-12-11T09:43:47+00:00"
+    sprint: 4
+    summarized: false
 
-last_activity: "/gse:reqs"               # e.g., /gse:produce
-last_activity_timestamp: "2026-12-11T09:33:34+00:00"            # ISO 8601 timestamp
+last_activity: "/gse:design"               # e.g., /gse:produce
+last_activity_timestamp: "2026-12-11T09:43:47+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -485,6 +493,10 @@ activity_history:                   # sprint-4 activities (reset at promotion; s
     completed_at: "2026-12-11T09:33:34+00:00"
     sprint: 4
     notes: "Sprint 4 requirements: REQ-008 (menu), REQ-009 (help), REQ-104 (static checks), REQ-105 (no starter API) added; REQ-103 widened to all screens; REQ-007 re-anchored. Analyst: 10 findings (1 HIGH/5 MED/4 LOW), all resolved; OQ-004 for DESIGN."
+  - activity: /gse:design
+    completed_at: "2026-12-11T09:43:47+00:00"
+    sprint: 4
+    notes: "Sprint 4 design approved: DES-010 (overlay, no router, DEC-023) + DES-011 (express static-only, API stripped, DEC-024) + DES-012; carried overview reconciled (OQ-004); security pass 0 HIGH/0 MED, 3 LOW recorded (RVW-146..148)."
 sessions_without_progress: 1           # incremented each /gse:go or /gse:resume with no TASK status change
 task_status_snapshot:                  # map TASK-id → status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress
   TASK-001: delivered
