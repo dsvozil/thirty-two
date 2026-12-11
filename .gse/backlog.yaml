@@ -2006,3 +2006,24 @@ items:
     test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
     created: "2026-12-11"
     updated: "2026-12-11"
+
+  - id: TASK-069
+    title: "Sumup overlay: add a Bid column (blue) + the achieved/over/under status in green/red"
+    description: "User request: in the trick-result 'sumup' overlay, also show each player's BID in colours — bid in BLUE, and the achieved/over-under status in GREEN/RED (achieved = tricks == bid -> green; over or under -> red), matching the compact pane's live indicator (TASK-055). Keep the numeric values + a text state as the non-colour cue (REQ-103). Interacts with TASK-068: the bid/status colour is a LIVE indicator (fine after each trick), while the +10 hit bonus / the 'bonus + tricks = score' equation stays gated to the round's completion — do not let the green 'achieved' imply the final bonus mid-round (label it 'on track' until the round ends)."
+    artefact_type: code
+    sprint: 9
+    priority: should
+    complexity: 1
+    traces:
+      implements: [REQ-007, REQ-011, REQ-103]
+      derives_from: [REQ-007, TASK-053, TASK-055, TASK-068]
+    acceptance_criteria: "The trick-result overlay shows a Bid column (the bid value in blue); each row shows the live achieved/over/under state in green (achieved) or red (over/under) with a text cue (never colour alone, REQ-103); the hit bonus / final points are still only shown when the round is complete (TASK-068); a test asserts the bid colour + the status colour mapping."
+    status: planned
+    requires_review: true
+    origin: user
+    origin_ref: "user request (chat)"
+    git: {branch: gse/sprint-09/feat/sumup-bid-colours, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: null}
+    github_issue: null
+    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    created: "2026-12-11"
+    updated: "2026-12-11"
