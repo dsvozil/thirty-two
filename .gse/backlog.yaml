@@ -1976,13 +1976,13 @@ items:
       implements: [REQ-007, REQ-103]
       derives_from: [REQ-103, TASK-061]
     acceptance_criteria: "Every hearts/diamonds glyph in the UI is red (card faces AND text labels: help screen, trick history, the trick-result status line); clubs/spades stay dark; the suit glyph remains the non-colour cue; the red pair keeps >= 4.5:1 (REQ-103); a test asserts the text-label colour."
-    status: in-progress
+    status: review
     requires_review: true
     origin: user
     origin_ref: "user bug report (chat)"
-    git: {branch: gse/sprint-09/fix/suit-colour-everywhere, branch_status: active, worktree: .worktrees/sprint-09-fix-suit-colour-everywhere, worktree_status: active, last_commit: null, uncommitted_changes: 0}
+    git: {branch: gse/sprint-09/fix/suit-colour-everywhere, branch_status: merged, worktree: .worktrees/sprint-09-fix-suit-colour-everywhere, worktree_status: active, last_commit: "77fc123", uncommitted_changes: 0}
     github_issue: null
-    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    test_evidence: {status: pass, campaign_ref: TCP-031, timestamp: "2026-12-11T23:08:11+00:00", pass_rate: 100, code_coverage: 96.19, summary: "456/456 tests pass (69 files); typecheck/build/check-docs 0. Regression RED first. CardLabel colours hearts/diamonds red in the help, history and status text."}
     created: "2026-12-11"
     updated: "2026-12-11"
 
@@ -2038,6 +2038,7 @@ items:
     traces:
       implements: [REQ-007, REQ-103]
       derives_from: [REQ-007, DES-008]
+    tests: omitted (DEC-047 — user directive)
     acceptance_criteria: "The visible match UI shows 'Round N of M' (and the match-end summary) but NOT the turn, bid or trick-result lines; those three remain in the DOM as visually-hidden (sr-only) live-region content so REQ-103 announcements are preserved; no other UI regresses."
     status: planned
     requires_review: true
@@ -2059,14 +2060,15 @@ items:
     traces:
       implements: [REQ-013, REQ-103]
       derives_from: [REQ-013, DES-026, TASK-057, TASK-061]
+    tests: omitted (DEC-047 — user directive)
     acceptance_criteria: "Every player in the history lines is shown in their seat colour (from the single seat-identity source); the trick winner is emphasised; the colours are text-safe (>= 4.5:1, REQ-103) and never colour alone (the name/glyph carries the meaning); hearts/diamonds glyphs in the same lines are red (TASK-067)."
-    status: planned
+    status: review
     requires_review: true
     origin: user
     origin_ref: "user request (chat)"
-    git: {branch: gse/sprint-09/feat/history-colours, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: null}
+    git: {branch: gse/sprint-09/feat/history-colours, branch_status: merged, worktree: .worktrees/sprint-09-feat-history-colours, worktree_status: active, last_commit: "c361076", uncommitted_changes: 0}
     github_issue: null
-    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    test_evidence: {status: pass, campaign_ref: TCP-032, timestamp: "2026-12-11T23:12:07+00:00", pass_rate: 100, code_coverage: 96.19, summary: "466/466 tests; typecheck/build/check-docs 0. Tests omitted per DEC-047. History seat colours (text-safe variants >=4.5:1) + winner bold; single feat commit."}
     created: "2026-12-11"
     updated: "2026-12-11"
 
@@ -2080,6 +2082,7 @@ items:
     traces:
       implements: [REQ-014]
       derives_from: [REQ-014, TASK-054, TASK-068]
+    tests: omitted (DEC-047 — user directive)
     acceptance_criteria: "The points panel shows only a seat identity (colour + (Pn) tag + name) and the total points, sorted by points (winner first); there is no Bid, Result or Tricks column; the winner is named only at match end (REQ-014 AC4); the seat colour is never the sole cue (REQ-103); a test asserts the lean columns."
     status: planned
     requires_review: true
@@ -2122,6 +2125,7 @@ items:
     traces:
       implements: [REQ-007, REQ-010, REQ-011, REQ-103]
       derives_from: [REQ-007, TASK-055, TASK-068, TASK-073]
+    tests: omitted (DEC-047 — user directive)
     acceptance_criteria: "The human's hand panel shows the human's own bid (blue) + tricks (green == bid / red otherwise, with a text cue); it is the ONLY place the human's bid/tricks appear (no other panel repeats them); the status is a live indicator that never implies the +10 bonus (TASK-068); keyboard/no-regression (REQ-103); a test asserts the display + its colour mapping."
     status: planned
     requires_review: true
