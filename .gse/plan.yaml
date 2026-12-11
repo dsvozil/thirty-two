@@ -49,7 +49,10 @@ workflow:
     - activity: produce
       completed_at: "2026-12-11T21:58:33+00:00"
       notes: "Sprint 8 produced: 10 tasks (TASK-052..058, 060, 061, 062) ATDD, all at review; 389/389 tests; typecheck 0; build 0; coverage ~96%. TASK-058 reconciled TST-082 to the scoped blind reveal (DEC-044) — flagged for review."
-  active: review
+    - activity: review
+      completed_at: "2026-12-11T22:13:05+00:00"
+      notes: "Sprint 8 review: 0 HIGH / 19 MEDIUM / 16 LOW / 1 INFO via 6 perspectives + DA. Security claim VERIFIED; the DA falsified 'view holds no rule' (RVW-924). FIX inserted."
+  active: fix
   pending: [deliver]
   skipped: []
   # NOTE: COLLECT and ASSESS were not run as separate sprint-8 activities — their substance was
