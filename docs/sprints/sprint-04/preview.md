@@ -4,7 +4,7 @@ gse:
   sprint: 4
   branch: gse/sprint-04/integration
   preview_variant: static
-  status: draft
+  status: approved
   created: "2026-12-11"
   updated: "2026-12-11"
   traces:
@@ -144,18 +144,20 @@ _UX heuristic pass (Step 2.5 — ux-advocate, 2026-12-11). Nielsen's 10 heuristi
 |----|-----|---------|-----|
 | **RVW-149** | **HIGH** | The menu had **no Resume/Close** control — over a live match `Esc` was the only exit, and the only forward action (`Start match`) silently **discarded the paused match**. | **Fixed** — the menu now shows **Resume** over a live match, a distinct **New match**, and a confirmation (REQ-008 AC3/AC4/AC6; wireframe A2). |
 | RVW-150 | MED | Nothing **opened** the menu mid-match: the play-page header had no Menu control, so AC5's pause/resume was unreachable. | **Fixed** — a **Menu** control in the play-page header (REQ-008 AC3; wireframe A2). |
-| RVW-151 | MED | The help **mis-teaches the match tie-break** — it says equal rounds = draw, but REQ-003 AC2 breaks ties on **tricks** first. | *(Step 3)* — state the chain (rounds → tricks → draw) + an example; reconcile REQ-009 AC2. |
-| RVW-152 | MED | The help **omits turn order** (REQ-005): who leads, the winner leads next, the leader alternates. | *(Step 3)* — add a "Who plays first" block, or record the boundary in REQ-009. |
+| RVW-151 | MED | The help **mis-teaches the match tie-break** — it says equal rounds = draw, but REQ-003 AC2 breaks ties on **tricks** first. | **Carried to PRODUCE/TESTS** — state the chain (rounds → tricks → draw) + an example; reconcile there. |
+| RVW-152 | MED | The help **omits turn order** (REQ-005): who leads, the winner leads next, the leader alternates. | **Carried to PRODUCE/TESTS** — add a "Who plays first" block to the help copy. |
 | RVW-153 | MED | The overlay **hid system status** — a mid-match menu showed no round/score/turn, and the live `role="status"` is inert behind it. | **Fixed** — a context line ("Match in progress — Round 2 of 3 · your turn") in wireframe A2. |
 | RVW-154 | MED | The **on-load menu has no opener**: return-focus and `Esc` semantics were undefined. | **Fixed** — wireframe A defines initial/return focus; `Esc` is a no-op on the on-load menu. |
-| RVW-155 | MED | The **scrim/dialog colours are not tokens**, so REQ-103's Must-level contrast test cannot cover the overlay. | *(Step 3)* — add scrim + dialog-surface tokens to `src/theme.ts` (the DES-012 intent). |
+| RVW-155 | MED | The **scrim/dialog colours are not tokens**, so REQ-103's Must-level contrast test cannot cover the overlay. | **Carried to PRODUCE/TESTS** — add scrim + dialog-surface tokens to `src/theme.ts` (the DES-012 intent). |
 | RVW-156 | LOW | The dialog is named "Thirty-Two" (the app title), not its purpose. | Carried to PRODUCE — label it "Menu" / "How to play". |
 | RVW-157 | LOW | The help's only exit could scroll out of reach on a short viewport. | Carried to PRODUCE — cap the dialog height, keep **Back to menu** visible. |
 | RVW-158 | LOW | The overlay controls' touch-target size is unspecified. | Carried to PRODUCE — carry the play page's ≥ 44×44 px floor. |
 
 ### Step 3 decision
 
-_(Pending the user's decision at the preview feedback Gate.)_
+_Approved 2026-12-11._ The **HIGH (RVW-149)** and its coupled MEDIUM (**RVW-150**) were **fixed in the design before this Gate** — the menu now has a **Resume** control and a confirmed, distinct **New match**, and the play-page header gains a **Menu** opener; the mid-match context line (RVW-153) and the focus semantics (RVW-154) are specified in the wireframe. The three remaining MEDIUMs — **RVW-151** (the help's match tie-break), **RVW-152** (turn order) and **RVW-155** (the overlay colour tokens) — were **carried as PRODUCE/TESTS checklist items** rather than REQ/DESIGN changes. The three LOWs (RVW-156/157/158) are also carried to PRODUCE.
+
+> **PRODUCE/TESTS checklist (from this preview):** (1) the help states the full match tie-break — most rounds → most tricks → draw; (2) the help covers turn order — who leads, the winner leads next, the leader alternates; (3) `src/theme.ts` gains the scrim + dialog-surface tokens so the contrast test covers the overlay; (4) the dialog is labelled by purpose ("Menu" / "How to play"), not the app title; (5) the help's exit stays visible at small viewports; (6) the overlay controls keep the ≥ 44×44 px touch floor.
 
 ## Inform-tier Decisions
 

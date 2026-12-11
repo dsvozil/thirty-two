@@ -49,16 +49,19 @@ workflow:
     - activity: design
       completed_at: "2026-12-11T09:43:47+00:00"
       notes: "DES-010 (overlay, no router) + DES-011 (express static-only, API stripped) + DES-012 (screens under src/play, reuse tokens); DEC-023/024; carried overview reconciled (OQ-004); security pass 0 HIGH/0 MED, 3 LOW recorded"
-  active: preview
-  pending: [tests, produce, review, deliver]
+    - activity: preview
+      completed_at: "2026-12-11T09:51:12+00:00"
+      notes: "Static wireframe of the menu + help overlay approved; UX pass 1 HIGH/6 MED/3 LOW — the HIGH mid-match flow (RVW-149/150) fixed in the design, 3 MEDIUMs + 3 LOWs carried as PRODUCE/TESTS checklist"
+  active: tests
+  pending: [produce, review, deliver]
   skipped: []
 
 coherence:
-  last_evaluated: "2026-12-11T09:43:47+00:00"
+  last_evaluated: "2026-12-11T09:51:12+00:00"
   scope_changes: []
   alerts: []
 
 risks: []
 
 created: "2026-12-11T09:28:05+00:00"
-updated: "2026-12-11T09:43:47+00:00"
+updated: "2026-12-11T09:51:12+00:00"
