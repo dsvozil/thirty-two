@@ -1557,3 +1557,26 @@ items:
     test_evidence: {status: pass, campaign_ref: TCP-016, timestamp: "2026-12-11T18:35:00+00:00", pass_rate: 100, code_coverage: null, summary: "302/302 after the round-tricks change (v0.7.2)"}
     created: "2026-12-11"
     updated: "2026-12-11"
+
+  - id: TASK-049
+    title: "In-match phone layout: one compact row for the opponents' hands"
+    description: "On a phone each opponent hand rendered as a full-width .bot-hand block (92px min-height) stacked vertically, pushing the table and the player's own hand below the fold; only one opponent's card was visible. Wrap the opponents' hands in one wrapping row (.bot-hands) so 2-5 bots stay visible at once."
+    artefact_type: code
+    sprint: null
+    priority: should
+    complexity: 1
+    traces:
+      implements: [REQ-018]
+      derives_from: []
+    acceptance_criteria: "At <=480px the 2-5 opponents' hands share one wrapping row (section.bot-hand inside .bot-hands), all visible above the table without scrolling past them; no horizontal page overflow; touch targets unchanged."
+    status: delivered
+    requires_review: false
+    delivered_at: "2026-12-11T14:52:00+00:00"
+    completed_at: "2026-12-11T14:52:00+00:00"
+    origin: ad-hoc
+    origin_ref: quick
+    git: {branch: gse/quick/mobile-bothands, branch_status: merged, worktree: null, worktree_status: null, last_commit: "e9bf3d2", uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: pass, campaign_ref: TCP-016, timestamp: "2026-12-11T14:50:00+00:00", pass_rate: 100, code_coverage: null, summary: "302/302 after the opponents-row change (v0.7.3)"}
+    created: "2026-12-11"
+    updated: "2026-12-11"

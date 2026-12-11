@@ -7,8 +7,8 @@ current_sprint: 7                      # promoted by /gse:plan --strategic on 20
 current_phase: LC03                    # LC00 | LC01 | LC02 | LC03 — sprint 5 delivered (v0.5.0)
 
 # Session pause state (set by /gse:pause, cleared by /gse:resume)
-session_paused: true                  # true between /gse:pause and /gse:resume
-pause_checkpoint: "checkpoint-2026-12-11-1428.yaml"                   # filename of the active checkpoint (e.g., checkpoint-2026-04-21-1430.yaml)
+session_paused: false                  # true between /gse:pause and /gse:resume
+pause_checkpoint: ""                   # filename of the active checkpoint (e.g., checkpoint-2026-04-21-1430.yaml)
 # plan_status removed in v0.20.1 — use .gse/plan.yaml `status` field instead
 # (active | completed | abandoned). Fallback file-existence check for pre-v0.20 projects.
 
@@ -718,13 +718,25 @@ workflow_observations:
     timestamp: "2026-12-11T14:31:00+00:00"
     sprint: 7
     summarized: false
+  - axis: workflow_health
+    moment: "activity_closure:/gse:task --quick (TASK-049)"
+    observation: "Quick-path mobile fix (user: 'is the in-match view optimized for smartphone? if not, bugfix and deploy'). Assessment: responsive but not optimized - each opponent hand was a full-width .bot-hand block (92px min-height) stacked vertically, so 2+ bots pushed the table and the player's own hand below the fold (the earlier 'only one opponent card' symptom). Fix: one wrapping .bot-hands row. 302/302, typecheck 0, build 0. Pool TASK; v0.7.3 redeployed. (Session resumed; pause cleared.)"
+    evidence: "e9bf3d2; tag v0.7.3; TASK-049; tests/play/mobile.test.tsx"
+    severity: info
+    timestamp: "2026-12-11T14:52:00+00:00"
+    sprint: 7
+    summarized: false
 last_activity: "/gse:task --quick"               # e.g., /gse:produce
-last_activity_timestamp: "2026-12-11T18:40:00+00:00"            # ISO 8601 timestamp
+last_activity_timestamp: "2026-12-11T14:52:00+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
 # Scoped to the current sprint — reset when `/gse:plan --strategic` creates a new sprint.
 activity_history:
+  - activity: "/gse:task --quick"
+    completed_at: "2026-12-11T14:52:00+00:00"
+    sprint: 7
+    notes: "TASK-049 (quick): one compact row for the opponents' hands (in-match phone layout). v0.7.3 delivered + deployed. Session resumed."
   - activity: "/gse:task --quick"
     completed_at: "2026-12-11T18:40:00+00:00"
     sprint: 7
