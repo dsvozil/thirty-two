@@ -580,11 +580,11 @@ describe("RVW-847 — round 1 (blind) is playable from the human's OWN hand", ()
   it("shows the neighbour's hand while bidding, then the human's own playable hand", async () => {
     render(<PlayPage createSession={() => BLIND_ROUND1} botMoveDelayMs={0} />);
 
-    // while bidding, the human sees the LEFT neighbour's (Player2's) hand — the blind swap
+    // while bidding, the opponents' hands are revealed (Player2's K♥ shown face-up) and the
+    // human's OWN card (9♥) is hidden — the round-1 blind reveal (TASK-050)
     await flushBot(); // the bot bids first
-    const blindHand = screen.getByLabelText("Your neighbour's hand (blind round 1)");
-    expect(within(blindHand).getByRole("button", { name: "K♥" })).toBeTruthy();
-    // the human's OWN card is not the visible hand yet
+    const player2Hand = screen.getByLabelText("Player2 hand");
+    expect(within(player2Hand).getByRole("img", { name: "K♥" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "9♥" })).toBeNull();
     // the human bids last (the only legal value is 0)
     fireEvent.click(screen.getByRole("button", { name: "Bid 0" }));

@@ -23,14 +23,13 @@ import {
   scoredPoints,
   startMatch,
   tricksWon,
-  visibleHand,
   type Card,
   type CardChooser,
   type Difficulty,
   type MatchSession,
   type PlayerId,
 } from "../game";
-import { colors } from "../theme";
+import { colors, seatColor } from "../theme";
 import { BiddingStep } from "./BiddingStep";
 import { BotHand } from "./BotHand";
 import { PlayerHand } from "./PlayerHand";
@@ -205,6 +204,17 @@ function headerButtonStyle(): CSSProperties {
   return { padding: "0.4rem 0.8rem", minHeight: 44, cursor: "pointer" };
 }
 
+/** TASK-050: the round-1 blind note that stands in for the player's (hidden) own hand. */
+const blindNoteStyle: CSSProperties = {
+  color: colors.text,
+  textAlign: "center",
+  fontStyle: "italic",
+  minHeight: 92,
+  display: "grid",
+  placeItems: "center",
+  margin: "1rem 0",
+};
+
 export default function PlayPage({
   playerCount = 2,
   difficulty = "expected",
@@ -332,11 +342,12 @@ export default function PlayPage({
   // (RVW-506/603): the Result marker is provisional until then.
   const roundScored = session.history.some((round) => round.number === session.round);
 
-  // TASK-035 / REQ-020: in round 1 the blind-hand rule applies to the *bidding* information —
-  // the player sees the seat to their left's hand (visibleHand), not their own. Rounds 2+ and
-  // the play phase show the player's own (playable) hand.
+  // TASK-035 / REQ-020 / TASK-050: in round 1 the blind rule applies to BIDDING information —
+  // every opponent's hand is revealed (each in its own seat area) and the player's own hand is
+  // hidden. Rounds 2+ and the play phase show the player's own (playable) hand.
   const blindRound = session.round === 1 && bidding;
-  const shownHand = blindRound ? visibleHand(session) : (session.hands[session.human] ?? []);
+  // TASK-051: each seat's light tint, so a player's hand and cards are identifiable at a glance.
+  const tintFor = (seat: PlayerId): string => seatColor(session.players.indexOf(seat));
 
   return (
     <main
@@ -412,12 +423,16 @@ export default function PlayPage({
 
       {/* TASK-049 (REQ-018): the opponents' hands share ONE wrapping row — on a phone they
           stay visible side by side instead of each stacking as a full-width block that pushes
-          the table and the player's own hand below the fold. */}
+          the table and the player's own hand below the fold.
+          TASK-050 (REQ-020): in round 1's blind reveal their cards are shown face-up.
+          TASK-051: each seat's hand carries its light tint. */}
       <div className="bot-hands">
         {botSeats.map((seat) => (
           <BotHand
             key={seat}
             count={session.hands[seat]?.length ?? 0}
+            cards={blindRound ? (session.hands[seat] ?? []) : undefined}
+            tint={tintFor(seat)}
             label={`${seatName(seat, session.human, displayNames)} hand`}
           />
         ))}
@@ -435,18 +450,30 @@ export default function PlayPage({
           />
         ) : null
       ) : (
-        <Table plays={session.trick?.plays ?? []} players={session.players} human={session.human} names={displayNames} />
+        <Table
+          plays={session.trick?.plays ?? []}
+          players={session.players}
+          human={session.human}
+          names={displayNames}
+          tintFor={tintFor}
+        />
       )}
 
-      <PlayerHand
-        sectionRef={handRef}
-        cards={shownHand}
-        interactive={humanTurn}
-        selectedId={selected}
-        label={blindRound ? "Your neighbour's hand (blind round 1)" : undefined}
-        onSelect={setSelected}
-        onPlay={handlePlay}
-      />
+      {blindRound ? (
+        <p role="note" style={blindNoteStyle}>
+          Blind round 1 — your own hand is hidden; the opponents' hands are shown above.
+        </p>
+      ) : (
+        <PlayerHand
+          sectionRef={handRef}
+          cards={session.hands[session.human] ?? []}
+          interactive={humanTurn}
+          selectedId={selected}
+          tint={tintFor(session.human)}
+          onSelect={setSelected}
+          onPlay={handlePlay}
+        />
+      )}
 
       <Scoreboard
         players={session.players}

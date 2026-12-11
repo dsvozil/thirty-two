@@ -99,8 +99,9 @@ describe("REQ-008 AC1/AC2 (TST-046) — the app opens on the menu; Start match b
     });
     startMatch();
 
-    // 4 seats: the human's hand plus three bot hands, each one face-down card in round 1
-    expect(screen.getAllByLabelText("face-down card")).toHaveLength(3);
+    // 4 seats: the human plus three bots. Round 1 is the blind reveal (TASK-050), so the three
+    // bots' single cards are shown FACE-UP (role="img") and the human's own hand is hidden.
+    expect(screen.getAllByRole("img", { name: /[♥♦♠♣]/ })).toHaveLength(3);
     const scoreboard = screen.getByRole("table", { name: /score/i });
     expect(within(scoreboard).getAllByRole("rowheader")).toHaveLength(4);
     expect(within(scoreboard).getByRole("rowheader", { name: "Player4" })).toBeTruthy();
