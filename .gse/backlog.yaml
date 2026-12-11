@@ -1997,13 +1997,13 @@ items:
       implements: [REQ-011, REQ-007]
       derives_from: [REQ-011, RVW-953, TASK-053, TASK-055]
     acceptance_criteria: "After a non-final trick the UI never applies the hit +10 bonus: the overlay, the compact pane and the scoreboard show a provisional/neutral state; the 'bonus + tricks = score' equation appears only when the round is complete; a round's final score equals the engine's scoreRound on the complete tricks; tests cover both a mid-round (no bonus) and a round-end (correct score) case."
-    status: in-progress
+    status: review
     requires_review: true
     origin: user
     origin_ref: "user bug report (chat)"
-    git: {branch: gse/sprint-09/fix/round-sumup, branch_status: active, worktree: .worktrees/sprint-09-fix-round-sumup, worktree_status: active, last_commit: null, uncommitted_changes: 0}
+    git: {branch: gse/sprint-09/fix/round-sumup, branch_status: merged, worktree: .worktrees/sprint-09-fix-round-sumup, worktree_status: active, last_commit: "0b25c35", uncommitted_changes: 0}
     github_issue: null
-    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    test_evidence: {status: pass, campaign_ref: TCP-028, timestamp: "2026-12-11T22:53:28+00:00", pass_rate: 100, code_coverage: 96.14, summary: "447/447 tests pass (67 files); typecheck 0; build 0; check-docs 0. Regression test RED first (10 failed). roundResults gains scored; the hit bonus gated to a completed round."}
     created: "2026-12-11"
     updated: "2026-12-11"
 
@@ -2018,11 +2018,11 @@ items:
       implements: [REQ-007, REQ-011, REQ-103]
       derives_from: [REQ-007, TASK-053, TASK-055, TASK-068]
     acceptance_criteria: "The trick-result overlay shows a Bid column (the bid value in blue); each row shows the live achieved/over/under state in green (achieved) or red (over/under) with a text cue (never colour alone, REQ-103); the hit bonus / final points are still only shown when the round is complete (TASK-068); a test asserts the bid colour + the status colour mapping."
-    status: planned
+    status: in-progress
     requires_review: true
     origin: user
     origin_ref: "user request (chat)"
-    git: {branch: gse/sprint-09/feat/sumup-bid-colours, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: null}
+    git: {branch: gse/sprint-09/feat/sumup-bid-colours, branch_status: active, worktree: .worktrees/sprint-09-feat-sumup-bid-colours, worktree_status: active, last_commit: null, uncommitted_changes: 0}
     github_issue: null
     test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
     created: "2026-12-11"
@@ -2065,6 +2065,27 @@ items:
     origin: user
     origin_ref: "user request (chat)"
     git: {branch: gse/sprint-09/feat/history-colours, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: null}
+    github_issue: null
+    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-073
+    title: "Points panel: reduce it to a total leaderboard (Seat + Points only)"
+    description: "User request: 'rethink the points table make it only a kind of total leaderboard as bids and tricks are already processed elsewhere.' The points panel (src/play/Scoreboard.tsx) currently shows Seat / Points / Bid / Result / Tricks. FIX: reduce it to a LEAN LEADERBOARD — the seat identity (colour + (Pn) tag + name, DES-026) + the total POINTS, sorted by points (winner first). REMOVE the Bid, Result and Tricks columns: the bids/tricks already live in the compact pane (TASK-055) and the trick-result sumup (TASK-053 + TASK-069). The winner is still named only at match end (REQ-014 AC4); no colour-alone (REQ-103). Supersedes part of TASK-054 (which introduced the extra columns) and moots the sprint-9 TASK-068 'in progress' Result marker (the column goes away)."
+    artefact_type: code
+    sprint: 9
+    priority: should
+    complexity: 1
+    traces:
+      implements: [REQ-014]
+      derives_from: [REQ-014, TASK-054, TASK-068]
+    acceptance_criteria: "The points panel shows only a seat identity (colour + (Pn) tag + name) and the total points, sorted by points (winner first); there is no Bid, Result or Tricks column; the winner is named only at match end (REQ-014 AC4); the seat colour is never the sole cue (REQ-103); a test asserts the lean columns."
+    status: planned
+    requires_review: true
+    origin: user
+    origin_ref: "user request (chat)"
+    git: {branch: gse/sprint-09/feat/points-leaderboard, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: null}
     github_issue: null
     test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
     created: "2026-12-11"
