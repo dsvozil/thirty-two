@@ -1511,3 +1511,26 @@ items:
     test_evidence: {status: pass, campaign_ref: TCP-016, timestamp: "2026-12-11T17:20:00+00:00", pass_rate: 100, code_coverage: null, summary: "delivered in v0.7.0 (302/302)"}
     created: "2026-12-11"
     updated: "2026-12-11"
+
+  - id: TASK-047
+    title: "Menu: player-count + bidding-difficulty as dropdowns"
+    description: "The entry menu's player-count and bidding-difficulty choices were radio rows. Once the menu grew (Bidding difficulty + Opponent + Your name) the ModalDialog panel (max-height 85vh; overflow-y auto) scrolled and the player-count row sank below the fold, so the count could not be chosen on short/phone screens. Replace both radio rows with compact <select> dropdowns (same accessible names), remove the now-dead .choice-row CSS."
+    artefact_type: code
+    sprint: null
+    priority: should
+    complexity: 1
+    traces:
+      implements: [REQ-008, REQ-015]
+      derives_from: []
+    acceptance_criteria: "The menu offers 'Players' (2-5, default 2) and 'Bidding difficulty' (default Expected) as dropdowns; the chosen count + difficulty reach startMatch; the choices are visible without scrolling; the >= 44px touch target (REQ-018 AC2) holds."
+    status: delivered
+    requires_review: false
+    delivered_at: "2026-12-11T18:10:00+00:00"
+    completed_at: "2026-12-11T18:10:00+00:00"
+    origin: ad-hoc
+    origin_ref: quick
+    git: {branch: gse/quick/menu-dropdowns, branch_status: merged, worktree: null, worktree_status: null, last_commit: "bc11087", uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: pass, campaign_ref: TCP-016, timestamp: "2026-12-11T18:05:00+00:00", pass_rate: 100, code_coverage: null, summary: "302/302 after the dropdown change (v0.7.1)"}
+    created: "2026-12-11"
+    updated: "2026-12-11"

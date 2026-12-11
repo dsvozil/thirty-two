@@ -670,13 +670,25 @@ workflow_observations:
     timestamp: "2026-12-11T17:45:00+00:00"
     sprint: 7
     summarized: false
-last_activity: "/gse:integrate"               # e.g., /gse:produce
-last_activity_timestamp: "2026-12-11T17:45:00+00:00"            # ISO 8601 timestamp
+  - axis: workflow_health
+    moment: "activity_closure:/gse:task --quick (TASK-047)"
+    observation: "Quick-path bug fix (user report: 'cannot choose players in the main menu'). Root cause = the ModalDialog scroll fold, not the logic (jsdom cannot see layout, so TST-046 was green). Fix = the player-count + bidding-difficulty rows are now <select> dropdowns; dead .choice-row CSS removed; TST-046/071/088 updated. 302/302, typecheck 0, build 0. Delivered on its own as a pool TASK (sprint 7 is frozen); main -> v0.7.1, redeployed + verified live. The measuring-substrate theme recurs: the component test proves the wiring, not the visibility."
+    evidence: "bc11087; tag v0.7.1; TASK-047"
+    severity: info
+    timestamp: "2026-12-11T18:10:00+00:00"
+    sprint: 7
+    summarized: false
+last_activity: "/gse:task --quick"               # e.g., /gse:produce
+last_activity_timestamp: "2026-12-11T18:10:00+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
 # Scoped to the current sprint — reset when `/gse:plan --strategic` creates a new sprint.
 activity_history:
+  - activity: "/gse:task --quick"
+    completed_at: "2026-12-11T18:10:00+00:00"
+    sprint: 7
+    notes: "TASK-047 (quick): menu player-count + bidding-difficulty as dropdowns; fixes the scroll-fold bug. v0.7.1 delivered + deployed."
   - activity: /gse:plan
     completed_at: "2026-12-11T16:41:00+00:00"
     sprint: 7
