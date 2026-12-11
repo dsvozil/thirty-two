@@ -71,6 +71,14 @@ export default function App({ createSession, botMoveDelayMs }: AppProps) {
     setScreen(null);
   }
 
+  // Return to the MAIN menu (the landing): leave the current match and show the entry menu
+  // again (REQ-008). The header `Menu` control opens the pause overlay — this is its exit
+  // back to the landing.
+  function handleMainMenu(): void {
+    setStarted(false);
+    setScreen("menu");
+  }
+
   function handleHelp(opener: HTMLElement): void {
     // Remember the opener and return focus there when the help closes back to the menu.
     openerRef.current = opener;
@@ -114,6 +122,7 @@ export default function App({ createSession, botMoveDelayMs }: AppProps) {
           onStart={handleStart}
           onResume={handleResume}
           onNewMatch={handleNewMatch}
+          onMainMenu={handleMainMenu}
           onHelp={handleHelp}
         />
       )}
