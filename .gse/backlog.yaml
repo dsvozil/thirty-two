@@ -1233,3 +1233,38 @@ items:
       summary: null
     created: "2026-12-11"
     updated: "2026-12-11"
+
+  - id: TASK-036
+    title: "Polish and restructure the menu, the help screen and the info line (idea #13)"
+    description: "Idea #13 in docs/moreideas.md ('make the menu, the help and the info \".tsk\" and nice'). The user clarified that '.tsk' means ALSO a file/component change. Scope: (a) a visual/UX polish of the menu (src/play/Menu.tsx), the help screen (src/play/HelpScreen.tsx) and the menu info/credit line; (b) a file/component restructure of those screens (the '.tsk'/'.tsx' intent) — the exact refactor is settled at REQS/DESIGN. UI-only; no engine change."
+    artefact_type: code
+    sprint: null
+    priority: could
+    complexity: 2
+    traces:
+      implements: [REQ-008, REQ-009]
+      derives_from: [INT-001]
+    acceptance_criteria: "The menu, the help screen and the info line are visually polished AND their components/files are restructured per the agreed design (a reviewable PREVIEW + ux-advocate pass), keyboard-accessible and meeting REQ-103."
+    status: open
+    requires_review: true
+    delivered_at: null
+    completed_at: null
+    origin: user
+    origin_ref: docs/moreideas.md
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-11"
+    updated: "2026-12-11"
