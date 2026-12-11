@@ -12,6 +12,7 @@ import {
   botDecisionView,
   botStep,
   isBidding,
+  isBlindRound,
   isLeading,
   lastResolvedTrick,
   legalBids,
@@ -204,7 +205,7 @@ function headerButtonStyle(): CSSProperties {
   return { padding: "0.4rem 0.8rem", minHeight: 44, cursor: "pointer" };
 }
 
-/** TASK-050: the round-1 blind note that stands in for the player's (hidden) own hand. */
+/** TASK-050/TASK-052: the blind-round note that stands in for the player's (hidden) own hand. */
 const blindNoteStyle: CSSProperties = {
   color: colors.text,
   textAlign: "center",
@@ -342,10 +343,12 @@ export default function PlayPage({
   // (RVW-506/603): the Result marker is provisional until then.
   const roundScored = session.history.some((round) => round.number === session.round);
 
-  // TASK-035 / REQ-020 / TASK-050: in round 1 the blind rule applies to BIDDING information —
-  // every opponent's hand is revealed (each in its own seat area) and the player's own hand is
-  // hidden. Rounds 2+ and the play phase show the player's own (playable) hand.
-  const blindRound = session.round === 1 && bidding;
+  // TASK-052 / REQ-020 / DES-025: the blind rule covers **round 1 and the final round** — the
+  // single source is the session selector `isBlindRound` (0-based; `session.round − 1`), so the
+  // page holds no rule of its own (REQ-007 AC6). It applies to BIDDING information only: every
+  // opponent's hand is revealed (each in its own seat area) and the player's own hand is hidden.
+  // In the other rounds and during play, the player's own (playable) hand is shown.
+  const blindRound = isBlindRound(session.round - 1, matchRounds(session)) && bidding;
   // TASK-051: each seat's light tint, so a player's hand and cards are identifiable at a glance.
   const tintFor = (seat: PlayerId): string => seatColor(session.players.indexOf(seat));
 
@@ -424,7 +427,8 @@ export default function PlayPage({
       {/* TASK-049 (REQ-018): the opponents' hands share ONE wrapping row — on a phone they
           stay visible side by side instead of each stacking as a full-width block that pushes
           the table and the player's own hand below the fold.
-          TASK-050 (REQ-020): in round 1's blind reveal their cards are shown face-up.
+          TASK-050/TASK-052 (REQ-020): in a blind round (round 1 and the final round) their cards
+          are shown face-up.
           TASK-051: each seat's hand carries its light tint. */}
       <div className="bot-hands">
         {botSeats.map((seat) => (
@@ -461,7 +465,7 @@ export default function PlayPage({
 
       {blindRound ? (
         <p role="note" style={blindNoteStyle}>
-          Blind round 1 — your own hand is hidden; the opponents' hands are shown above.
+          Blind round — your own hand is hidden; the opponents' hands are shown above.
         </p>
       ) : (
         <PlayerHand

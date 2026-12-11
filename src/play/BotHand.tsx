@@ -1,7 +1,8 @@
 // The bot's hand. Normally rendered face-down: the card COUNT only (REQ-007 AC7) — no rank or
 // suit ever reaches the DOM or an accessible name, so the bot plays from public information.
-// TASK-050 (REQ-020, multiplayer): in round 1's blind reveal the seat's cards ARE shown
-// face-up (the opponents' hands are public that round), so `cards` renders the real faces.
+// TASK-050/TASK-052 (REQ-020, multiplayer): in a blind round (round 1 and the final round) the
+// seat's cards ARE shown face-up (the opponents' hands are public that round), so `cards`
+// renders the real faces.
 // TASK-051 (REQ-103): the section carries the seat's light tint, so each player's hand is
 // identifiable at a glance. One instance stands for one seat; the section carries the seat name.
 import type { CSSProperties } from "react";
