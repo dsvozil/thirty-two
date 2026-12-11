@@ -4,13 +4,13 @@ gse:
   sprint: 4
   branch: gse/sprint-04/integration
   carried_from: 3
-  elicitation_summary: "User wants a browser card duel vs a rule-based bot: 32 cards (values 1-8, suits rank H<D<S<C), 3 rounds dealing 1/2/3 cards, sequential play (leader plays, opponent exploits what it sees), value-then-suit comparison, round/match scoring with draws, and turn order (random first leader, alternating rounds, winner leads next). Sprint 1 = rules engine only (pure functions + tests), no UI. Quality expectations: immediate, offline play (no network round-trip) and automated test coverage of every rule. Plus a recurring per-sprint feature document (Markdown -> HTML, a picture per feature). [Carried from sprint 1 — the elicitation summary describes the overall intent; sprint 2 added the bot (REQ-006); sprint 3 added the play page + accessibility (REQ-007, REQ-103); sprint 4's additions will be captured by /gse:reqs.]"
+  elicitation_summary: "User wants a browser card duel vs a rule-based bot: 32 cards (values 1-8, suits rank H<D<S<C), 3 rounds dealing 1/2/3 cards, sequential play (leader plays, opponent exploits what it sees), value-then-suit comparison, round/match scoring with draws, and turn order (random first leader, alternating rounds, winner leads next). Sprint 1 = rules engine only (pure functions + tests), no UI. Quality expectations: immediate, offline play (no network round-trip) and automated test coverage of every rule. Plus a recurring per-sprint feature document (Markdown -> HTML, a picture per feature). [Carried from sprint 1 — the elicitation summary describes the overall intent; sprint 2 added the bot (REQ-006); sprint 3 added the play page + accessibility (REQ-007, REQ-103); sprint 4 added the main menu + help screen (REQ-008, REQ-009) and the static-checks NFR (REQ-104), with the accessibility target widened to all screens (REQ-103).]"
   traces:
-    derives_from: [PLN-001, PLN-002, PLN-003]
+    derives_from: [PLN-001, PLN-002, PLN-003, PLN-004]
     decided_by: []
-  status: seeded
+  status: draft
   created: "2026-12-10"
-  updated: "2026-12-10"
+  updated: "2026-12-11"
 ---
 
 # Requirements — Sprint 4
@@ -162,6 +162,44 @@ gse:
   7. Given the player uses only the **keyboard**, when they navigate the hand and the buttons, then every interactive control is reachable and operable — per **REQ-103** (this AC states the functional requirement; the accessibility detail is single-sourced in REQ-103).
 - **Traces:** derives_from (TASK-005) | tested_by (TST-030..035, 034, 045) | supersedes (—) | superseded_by (—)
 
+### REQ-008 — Start a match from a main menu
+
+- **Feature:** navigation
+- **Status:** draft
+- **Since:** sprint 4
+- **Changed:** —
+- **Type:** functional
+- **Actor:** player
+- **Capability:** start a match or open the help screen from an entry screen
+- **Rationale:** the app currently drops straight into a match; a menu makes the rules reachable and the app self-explanatory (the RVW-103 discoverability gap)
+- **Priority:** Should
+- **Acceptance Criteria:**
+  1. Given the app loads, when the menu shows, then it offers **Start match** and **How to play**, and no match has started (REQ-007's pointer is not yet on the board).
+  2. Given the menu, when the player activates **Start match**, then the play page appears and a match begins (REQ-007).
+  3. Given the menu, when the player activates **How to play**, then the help screen appears (REQ-009).
+  4. Given the menu, when the player uses only the keyboard, then every control is reachable and operable.
+     - *Example:* the app opens on the menu; pressing Tab reaches both controls; Enter on **Start match** shows the play page.
+- **Traces:** derives_from (TASK-020) | tested_by (—) | supersedes (—) | superseded_by (—)
+
+### REQ-009 — Learn the rules on a help screen
+
+- **Feature:** help
+- **Status:** draft
+- **Since:** sprint 4
+- **Changed:** —
+- **Type:** functional
+- **Actor:** player
+- **Capability:** read how to play — the suit order, the card values, the rounds, and who wins a trick or a round — with a worked example
+- **Rationale:** the suit order (♥<♦<♠<♣) is otherwise undiscoverable on screen; a first-time player cannot learn the rule set from the page (RVW-103)
+- **Priority:** Should
+- **Acceptance Criteria:**
+  1. Given the help screen, when it renders, then it states the **suit order** (♥ &lt; ♦ &lt; ♠ &lt; ♣), the **card values** (1–8), and that a match has **3 rounds** dealing 1, 2 then 3 cards.
+  2. Given the help screen, then it explains **who takes a trick** (value first, then suit) and **who wins a round and the match** (most tricks, then most rounds; ties draw), with at least one **worked example**.
+  3. Given the help screen, when the player activates the way back, then the menu returns.
+  4. Given the help screen, when the player uses only the keyboard, then every control is reachable and operable.
+     - *Example:* the help screen lists `7♥ beats 4♣ — higher value wins` and `5♣ beats 5♥ — equal value, higher suit wins`.
+- **Traces:** derives_from (TASK-021) | tested_by (—) | supersedes (—) | superseded_by (—)
+
 ## Non-Functional Requirements
 
 ### REQ-101 — Immediate, offline play
@@ -190,26 +228,41 @@ gse:
 - **Target:** every acceptance criterion of REQ-001, REQ-002, REQ-003, REQ-005 and REQ-006 has at least one passing Vitest test, and the rules module meets the project coverage floor (≥ 60 % lines — the `testing.coverage.minimum` in config, chosen as a floor for a small greenfield module)
 - **Measurement:** `npm run test:run` plus a line-coverage report
 - **Priority:** Must
-- **Traces:** derives_from (TASK-001, TASK-002, TASK-003) | tested_by (TST-001..018; coverage report — src/game 98.48% lines) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-001, TASK-002, TASK-003) | tested_by (TST-001..018; coverage report — src/game 98.13% lines, refreshed at sprint 4) | supersedes (—) | superseded_by (—)
 
-### REQ-103 — The play page is keyboard- and contrast-accessible
+### REQ-103 — The app's screens are keyboard- and contrast-accessible
 
 - **Feature:** play-page
-- **Status:** approved
+- **Status:** draft
 - **Since:** sprint 3
-- **Changed:** — (revised during REQS after the requirements-analyst pass — RVW-090, RVW-091, RVW-095)
+- **Changed:** sprint 4 — scope widened from the play page to **all screens** (the menu REQ-008 and the help screen REQ-009, TASK-020/021)
 - **Type:** non-functional
 - **Category:** usability (accessibility)
-- **Rationale:** a **product-quality choice** (not a course mandate): the page is the project's only UI, must be usable without a mouse, and stays credible under an accessibility-aware review.
+- **Rationale:** a **product-quality choice** (not a course mandate): the screens are the project's only UI, must be usable without a mouse, and stay credible under an accessibility-aware review.
 - **Standard:** WCAG 2.1 AA — success criteria **2.4.7** (focus visible), **1.4.3** (contrast, minimum), **1.4.11** (non-text contrast) and **1.4.1** (use of colour).
 - **Metric:** keyboard operability; focus visibility; text and non-text contrast; colour-independence of state
-- **Target:** every interactive control on the play page is keyboard-reachable and operable with a visible focus indicator; **all page text** contrast ≥ 4.5:1; interactive-control boundaries/indicators ≥ 3:1; no game state conveyed by colour alone.
+- **Target:** every interactive control on **every screen (menu, help, play page)** is keyboard-reachable and operable with a visible focus indicator; **all screen text** contrast ≥ 4.5:1; interactive-control boundaries/indicators ≥ 3:1; no state conveyed by colour alone.
 - **Measurement:**
   - *keyboard operability* — Testing Library (jsdom): tab order plus `Enter`/`Space` activation assert the handler fires;
   - *contrast* — a unit test computes each **declared** colour pair's WCAG ratio from the hex values in the page's style module **and the composed/rendered pairs** the components actually apply (the empty-table placeholder and the disabled-hand label) — so a pair below 4.5:1 cannot slip through (RVW-109). **DESIGN extracts the page's colours into a token module** (`src/theme.ts`) so this test has a single artefact to read;
   - *focus visibility* — jsdom does not compute CSS, so focus **visibility** is a **manual browser check** (TST-039); the automated suite proves keyboard **reachability** (TST-036) only. **No axe-core** — DEC-018 declined that dependency for the zero-new-technology budget, and the browser's default focus outline stays untokenised.
 - **Priority:** Must
 - **Traces:** derives_from (TASK-005) | tested_by (TST-036..040) | supersedes (—) | superseded_by (—)
+
+### REQ-104 — The project's static checks pass
+
+- **Feature:** build
+- **Status:** draft
+- **Since:** sprint 4
+- **Changed:** —
+- **Type:** non-functional
+- **Category:** maintainability
+- **Rationale:** the sprint-3 fix `e75929a` broke `npm run typecheck` *after* the test campaign recorded it clean; vitest does not type-check and `npm run build` compiles only the server sources, so nothing caught it before delivery (advisor ticket #4).
+- **Metric:** exit status of `npm run typecheck`, run at DELIVER
+- **Target:** `npm run typecheck` exits **0** on `main`; the DELIVER preflight runs it (the config custom_check, next to the DEC-020 reverse-trace check) so a type error cannot ship.
+- **Measurement:** `npm run typecheck` in the DELIVER preflight (and available ad hoc / in any future CI)
+- **Priority:** Must
+- **Traces:** derives_from (TASK-023) | tested_by (—) | supersedes (—) | superseded_by (—)
 
 ## Retired Requirements
 
@@ -228,9 +281,14 @@ _None yet._
 | REQ-005 | turn-order        | sprint 1 | DES-002 | TST-012, TST-013, TST-014, TST-017 | approved | — |
 | REQ-006 | bot-opponent      | sprint 2 | DES-004 | TST-020, TST-021, TST-022, TST-023, TST-024, TST-025, TST-026, TST-027, TST-028, TST-029 | approved | — |
 | REQ-007 | play-page         | sprint 3 | DES-005, DES-007, DES-008 | TST-030..035, 034, 045 | approved | — |
+| REQ-008 | navigation        | sprint 4 |        |       | draft    | — |
+| REQ-009 | help              | sprint 4 |        |       | draft    | — |
 | REQ-101 | game-rules        | sprint 1 | DES-002 | TST-015, TST-016, TST-018 | approved | — |
-| REQ-102 | game-rules        | sprint 1 | DES-001 | TST-018 + coverage report (src/game 98.48% lines) | approved | — |
-| REQ-103 | play-page         | sprint 3 | DES-006, DES-008, DES-009 | TST-036..040 | approved | — |
+| REQ-102 | game-rules        | sprint 1 | DES-001 | TST-018 + coverage report (src/game 98.13% lines) | approved | — |
+| REQ-103 | play-page         | sprint 4 | DES-006, DES-008, DES-009 | TST-036..040 | draft    | — |
+| REQ-104 | build             | sprint 4 |        |       | draft    | — |
+
+> REQ-008/009/104 are new `draft` REQs of sprint 4 — their Design/Tests cells are filled by DESIGN and TESTS. REQ-103 was **widened** in sprint 4 (play page → all screens). REQ-102's figure was refreshed to 98.13 % (was a stale 98.48 % — RVW-121, TASK-016).
 
 > REQ-007 and REQ-103 are `approved`: their **Design** and **Tests** cells are filled (DESIGN and TESTS completed in sprint 3) and each REQ's `tested_by` **and** its matrix row are synced (RVW-092 — the sprint-2 reverse-trace lesson; synced at FIX under RVW-108). REQ-102's `tested_by` coverage figure (98.48 %) is carried verbatim and is stale — tracked as TASK-016 / RVW-121 (refresh at the next `/gse:reqs`).
 
@@ -243,9 +301,9 @@ _Results of the ISO 25010-inspired quality assurance checklist (Step 7 of `/gse:
 | Performance       | ✓ partial | REQ-101, REQ-006 | load/stress conditions N/A for a local rules engine; the bot decision is folded into REQ-101's metric |
 | Security          | —        | —            | no auth/data in the rules engine; the LLM key (last sprint) is handled in-browser (OQ-003) |
 | Reliability       | —        | —            | no reliability REQ: the engine is deterministic pure functions (asserted indirectly by the REQ-001/002/003/005 tests); no uptime target applies to a client app |
-| Usability         | ✓        | REQ-007, REQ-103 | the play page (TASK-005) delivered in sprint 3; keyboard + focus required |
-| Maintainability   | ✓        | REQ-102      | coverage floor defined; docs via REQ-004 |
-| Accessibility     | ✓        | REQ-103      | WCAG 2.1 AA (SC 2.4.7 / 1.4.3 / 1.4.11 / 1.4.1); contrast proved by a declared-hex **and composed** unit test; focus **visibility** is a manual browser check (no axe-core — DEC-018) |
+| Usability         | ✓        | REQ-007, REQ-008, REQ-009, REQ-103 | the play page (sprint 3) + the menu and help screen (sprint 4); keyboard + focus required |
+| Maintainability   | ✓        | REQ-102, REQ-104 | coverage floor defined; static checks (`typecheck`) gated at DELIVER (REQ-104); docs via REQ-004 |
+| Accessibility     | ✓        | REQ-103      | WCAG 2.1 AA (SC 2.4.7 / 1.4.3 / 1.4.11 / 1.4.1) across **all screens**; contrast proved by a declared-hex **and composed** unit test; focus **visibility** is a manual browser check (no axe-core — DEC-018) |
 | Compatibility     | ✓        | REQ-101      | target browsers: the course stack (Chromium/Firefox/WebKit); no responsive target yet |
 
 ## Open Questions
