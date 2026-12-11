@@ -14,7 +14,7 @@
 // imports `MatchSession`, breaking the old `bidding.ts ↔ session.ts` type cycle.
 import type { Bid, PlayerId, Round, Trick } from "./types.js";
 import { allBidValues, biddingOrder, equalisingBid, legalBidsFor } from "./bidding.js";
-import { matchRounds, roundSize, type MatchSession } from "./session.js";
+import { matchRounds, roundSize, type MatchSession, type Phase } from "./session.js";
 
 /** The round's bidding context for the human seat (RVW-501: the view reads this verbatim). */
 export interface BiddingContext {
@@ -153,7 +153,14 @@ export interface RoundProgress {
 }
 
 /** The header's round/trick progress (REQ-008 / TASK-056 header meta, RVW-948). */
-export function roundProgress(session: MatchSession): RoundProgress {
+export function roundProgress(session: {
+  readonly players: readonly PlayerId[];
+  readonly round: number;
+  readonly rounds?: number;
+  readonly phase: Phase;
+  readonly history: readonly Round[];
+  readonly roundTricks: readonly Trick[];
+}): RoundProgress {
   const rounds = matchRounds(session);
   const tricks = roundSize(session);
   const lastRound = session.history[session.history.length - 1];
