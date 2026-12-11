@@ -151,9 +151,10 @@ describe("TST-088 the rendered play page uses the responsive structure (REQ-018)
       const control = screen.getByRole("button", { name });
       expect(Number.parseFloat(control.style.minHeight), `${name} touch target`).toBeGreaterThanOrEqual(44);
     }
-    // then the play page (the header Menu control) and the points-panel disclosure
+    // then the play page (the header Menu control). TASK-073 removed the points panel's "Tricks"
+    // disclosure, so only the header's Menu control remains as a touch target here.
     fireEvent.click(screen.getByRole("button", { name: "Start match" }));
-    for (const name of ["Menu", "Tricks"]) {
+    for (const name of ["Menu"]) {
       const control = screen.getByRole("button", { name });
       expect(Number.parseFloat(control.style.minHeight), `${name} touch target`).toBeGreaterThanOrEqual(44);
     }

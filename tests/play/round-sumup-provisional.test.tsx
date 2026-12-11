@@ -182,52 +182,6 @@ const MID_ROUND_PANE: MatchSession = {
 };
 
 // ---------------------------------------------------------------------------
-// Fixture C — mid-round, 2 players, round 2. Trick 1 is finished (P1 won it); P1 bid 1 and took 1
-// (running HIT). Used for the scoreboard's Result column. Round 1 is already scored in `history`.
-// ---------------------------------------------------------------------------
-const ROUND1_SCORED: Round = {
-  number: 1,
-  tricks: [
-    {
-      leader: Player1,
-      plays: [
-        { player: Player1, card: card(13, "H") },
-        { player: Player2, card: card(9, "H") },
-      ],
-      winner: Player1,
-    },
-  ],
-  bids: [bid(Player1, 1), bid(Player2, 0)],
-  scores: { [Player1]: 11, [Player2]: 2 },
-};
-const MID_ROUND_2P: MatchSession = {
-  players: [Player1, Player2],
-  human: Player1,
-  round: 2,
-  rounds: 4,
-  roundFirstLeader: Player1,
-  hands: { [Player1]: [], [Player2]: [card(8, "C")] },
-  trick: { leader: Player1, plays: [{ player: Player1, card: card(7, "D") }] },
-  actor: Player2,
-  phase: "othersTurn",
-  history: [ROUND1_SCORED],
-  result: null,
-  roundTricks: [
-    {
-      leader: Player1,
-      plays: [
-        { player: Player1, card: card(14, "H") },
-        { player: Player2, card: card(8, "D") },
-      ],
-      winner: Player1,
-    },
-  ],
-  bids: [bid(Player1, 1), bid(Player2, 1)],
-  roundScores: { [Player1]: 11, [Player2]: 2 },
-  difficulty: "expected",
-};
-
-// ---------------------------------------------------------------------------
 // Fixture D — a COMPLETE round (the match's only round): 2 players, round 1 of 1. The human (P1)
 // leads A♥, the bot answers 9♥; P1 wins → the round is scored and the match is over. P1 bid 1 /
 // took 1 → a HIT (10 + 1 = 11); P2 bid 0 / took 0 → a HIT (10 + 0 = 10). The bonus here is REAL.
@@ -249,19 +203,6 @@ const FINAL_ROUND_2P: MatchSession = {
   roundScores: {},
   difficulty: "expected",
 };
-
-/** The scoreboard's per-seat cell text in the column whose header matches `name`. */
-function scoreCell(seat: string, name: RegExp): string {
-  const table = screen.getByRole("table", { name: /scoreboard/i });
-  const row = within(table).getByRole("rowheader", { name: seat }).closest("tr")!;
-  const cells = [within(row).getByRole("rowheader", { name: seat }), ...within(row).getAllByRole("cell")];
-  const headers = within(table)
-    .getAllByRole("columnheader")
-    .map((head) => (head.textContent ?? "").trim());
-  const index = headers.findIndex((head) => name.test(head));
-  expect(index).toBeGreaterThanOrEqual(0);
-  return (cells[index]!.textContent ?? "").trim();
-}
 
 // ---------------------------------------------------------------------------
 // 1) The SELECTOR contract: `roundResults` never reports a hit/miss for an unscored round.
@@ -396,17 +337,7 @@ describe("TASK-068 — the compact pane is neutral on an unscored round (REQ-007
   });
 });
 
-// ---------------------------------------------------------------------------
-// 4) The scoreboard's Result column: PROVISIONAL (neutral) on an unscored round — not "hit"/"miss".
-// ---------------------------------------------------------------------------
-describe("TASK-068 — the scoreboard Result column is provisional on an unscored round (REQ-014)", () => {
-  it("shows a neutral marker mid-round, not a premature hit/miss", () => {
-    render(<PlayPage createSession={() => MID_ROUND_2P} botMoveDelayMs={100000} />);
-
-    // P1 bid 1 / took 1 → the pre-fix marker read "hit so far".
-    const you = scoreCell("You", /result/i);
-    expect(you).not.toMatch(/hit/i);
-    expect(you).not.toMatch(/miss/i);
-    expect(you).toMatch(/in progress/i);
-  });
-});
+// NOTE (TASK-073): the scoreboard's "Result" column (and its TASK-068 provisional-marker test)
+// was REMOVED with the column itself — the round outcome now lives only in the trick-result
+// overlay (REQ-007 AC9) and the compact pane (REQ-007 AC10). The `roundResults` selector
+// contract above is unchanged.

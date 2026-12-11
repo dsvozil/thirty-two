@@ -15,7 +15,6 @@ import {
   finishedTricks,
   isBidding,
   resolvedTrickNumber,
-  roundScored,
   type Card,
   type PlayerId,
 } from "../game";
@@ -211,14 +210,13 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, error }: Online
         </div>
       )}
 
-      {/* The shared points panel (Scoreboard, REQ-014) and history panel (TrickHistory, REQ-013). */}
+      {/* The shared points panel (Scoreboard, REQ-014 / TASK-073 — a lean leaderboard) and
+          history panel (TrickHistory, REQ-013). */}
       <Scoreboard
         players={session.players}
         human={seat}
         points={session.roundScores}
-        results={session.roundResults}
         tricksWon={session.tricksWon}
-        roundScored={roundScored(session)}
         result={session.result}
       />
 
