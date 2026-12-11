@@ -720,7 +720,7 @@ items:
       implements: []
       derives_from: [INT-001]
     acceptance_criteria: "A help screen documents the rules — suit order, card values, rounds per match, the trick winner and the round winner — with at least one worked example; it is reachable from the menu and keyboard operable."
-    status: in-progress
+    status: review
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -731,18 +731,18 @@ items:
       branch_status: active
       worktree: .worktrees/sprint-04-feat-help-screen
       worktree_status: active
-      last_commit: null
+      last_commit: "da00ba9"
       uncommitted_changes: 0
     github_issue: null
     test_evidence:
-      status: absent
-      campaign_ref: null
-      timestamp: null
-      pass_rate: null
+      status: pass
+      campaign_ref: TCP-008
+      timestamp: "2026-12-11T10:24:00+00:00"
+      pass_rate: 100
       code_coverage: null
-      summary: null
+      summary: "138/138 tests pass (19 files); typecheck 0; build 0. Help content (REQ-009): rules + worked examples + the full tie-break chain + turn order."
     created: "2026-12-10"
-    updated: "2026-12-10"
+    updated: "2026-12-11"
 
   - id: TASK-022
     title: "Clear the sprint-3 LOW findings; record the manual focus check"
