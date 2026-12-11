@@ -1964,3 +1964,24 @@ items:
     test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
     created: "2026-12-11"
     updated: "2026-12-11"
+
+  - id: TASK-067
+    title: "Bugfix: colour hearts/diamonds red EVERYWHERE in the UI (text labels, not just card faces)"
+    description: "User bug report: 'not all hearts and diamonds in the ui are red'. ROOT CAUSE (P16 Read->Symptom->Hypothesis+Evidence, High confidence): sprint-8 TASK-061 applied the red suit colour only via cardFace(suit) (the card-face box, theme.cardColor). Suit glyphs rendered as PLAIN TEXT are still the default dark colour: the help screen (src/play/HelpScreen.tsx:47 'Suits, from low to high: hearts < diamonds < spades < clubs' and the worked examples at lines 61-62 '8-hearts vs 7-clubs'), the trick-history lines (src/play/TrickHistory.tsx, e.g. 'You K-hearts'), and the trick-result status line (src/play/PlayPage.tsx:142 'You take the trick with A-hearts'). FIX: add a shared card-label renderer (e.g. src/play/CardLabel.tsx) that colours each suit glyph (H/D red, C/S dark) from theme.cardColor, and use it in HelpScreen, TrickHistory and the status line (and any other suit-in-text). The glyph stays the non-colour cue (REQ-103); contrast (red pair >= 4.5:1) holds."
+    artefact_type: code
+    sprint: 9
+    priority: must
+    complexity: 2
+    traces:
+      implements: [REQ-007, REQ-103]
+      derives_from: [REQ-103, TASK-061]
+    acceptance_criteria: "Every hearts/diamonds glyph in the UI is red (card faces AND text labels: help screen, trick history, the trick-result status line); clubs/spades stay dark; the suit glyph remains the non-colour cue; the red pair keeps >= 4.5:1 (REQ-103); a test asserts the text-label colour."
+    status: planned
+    requires_review: true
+    origin: user
+    origin_ref: "user bug report (chat)"
+    git: {branch: gse/sprint-09/fix/suit-colour-everywhere, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    created: "2026-12-11"
+    updated: "2026-12-11"
