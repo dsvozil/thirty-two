@@ -14,11 +14,11 @@ tasks:
   - {id: TASK-067, order: 3, complexity: 2, branch: gse/sprint-09/fix/suit-colour-everywhere}
   - {id: TASK-068, order: 4, complexity: 3, branch: gse/sprint-09/fix/round-sumup}
   - {id: TASK-069, order: 5, complexity: 1, branch: gse/sprint-09/feat/sumup-bid-colours}
-  - {id: TASK-071, order: 6, complexity: 1, branch: gse/sprint-09/feat/lean-status}
-  - {id: TASK-072, order: 7, complexity: 2, branch: gse/sprint-09/feat/history-colours}
-  - {id: TASK-073, order: 8, complexity: 1, branch: gse/sprint-09/feat/points-leaderboard}
-  - {id: TASK-074, order: 9, complexity: 2, branch: gse/sprint-09/test/online-parity-verify}
-  - {id: TASK-075, order: 10, complexity: 1, branch: gse/sprint-09/feat/human-hand-pane}
+  - {id: TASK-071, order: 9, complexity: 1, branch: gse/sprint-09/feat/lean-status}
+  - {id: TASK-072, order: 6, complexity: 2, branch: gse/sprint-09/feat/history-colours}
+  - {id: TASK-073, order: 7, complexity: 1, branch: gse/sprint-09/feat/points-leaderboard}
+  - {id: TASK-074, order: 10, complexity: 2, branch: gse/sprint-09/test/online-parity-verify}
+  - {id: TASK-075, order: 8, complexity: 1, branch: gse/sprint-09/feat/human-hand-pane}
 
 budget:
   total: 17
