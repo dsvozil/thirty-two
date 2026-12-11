@@ -2139,7 +2139,7 @@ items:
 
   - id: TASK-076
     title: "Show the bid/tricks pane in EVERY round (a persistent per-seat overview) — must-have"
-    description: "User request: 'show the bid tricks pane in every round as a musthave nice overview.' The SeatPane (the per-seat bid + tricks display introduced by TASK-055 for opponents and TASK-075 for the human) is currently HIDDEN in a blind round (round 1 / the final round): the opponents' panes are replaced by the face-up reveal, and the human's hand pane by a 'blind' note. FIX: show the bid/tricks pane for EVERY seat in EVERY round — including blind rounds (alongside the face-up reveal, NOT instead of it) — so the player always has a per-seat bid/tricks overview. It stays a LIVE indicator (TASK-068: neutral until the round is scored; it must never imply the +10 bonus). Keep the seat identity single-sourced (DES-026) and a non-colour cue (REQ-103)."
+    description: "User request: 'show the bid tricks pane in every round as a musthave nice overview.' The SeatPane (the per-seat bid + tricks display introduced by TASK-055 for opponents and TASK-075 for the human) is currently HIDDEN in a blind round (round 1 / the final round): the opponents' panes are replaced by the face-up reveal, and the human's hand pane by a 'blind' note. FIX: show the bid/tricks pane for EVERY seat in EVERY round — including blind rounds (alongside the face-up reveal, NOT instead of it) — so the player always has a per-seat bid/tricks overview. It stays a LIVE indicator (TASK-068: neutral until the round is scored; it must never imply the +10 bonus). Keep the seat identity single-sourced (DES-026) and a non-colour cue (REQ-103). ADD (user request, within this task): the pane's BACKGROUND colour should be that seat's colour — use the seat tint (theme.seatColors / seatIdentity, DES-026) as the pane background, so each seat's pane is visually identifiable; verify every pane text colour (name, blue bid, green/red tricks) keeps >= 4.5:1 on the seat tint (REQ-103, extend the TST-038 pairs if a pair is not yet covered)."
     artefact_type: code
     sprint: 9
     priority: must
@@ -2148,7 +2148,7 @@ items:
     traces:
       implements: [REQ-007, REQ-010, REQ-011, REQ-103]
       derives_from: [REQ-007, TASK-055, TASK-075, TASK-052]
-    acceptance_criteria: "Every seat's bid/tricks pane is shown in EVERY round, including the blind rounds (alongside the face-up reveal); it is a live indicator (neutral until the round is scored); the seat colour/name identity is single-sourced; no colour-alone (REQ-103)."
+    acceptance_criteria: "Every seat's bid/tricks pane is shown in EVERY round, including the blind rounds (alongside the face-up reveal); it is a live indicator (neutral until the round is scored); the seat colour/name identity is single-sourced; no colour-alone (REQ-103). The pane's background is the seat's own colour tint (DES-026 single source) and every pane text colour keeps >= 4.5:1 on it (REQ-103)."
     status: planned
     requires_review: true
     origin: user
