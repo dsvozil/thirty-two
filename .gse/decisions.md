@@ -1030,3 +1030,24 @@
 - **Traces:** derives_from [TASK-052]; impacts []; supersedes [].
 - **Status:** accepted
 - **Decided by:** agent
+
+### DEC-044 — TST-082 reconciled to the scoped online blind reveal (implements DEC-041)
+
+- **Sprint:** 8
+- **Type:** security
+- **Tier:** Gate
+- **Date:** 2026-12-11
+- **Activity:** /gse:produce (TASK-058, unattended)
+- **Branch:** gse/sprint-08/feat/online-parity
+- **Decision:** reconcile the sprint-6 TST-082 ("the opponent's hand never crosses the wire") to the scoped blind reveal — online, the opponent's hand appears ONLY under the never-persisted `blindReveal` field during a blind bidding window, and NOWHERE outside it. Implements the user-approved DES-030/DEC-041.
+- **Context:** round 1 is always blind, so the online flow reaches a blind bidding window; implementing REQ-020 parity online (REQ-016 AC6) necessarily sends the opponents' hands during that window.
+- **Options considered:** (A) scope TST-082 to the `blindReveal` field; (B) do not send the blind reveal online.
+- **Chosen:** A.
+- **Excluded alternative:** B — forfeits the online blind-round rule (REQ-020) approved for this sprint.
+- **Rationale:** the reveal is the rule; scoping it to a window-limited, never-persisted, server-computed field keeps the hidden-state invariant outside the window.
+- **Consequence horizon:** Now — the invariant holds outside the window (TST-082 + TST-112); 3 months — the reveal is the single audited hand-crossing path; 1 year — no projection collapse.
+- **Reversibility:** Medium cost.
+- **Review trigger:** the sprint-8 REVIEW — verify the scoping + that blindReveal is never persisted.
+- **Traces:** derives_from [REQ-016, REQ-020, DES-030, DEC-041, TASK-058]; impacts [TST-082]; supersedes [].
+- **Status:** accepted (flagged for REVIEW)
+- **Decided by:** agent (unattended) — implements the user-approved DEC-041

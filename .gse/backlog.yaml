@@ -1765,13 +1765,13 @@ items:
       implements: [REQ-016]
       derives_from: [INT-001, TASK-040]
     acceptance_criteria: "The online match view and flow match the local single-human game (history, bidding helper, overlays); the parity is proven by tests, including a real-browser check (OQ-009)."
-    status: in-progress
+    status: review
     requires_review: true
     origin: user
     origin_ref: docs/moreideas.md
-    git: {branch: gse/sprint-08/feat/online-parity, branch_status: active, worktree: .worktrees/sprint-08-feat-online-parity, worktree_status: active, last_commit: null, uncommitted_changes: 0}
+    git: {branch: gse/sprint-08/feat/online-parity, branch_status: merged, worktree: .worktrees/sprint-08-feat-online-parity, worktree_status: active, last_commit: "69df3c9", uncommitted_changes: 0}
     github_issue: null
-    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    test_evidence: {status: pass, campaign_ref: TCP-023, timestamp: "2026-12-11T21:41:45+00:00", pass_rate: 100, code_coverage: 95.9, summary: "347/347 tests pass (55 files); typecheck 0; build 0; server/online 93.02%, room.ts 97.45%. ATDD: TST-106/112 added (RED first). SECURITY: TST-082 reconciled to the scoped blindReveal (DES-030/DEC-041) — FLAGGED FOR REVIEW."}
     created: "2026-12-11"
     updated: "2026-12-11"
 
@@ -1807,11 +1807,11 @@ items:
       implements: [REQ-010, REQ-009]
       derives_from: [REQ-010]
     acceptance_criteria: "While bidding, a badge shows the total bids vs r: blue '+' (gap) when below, red '-' (gap) when above; the equal case is unreachable (no-total-hits); the sign is the non-colour cue (REQ-103); the help screen explains it (REQ-009)."
-    status: planned
+    status: in-progress
     requires_review: true
     origin: user
     origin_ref: "user request (sprint-8 preview review)"
-    git: {branch: gse/sprint-08/feat/bid-indicator, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: 0}
+    git: {branch: gse/sprint-08/feat/bid-indicator, branch_status: active, worktree: .worktrees/sprint-08-feat-bid-indicator, worktree_status: active, last_commit: null, uncommitted_changes: 0}
     github_issue: null
     test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
     created: "2026-12-11"
