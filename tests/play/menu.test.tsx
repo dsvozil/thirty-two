@@ -258,3 +258,13 @@ describe("DES-010 / DEC-023 (TST-058) — the overlay does not remount the board
     expect(screen.getByRole("button", { name: "K♥" })).toBeTruthy();
   });
 });
+
+describe("REQ-008 (TST-078) — the menu credits the game's origin", () => {
+  it("TST-078 the entry menu shows the credit line naming its inspiration", () => {
+    render(<App createSession={() => SESSION_A} botMoveDelayMs={0} />);
+
+    const dialog = screen.getByRole("dialog", { name: "Menu" });
+    // the credit line (TASK-030, moreideas #10): the game and its inspiration
+    expect(dialog.textContent).toContain("inspired by Neanderthaler, dsvozil");
+  });
+});
