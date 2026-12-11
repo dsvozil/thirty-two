@@ -11,6 +11,13 @@
 // round is COMPLETE (scored — its bids/tricks are in `session.history`). While the round is in
 // progress it shows the running tricks with NO bonus (a "round in progress — points not final yet"
 // note), so the `10 + tricks` hit bonus is never applied to a partial count.
+//
+// TASK-069: a **Bid** column (the value in `colors.bid`) and a live **Status** column — GREEN when
+// the running tricks equal the bid, RED when over or under (the compact pane's rule, REQ-007 AC10 /
+// TASK-055), always paired with a text cue (REQ-103 — never colour alone). The colour is a LIVE
+// indicator (correct after each trick); only the TEXT changes at round end ("on track" → "achieved")
+// and the bonus/equation above stays gated to a COMPLETE round (TASK-068) — the green never implies
+// the final +10 mid-round.
 import type { CSSProperties } from "react";
 import { roundBonus, scoreRound, type PlayerId, type RoundResult, type Trick } from "../game";
 import { colors } from "../theme";
@@ -55,6 +62,32 @@ const cellStyle: CSSProperties = {
   textAlign: "left",
   color: colors.text,
 };
+
+/**
+ * The live per-seat state (TASK-069 / REQ-007 AC10): how the running tricks compare with the bid.
+ * `null` before the seat has bid. The engine's own final hit/miss (`RoundResult.outcome`) stays
+ * provisional (`null`) mid-round (TASK-068) — this LIVE view state is deliberately separate and
+ * never carries the bonus.
+ */
+type TrickStatus = "achieved" | "on track" | "over" | "under";
+
+/** The live achieved/over/under state — green when `tricks === bid`, red when over or under. */
+function trickStatus(
+  bid: number | null,
+  tricks: number,
+  roundComplete: boolean,
+): TrickStatus | null {
+  if (bid === null) return null;
+  if (tricks === bid) return roundComplete ? "achieved" : "on track";
+  return tricks > bid ? "over" : "under";
+}
+
+/** The status colour: GREEN on an equal (achieved / on track) count, RED when over or under. */
+function statusColor(status: TrickStatus | null): string {
+  if (status === "achieved" || status === "on track") return colors.trickHit;
+  if (status === "over" || status === "under") return colors.trickMiss;
+  return colors.text;
+}
 
 /** One played card: the seat tint behind a neutral card face, with the seat label beneath. */
 function PlayedCard({
@@ -161,7 +194,8 @@ export default function TrickResultOverlay({
         Winner: <strong>{winnerName}</strong>
       </p>
 
-      {/* (c) per player, the round points (the equation) and the tricks taken this round. */}
+      {/* (c) per player, the live bid + achieved/over/under state, the tricks taken this round,
+          and the round points (the equation, gated to a COMPLETE round — TASK-068). */}
       <table style={{ borderCollapse: "collapse", width: "100%" }}>
         <thead>
           <tr>
@@ -169,10 +203,16 @@ export default function TrickResultOverlay({
               Seat
             </th>
             <th scope="col" style={cellStyle}>
-              {roundComplete ? "Round points (bonus + tricks = score)" : "Round points (running)"}
+              Bid
             </th>
             <th scope="col" style={cellStyle}>
               Tricks this round
+            </th>
+            <th scope="col" style={cellStyle}>
+              Status
+            </th>
+            <th scope="col" style={cellStyle}>
+              {roundComplete ? "Round points (bonus + tricks = score)" : "Round points (running)"}
             </th>
           </tr>
         </thead>
@@ -180,8 +220,12 @@ export default function TrickResultOverlay({
           {players.map((player) => {
             const tricks = tricksTaken[player] ?? 0;
             const score = scores[player] ?? 0;
+            const bid = results[player]?.bid ?? null;
             // The engine's hit/miss bonus (RVW-953) — not re-derived from the score difference.
-            const bonus = roundBonus(results[player]?.bid ?? null, tricks);
+            const bonus = roundBonus(bid, tricks);
+            // TASK-069: the LIVE achieved/over/under state (green when tricks === bid, red
+            // otherwise), with the text as the non-colour cue (REQ-103).
+            const status = trickStatus(bid, tricks, roundComplete);
             return (
               <tr key={player}>
                 <th scope="row" style={cellStyle}>
@@ -194,12 +238,27 @@ export default function TrickResultOverlay({
                     names={names}
                   />
                 </th>
+                <td
+                  data-bid={String(bid ?? "")}
+                  style={{ ...cellStyle, color: colors.bid, fontWeight: 700 }}
+                >
+                  {/* TASK-069: the seat's bid in the pane's blue (colors.bid). */}
+                  {bid ?? "—"}
+                </td>
+                <td style={cellStyle}>{tricks}</td>
+                <td
+                  data-status={status ?? "unknown"}
+                  style={{ ...cellStyle, color: statusColor(status), fontWeight: 700 }}
+                >
+                  {/* The non-colour cue (REQ-103): "achieved" only when the round is complete,
+                      "on track" while it is still in progress (TASK-069 / TASK-068). */}
+                  {status ?? "—"}
+                </td>
                 <td style={cellStyle}>
                   {/* TASK-068: the equation (with the hit bonus) appears ONLY for a COMPLETE round;
                       mid-round the column shows the running tricks (no bonus) — never `10 + t`. */}
                   {roundComplete ? `${bonus} + ${tricks} = ${score}` : `${tricks} so far`}
                 </td>
-                <td style={cellStyle}>{tricks}</td>
               </tr>
             );
           })}
