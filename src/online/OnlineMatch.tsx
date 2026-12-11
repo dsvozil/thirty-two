@@ -55,8 +55,10 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, error }: Online
     );
   }
 
-  const bidding = session.legalBids.length > 0 && session.yourTurn;
-  const canPlay = session.yourTurn && !bidding;
+  // Gate on the server-pushed `phase` (RVW-710), never on `legalBids.length`: an empty bid
+  // list during bidding must not be read as "play is allowed".
+  const bidding = session.phase === "bidding" && session.yourTurn;
+  const canPlay = session.phase === "playerTurn" && session.yourTurn;
 
   return (
     <div style={{ display: "grid", gap: "0.75rem" }}>

@@ -34,10 +34,15 @@ const API_BASE = "/api/online";
 export function createHttpClient(base = ""): OnlineClient {
   const api = `${base}${API_BASE}`;
 
-  async function postJson(url: string, body: unknown): Promise<Response> {
+  async function postJson(url: string, body: unknown, token?: string): Promise<Response> {
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    // Preferred transport for the seat token on intents (RVW-702/720): an Authorization
+    // header never lands in access logs, browser history or Referer. The server also still
+    // accepts a body `token` as a fallback, so this is a safe client-side tightening.
+    if (token !== undefined && token !== "") headers.Authorization = `Bearer ${token}`;
     return fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers,
       body: JSON.stringify(body),
     });
   }
@@ -58,16 +63,20 @@ export function createHttpClient(base = ""): OnlineClient {
     },
 
     async play(code, token, card) {
-      const res = await postJson(`${api}/rooms/${encodeURIComponent(code)}/play`, { token, card });
+      const res = await postJson(`${api}/rooms/${encodeURIComponent(code)}/play`, { card }, token);
       if (!res.ok) throw new Error("that move was not allowed");
     },
 
     async bid(code, token, amount) {
-      const res = await postJson(`${api}/rooms/${encodeURIComponent(code)}/bid`, { token, amount });
+      const res = await postJson(`${api}/rooms/${encodeURIComponent(code)}/bid`, { amount }, token);
       if (!res.ok) throw new Error("that bid was not allowed");
     },
 
     openEvents(code, token, { onState, onError }) {
+      // The token MUST be a query parameter here: the browser `EventSource` API cannot set an
+      // Authorization header (RVW-702/720). The server sets `Referrer-Policy: no-referrer` and
+      // `Cache-Control: no-store` on the stream and never logs the query string, which is the
+      // documented mitigation for this one unavoidable exposure.
       const source = new EventSource(
         `${api}/rooms/${encodeURIComponent(code)}/events?token=${encodeURIComponent(token)}`,
       );
