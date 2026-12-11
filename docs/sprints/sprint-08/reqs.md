@@ -4,18 +4,18 @@ gse:
   sprint: 8
   branch: gse/sprint-08/integration
   carried_from: 7
-  elicitation_summary: "Backlog close (seeded from sprint 7 — not re-elicited). Sprint 7 (the final sprint) delivered v0.7.0: a mobile-responsive UI (REQ-018), an LLM opponent with a player-supplied key (REQ-019/REQ-107), pyramid rounds (reshuffle per round; round card counts 1..M, M..1, M = min(8, floor(32/players)) — REQ-001) and a blind round 1 (REQ-020), plus bot difficulty, display names, a sorted green-winner scoreboard and a configurable online lobby, with the CSP + non-root hardening and the sprint-1..5 LOW residue. Four open questions are carried (see docs/sprints/sprint-07/open-questions.md). Sprint 8 has not yet run REQS; this file is the complete carried state until the next `/gse:reqs`."
+  elicitation_summary: "Sprint 8 elicitation (from the user's captured docs/moreideas.md items #14–#21, read at /gse:go): table-feedback polish — a trick-result overlay after each trick, seat-coloured points, a compact blind-hand pane, an in-match 'How to play' control, a newest-first scrollable history, the blind rule extended to the final round, and online parity with the single-human game. Quality expectation: the UI is a taste judgement and may be revised. The user's own words are the source (no separate elicitation file)."
   traces:
-    derives_from: [PLN-007]
-    decided_by: [DEC-034, DEC-035]
-  status: draft
+    derives_from: [PLN-008]
+    decided_by: [DEC-036]
+  status: approved
   created: "2026-12-11"
   updated: "2026-12-11"
 ---
 
 # Requirements — Sprint 8
 
-> **SEEDED FILE** — written by `/gse:compound` Step 4.5 — Sprint Consolidation (Full mode) at the close of sprint 7 (the final sprint). It holds the **complete current state of the project's requirements**, carried from `docs/sprints/sprint-07/reqs.md` (`carried_from: 7`). Sprint 8 has not yet run `/gse:reqs`; the next `/gse:reqs` may add/change/retire REQs, but the ids below stay reserved.
+> **REQS ran in sprint 8** (`/gse:reqs`, 2026-12-11). The 7 sprint-8 tasks (TASK-052..058) are covered by **amendments to existing REQs** — REQ-007 (trick-result overlay + blind-hand pane), REQ-008 (in-match How-to-play control), REQ-013 (history order/scroll/cap), REQ-014 (seat-coloured points), REQ-016 (online parity with the local game) and REQ-020 (blind extended to the final round) — each carrying `**Changed:** sprint 8`. **No new REQ ids; no REQ retired.** The carried state below remains the complete current requirements set.
 >
 > ID convention: REQ-001..REQ-099 functional, REQ-101..REQ-199 non-functional. IDs are project-unique and never reused.
 >
@@ -134,7 +134,7 @@ gse:
 - **Feature:** play-page
 - **Status:** approved
 - **Since:** sprint 3
-- **Changed:** sprint 5 — generalised to 2–5 players; the bidding phase precedes each round; the table clears between tricks (REQ-013); the panel shows points (REQ-014)
+- **Changed:** sprint 8 — a **trick-result overlay** after each trick (cards tinted by seat colour, the trick winner, the round's tricks+bonus) and a **compact blind-hand pane** (hidden hands as "seat ncards tricks/bid" instead of face-down cards). *(Prior: sprint 5 — generalised to 2–5 players; the bidding phase precedes each round; the table clears between tricks (REQ-013); the panel shows points (REQ-014).)*
 - **Type:** functional
 - **Actor:** player
 - **Capability:** play a full 3-round match against the bots in the browser, with 2–5 players, including the per-round bidding
@@ -150,14 +150,16 @@ gse:
   6. Given the page, when it renders, then **all rule logic comes from `src/game/`**: an import-graph policy test asserts the play-page modules import game behaviour only from `src/game/` and contain no local `compareCards`/`resolveTrick`/`decideCard` reimplementation; the page holds view state only.
   7. Given a bot's hand is rendered face-down, then **no bot card rank or suit appears anywhere in the rendered DOM or an accessible name** — only the card *count* is exposed (the bot relies on public information, REQ-006).
   8. Given the player uses only the **keyboard**, when they navigate the hand, the bidding controls and the buttons, then every interactive control is reachable and operable — per **REQ-103**.
-- **Traces:** derives_from (TASK-005, TASK-025, TASK-007) | tested_by (TST-030..033, TST-034, TST-045, TST-072, TST-073, TST-077) | supersedes (—) | superseded_by (—)
+  9. Given a trick resolves (the last card is played), when the result is shown, then a **trick-result overlay** presents the cards played (each tinted by the player's **seat colour** — the `theme.seatColors` set, confirmed at DESIGN), **who won the trick**, and, per player, the **points this round (REQ-011 scoring) and the tricks taken**; it is dismissible and keyboard-operable (REQ-103). *(sprint 8 — TASK-053)*
+  10. Given a hand **hidden from the viewer** (a non-blind round — in a blind round the opponents' hands are instead revealed face-up, REQ-020 AC1), when it is shown, then it is represented by a **compact pane** naming the seat, its card count and its tricks/bid — **no face-down card row** is rendered — and the layout stays within a phone-width viewport (REQ-018). *(sprint 8 — TASK-055)*
+- **Traces:** derives_from (TASK-005, TASK-025, TASK-007, TASK-053, TASK-055) | tested_by (TST-030..033, TST-034, TST-045, TST-072, TST-073, TST-077) | supersedes (—) | superseded_by (—)
 
 ### REQ-008 — Start, resume and pause a match from a menu overlay
 
 - **Feature:** navigation
 - **Status:** approved
 - **Since:** sprint 4
-- **Changed:** sprint 5 — the menu gains a **2–5 player selector** before a match starts
+- **Changed:** sprint 8 — an in-match **"How to play"** control beside **"New match"**. *(Prior: sprint 5 — the menu gains a **2–5 player selector** before a match starts.)*
 - **Type:** functional
 - **Actor:** player
 - **Capability:** start a match (choosing 2–5 players), pause it and return to it, open the help screen, or knowingly start a new match — from a menu overlay
@@ -172,7 +174,8 @@ gse:
   5. Given the menu overlay, when the player activates **How to play**, then the help overlay appears (REQ-009); **Back to menu** returns (the cycle is tested both ways).
   6. Given the menu overlay over a live match, when the player activates **New match**, then a **confirmation** is required first and, once confirmed, a **fresh** match begins (never silently).
   7. Given any screen, when the player uses only the keyboard, then every control is reachable and operable — per **REQ-103**.
-- **Traces:** derives_from (TASK-020, TASK-025) | tested_by (TST-046, TST-047, TST-048, TST-049, TST-053, TST-058, TST-071, TST-078) | supersedes (—) | superseded_by (—)
+  8. Given a match in progress, when the play page renders, then a **How to play** control of the **same control type/role as New match**, **adjacent to New match in the same header**, opens the help overlay (REQ-009); keyboard-operable (REQ-103). *(sprint 8 — TASK-056)*
+- **Traces:** derives_from (TASK-020, TASK-025, TASK-056) | tested_by (TST-046, TST-047, TST-048, TST-049, TST-053, TST-058, TST-071, TST-078) | supersedes (—) | superseded_by (—)
 
 ### REQ-009 — Learn the rules on a help screen
 
@@ -256,7 +259,7 @@ gse:
 - **Feature:** table
 - **Status:** approved
 - **Since:** sprint 5
-- **Changed:** —
+- **Changed:** sprint 8 — the history lists **newest first** in a **scrollable pane that shows at most five records at once** (the full match history is retained). *(Prior: unchanged since sprint 5.)*
 - **Type:** functional
 - **Actor:** player
 - **Capability:** see each finished trick recorded in a history panel, with the table cleared between tricks
@@ -264,16 +267,16 @@ gse:
 - **Priority:** Should
 - **Acceptance Criteria:**
   1. Given a trick resolves, when the next trick begins, then the played cards are **cleared** from the table and the finished trick is recorded in a **history panel** (the cards played and the winner).
-  2. Given the history panel, then it lists the finished tricks of the match in order.
+  2. Given the history panel, then it lists the finished tricks **newest first**, **retaining the full match history**, in a **scrollable pane that shows at most five records at once** (the page does not grow with the history). *(sprint 8 — TASK-057)*
   3. Given the points panel (REQ-014), then each player's **trick count is shown on demand** (behind a labelled, `aria-expanded` disclosure, collapsed by default) — a distinct value from the predicted-tricks row (REQ-014) — not displayed directly.
-- **Traces:** derives_from (TASK-026) | tested_by (TST-073) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-026, TASK-057) | tested_by (TST-073) | supersedes (—) | superseded_by (—)
 
 ### REQ-014 — A points panel
 
 - **Feature:** scoreboard
 - **Status:** approved
 - **Since:** sprint 5
-- **Changed:** —
+- **Changed:** sprint 8 — players are marked by **seat colour**; the explicit **"winner" column** and the green winner marker are removed (the winner-first sort stays). *(Prior: unchanged since sprint 5.)*
 - **Type:** functional
 - **Actor:** player
 - **Capability:** see each player's points and predicted tricks
@@ -283,7 +286,8 @@ gse:
   1. Given the **points panel**, when it renders, then it shows a **Points** column (the running total, REQ-011), each player's **predicted tricks** for the current round (REQ-010), and the **tricks taken so far** (REQ-013) on demand.
   2. Given a round ends, when the panel updates, then the points are updated and the **round-winner display is removed**.
   3. Given the match ends, then the final points and the winner are shown.
-- **Traces:** derives_from (TASK-027, TASK-007) | tested_by (TST-074) | supersedes (—) | superseded_by (—)
+  4. Given the points panel at any time, then each player's row is marked by that player's **seat colour** (a light tint from `theme.seatColors`, confirmed at DESIGN) **with a non-colour cue** (the seat's name/label); there is **no "winner" column** and no green winner marker; rows are sorted by points ("winner-first") throughout, and the winner is **named only at match end** (REQ-011 AC2) — mid-match no winner cue is shown — REQ-103 (never colour alone). *(sprint 8 — TASK-054)*
+- **Traces:** derives_from (TASK-027, TASK-007, TASK-054) | tested_by (TST-074) | supersedes (—) | superseded_by (—)
 
 ### REQ-015 — Select the bot's bidding difficulty
 
@@ -306,9 +310,9 @@ gse:
 ### REQ-016 — Play a match against another human online
 
 - **Feature:** online-play
-- **Status:** draft
+- **Status:** approved
 - **Since:** sprint 6
-- **Changed:** —
+- **Changed:** sprint 8 — the online **game view and logic must match the local single-human game** (parity). *(Prior: unchanged since sprint 6.)*
 - **Type:** functional
 - **Actor:** player
 - **Capability:** play a match against another human on a different browser over the network, from a shared room
@@ -320,12 +324,13 @@ gse:
   3. Given a player disconnects, then the match state is **held** for a bounded window so the player can rejoin (the exact policy is settled at DESIGN).
   4. Given an online match ends, then the result is shown to both players.
   5. Given the online mode, then a player's hand is **never** sent to the opponent's client — the **server is authoritative** over the hidden state (DESIGN; the security review covers this).
-- **Traces:** derives_from (TASK-028) | tested_by (TST-079, TST-080, TST-081, TST-082, TST-085, TST-096) | supersedes (—) | superseded_by (—)
+  6. Given an online match, when it renders, then it uses the **same view components as the local single-human game** — the trick-result overlay (REQ-007 AC9), the bidding step, the history panel (REQ-013) and the points panel (REQ-014) — with **no reduced "minimal" online view**; parity is asserted per component (the same roles / accessible names as the local tests), not merely "similar". *(sprint 8 — TASK-058; reconciles the TASK-040 residue. A live-browser verification remains OQ-009, resolves_in TESTS.)*
+- **Traces:** derives_from (TASK-028, TASK-058) | tested_by (TST-079, TST-080, TST-081, TST-082, TST-085, TST-096) | supersedes (—) | superseded_by (—)
 
 ### REQ-017 — A "Play online" mode in the menu
 
 - **Feature:** online-menu
-- **Status:** draft
+- **Status:** approved
 - **Since:** sprint 6
 - **Changed:** — *(amends REQ-008 with a second, separate mode)*
 - **Type:** functional
@@ -374,22 +379,23 @@ gse:
   4. Given the outgoing prompt, then it carries **public information only** (never the human's hand).
 - **Traces:** derives_from (TASK-009) | tested_by (TST-090) | supersedes (—) | superseded_by (—)
 
-### REQ-020 — See the opponent's hand in round 1 (blind round)
+### REQ-020 — See the opponents' hands in the blind rounds (round 1 and the final round)
 
 - **Feature:** blind-round
-- **Status:** draft
+- **Status:** approved
 - **Since:** sprint 7
-- **Changed:** — *(amends REQ-010 AC1 / REQ-007 AC1 for round 1 only)*
+- **Changed:** sprint 8 — extended to the **final round** (the pyramid's last deal); the reveal now shows **all opponents' hands** (reconciling the sprint-7 TASK-050 quick change). *(Prior: sprint 7 — amends REQ-010 AC1 / REQ-007 AC1 for round 1 only.)*
 - **Type:** functional
 - **Actor:** player
-- **Capability:** in **round 1 only**, see the opponent's hand (not my own) before bidding as usual
-- **Rationale:** a variant rule the user asked for (moreideas #12); rounds 2–3 unchanged
+- **Capability:** in **round 1 and the final round**, see the opponents' hands (not my own) before bidding as usual
+- **Rationale:** a variant rule the user asked for (moreideas #12, extended by #14); the middle rounds are unchanged
 - **Priority:** Should
 - **Acceptance Criteria:**
-  1. Given round 1, when a player bids, then they see the **opponent's** hand (for N players: the seat to their left — settled at DESIGN) and **not** their own.
-  2. Given rounds 2–3, when a player bids, then they see **their own** hand (unchanged).
-  3. Given the bot in round 1, then it bids using the visible (opponent) hand — the round-1 bid policy is settled at DESIGN.
-- **Traces:** derives_from (TASK-035) | tested_by (TST-091) | supersedes (—) | superseded_by (—)
+  1. Given **round 1 or the final round** of a match, when a player bids, then they see **all opponents' hands** face-up (each rendered in its own seat area — the sprint-7 TASK-050 reveal) and **not** their own.
+  2. Given the **other rounds**, when a player bids, then they see **their own** hand (unchanged).
+  3. Given the bot in a blind round, then it bids using the visible (opponent) hands — the blind-round bid policy is settled at DESIGN.
+  4. Given the **"last possible round"**, it is the **final deal of the pyramid** (round 2·M — the pyramid's last, 1-card deal, which mirrors round 1), **not** the pyramid peak (round M). *(sprint 8 — settles the TASK-052 ambiguity.)*
+- **Traces:** derives_from (TASK-035, TASK-050, TASK-052) | tested_by (TST-091) | supersedes (—) | superseded_by (—)
 
 ## Non-Functional Requirements
 
@@ -470,7 +476,7 @@ gse:
 ### REQ-106 — The online match state is persisted server-side
 
 - **Feature:** persistence
-- **Status:** draft
+- **Status:** approved
 - **Since:** sprint 6
 - **Changed:** —
 - **Type:** non-functional
@@ -547,11 +553,13 @@ _REQs that no longer apply. Kept here (never deleted) so their ids stay reserved
 | REQ-020 | blind-round       | sprint 7 | DES-023 | TST-091 | approved | — |
 | REQ-107 | llm-opponent      | sprint 7 | DES-022 | TST-089 | approved | — |
 
+> **Sprint-8 amendments (reverse-trace).** REQ-007, REQ-008, REQ-013, REQ-014, REQ-016 and REQ-020 changed this sprint (`**Changed:** sprint 8`); their `tested_by` gaps are for the next `/gse:tests` to fill. Sprint-8 task→REQ map: TASK-052→REQ-020; TASK-053/055→REQ-007; TASK-056→REQ-008; TASK-057→REQ-013; TASK-054→REQ-014; TASK-058→REQ-016.
+
 > **Carry-over note (reverse-trace, synced across sprint 7).** The sprint-6 REQs **REQ-016, REQ-017 and REQ-106** now carry their `tested_by` bullets and matrix rows, and the **sprint-7 REQs (REQ-018/019/020/107)** carry theirs (TST-088..091). The reverse-trace class nevertheless recurred a **7th** time this sprint — the sync did not at first reach the carried file (RVW-842/846) — and the deterministic check remains **blind to a changed/added REQ's own `tested_by` bullet** (the **TASK-034** case). It is carried faithfully so the next `/gse:reqs` reconciles it. **REQ-003 is retired** (superseded by REQ-011). **Residual audit (TASK-033):** REQ-102 (a meta-NFR) has no single `**Validates:**` TST at the REQ level — its substantive coverage is the coverage floor plus the sprint-7 policy TST-093/094; TST-009/010/011 still point at the retired REQ-003.
 
 ## Quality Coverage Matrix
 
-_Results of the ISO 25010-inspired quality assurance checklist (Step 7 of `/gse:reqs`) — last run at sprint 5; to be refreshed at the next `/gse:reqs`._
+_Results of the ISO 25010-inspired quality assurance checklist (Step 7 of `/gse:reqs`) — **refreshed at sprint 8**. The sprint-8 changes (trick-result overlay, seat-coloured points, compact blind pane, scrollable history, in-match help control, last-round blind, online parity) are usability/accessibility/reliability refinements under the existing dimensions; no new quality dimension was introduced. No HIGH gap was raised._
 
 | Quality Dimension | Covered? | Requirements | Gaps / Deferred |
 |-------------------|----------|--------------|-----------------|
@@ -573,3 +581,18 @@ _Structured entries auto-consumed by the activity-entry scan (spec P6). Four que
 - **OQ-010** — compact the backlog (TASK-018, deferred) — `resolves_in: PLAN` · `impact: cosmetic` · `status: resolved` (2026-12-11, PLAN: accepted-deferred — no compaction task scheduled; TASK-018's delivered-vs-deferred discrepancy reconciled in `docs/sprints/sprint-07/open-questions.md`).
 
 _Resolved earlier: OQ-001 (PLAN), OQ-002 (REQS), OQ-003 (DESIGN — resolved at sprint 7, the TASK-009 sprint, with the key-handling security review), OQ-004 (DESIGN, sprint 4), OQ-005 and OQ-006 (DESIGN, sprint 5 — DEC-030 / DEC-027). The next `/gse:reqs` may raise new ones._
+
+## Requirements Quality Pass — Sprint 8 (Step 7.5)
+
+_`requirements-analyst` sub-agent, 2026-12-11. 8 findings (0 HIGH, 6 MEDIUM, 2 LOW) on the sprint-8 REQ amendments; all resolved inline before Persist._
+
+| Finding | REQ | Resolution |
+|---------|-----|------------|
+| RVW-901 (MED) | REQ-007 AC9 | "tricks + bonus" undefined → reworded to "points this round (REQ-011 scoring) and the tricks taken". |
+| RVW-902 (MED) | REQ-013 AC2 / Changed | "capped at 5" vs "5 at once" contradiction → clarified: the full history is retained; the pane is scrollable and shows ≤5 at once. |
+| RVW-903 (MED) | REQ-007 AC10 vs REQ-020 AC1 | AC10 now scopes to a hand **hidden from the viewer** (non-blind); a blind round reveals the opponents face-up (REQ-020 AC1). |
+| RVW-904 (MED) | REQ-007 AC9 / REQ-014 AC4 | "seat colour" undefined → referenced to the existing `theme.seatColors` set, confirmed at DESIGN. |
+| RVW-905 (MED) | REQ-016 AC6 | "match" unmeasurable + browser-check vs `testing.visual.enabled: false` → AC6 names concrete parity components; the live-browser check stays **OQ-009** (TESTS). |
+| RVW-906 (MED) | REQ-016/017/106 | body `draft` vs matrix `approved` → reconciled to one status (REQ-017/106 → approved; REQ-016 approved at the sprint-8 Gate). |
+| RVW-907 (LOW) | REQ-008 AC8 | "same format" vague → "the same control type/role as New match, adjacent in the same header". |
+| RVW-908 (LOW) | REQ-014 AC4 | winner unidentifiable mid-match → rows sorted by points with no mid-match winner cue; the winner is named at match end. |

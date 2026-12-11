@@ -4,7 +4,7 @@
 
 gse_version: "0.93.7"                  # filled by /gse:hug from VERSION registry at project init
 current_sprint: 8                      # promoted by /gse:plan --strategic on 2026-12-11
-current_phase: LC01                    # LC00 | LC01 | LC02 | LC03 — sprint 8 opening (sprint 7 delivered v0.7.0…) 
+current_phase: LC02                    # LC00 | LC01 | LC02 | LC03 — sprint 8 LC01→LC02 on the REQS closure
 
 # Session pause state (set by /gse:pause, cleared by /gse:resume)
 session_paused: false                  # true between /gse:pause and /gse:resume
@@ -806,8 +806,16 @@ workflow_observations:
     timestamp: "2026-12-11T20:10:42+00:00"
     sprint: 8
     summarized: false
-last_activity: "/gse:plan"               # e.g., /gse:produce
-last_activity_timestamp: "2026-12-11T20:10:42+00:00"            # ISO 8601 timestamp
+  - axis: workflow_health
+    moment: "activity_closure:/gse:reqs (sprint 8)"
+    observation: "[coach skip] Sprint-8 requirements amended and approved (6 REQs); no new workflow signal beyond the sprint-promotion advisories and the requirements-analyst pass (8 findings, all resolved). No cross-sprint trend change."
+    evidence: "coach skip; docs/sprints/sprint-08/reqs.md"
+    severity: info
+    timestamp: "2026-12-11T20:22:35+00:00"
+    sprint: 8
+    summarized: false
+last_activity: "/gse:reqs"               # e.g., /gse:produce
+last_activity_timestamp: "2026-12-11T20:22:35+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -817,6 +825,10 @@ activity_history:
     completed_at: "2026-12-11T20:10:42+00:00"
     sprint: 8
     notes: "Sprint 8 (PLN-008) opened: table feedback + polish — 7 tasks / 11 pts (TASK-052..058); over budget vs config 4, user-accepted. TASK-059 (demo design, priority) deferred to the pool per the user; the GUI may be revised if not to the user's liking."
+  - activity: /gse:reqs
+    completed_at: "2026-12-11T20:22:35+00:00"
+    sprint: 8
+    notes: "Sprint 8 requirements approved: 6 REQs amended (REQ-007/008/013/014/016/020) one-by-one. Analyst pass 8 findings, all resolved."
 sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change
 task_status_snapshot:                  # map TASK-id -> status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress
   TASK-001: delivered

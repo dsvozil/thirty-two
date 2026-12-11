@@ -31,8 +31,11 @@ workflow:
     - activity: plan
       completed_at: "2026-12-11T20:10:42+00:00"
       notes: "Sprint 8 planned (PLN-008): 7 tasks / 11 pts (TASK-052..058), over-budget vs 4 (user-accepted). OQ-010 resolved (accepted-deferred). TASK-059 (demo design) kept in the pool."
-  active: reqs
-  pending: [design, preview, tests, produce, review, deliver]
+    - activity: reqs
+      completed_at: "2026-12-11T20:22:35+00:00"
+      notes: "Sprint 8 requirements: 6 REQs amended (REQ-007 trick overlay + blind pane; REQ-008 in-match help; REQ-013 history order; REQ-014 seat colours; REQ-016 online parity; REQ-020 blind extended to the final round) — all approved one-by-one. requirements-analyst pass: 8 findings (0 HIGH/6 MED/2 LOW), all resolved inline. No new REQ ids; nothing retired."
+  active: design
+  pending: [preview, tests, produce, review, deliver]
   skipped: []
   # NOTE: COLLECT and ASSESS were not run as separate sprint-8 activities — their substance was
   # covered inline by the /gse:go moreideas capture (pool TASK-052..059) + the sprint-7 alignment
