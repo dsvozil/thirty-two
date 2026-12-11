@@ -1955,13 +1955,13 @@ items:
       implements: [REQ-008]
       derives_from: [REQ-008, TASK-056, RVW-600]
     acceptance_criteria: "The play page shows exactly ONE 'How to play' control (in the header); the bidding step renders no 'How to play' control; activating the header control still opens the help overlay; keyboard reachability holds (REQ-103)."
-    status: in-progress
+    status: review
     requires_review: true
     origin: user
     origin_ref: "user bug report (chat)"
-    git: {branch: gse/sprint-09/fix/how-to-play-dupe, branch_status: active, worktree: .worktrees/sprint-09-fix-how-to-play-dupe, worktree_status: active, last_commit: null, uncommitted_changes: 0}
+    git: {branch: gse/sprint-09/fix/how-to-play-dupe, branch_status: merged, worktree: .worktrees/sprint-09-fix-how-to-play-dupe, worktree_status: active, last_commit: "c23685c", uncommitted_changes: 0}
     github_issue: null
-    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    test_evidence: {status: pass, campaign_ref: TCP-030, timestamp: "2026-12-11T23:01:50+00:00", pass_rate: 100, code_coverage: 96.13, summary: "452/452 tests; typecheck/build/check-docs 0. Regression RED first. Removed the duplicate BiddingStep How-to-play; the header control is the single entry."}
     created: "2026-12-11"
     updated: "2026-12-11"
 
@@ -1976,11 +1976,11 @@ items:
       implements: [REQ-007, REQ-103]
       derives_from: [REQ-103, TASK-061]
     acceptance_criteria: "Every hearts/diamonds glyph in the UI is red (card faces AND text labels: help screen, trick history, the trick-result status line); clubs/spades stay dark; the suit glyph remains the non-colour cue; the red pair keeps >= 4.5:1 (REQ-103); a test asserts the text-label colour."
-    status: planned
+    status: in-progress
     requires_review: true
     origin: user
     origin_ref: "user bug report (chat)"
-    git: {branch: gse/sprint-09/fix/suit-colour-everywhere, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: 0}
+    git: {branch: gse/sprint-09/fix/suit-colour-everywhere, branch_status: active, worktree: .worktrees/sprint-09-fix-suit-colour-everywhere, worktree_status: active, last_commit: null, uncommitted_changes: 0}
     github_issue: null
     test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
     created: "2026-12-11"
@@ -2107,6 +2107,27 @@ items:
     origin: user
     origin_ref: "user directive (chat)"
     git: {branch: gse/sprint-09/test/online-parity-verify, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-075
+    title: "Show the human's own bid + tricks in the hand panel (coloured as the opponents' pane) and only there"
+    description: "User request: 'show the humans player bid and tricks (colored as for the opponents) in the hand panel and only there.' Add, on the human player's HAND panel (src/play/PlayerHand.tsx + the hand area in PlayPage), the same display the compact pane (TASK-055) shows for opponents: the seat identity (colour + name) + the BID in blue (colors.bid) + the TRICKS coloured green when tricks == bid / red otherwise, with a short text state as the non-colour cue (REQ-103). It must appear ONLY there — do not duplicate the human's bid/tricks in the points panel (now a lean leaderboard, TASK-073) or elsewhere. Respect TASK-068: the tricks/status is a LIVE indicator after each trick; it never implies the +10 bonus (that stays gated to the round's completion on the sumup overlay)."
+    artefact_type: code
+    sprint: 9
+    priority: should
+    complexity: 1
+    traces:
+      implements: [REQ-007, REQ-010, REQ-011, REQ-103]
+      derives_from: [REQ-007, TASK-055, TASK-068, TASK-073]
+    acceptance_criteria: "The human's hand panel shows the human's own bid (blue) + tricks (green == bid / red otherwise, with a text cue); it is the ONLY place the human's bid/tricks appear (no other panel repeats them); the status is a live indicator that never implies the +10 bonus (TASK-068); keyboard/no-regression (REQ-103); a test asserts the display + its colour mapping."
+    status: planned
+    requires_review: true
+    origin: user
+    origin_ref: "user request (chat)"
+    git: {branch: gse/sprint-09/feat/human-hand-pane, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: null}
     github_issue: null
     test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
     created: "2026-12-11"
