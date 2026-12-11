@@ -28,7 +28,7 @@ gse:
 ### REQ-001 — Deal a match
 
 - **Feature:** game-setup
-- **Status:** draft
+- **Status:** approved
 - **Since:** sprint 1
 - **Changed:** sprint 5 — the deck is the common ranks **7–A** (was abstract values 1–8); a match deals to **2–5 players**
 - **Type:** functional
@@ -42,12 +42,12 @@ gse:
   3. Given a full match played to the end, when it finishes, then each player has played exactly 6 distinct cards.
   4. Given 1 000 simulated matches (across the player counts 2–5), when dealt and played, then every hand size is *r* and zero duplicate card ids occur.
   5. Given the deck, then it is the 32 common cards — ranks **7, 8, 9, 10, J, Q, K, A** across the four suits **♥ ♦ ♠ ♣** (the comparison order is in REQ-002).
-- **Traces:** derives_from (TASK-001, TASK-019, TASK-025) | tested_by (TST-001, TST-002, TST-003, TST-004, TST-015, TST-017) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-001, TASK-019, TASK-025) | tested_by (TST-001, TST-002, TST-003, TST-004, TST-015, TST-017, TST-061, TST-062) | supersedes (—) | superseded_by (—)
 
 ### REQ-002 — Resolve a trick (rank, then suit)
 
 - **Feature:** trick-resolution
-- **Status:** draft
+- **Status:** approved
 - **Since:** sprint 1
 - **Changed:** sprint 5 — comparison is by **rank** (7..A) then suit; a trick may hold **2–5** played cards
 - **Type:** functional
@@ -61,7 +61,7 @@ gse:
   3. Given a trick whose played cards number 2–5 (one per player), when it resolves, then the single highest card by (rank, then suit) takes the trick.
   4. Given a trick, when a player chooses, then its card is chosen **with the cards already played known**, and afterwards every player's hand has shrunk by exactly one card.
   5. Given any two distinct cards, when compared, then exactly one is stronger — a comparison is never a tie.
-- **Traces:** derives_from (TASK-002, TASK-019, TASK-025) | tested_by (TST-005, TST-006, TST-007, TST-008, TST-016, TST-017) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-002, TASK-019, TASK-025) | tested_by (TST-005, TST-006, TST-007, TST-008, TST-016, TST-017, TST-063) | supersedes (—) | superseded_by (—)
 
 ### REQ-004 — Per-sprint feature document
 
@@ -83,7 +83,7 @@ gse:
 ### REQ-005 — Determine the leader (turn order)
 
 - **Feature:** turn-order
-- **Status:** draft
+- **Status:** approved
 - **Since:** sprint 1
 - **Changed:** sprint 5 — generalised to 2–5 players (the round's leader **rotates** instead of alternating between two)
 - **Type:** functional
@@ -95,12 +95,12 @@ gse:
   1. Given a new match, when it starts, then the first leader of the match is chosen at random among the players.
   2. Given a new round, when it starts, then the round's first leader **rotates** around the table relative to the previous round (round 2 the next player, round 3 the next, …).
   3. Given a trick, when it ends, then the winner of that trick leads the next trick.
-- **Traces:** derives_from (TASK-002, TASK-003, TASK-025) | tested_by (TST-012, TST-013, TST-014, TST-017) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-002, TASK-003, TASK-025) | tested_by (TST-012, TST-013, TST-014, TST-017, TST-064) | supersedes (—) | superseded_by (—)
 
 ### REQ-006 — The bot plays legally and quickly (R4)
 
 - **Feature:** bot-opponent
-- **Status:** draft
+- **Status:** approved
 - **Since:** sprint 2
 - **Changed:** sprint 5 — the mean is over **ranks** (7..A); the bot also **bids** (a rule-based bid, policy fixed in DESIGN); it may face 1–4 opponents
 - **Type:** functional
@@ -121,12 +121,12 @@ gse:
   6. Given the reference environment (the course Node 22 container), when 10 000 bot decisions are run, then they complete in **under 1 second total**.
   7. Given the bot used as a player's policy, when a seeded 3-round match runs, then it leads and plays in turn correctly and a valid `MatchResult` is produced.
   8. Given a round's bidding (REQ-010), when it is the bot's turn to bid, then the bot returns a legal bid (an integer 0..*r*) and, when it bids last, respects the no-total-hits constraint. **The bid-selection policy is one of two deterministic policies chosen by the bidding-difficulty setting (REQ-015; DESIGN DEC-030)**, so a value-pinning test is writable at TESTS time.
-- **Traces:** derives_from (TASK-004, TASK-007, TASK-019) | tested_by (TST-020, TST-021, TST-022, TST-023, TST-024, TST-025, TST-026, TST-027, TST-028, TST-029) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-004, TASK-007, TASK-019) | tested_by (TST-020, TST-021, TST-022, TST-023, TST-024, TST-025, TST-026, TST-027, TST-028, TST-029, TST-068, TST-069) | supersedes (—) | superseded_by (—)
 
 ### REQ-007 — Play a match in the browser (2–5 players)
 
 - **Feature:** play-page
-- **Status:** draft
+- **Status:** approved
 - **Since:** sprint 3
 - **Changed:** sprint 5 — generalised to 2–5 players; the bidding phase precedes each round; the table clears between tricks (REQ-013); the panel shows points (REQ-014)
 - **Type:** functional
@@ -144,12 +144,12 @@ gse:
   6. Given the page, when it renders, then **all rule logic comes from `src/game/`**: an import-graph policy test asserts the play-page modules import game behaviour only from `src/game/` and contain no local `compareCards`/`resolveTrick`/`decideCard` reimplementation; the page holds view state only.
   7. Given a bot's hand is rendered face-down, then **no bot card rank or suit appears anywhere in the rendered DOM or an accessible name** — only the card *count* is exposed (the bot relies on public information, REQ-006).
   8. Given the player uses only the **keyboard**, when they navigate the hand, the bidding controls and the buttons, then every interactive control is reachable and operable — per **REQ-103**.
-- **Traces:** derives_from (TASK-005, TASK-025, TASK-007) | tested_by (TST-030..033, TST-034, TST-045) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-005, TASK-025, TASK-007) | tested_by (TST-030..033, TST-034, TST-045, TST-072, TST-073, TST-077) | supersedes (—) | superseded_by (—)
 
 ### REQ-008 — Start, resume and pause a match from a menu overlay
 
 - **Feature:** navigation
-- **Status:** draft
+- **Status:** approved
 - **Since:** sprint 4
 - **Changed:** sprint 5 — the menu gains a **2–5 player selector** before a match starts
 - **Type:** functional
@@ -166,12 +166,12 @@ gse:
   5. Given the menu overlay, when the player activates **How to play**, then the help overlay appears (REQ-009); **Back to menu** returns (the cycle is tested both ways).
   6. Given the menu overlay over a live match, when the player activates **New match**, then a **confirmation** is required first and, once confirmed, a **fresh** match begins (never silently).
   7. Given any screen, when the player uses only the keyboard, then every control is reachable and operable — per **REQ-103**.
-- **Traces:** derives_from (TASK-020, TASK-025) | tested_by (TST-046, TST-047, TST-048, TST-049, TST-053, TST-058) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-020, TASK-025) | tested_by (TST-046, TST-047, TST-048, TST-049, TST-053, TST-058, TST-071, TST-078) | supersedes (—) | superseded_by (—)
 
 ### REQ-009 — Learn the rules on a help screen
 
 - **Feature:** help
-- **Status:** draft
+- **Status:** approved
 - **Since:** sprint 4
 - **Changed:** sprint 5 — covers the common deck (ranks 7–A), 2–5 players, round prediction and the points model (the old round-winner wording is replaced)
 - **Type:** functional
@@ -186,12 +186,12 @@ gse:
   3. Given the help screen, then its rendered text explains **round prediction and points**: bidding before each round, the no-total-hits rule, and the scoring (a hit = 10 + tricks, a miss = tricks; the match is won by points).
   4. Given the help screen, when the player activates a control whose accessible name is **Back to menu**, then the menu appears (REQ-008).
   5. Given any control on the help screen, when the player uses only the keyboard, then it is reachable and operable — per **REQ-103**.
-- **Traces:** derives_from (TASK-021, TASK-007, TASK-025, TASK-029) | tested_by (TST-050, TST-051, TST-052, TST-053) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-021, TASK-007, TASK-025, TASK-029) | tested_by (TST-052, TST-053, TST-075, TST-078) | supersedes (—) | superseded_by (—)
 
 ### REQ-010 — Predict the round's tricks (bidding)
 
 - **Feature:** prediction
-- **Status:** draft
+- **Status:** approved
 - **Since:** sprint 5
 - **Changed:** —
 - **Type:** functional
@@ -206,12 +206,12 @@ gse:
   4. Given all bids are placed, then the round is played and each player's trick count is compared with their bid (REQ-011).
   5. Given a bot, then it bids a legal value (REQ-006 AC8); the bid policy is fixed in DESIGN.
   6. Given the boundary *r* = 1 (round 1), when the first bidder bids 0 then the leader (the last bidder) is forced to bid 0, and when the first bidder bids 1 the leader is forced to bid 1 — the constraint always leaves at least one legal value for the last bidder.
-- **Traces:** derives_from (TASK-007) | tested_by (—) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-007) | tested_by (TST-065, TST-066) | supersedes (—) | superseded_by (—)
 
 ### REQ-011 — Score the match by prediction points
 
 - **Feature:** scoring
-- **Status:** draft
+- **Status:** approved
 - **Since:** sprint 5
 - **Changed:** —
 - **Type:** functional
@@ -224,12 +224,12 @@ gse:
   2. Given a match ends, when scored, then the winner has the most **points** summed over the rounds; among the players tied on points, the one with the most **total tricks** (summed over the rounds, compared only among those tied); if still tied, those players **draw**.
   3. Given recorded rounds (a player bids 1, takes 1 → 11; then bids 0, takes 2 → 2), when scored, then that player has 13 points.
   4. Given three players tied on points, when scored, then the one with the most total tricks wins; if two remain tied, those two draw and the third ranks below.
-- **Traces:** derives_from (TASK-007) | tested_by (—) | supersedes (REQ-003) | superseded_by (—)
+- **Traces:** derives_from (TASK-007) | tested_by (TST-067) | supersedes (REQ-003) | superseded_by (—)
 
 ### REQ-012 — A match of 2 to 5 players
 
 - **Feature:** multi-player
-- **Status:** draft
+- **Status:** approved
 - **Since:** sprint 5
 - **Changed:** —
 - **Type:** functional
@@ -243,12 +243,12 @@ gse:
   3. Given a trick with N played cards, when it resolves, then the highest card (rank then suit, REQ-002) wins and its player leads the next trick (REQ-005).
   4. Given a full match, when it ends, then the points (REQ-011) decide the winner.
   5. Given the seats, then every bot hand is face-down (REQ-007) — no bot card is revealed.
-- **Traces:** derives_from (TASK-025) | tested_by (—) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-025) | tested_by (TST-070) | supersedes (—) | superseded_by (—)
 
 ### REQ-013 — A trick history panel and a cleared table
 
 - **Feature:** table
-- **Status:** draft
+- **Status:** approved
 - **Since:** sprint 5
 - **Changed:** —
 - **Type:** functional
@@ -259,13 +259,13 @@ gse:
 - **Acceptance Criteria:**
   1. Given a trick resolves, when the next trick begins, then the played cards are **cleared** from the table and the finished trick is recorded in a **history panel** (the cards played and the winner).
   2. Given the history panel, then it lists the finished tricks of the match in order.
-  3. Given the points panel (REQ-014), then each player's **trick count is shown on demand** (behind a `+` control) — a distinct value from the predicted-tricks row (REQ-014) — not displayed directly.
-- **Traces:** derives_from (TASK-026) | tested_by (—) | supersedes (—) | superseded_by (—)
+  3. Given the points panel (REQ-014), then each player's **trick count is shown on demand** (behind a labelled, `aria-expanded` disclosure, collapsed by default) — a distinct value from the predicted-tricks row (REQ-014) — not displayed directly.
+- **Traces:** derives_from (TASK-026) | tested_by (TST-073) | supersedes (—) | superseded_by (—)
 
 ### REQ-014 — A points panel
 
 - **Feature:** scoreboard
-- **Status:** draft
+- **Status:** approved
 - **Since:** sprint 5
 - **Changed:** —
 - **Type:** functional
@@ -277,12 +277,12 @@ gse:
   1. Given the **points panel**, when it renders, then it shows a **Points** column (the running total, REQ-011), each player's **predicted tricks** for the current round (REQ-010), and the **tricks taken so far** (REQ-013) on demand.
   2. Given a round ends, when the panel updates, then the points are updated and the **round-winner display is removed**.
   3. Given the match ends, then the final points and the winner are shown.
-- **Traces:** derives_from (TASK-027, TASK-007) | tested_by (—) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-027, TASK-007) | tested_by (TST-074) | supersedes (—) | superseded_by (—)
 
 ### REQ-015 — Select the bot's bidding difficulty
 
 - **Feature:** prediction
-- **Status:** draft
+- **Status:** approved
 - **Since:** sprint 5
 - **Changed:** — *(added during DESIGN, 2026-12-11 — a lightweight REQ amendment, DEC-030: the user asked for **both** bid policies, player-selectable)*
 - **Type:** functional
@@ -295,7 +295,7 @@ gse:
   2. Given a difficulty is chosen, when the bots bid (REQ-010), then every bot uses that policy, and the policy is **deterministic**.
   3. Given the **expected-tricks** policy, then the bot bids the number of its cards whose rank strictly beats the unseen mean (REQ-006), clamped to 0..*r* and adjusted off an equalising total when it bids last.
   4. Given the **simple** policy, then the bot bids a fixed deterministic value (e.g. ⌊*r*/2⌋), clamped to 0..*r* and adjusted likewise.
-- **Traces:** derives_from (TASK-007) | tested_by (—) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-007) | tested_by (TST-069, TST-071) | supersedes (—) | superseded_by (—)
 
 ## Non-Functional Requirements
 
@@ -325,7 +325,7 @@ gse:
 - **Target:** every acceptance criterion of REQ-001, REQ-002, REQ-005, REQ-006, REQ-010, REQ-011 and REQ-012 has at least one passing Vitest test, and the rules module meets the project coverage floor (≥ 60 % lines)
 - **Measurement:** `npm run test:run` plus a line-coverage report
 - **Priority:** Must
-- **Traces:** derives_from (TASK-001, TASK-002, TASK-003, TASK-007, TASK-025) | tested_by (TST-001..018; coverage report) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-001, TASK-002, TASK-003, TASK-007, TASK-025) | tested_by (TST-001..018, TST-065, TST-066, TST-067, TST-070; coverage report) | supersedes (—) | superseded_by (—)
 
 ### REQ-103 — The app's screens are keyboard- and contrast-accessible
 
@@ -341,7 +341,7 @@ gse:
 - **Target:** every interactive control on **every screen (menu, help, play page — including the new bidding, history and points controls)** is keyboard-reachable and operable with a visible focus indicator; all screen text contrast ≥ 4.5:1; interactive-control boundaries/indicators ≥ 3:1; no state conveyed by colour alone.
 - **Measurement:** keyboard operability via Testing Library (jsdom, each screen); contrast via a unit test on the declared + composed colour pairs from `src/theme.ts`; focus **visibility** is a **manual browser check** (TST-039) since jsdom does not compute CSS. **No axe-core** (DEC-018).
 - **Priority:** Must
-- **Traces:** derives_from (TASK-005, TASK-020, TASK-021, TASK-026, TASK-027) | tested_by (TST-036..040, TST-053, TST-054, TST-055) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-005, TASK-020, TASK-021, TASK-026, TASK-027) | tested_by (TST-036..040, TST-053, TST-054, TST-055, TST-076) | supersedes (—) | superseded_by (—)
 
 ### REQ-104 — The project's static checks pass
 
@@ -389,34 +389,34 @@ _REQs that no longer apply. Kept here (never deleted) so their ids stay reserved
 - **Rationale:** (retired) the round/match scoring (most rounds → tricks → draw) is replaced by the prediction points model (REQ-011): the match is won by points and the round-winner display is removed.
 - **Priority:** Must
 - **Acceptance Criteria:** _(historical)_ most tricks wins a round; the match winner has the most rounds; if rounds are equal the most tricks; if both equal, the match is a draw.
-- **Traces:** derives_from (TASK-003) | tested_by (TST-009, TST-010, TST-011, TST-017 — **to be retired at TESTS**, RVW-311) | supersedes (—) | superseded_by (REQ-011)
+- **Traces:** derives_from (TASK-003) | tested_by (TST-009, TST-010, TST-011 — **retired at TESTS**; TST-017 keeps its REQ-001/002/005 assertions, RVW-547) | supersedes (—) | superseded_by (REQ-011)
 
 ## Traceability Matrix
 
 | Req ID  | Feature           | Since    | Design | Tests | Status | Superseded by |
 |---------|-------------------|----------|--------|-------|--------|---------------|
-| REQ-001 | game-setup        | sprint 1 | DES-001, DES-002 | TST-001..004, 015, 017 | draft | — |
-| REQ-002 | trick-resolution  | sprint 1 | DES-003 | TST-005..008, 016, 017 | draft | — |
+| REQ-001 | game-setup        | sprint 1 | DES-001, DES-002 | TST-001..004, 015, 017, 061, 062 | approved | — |
+| REQ-002 | trick-resolution  | sprint 1 | DES-003 | TST-005..008, 016, 017, 063 | approved | — |
 | REQ-003 | scoring           | sprint 1 | DES-003 | (retired) | **retired** | REQ-011 |
 | REQ-004 | documentation     | sprint 1 | —      | TST-019 | approved | — |
-| REQ-005 | turn-order        | sprint 1 | DES-002 | TST-012, TST-013, TST-014, TST-017 | draft | — |
-| REQ-006 | bot-opponent      | sprint 2 | DES-004 | TST-020..029 | draft | — |
-| REQ-007 | play-page         | sprint 3 | DES-005, DES-007, DES-008 | TST-030..035, 045 | draft | — |
-| REQ-008 | navigation        | sprint 4 | DES-010, DES-012 | TST-046, TST-047, TST-048, TST-049, TST-053, TST-058 | draft | — |
-| REQ-009 | help              | sprint 4 | DES-010, DES-012 | TST-050, TST-051, TST-052, TST-053 | draft | — |
-| REQ-010 | prediction        | sprint 5 |        |       | draft | — |
-| REQ-011 | scoring           | sprint 5 |        |       | draft | — |
-| REQ-012 | multi-player      | sprint 5 |        |       | draft | — |
-| REQ-013 | table             | sprint 5 |        |       | draft | — |
-| REQ-014 | scoreboard        | sprint 5 |        |       | draft | — |
-| REQ-015 | prediction        | sprint 5 |        |       | draft | — |
+| REQ-005 | turn-order        | sprint 1 | DES-002 | TST-012, TST-013, TST-014, TST-017, TST-064 | approved | — |
+| REQ-006 | bot-opponent      | sprint 2 | DES-004 | TST-020..029, TST-068, TST-069 | approved | — |
+| REQ-007 | play-page         | sprint 3 | DES-005, DES-007, DES-008 | TST-030..035, 045, 072, 073, 077 | approved | — |
+| REQ-008 | navigation        | sprint 4 | DES-010, DES-012 | TST-046, TST-047, TST-048, TST-049, TST-053, TST-058, TST-071, TST-078 | approved | — |
+| REQ-009 | help              | sprint 4 | DES-010, DES-012 | TST-052, TST-053, TST-075, TST-078 | approved | — |
+| REQ-010 | prediction        | sprint 5 | DES-015 | TST-065, TST-066 | approved | — |
+| REQ-011 | scoring           | sprint 5 | DES-015 | TST-067 | approved | — |
+| REQ-012 | multi-player      | sprint 5 | DES-014 | TST-070 | approved | — |
+| REQ-013 | table             | sprint 5 | DES-017 | TST-073 | approved | — |
+| REQ-014 | scoreboard        | sprint 5 | DES-017 | TST-074 | approved | — |
+| REQ-015 | prediction        | sprint 5 | DES-016 | TST-069, TST-071 | approved | — |
 | REQ-101 | game-rules        | sprint 1 | DES-002 | TST-015, TST-016, TST-018 | approved | — |
-| REQ-102 | game-rules        | sprint 1 | DES-001 | TST-018 + coverage report | approved | — |
-| REQ-103 | screens           | sprint 3 | DES-006, DES-008, DES-009, DES-010, DES-012 | TST-036..040, TST-053, TST-054, TST-055 | approved | — |
+| REQ-102 | game-rules        | sprint 1 | DES-001 | TST-001..018, TST-065, TST-066, TST-067, TST-070 + coverage report | approved | — |
+| REQ-103 | screens           | sprint 3 | DES-006, DES-008, DES-009, DES-010, DES-012 | TST-036..040, TST-053, TST-054, TST-055, TST-076 | approved | — |
 | REQ-104 | build             | sprint 4 | —      | TST-056 | approved | — |
 | REQ-105 | build             | sprint 4 | DES-011 | TST-057, TST-060 | approved | — |
 
-> Sprint 5's new/changed REQs are `draft`; their Design/Tests cells are filled by DESIGN and TESTS. **REQ-003 is retired** (superseded by REQ-011). **RVW-159 (the 4th reverse-trace recurrence) is closed here (RVW-300/301/302):** the `tested_by` bullets and matrix rows of the four affected REQs — REQ-008/009 (sprint 4) and REQ-104/105 (sprint 4, `approved`) — are now **synced** with their sprint-4 tests (TST-046..050/053/058, TST-056, TST-057/060), and REQ-103 gains the TST-053/054/055 + DES-010/012 links (RVW-160). Sprint-5 extensions to REQ-008/009 are added at TESTS.
+> **All sprint-5 REQs are `approved`** and their `tested_by` bullets + matrix Design/Tests cells are **synced** (fixed at FIX, RVW-540/621). **REQ-003 is retired** (superseded by REQ-011). The sprint-4 four (REQ-008/009/104/105) were synced at REQS (RVW-159/301); REQ-009's superseded TST-050/051 are replaced by TST-075 (RVW-548); TST-017 stays live on REQ-001/002/005 (RVW-547).
 
 ## Quality Coverage Matrix
 

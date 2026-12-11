@@ -44,8 +44,9 @@ budget:
   total: 13                               # TASK-019 (3) + TASK-025 (3) + TASK-007 (3) + TASK-026 (1) + TASK-027 (1) + TASK-029 (1) + TASK-030 (1)
   consumed: 13                            # all seven tasks delivered
   remaining: 0                            # total - consumed
-  # NOTE: total (11) EXCEEDS config.yaml complexity.budget_per_sprint (4) — an explicit Hard-guardrail
-  # override accepted by the user (DEC-026). Velocity reference: sprints 1–4 each planned/delivered 4/4.
+  # NOTE: total (13) EXCEEDS config.yaml complexity.budget_per_sprint (4) — an explicit Hard-guardrail
+  # override accepted by the user (DEC-026), extended by TASK-029 (RVW-400) and TASK-030 (user; RVW-627).
+  # Velocity reference: sprints 1–4 each planned/delivered 4/4.
 
 workflow:
   expected: [collect, assess, plan, reqs, design, preview, tests, produce, review, deliver]

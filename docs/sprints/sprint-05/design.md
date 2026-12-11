@@ -77,9 +77,9 @@ nextLeader(trick): PlayerId             // the winner leads the next trick
 // --- prediction + points (REQ-010/011, DEC-029) ---
 biddingOrder(leader, players): PlayerId[]        // from the leader's left, the leader LAST
 legalBids(r, bidsSoFar): number[]                // 0..r minus the equalising value for the last bidder
-validateBid(r, bidsSoFar, bid): void             // throws RuleError on the no-total-hits value when last
+validateBid(r, bidsSoFar, bid, isLast): void     // throws RuleError on the no-total-hits value when last [RVW-561]
 scoreRound(bids, tricksWon): Record<PlayerId, number>  // hit → 10 + tricks, miss → tricks
-scoreMatch(roundScores): MatchResult             // points → tricks → draw (REQ-011)
+scoreMatch(rounds: readonly Round[]): MatchResult   // points → tricks → draw (REQ-011) [RVW-560]
 
 // --- the bot (REQ-006/015, DEC-013/DEC-030) ---
 meanRank(cards): number                          // mean of the unseen ranks; throws RuleError on empty
@@ -135,7 +135,7 @@ _Carried from sprint 4; **revised in sprint 5** (rank, N players, bids, points).
 | `MatchResult` | `{ points; tricksWon; result }` | **sprint 5** — points → tricks → draw (REQ-011) |
 | `Difficulty` | `'expected' \| 'simple'` | **sprint 5** — the bidding difficulty (REQ-015) |
 | `Rng` | `() => number` in `[0,1)` | injected; seedable (DEC-002) |
-| `BotInput` / `BidInput` | `{ hand; unseen; played? }` / `{ hand; unseen; r; bidsSoFar }` | the bot's view — public info only (REQ-006) |
+| `BotInput` / `BidInput` | `{ hand; unseen; played? }` / `{ hand; unseen; r; bidsSoFar; difficulty; isLast }` | the bot's view — public info only (REQ-006) [RVW-561] |
 | `Phase` | `'bidding' \| 'playerTurn' \| 'othersTurn' \| 'roundOver' \| 'matchOver'` | **sprint 5** — adds `bidding`; `othersTurn` replaces `botTurn` |
 | `MatchSession` | see Interface Contracts | **sprint 5** — N players + bids + round scores |
 | `Screen` | `'menu' \| 'help' \| null` | unchanged (DES-010) |
@@ -193,7 +193,7 @@ _Sprint 5 decisions (DES-013..DES-017). Earlier sprints' DES- stay in their own 
 
 ### DES-017 — The table UX: a cleared table, a history panel and a points panel (REQ-013/014)
 
-- **Decision:** after a trick resolves, `PlayPage` clears the table and appends the trick to a **history panel**; the **trick count** shows behind a `+` control; a **points panel** shows the running points and the current bids, replacing the round-winner display. View-only; the session already exposes `history`, `tricksWon`, `scoredPoints`.
+- **Decision:** after a trick resolves, `PlayPage` clears the table and appends the trick to a **history panel**; the **trick count** shows behind a **labelled, `aria-expanded` disclosure** ("Tricks ▾", collapsed by default); a **points panel** shows the running points and the current bids, replacing the round-winner display. View-only; the session exposes `history`, `tricksWon`, `scoredPoints`, `roundResults`.
 - **Rationale:** the table stays readable and the prediction outcome is visible; no rule logic moves into the view (REQ-007 AC6).
 - **Traces:** implements REQ-007, REQ-013, REQ-014; impacts TASK-026, TASK-027. **Inform-tier.**
 
@@ -213,7 +213,7 @@ _Design-layer security pass (Step 5.5 — security-auditor)._
 - **`othersTurn` replaces `botTurn`** in `Phase` — with N players the generic name is honest.
 - **The no-total-hits value is UI-unselectable _and_ engine-rejected** (defence in depth, RVW-304).
 - **The bidding-difficulty default is "expected"** (the smarter bid), so a first match is not trivially easy.
-- **The history panel is collapsed by default** with the trick count behind `+` (REQ-013 AC3), keeping the play area uncluttered.
+- **The points panel's trick count sits behind a labelled, `aria-expanded` disclosure** ("Tricks ▾"), collapsed by default; **the history panel lists the finished tricks and is always visible** (corrected at FIX, RVW-563).
 
 ## Open Questions
 

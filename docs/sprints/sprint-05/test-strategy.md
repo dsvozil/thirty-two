@@ -5,7 +5,7 @@ gse:
   branch: gse/sprint-05/integration
   carried_from: 4
   traces:
-    derives_from: [TASK-019, TASK-025, TASK-007, TASK-026, TASK-027, TASK-029]
+    derives_from: [TASK-019, TASK-025, TASK-007, TASK-026, TASK-027, TASK-029, TASK-030]
     implements: [REQ-001, REQ-002, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015, REQ-101, REQ-102, REQ-103, REQ-104, REQ-105]
     decided_by: [DEC-027, DEC-028, DEC-029, DEC-030]
   status: approved
@@ -126,11 +126,11 @@ _Sprint 5 TSTs (TST-061..077). Sprints 1–4 TSTs (001..060) stay in their sprin
 - **Given:** a round about to start; **When:** the bidding step renders; **Then:** the human's hand is visible, only **legal** bid values are offered, bots bid one at a time (in order), and when the human bids last a **context line** explains the removed equalising value.
 - **Level:** integration
 
-#### TST-073 — the table clears into the history panel; bot hands stay hidden (REQ-007 AC1/AC7, REQ-013 AC1/2)
+#### TST-073 — the table clears into the history panel (REQ-013 AC1/AC2)
 
-- **Validates:** REQ-007, REQ-013
-- **Components:** `src/play/PlayPage.tsx` + the table/history components
-- **Given:** a live match; **When:** a trick resolves; **Then:** the table clears and the finished trick (cards + winner) appears in the history panel; **And** no bot card rank/suit appears anywhere in the DOM (count only).
+- **Validates:** REQ-013
+- **Components:** `src/play/PlayPage.tsx` + `TrickHistory`
+- **Given:** a live match; **When:** a trick resolves; **Then:** the table holds only the open trick and the finished trick (cards in turn order + winner) appears in the history panel. *(The bot-hand-hiding clause is **TST-035**, not here — RVW-544.)*
 - **Level:** integration
 
 #### TST-074 — the points panel shows points/bid + a hit/miss result; tricks on demand (REQ-014, REQ-013 AC3)
@@ -164,9 +164,17 @@ _Sprint 5 TSTs (TST-061..077). Sprints 1–4 TSTs (001..060) stay in their sprin
 - **Tool:** the existing import-graph scan (widened source set)
 - **Level:** policy
 
+#### TST-078 — the menu shows the game credit line (REQ-008)
+
+- **Validates:** REQ-008
+- **Component:** `src/play/Menu.tsx`
+- **Given:** the entry menu; **When:** its rendered text is read; **Then:** it contains "inspired by Neanderthaler, dsvozil".
+- **Level:** integration
+
 ### Retired / Superseded TSTs
 
-- **TST-009, TST-010, TST-011, TST-017 (partial)** — validated REQ-003 (the old round/match scoring), now **retired** → retire these tests (REQ-011 replaces them; TST-067 supersedes).
+- **TST-009, TST-010, TST-011** — validated REQ-003 (the old round/match scoring), now **retired** (REQ-011 replaces them; TST-067 supersedes).
+- **TST-017** — **stays live**, re-scoped to REQ-001/002/005 (only its REQ-003 assertions drop) — RVW-547/584.
 - **TST-050, TST-051** — validated REQ-009's old content (values 1–8, the old winner rule) → **superseded by TST-075**.
 - **TST-046/047/048/049/052/053/054** — REQ-008/009/103 tests remain valid; TST-046 is extended by TST-071 (the menu now has selectors).
 
