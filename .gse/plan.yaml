@@ -7,7 +7,7 @@ version: 1
 id: "PLN-005"                             # PLN-NNN — artefact ID for traceability
 sprint: 5                                 # Sprint number (integer, 1+)
 mode: full                                # full | lightweight (micro has no plan.yaml)
-status: draft                             # active | completed | abandoned — set to `active` on user approval
+status: active                            # active | completed | abandoned — approved by the user 2026-12-11
 goal: "Rules revision & table UX — a real playing deck (7→A), up to five players, round prediction with a points model, and a clearer table (trick history + a points panel)."
 
 tasks:
