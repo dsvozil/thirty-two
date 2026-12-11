@@ -9,17 +9,17 @@ import {
   scoreMatch,
   scoreRound,
   type Card,
-  type CardValue,
+  type Rank,
   type Round,
   type Suit,
   type Trick,
 } from "../../src/game";
 
-const card = (value: CardValue, suit: Suit): Card => ({ value, suit });
+const card = (rank: Rank, suit: Suit): Card => ({ rank, suit });
 
 /** A resolved trick won by `winner` (the cards themselves are irrelevant to scoring). */
 function won(winner: string): Trick {
-  return { leader: Player1, leaderCard: card(1, "H"), followerCard: card(1, "D"), winner };
+  return { leader: Player1, leaderCard: card(7, "H"), followerCard: card(7, "D"), winner };
 }
 
 /**
@@ -102,7 +102,7 @@ describe("match scoring (REQ-003)", () => {
 // literals rather than through the `round()` helper so the invalid shapes can be expressed.
 describe("scoring boundary errors (RVW-030)", () => {
   /** A trick already played but not yet resolved (no `winner`). */
-  const open = (): Trick => ({ leader: Player1, leaderCard: card(2, "C"), followerCard: card(4, "D") });
+  const open = (): Trick => ({ leader: Player1, leaderCard: card(8, "C"), followerCard: card(10, "D") });
 
   it("scoreRound rejects a trick that is not resolved (RVW-030)", () => {
     expect(() => scoreRound([open()])).toThrow(RuleError);

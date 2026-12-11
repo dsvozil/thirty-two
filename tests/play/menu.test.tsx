@@ -17,12 +17,12 @@ import {
   cardId,
   createDeck,
   type Card,
-  type CardValue,
+  type Rank,
   type MatchSession,
   type Suit,
 } from "../../src/game";
 
-const card = (value: CardValue, suit: Suit): Card => ({ value, suit });
+const card = (rank: Rank, suit: Suit): Card => ({ rank, suit });
 
 /** The 32 cards minus the given cards — a valid remaining deck for later rounds. */
 function deckWithout(cards: readonly Card[]): Card[] {
@@ -30,26 +30,26 @@ function deckWithout(cards: readonly Card[]): Card[] {
   return createDeck().filter((c) => !used.has(cardId(c)));
 }
 
-/** Round 1, the player leads a single 7♥ while the bot holds 3♥ (human's turn). */
+/** Round 1, the player leads a single K♥ while the bot holds 9♥ (human's turn). */
 const SESSION_A: MatchSession = {
   human: Player1,
   bot: Player2,
   round: 1,
   roundFirstLeader: Player1,
-  hands: { [Player1]: [card(7, "H")], [Player2]: [card(3, "H")] },
+  hands: { [Player1]: [card(13, "H")], [Player2]: [card(9, "H")] },
   trick: null,
   phase: "playerTurn",
   history: [],
   result: null,
-  deck: deckWithout([card(7, "H"), card(3, "H")]),
+  deck: deckWithout([card(13, "H"), card(9, "H")]),
   roundTricks: [],
 };
 
-/** A distinct fresh deal: the player leads 2♣ instead of 7♥ — used to see a NEW match. */
+/** A distinct fresh deal: the player leads 8♣ instead of K♥ — used to see a NEW match. */
 const SESSION_B: MatchSession = {
   ...SESSION_A,
-  hands: { [Player1]: [card(2, "C")], [Player2]: [card(3, "H")] },
-  deck: deckWithout([card(2, "C"), card(3, "H")]),
+  hands: { [Player1]: [card(8, "C")], [Player2]: [card(9, "H")] },
+  deck: deckWithout([card(8, "C"), card(9, "H")]),
 };
 
 /** The status region's rendered text (the turn / result line). */
@@ -73,12 +73,12 @@ describe("REQ-008 AC1/AC2 (TST-046) — the app opens on the menu; Start match b
     expect(screen.getByRole("button", { name: "How to play" })).toBeTruthy();
     // no match yet: no hand and no role="status" turn line
     expect(screen.queryByRole("status")).toBeNull();
-    expect(screen.queryByRole("button", { name: "7♥" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "K♥" })).toBeNull();
 
     // Start match renders the play page and begins a match (AC2)
     startMatch();
     expect(statusText()).toMatch(/you lead/i);
-    expect(screen.getByRole("button", { name: "7♥" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "K♥" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Start match" })).toBeNull();
   });
 });
@@ -102,7 +102,7 @@ describe("REQ-008 AC3/AC4 (TST-047) — the Menu opener + Resume preserve a live
     fireEvent.click(within(dialog).getByRole("button", { name: "Resume" }));
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(statusText()).toBe(before);
-    expect(screen.getByRole("button", { name: "7♥" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "K♥" })).toBeTruthy();
 
     // Esc on the pause menu also closes it (AC4)
     fireEvent.click(screen.getByRole("button", { name: "Menu" }));
@@ -126,7 +126,7 @@ describe("REQ-008 AC6 (TST-048) — New match over a live match requires confirm
 
     // a confirmation is required — nothing has been discarded yet
     expect(calls).toBe(1);
-    expect(document.body.textContent).toContain("7♥"); // the paused match is untouched
+    expect(document.body.textContent).toContain("K♥"); // the paused match is untouched
     const confirm = screen.getByRole("button", { name: "Start new match" });
 
     // once confirmed, a FRESH match begins (a new deal)
@@ -134,8 +134,8 @@ describe("REQ-008 AC6 (TST-048) — New match over a live match requires confirm
     expect(calls).toBe(2);
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(statusText()).toMatch(/you lead/i);
-    expect(screen.getByRole("button", { name: "2♣" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "7♥" })).toBeNull();
+    expect(screen.getByRole("button", { name: "8♣" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "K♥" })).toBeNull();
   });
 });
 
@@ -234,6 +234,6 @@ describe("DES-010 / DEC-023 (TST-058) — the overlay does not remount the board
     // a remount would call createSession again — it was never called a second time
     expect(calls).toBe(1);
     // and the match is still the same deal
-    expect(screen.getByRole("button", { name: "7♥" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "K♥" })).toBeTruthy();
   });
 });

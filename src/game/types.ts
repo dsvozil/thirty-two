@@ -4,13 +4,18 @@
 /** The four suits. Rank order is H < D < S < C (see SUIT_RANK). */
 export type Suit = "H" | "D" | "S" | "C";
 
-/** A card value, 1..8. */
-export type CardValue = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+/**
+ * A card rank on the common 32-card deck (DEC-027 / DES-013): a numeric rank 7..14 where
+ * 10=10, J=11, Q=12, K=13, A=14. It replaces the old abstract value 1..8. The comparison
+ * rule is unchanged — rank first, then suit rank (DES-003) — and the arithmetic (the bot's
+ * mean) stays numeric.
+ */
+export type Rank = 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14;
 
-/** A card is compared by value first, then by suit rank (DES-003). */
+/** A card is compared by rank first, then by suit rank (DES-003 / DEC-027). */
 export interface Card {
   readonly suit: Suit;
-  readonly value: CardValue;
+  readonly rank: Rank;
 }
 
 /**
@@ -80,20 +85,46 @@ export interface MatchResult {
 }
 
 export const SUITS: readonly Suit[] = ["H", "D", "S", "C"];
-export const VALUES: readonly CardValue[] = [1, 2, 3, 4, 5, 6, 7, 8];
+
+/** The eight ranks of the common deck, low to high (DEC-027). */
+export const RANKS: readonly Rank[] = [7, 8, 9, 10, 11, 12, 13, 14];
 
 /** Suit rank: hearts 1 < diamonds 2 < spades 3 < clubs 4 (DES-003). */
 export const SUIT_RANK: Readonly<Record<Suit, number>> = { H: 1, D: 2, S: 3, C: 4 };
 
-/** 32 distinct cards = 4 suits × 8 values. */
-export const DECK_SIZE = SUITS.length * VALUES.length;
+/** 32 distinct cards = 4 suits × 8 ranks. */
+export const DECK_SIZE = SUITS.length * RANKS.length;
 
 /** A match is three rounds (round r deals r cards to each player). */
 export const ROUNDS = 3;
 
-/** The unique id of a card, e.g. `"7H"` (value then suit, DEC-003). */
+/** The display label of each rank (DEC-027 / DES-013). */
+const RANK_LABELS: Readonly<Record<Rank, string>> = {
+  7: "7",
+  8: "8",
+  9: "9",
+  10: "10",
+  11: "J",
+  12: "Q",
+  13: "K",
+  14: "A",
+};
+
+/**
+ * The display label of a rank — `"7"`, `"8"`, `"9"`, `"10"`, `"J"`, `"Q"`, `"K"`, `"A"`
+ * (DEC-027). The function is the single home of the rank→label mapping, so card ids and
+ * the card faces agree. The rendering is text only — no card asset or font (DEC-018/027).
+ *
+ * @param rank a rank of the common deck (7..14).
+ * @returns the rank's display label.
+ */
+export function rankLabel(rank: Rank): string {
+  return RANK_LABELS[rank];
+}
+
+/** The unique id of a card, e.g. `"7H"` (rank label then suit, DEC-003 / DEC-027). */
 export function cardId(card: Card): string {
-  return `${card.value}${card.suit}`;
+  return `${rankLabel(card.rank)}${card.suit}`;
 }
 
 /**

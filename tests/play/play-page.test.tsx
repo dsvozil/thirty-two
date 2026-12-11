@@ -6,6 +6,10 @@
 // These are written BEFORE the play page exists (atdd, Step 3.1): they exercise the real
 // engine/session through the UI, asserting by role / accessible name, over deterministic
 // fixture deals. The bot's move is pinned by the fixture (the engine's decideCard output).
+//
+// Sprint 5 (TASK-019 / DEC-027): the deck is the common ranks 7–A. Fixtures map each old
+// value v to the same-ordered rank v+6 (1→7 … 8→14), so the play semantics are unchanged;
+// the accessible names now carry rank labels (K♥, 9♥, A♥, …, not 7♥, 3♥, 8♥).
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../../src/App";
@@ -19,7 +23,7 @@ import {
   scoreMatch,
   scoreRound,
   type Card,
-  type CardValue,
+  type Rank,
   type MatchSession,
   type PlayerId,
   type Round,
@@ -27,7 +31,7 @@ import {
   type Trick,
 } from "../../src/game";
 
-const card = (value: CardValue, suit: Suit): Card => ({ value, suit });
+const card = (rank: Rank, suit: Suit): Card => ({ rank, suit });
 
 /** The 32 cards minus the given cards — a valid remaining deck for later rounds. */
 function deckWithout(cards: readonly Card[]): Card[] {
@@ -46,12 +50,14 @@ function statusRegion(): HTMLElement {
 }
 
 /**
- * The result line of REQ-007 AC2. The AC's pattern is `^\d+[HDSC] beats \d+[HDSC]` (the
- * engine's letter form); the UI renders the suit SYMBOL (DES-008 names cards `7♥`), so the
- * pattern below accepts both notations and pins the same card notation.
+ * The result line of REQ-007 AC2. The engine's id form is `[rank][HDSC]` (e.g. `KH`, `10S`);
+ * the UI renders the rank label + suit SYMBOL (DES-008 names cards `K♥`), so the pattern
+ * below accepts both notations (digits or J/Q/K/A) and pins the same card notation.
  */
 function resultLine(): HTMLElement {
-  return within(statusRegion()).getByText(/^\d+[HDSC♥♦♠♣] beats \d+[HDSC♥♦♠♣]/);
+  return within(statusRegion()).getByText(
+    /^[0-9JQKA]+[HDSC♥♦♠♣] beats [0-9JQKA]+[HDSC♥♦♠♣]/,
+  );
 }
 
 /** The bot "thinks" then plays; flush its pending timer (tests pass botMoveDelayMs=0). */
@@ -77,10 +83,10 @@ afterEach(cleanup);
 // Fixture deals (inline, per the Test Data section of the sprint strategy)
 // ---------------------------------------------------------------------------
 
-const HUMAN_CARD = card(7, "H");
-const BOT_CARD = card(3, "H");
+const HUMAN_CARD = card(13, "H"); // K♥
+const BOT_CARD = card(9, "H"); // 9♥
 
-/** Round 1, the player leads; the bot cannot beat 7♥ so it answers 3♥ (REQ-007 AC2). */
+/** Round 1, the player leads; the bot cannot beat K♥ so it answers 9♥ (REQ-007 AC2). */
 const ROUND1_HUMAN_LEADS: MatchSession = {
   human: Player1,
   bot: Player2,
@@ -95,7 +101,7 @@ const ROUND1_HUMAN_LEADS: MatchSession = {
   roundTricks: [],
 };
 
-/** Round 1, the bot leads 3♥; the player answers — the hand is guarded until then (AC3). */
+/** Round 1, the bot leads 9♥; the player answers — the hand is guarded until then (AC3). */
 const ROUND1_BOT_LEADS: MatchSession = {
   ...ROUND1_HUMAN_LEADS,
   roundFirstLeader: Player2,
@@ -103,9 +109,9 @@ const ROUND1_BOT_LEADS: MatchSession = {
 };
 
 /**
- * Round 2, the player leads 8♥; the bot holds **two** cards (3♥ and 5♣), so `decideCard`
- * must actually choose (RVW-111). Neither beats 8, so it returns its **lowest** (3♥) — and
- * `5♣`, the non-chosen card, must never appear. The human wins the trick and leads on, so
+ * Round 2, the player leads A♥; the bot holds **two** cards (9♥ and J♣), so `decideCard`
+ * must actually choose (RVW-111). Neither beats A, so it returns its **lowest** (9♥) — and
+ * `J♣`, the non-chosen card, must never appear. The human wins the trick and leads on, so
  * the hand stays interactive and no bot cascade follows.
  */
 const ROUND2_HUMAN_LEADS: MatchSession = {
@@ -113,12 +119,12 @@ const ROUND2_HUMAN_LEADS: MatchSession = {
   bot: Player2,
   round: 2,
   roundFirstLeader: Player1,
-  hands: { [Player1]: [card(8, "H"), card(1, "D")], [Player2]: [card(3, "H"), card(5, "C")] },
+  hands: { [Player1]: [card(14, "H"), card(7, "D")], [Player2]: [card(9, "H"), card(11, "C")] },
   trick: null,
   phase: "playerTurn",
   history: [],
   result: null,
-  deck: deckWithout([card(8, "H"), card(1, "D"), card(3, "H"), card(5, "C")]),
+  deck: deckWithout([card(14, "H"), card(7, "D"), card(9, "H"), card(11, "C")]),
   roundTricks: [],
 };
 
@@ -133,15 +139,15 @@ function finishedRound(number: 1 | 2 | 3, tricks: Trick[]): Round {
 
 // The REQ-003 AC3 example, played with real cards: human wins round 1, round 2 drawn 1-1,
 // human loses round 3 1-2 -> rounds 1-1, tricks 3-3, result "draw".
-const DRAWN_ROUND1 = finishedRound(1, [trick(Player1, card(7, "H"), card(2, "D"))]);
+const DRAWN_ROUND1 = finishedRound(1, [trick(Player1, card(13, "H"), card(8, "D"))]); // K♥ vs 8♦ -> P1
 const DRAWN_ROUND2 = finishedRound(2, [
-  trick(Player2, card(4, "C"), card(4, "H")),
-  trick(Player2, card(1, "H"), card(8, "D")),
+  trick(Player2, card(10, "C"), card(10, "H")), // 10♣ vs 10♥ -> P2 (suit)
+  trick(Player2, card(7, "H"), card(14, "D")), // 7♥ vs A♦ -> P1 (rank)
 ]);
 const DRAWN_ROUND3 = finishedRound(3, [
-  trick(Player1, card(5, "S"), card(6, "H")),
-  trick(Player2, card(3, "S"), card(3, "D")),
-  trick(Player2, card(2, "H"), card(5, "D")),
+  trick(Player1, card(11, "S"), card(12, "H")), // J♠ vs Q♥ -> P2
+  trick(Player2, card(9, "S"), card(9, "D")), // 9♠ vs 9♦ -> P2 (suit)
+  trick(Player2, card(8, "H"), card(11, "D")), // 8♥ vs J♦ -> P1
 ]);
 const DRAWN_HISTORY = [DRAWN_ROUND1, DRAWN_ROUND2, DRAWN_ROUND3];
 
@@ -164,7 +170,7 @@ describe("REQ-007 AC1 (TST-030) — initial render: hand, face-down bot hand, wh
     render(<PlayPage createSession={() => ROUND1_HUMAN_LEADS} botMoveDelayMs={0} />);
 
     // the player's hand is playable
-    expect(screen.getByRole("button", { name: "7♥" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "K♥" })).toBeTruthy();
     // the bot's hand is exactly r = 1 face-down card (REQ-001: round r deals r cards)
     expect(screen.getAllByLabelText("face-down card")).toHaveLength(1);
     // the single role="status" region names whose turn it is (the leader)
@@ -173,24 +179,24 @@ describe("REQ-007 AC1 (TST-030) — initial render: hand, face-down bot hand, wh
 });
 
 describe("REQ-007 AC2 (TST-031) — the player leads and the bot answers", () => {
-  it("TST-031 the bot must CHOOSE from two cards: it answers with decideCard's card (3♥), not the other (5♣)", async () => {
+  it("TST-031 the bot must CHOOSE from two cards: it answers with decideCard's card (9♥), not the other (J♣)", async () => {
     render(<PlayPage createSession={() => ROUND2_HUMAN_LEADS} botMoveDelayMs={0} />);
 
     // the bot holds TWO face-down cards, so this assertion is not tautological (RVW-111)
     expect(screen.getAllByLabelText("face-down card")).toHaveLength(2);
 
-    playCard("8♥");
-    await flushBot(); // the bot cannot beat 8, so decideCard returns its lowest card (3♥)
+    playCard("A♥");
+    await flushBot(); // the bot cannot beat A, so decideCard returns its lowest card (9♥)
 
     // the played card and the bot's CHOSEN card appear on the table
-    expect(screen.getAllByText("8♥").length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText("3♥").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText("A♥").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText("9♥").length).toBeGreaterThanOrEqual(1);
     // the bot's OTHER card is neither played nor leaked anywhere in the DOM
-    expect(document.body.textContent).not.toContain("5♣");
-    expect(document.body.innerHTML).not.toContain("5C");
+    expect(document.body.textContent).not.toContain("J♣");
+    expect(document.body.innerHTML).not.toContain("JC");
 
-    // the result line reads `8♥ beats 3♥ — ...`
-    expect(resultLine().textContent).toMatch(/^8♥ beats 3♥/);
+    // the result line reads `A♥ beats 9♥ — ...`
+    expect(resultLine().textContent).toMatch(/^A♥ beats 9♥/);
 
     // the scoreboard's Tricks cell for the winner increments by exactly 1
     const scoreboard = screen.getByRole("table", { name: /score/i });
@@ -205,14 +211,14 @@ describe("REQ-007 AC3 (TST-032) — the bot leads and the player answers; the ha
     render(<PlayPage createSession={() => ROUND1_BOT_LEADS} botMoveDelayMs={0} />);
 
     // before the bot has led, the player's cards are non-interactive
-    const before = screen.getByRole("button", { name: "7♥" }) as HTMLButtonElement;
+    const before = screen.getByRole("button", { name: "K♥" }) as HTMLButtonElement;
     expect(before.disabled).toBe(true);
 
-    await flushBot(); // the bot leads 3♥
+    await flushBot(); // the bot leads 9♥
 
     // the player sees the bot's played card and the hand becomes interactive to answer
-    expect(screen.getAllByText("3♥").length).toBeGreaterThanOrEqual(1);
-    const after = screen.getByRole("button", { name: "7♥" }) as HTMLButtonElement;
+    expect(screen.getAllByText("9♥").length).toBeGreaterThanOrEqual(1);
+    const after = screen.getByRole("button", { name: "K♥" }) as HTMLButtonElement;
     expect(after.disabled).toBe(false);
   });
 });
@@ -231,29 +237,29 @@ describe("REQ-007 AC4 (TST-033) — match end and New match", () => {
     // New match starts a fresh match (a new deal / newly drawn leader)
     fireEvent.click(screen.getByRole("button", { name: "New match" }));
     expect(statusRegion().textContent).toMatch(/you lead/i);
-    expect(screen.getByRole("button", { name: "7♥" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "K♥" })).toBeTruthy();
   });
 });
 
-/** Round 2, the bot has led 4♦; the human answers 5♥, wins, and leads the next trick. */
+/** Round 2, the bot has led 10♦; the human answers J♥, wins, and leads the next trick. */
 const ROUND2_BOT_LEADS: MatchSession = {
   human: Player1,
   bot: Player2,
   round: 2,
   roundFirstLeader: Player2,
-  hands: { [Player1]: [card(5, "H"), card(2, "C")], [Player2]: [card(3, "H")] },
-  trick: { leader: Player2, leaderCard: card(4, "D") },
+  hands: { [Player1]: [card(11, "H"), card(8, "C")], [Player2]: [card(9, "H")] },
+  trick: { leader: Player2, leaderCard: card(10, "D") },
   phase: "playerTurn",
   history: [],
   result: null,
-  deck: deckWithout([card(5, "H"), card(2, "C"), card(3, "H"), card(4, "D")]),
+  deck: deckWithout([card(11, "H"), card(8, "C"), card(9, "H"), card(10, "D")]),
   roundTricks: [],
 };
 
 describe("RVW-115 — focus is moved deliberately after a play (never lost to <body>)", () => {
   it("after a play that disables the hand, focus lands on the status region", () => {
     render(<PlayPage createSession={() => ROUND1_HUMAN_LEADS} botMoveDelayMs={0} />);
-    playCard("7♥"); // round 1 completes -> the bot leads round 2, so the hand is disabled
+    playCard("K♥"); // round 1 completes -> the bot leads round 2, so the hand is disabled
 
     expect(document.activeElement).not.toBe(document.body);
     expect(document.activeElement).toBe(statusRegion());
@@ -261,19 +267,19 @@ describe("RVW-115 — focus is moved deliberately after a play (never lost to <b
 
   it("after a play that leaves the hand interactive, focus moves to the first remaining card", () => {
     render(<PlayPage createSession={() => ROUND2_BOT_LEADS} botMoveDelayMs={0} />);
-    playCard("5♥"); // beats 4♦ -> the human leads the next trick
+    playCard("J♥"); // beats 10♦ -> the human leads the next trick
 
-    expect(document.activeElement).toBe(screen.getByRole("button", { name: "2♣" }));
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "8♣" }));
   });
 });
 
 describe("REQ-007 AC6 (TST-035) — the bot's hand exposes no card id", () => {
-  it("TST-035 no bot card value/suit id appears in the DOM or any accessible name", () => {
+  it("TST-035 no bot card rank/suit id appears in the DOM or any accessible name", () => {
     render(<PlayPage createSession={() => ROUND1_HUMAN_LEADS} botMoveDelayMs={0} />);
 
-    // the bot holds 3♥; neither its symbol label nor its engine id may appear anywhere
-    expect(document.body.textContent).not.toContain("3♥");
-    expect(document.body.innerHTML).not.toContain("3H");
+    // the bot holds 9♥; neither its symbol label nor its engine id may appear anywhere
+    expect(document.body.textContent).not.toContain("9♥");
+    expect(document.body.innerHTML).not.toContain("9H");
     // only the count is exposed
     expect(screen.getAllByLabelText("face-down card")).toHaveLength(1);
   });
@@ -283,7 +289,7 @@ describe("REQ-007 AC7 / REQ-103 (TST-036, TST-037) — keyboard operability", ()
   it("TST-036 every interactive control is keyboard-reachable", () => {
     render(<PlayPage createSession={() => ROUND1_HUMAN_LEADS} botMoveDelayMs={0} />);
 
-    const handCard = screen.getByRole("button", { name: "7♥" });
+    const handCard = screen.getByRole("button", { name: "K♥" });
     handCard.focus();
     expect(document.activeElement).toBe(handCard);
 
@@ -298,7 +304,7 @@ describe("REQ-007 AC7 / REQ-103 (TST-036, TST-037) — keyboard operability", ()
   it("TST-037 (click-handler regression) a focused card's activation runs the handler: select, then play", async () => {
     render(<PlayPage createSession={() => ROUND1_HUMAN_LEADS} botMoveDelayMs={0} />);
 
-    const handCard = screen.getByRole("button", { name: "7♥" });
+    const handCard = screen.getByRole("button", { name: "K♥" });
     handCard.focus();
     fireEvent.click(handCard); // select (see the two-step interaction, RVW-116)
     fireEvent.click(handCard); // play
@@ -316,7 +322,7 @@ describe("REQ-103 (TST-040) — no game state is conveyed by colour alone", () =
     expect(statusRegion().textContent).toMatch(/you lead/i);
 
     // focus alone does NOT select — aria-pressed must mean a deliberate choice (RVW-116)
-    const handCard = screen.getByRole("button", { name: "7♥" });
+    const handCard = screen.getByRole("button", { name: "K♥" });
     fireEvent.focus(handCard);
     expect(handCard.getAttribute("aria-pressed")).not.toBe("true");
 
@@ -335,18 +341,18 @@ describe("REQ-103 (TST-040) — no game state is conveyed by colour alone", () =
 // RVW-114 — additional observable branches the first pass left unasserted
 // ---------------------------------------------------------------------------
 
-/** Round 1, the player leads 3♥ and the bot beats it with 7♥ — the bot takes the trick. */
+/** Round 1, the player leads 9♥ and the bot beats it with K♥ — the bot takes the trick. */
 const ROUND1_BOT_WINS: MatchSession = {
   ...ROUND1_HUMAN_LEADS,
-  hands: { [Player1]: [card(3, "H")], [Player2]: [card(7, "H")] },
-  deck: deckWithout([card(3, "H"), card(7, "H")]),
+  hands: { [Player1]: [card(9, "H")], [Player2]: [card(13, "H")] },
+  deck: deckWithout([card(9, "H"), card(13, "H")]),
 };
 
-/** Round 2, the human has led 8♥ and it is the bot's (non-leading) turn. */
+/** Round 2, the human has led A♥ and it is the bot's (non-leading) turn. */
 const BOT_FOLLOWS: MatchSession = {
   ...ROUND2_BOT_LEADS,
-  hands: { [Player1]: [card(1, "D")], [Player2]: [card(3, "H"), card(5, "C")] },
-  trick: { leader: Player1, leaderCard: card(8, "H") },
+  hands: { [Player1]: [card(7, "D")], [Player2]: [card(9, "H"), card(11, "C")] },
+  trick: { leader: Player1, leaderCard: card(14, "H") },
   phase: "botTurn",
 };
 
@@ -354,15 +360,15 @@ const BOT_FOLLOWS: MatchSession = {
 // (The `trick` helper resolves the winner from the cards: the leader's card must beat the
 // follower's for the leader to take it, so each bot-led trick leads with the higher card.)
 const HUMAN_WINS_ROUNDS = [
-  finishedRound(1, [trick(Player1, card(7, "H"), card(2, "D"))]),
+  finishedRound(1, [trick(Player1, card(13, "H"), card(8, "D"))]), // K♥ vs 8♦ -> P1
   finishedRound(2, [
-    trick(Player1, card(8, "H"), card(1, "D")),
-    trick(Player1, card(6, "S"), card(3, "C")),
+    trick(Player1, card(14, "H"), card(7, "D")), // A♥ vs 7♦ -> P1
+    trick(Player1, card(12, "S"), card(9, "C")), // Q♠ vs 9♣ -> P1
   ]),
   finishedRound(3, [
-    trick(Player2, card(6, "H"), card(5, "S")),
-    trick(Player2, card(3, "S"), card(3, "D")),
-    trick(Player2, card(5, "D"), card(2, "H")),
+    trick(Player2, card(12, "H"), card(11, "S")), // Q♥ vs J♠ -> P2
+    trick(Player2, card(9, "S"), card(9, "D")), // 9♠ vs 9♦ -> P2 (suit)
+    trick(Player2, card(11, "D"), card(8, "H")), // J♦ vs 8♥ -> P2
   ]),
 ];
 const HUMAN_WINS_MATCH: MatchSession = {
@@ -381,15 +387,15 @@ const HUMAN_WINS_MATCH: MatchSession = {
 
 // The mirror image: the bot wins rounds 1 and 2, the human wins round 3 -> "The bot wins".
 const BOT_WINS_ROUNDS = [
-  finishedRound(1, [trick(Player2, card(7, "H"), card(2, "D"))]),
+  finishedRound(1, [trick(Player2, card(13, "H"), card(8, "D"))]), // K♥ vs 8♦ -> P2
   finishedRound(2, [
-    trick(Player2, card(8, "H"), card(1, "D")),
-    trick(Player2, card(6, "S"), card(3, "C")),
+    trick(Player2, card(14, "H"), card(7, "D")), // A♥ vs 7♦ -> P2
+    trick(Player2, card(12, "S"), card(9, "C")), // Q♠ vs 9♣ -> P2
   ]),
   finishedRound(3, [
-    trick(Player1, card(6, "H"), card(5, "S")),
-    trick(Player1, card(3, "S"), card(3, "D")),
-    trick(Player1, card(5, "D"), card(2, "H")),
+    trick(Player1, card(12, "H"), card(11, "S")), // Q♥ vs J♠ -> P1
+    trick(Player1, card(9, "S"), card(9, "D")), // 9♠ vs 9♦ -> P1 (suit)
+    trick(Player1, card(11, "D"), card(8, "H")), // J♦ vs 8♥ -> P1
   ]),
 ];
 const BOT_WINS_MATCH: MatchSession = {
@@ -407,10 +413,10 @@ const BOT_WINS_MATCH: MatchSession = {
 };
 
 describe("RVW-114 — additional observable branches", () => {
-  it("shows a bot-won trick (\"the bot takes the trick\") and increments the bot's Tricks", async () => {
+  it('shows a bot-won trick ("the bot takes the trick") and increments the bot\'s Tricks', async () => {
     render(<PlayPage createSession={() => ROUND1_BOT_WINS} botMoveDelayMs={0} />);
-    playCard("3♥");
-    await flushBot(); // the bot beats 3♥ with 7♥
+    playCard("9♥");
+    await flushBot(); // the bot beats 9♥ with K♥
 
     expect(resultLine().textContent).toMatch(/the bot takes the trick/);
 
@@ -453,7 +459,7 @@ describe("RVW-114 — additional observable branches", () => {
 // RVW-129 / RVW-133 — the round indicator and the bot's move delay
 // ---------------------------------------------------------------------------
 describe("RVW-129/133 — the round indicator and the bot move delay", () => {
-  it("RVW-129 shows the round in the status region (\"Round x of 3\")", () => {
+  it('RVW-129 shows the round in the status region ("Round x of 3")', () => {
     render(<PlayPage createSession={() => ROUND2_HUMAN_LEADS} botMoveDelayMs={0} />);
     expect(statusRegion().textContent).toMatch(/Round 2 of 3/);
   });
@@ -463,14 +469,14 @@ describe("RVW-129/133 — the round indicator and the bot move delay", () => {
     try {
       render(<PlayPage createSession={() => ROUND1_BOT_LEADS} />); // the default delay
       // before the delay elapses, the bot has not led — only its face-down card is on screen
-      expect(screen.queryAllByText("3♥")).toHaveLength(0);
+      expect(screen.queryAllByText("9♥")).toHaveLength(0);
 
       act(() => {
         vi.advanceTimersByTime(DEFAULT_BOT_MOVE_DELAY_MS);
       });
 
-      // once the delay elapses, the bot leads 3♥
-      expect(screen.getAllByText("3♥").length).toBeGreaterThanOrEqual(1);
+      // once the delay elapses, the bot leads 9♥
+      expect(screen.getAllByText("9♥").length).toBeGreaterThanOrEqual(1);
     } finally {
       vi.useRealTimers();
     }

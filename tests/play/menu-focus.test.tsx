@@ -11,12 +11,12 @@ import {
   cardId,
   createDeck,
   type Card,
-  type CardValue,
+  type Rank,
   type MatchSession,
   type Suit,
 } from "../../src/game";
 
-const card = (value: CardValue, suit: Suit): Card => ({ value, suit });
+const card = (rank: Rank, suit: Suit): Card => ({ rank, suit });
 
 function deckWithout(cards: readonly Card[]): Card[] {
   const used = new Set(cards.map(cardId));
@@ -28,12 +28,12 @@ const SESSION: MatchSession = {
   bot: Player2,
   round: 1,
   roundFirstLeader: Player1,
-  hands: { [Player1]: [card(7, "H")], [Player2]: [card(3, "H")] },
+  hands: { [Player1]: [card(13, "H")], [Player2]: [card(9, "H")] }, // K♥, 9♥
   trick: null,
   phase: "playerTurn",
   history: [],
   result: null,
-  deck: deckWithout([card(7, "H"), card(3, "H")]),
+  deck: deckWithout([card(13, "H"), card(9, "H")]),
   roundTricks: [],
 };
 

@@ -78,23 +78,23 @@ describe("turn order (REQ-005)", () => {
   it("TST-014 the winner of a trick leads the next trick (REQ-005 AC3)", () => {
     const player1Won: Trick = {
       leader: Player1,
-      leaderCard: { value: 7, suit: "H" },
-      followerCard: { value: 4, suit: "C" },
+      leaderCard: { rank: 13, suit: "H" }, // K♥
+      followerCard: { rank: 10, suit: "C" }, // 10♣
       winner: Player1,
     };
     expect(nextLeader(player1Won)).toBe(Player1);
 
     const player2Won: Trick = {
       leader: Player1,
-      leaderCard: { value: 2, suit: "C" },
-      followerCard: { value: 8, suit: "H" },
+      leaderCard: { rank: 8, suit: "C" }, // 8♣
+      followerCard: { rank: 14, suit: "H" }, // A♥
       winner: Player2,
     };
     expect(nextLeader(player2Won)).toBe(Player2);
   });
 
   it("TST-014b an unresolved trick has no next leader; an unknown alias cannot lead a round (boundary)", () => {
-    const unresolved: Trick = { leader: Player1, leaderCard: { value: 3, suit: "S" } };
+    const unresolved: Trick = { leader: Player1, leaderCard: { rank: 9, suit: "S" } }; // 9♠
     expect(() => nextLeader(unresolved)).toThrow(RuleError);
     expect(() => roundFirstLeader(1, "alice")).toThrow(RuleError);
     expect(() => roundFirstLeader(2, "alice")).toThrow(RuleError);

@@ -5,6 +5,10 @@
 // The bot is a *stateless pure function* (DES-004 / DEC-013): it is handed
 // `{ hand, unseen, playedCard? }` and returns a card of its hand. It never sees the
 // opponent's hand — the `unseen` set is the whole public information (REQ-006 AC3).
+//
+// Sprint 5 (TASK-019 / DEC-027): the deck is the common ranks 7–A, so the mean is over
+// **ranks**. Every old value v maps to the same-ordered rank v+6 (1→7 … 8→14); the rank
+// sums below are recomputed (the full deck sums 336, mean 10.5 — was 144 / 4.5).
 import { describe, expect, it } from "vitest";
 import {
   Player1,
@@ -16,18 +20,18 @@ import {
   createRng,
   decideCard,
   lowestCard,
-  meanValue,
+  meanRank,
   playMatch,
   shuffle,
   type BotInput,
   type Card,
-  type CardValue,
+  type Rank,
   type ChooseCard,
   type PlayerId,
   type Suit,
 } from "../../src/game";
 
-const card = (value: CardValue, suit: Suit): Card => ({ value, suit });
+const card = (rank: Rank, suit: Suit): Card => ({ rank, suit });
 
 /** The public unseen set implied by a hand: the 32 cards minus that hand (REQ-006). */
 function unseenFor(hand: readonly Card[]): Card[] {
@@ -44,61 +48,61 @@ function toBotInput(hand: readonly Card[], ctx: { leaderCard: Card | null }): Bo
 
 describe("bot heuristic (REQ-006 / TASK-004)", () => {
   it("TST-020 playing second: returns the lowest card that beats the played card (REQ-006 AC1)", () => {
-    const hand = [card(8, "S"), card(6, "H"), card(2, "D")];
+    const hand = [card(14, "S"), card(12, "H"), card(8, "D")]; // A♠, Q♥, 8♦
     const unseen = unseenFor(hand);
-    // TST-020 worked example: hand [8♠, 6♥, 2♦] vs 5♥ → 6♥ (8♠ also beats, but 6♥ is lower)
-    expect(decideCard({ hand, unseen, playedCard: card(5, "H") })).toEqual(card(6, "H"));
-    // value beats suit: against 5♥ only 6♥ and 8♠ qualify; the lowest of them is 6♥
-    expect(decideCard({ hand, unseen, playedCard: card(7, "H") })).toEqual(card(8, "S"));
+    // TST-020 worked example: hand [A♠, Q♥, 8♦] vs J♥ → Q♥ (A♠ also beats, but Q♥ is lower)
+    expect(decideCard({ hand, unseen, playedCard: card(11, "H") })).toEqual(card(12, "H"));
+    // rank beats suit: against K♥ only Q♥ and A♠ qualify; the lowest of them is A♠
+    expect(decideCard({ hand, unseen, playedCard: card(13, "H") })).toEqual(card(14, "S"));
   });
 
   it("TST-021 playing second: falls back to the lowest card when nothing beats it (REQ-006 AC1)", () => {
-    const hand = [card(8, "S"), card(6, "H"), card(2, "D")];
+    const hand = [card(14, "S"), card(12, "H"), card(8, "D")]; // A♠, Q♥, 8♦
     const unseen = unseenFor(hand);
-    // 8♣ is the strongest card of the deck: nothing in the hand can beat it
-    expect(decideCard({ hand, unseen, playedCard: card(8, "C") })).toEqual(card(2, "D"));
-    // 7♣ beats 6♥ and 2♦, but 8♠ beats it — so the lowest beating card is 8♠
-    expect(decideCard({ hand, unseen, playedCard: card(7, "C") })).toEqual(card(8, "S"));
+    // A♣ is the strongest card of the deck: nothing in the hand can beat it
+    expect(decideCard({ hand, unseen, playedCard: card(14, "C") })).toEqual(card(8, "D"));
+    // K♣ beats Q♥ and 8♦, but A♠ beats it — so the lowest beating card is A♠
+    expect(decideCard({ hand, unseen, playedCard: card(13, "C") })).toEqual(card(14, "S"));
   });
 
-  it("TST-022 leading: returns the lowest card whose value beats the unseen average (REQ-006 AC2)", () => {
-    const hand = [card(8, "S"), card(2, "D"), card(6, "H")];
+  it("TST-022 leading: returns the lowest card whose rank beats the unseen average (REQ-006 AC2)", () => {
+    const hand = [card(14, "S"), card(8, "D"), card(12, "H")]; // A♠, 8♦, Q♥
     const unseen = unseenFor(hand);
-    // mean(unseen) = (144 - 16) / 29 = 128 / 29 ≈ 4.41 (REQ-006 definition "beats the average")
-    expect(meanValue(unseen)).toBeGreaterThan(4.4);
-    expect(meanValue(unseen)).toBeLessThan(4.5);
-    // 2♦ (2) does not beat 4.41; 6♥ and 8♠ do — the lowest of them is 6♥
-    expect(decideCard({ hand, unseen })).toEqual(card(6, "H"));
+    // mean(unseen) = (336 - 34) / 29 = 302 / 29 ≈ 10.41 (REQ-006 definition "beats the average")
+    expect(meanRank(unseen)).toBeGreaterThan(10.4);
+    expect(meanRank(unseen)).toBeLessThan(10.5);
+    // 8♦ (8) does not beat 10.41; Q♥ and A♠ do — the lowest of them is Q♥
+    expect(decideCard({ hand, unseen })).toEqual(card(12, "H"));
   });
 
-  it("TST-022 boundary — a card whose value equals the unseen mean does not qualify (strict >, REQ-006 AC2 / RVW-073)", () => {
+  it("TST-022 boundary — a card whose rank equals the unseen mean does not qualify (strict >, REQ-006 AC2 / RVW-073)", () => {
     // A crafted, *non-dealable* hand: no real deal (sizes 1/2/3, distinct cards) yields it,
-    // but `decideCard` accepts any hand. Four 1s (sum 4) plus a 5 (sum 5) remove 9 from the
-    // deck's total 144, so the 27 unseen cards sum 135 → mean exactly 5 (an integer).
-    // REQ-006 says a card beats the average only if its value is *strictly* greater: a
-    // value-5 card equals the mean and must NOT qualify, so the bot falls back to its
-    // lowest card (1♥). A `>`→`>=` mutation would wrongly return the 5♥ here.
-    const hand = [card(1, "H"), card(1, "D"), card(1, "S"), card(1, "C"), card(5, "H")];
+    // but `decideCard` accepts any hand. Four 7s (sum 28) plus a J (11) remove 39 from the
+    // deck's total 336, so the 27 unseen cards sum 297 → mean exactly 11 (an integer).
+    // REQ-006 says a card beats the average only if its rank is *strictly* greater: a
+    // rank-11 card equals the mean and must NOT qualify, so the bot falls back to its
+    // lowest card (7♥). A `>`→`>=` mutation would wrongly return the J♥ here.
+    const hand = [card(7, "H"), card(7, "D"), card(7, "S"), card(7, "C"), card(11, "H")];
     const unseen = unseenFor(hand);
     expect(unseen).toHaveLength(27);
-    expect(meanValue(unseen)).toBe(5);
-    expect(decideCard({ hand, unseen })).toEqual(card(1, "H"));
+    expect(meanRank(unseen)).toBe(11);
+    expect(decideCard({ hand, unseen })).toEqual(card(7, "H"));
 
-    // One card fewer: [1,1,1,5] → unseen sum 136 / 28 ≈ 4.857, so the 5 now *strictly*
+    // One card fewer: [7,7,7,11] → unseen sum 304 / 28 ≈ 10.857, so the J (11) now *strictly*
     // beats the mean and is chosen — the boundary is pinned from both sides.
-    const justAbove = [card(1, "H"), card(1, "D"), card(1, "S"), card(5, "H")];
+    const justAbove = [card(7, "H"), card(7, "D"), card(7, "S"), card(11, "H")];
     const unseenAbove = unseenFor(justAbove);
-    expect(meanValue(unseenAbove)).toBeGreaterThan(4.8);
-    expect(meanValue(unseenAbove)).toBeLessThan(5);
-    expect(decideCard({ hand: justAbove, unseen: unseenAbove })).toEqual(card(5, "H"));
+    expect(meanRank(unseenAbove)).toBeGreaterThan(10.8);
+    expect(meanRank(unseenAbove)).toBeLessThan(11);
+    expect(decideCard({ hand: justAbove, unseen: unseenAbove })).toEqual(card(11, "H"));
   });
 
   it("TST-023 leading: falls back to the lowest card when nothing beats the average (REQ-006 AC2)", () => {
-    const hand = [card(4, "S"), card(3, "H"), card(2, "D")];
+    const hand = [card(10, "S"), card(9, "H"), card(8, "D")]; // 10♠, 9♥, 8♦
     const unseen = unseenFor(hand);
-    // mean(unseen) = (144 - 9) / 29 = 135 / 29 ≈ 4.66; every card in hand is ≤ 4
-    expect(meanValue(unseen)).toBeGreaterThan(4.6);
-    expect(decideCard({ hand, unseen })).toEqual(card(2, "D"));
+    // mean(unseen) = (336 - 27) / 29 = 309 / 29 ≈ 10.66; every card in hand is ≤ 10
+    expect(meanRank(unseen)).toBeGreaterThan(10.6);
+    expect(decideCard({ hand, unseen })).toEqual(card(8, "D"));
   });
 
   it("TST-024 over many random hands and both roles, the returned card is always in the hand (REQ-006 AC3a)", () => {
@@ -120,17 +124,17 @@ describe("bot heuristic (REQ-006 / TASK-004)", () => {
   });
 
   it("TST-025 the choice is a pure function of hand + unseen (+ playedCard); the opponent's hand is never read (REQ-006 AC3)", () => {
-    const hand = [card(8, "S"), card(6, "H"), card(2, "D")];
+    const hand = [card(14, "S"), card(12, "H"), card(8, "D")]; // A♠, Q♥, 8♦
     const unseen = unseenFor(hand);
 
     // (a) Type-level contract (the compile-time half of AC3): `BotInput` has no
     // opponent-hand slot. `@ts-expect-error` fails `npm run typecheck` if such a slot
     // is ever added — the type, not the comment, keeps the bot honest. (esbuild strips
     // these types at test time, so this half is enforced by `tsc`, not by the runner.)
-    const wellFormed: BotInput = { hand, unseen, playedCard: card(5, "H") };
+    const wellFormed: BotInput = { hand, unseen, playedCard: card(11, "H") };
     void wellFormed;
     // @ts-expect-error — `opponentHand` is not part of BotInput: there is no slot for it
-    const noOpponentSlot: BotInput = { hand, unseen, opponentHand: [card(7, "H")] };
+    const noOpponentSlot: BotInput = { hand, unseen, opponentHand: [card(13, "H")] };
     void noOpponentSlot;
 
     // (b) Runtime contract: even if a hidden opponent hand is smuggled into the argument,
@@ -139,51 +143,51 @@ describe("bot heuristic (REQ-006 / TASK-004)", () => {
     // property, the two outputs would differ. What this runtime check proves: the result
     // is invariant to a hidden opponent hand. (It does not, by itself, prove no slot
     // exists — (a) does that.)
-    const viewedAsA = { hand, unseen, playedCard: card(5, "H"), opponentHand: [card(7, "H")] };
+    const viewedAsA = { hand, unseen, playedCard: card(11, "H"), opponentHand: [card(13, "H")] };
     const viewedAsB = {
       hand,
       unseen,
-      playedCard: card(5, "H"),
-      opponentHand: [card(1, "C"), card(1, "D"), card(4, "S")],
+      playedCard: card(11, "H"),
+      opponentHand: [card(7, "C"), card(7, "D"), card(10, "S")],
     };
     const fromA = decideCard(viewedAsA as unknown as BotInput);
     const fromB = decideCard(viewedAsB as unknown as BotInput);
     expect(fromA).toEqual(fromB);
 
     // determinism: identical public inputs, identical output
-    expect(decideCard({ hand, unseen, playedCard: card(5, "H") })).toEqual(fromA);
+    expect(decideCard({ hand, unseen, playedCard: card(11, "H") })).toEqual(fromA);
     // pure: the inputs are never mutated
-    expect(hand).toEqual([card(8, "S"), card(6, "H"), card(2, "D")]);
+    expect(hand).toEqual([card(14, "S"), card(12, "H"), card(8, "D")]);
     expect(unseen).toHaveLength(29);
   });
 
   it("TST-026 an empty hand raises the engine's RuleError (REQ-006 AC5)", () => {
     expect(() => decideCard({ hand: [], unseen: createDeck() })).toThrow(RuleError);
     expect(() =>
-      decideCard({ hand: [], unseen: createDeck(), playedCard: card(5, "H") }),
+      decideCard({ hand: [], unseen: createDeck(), playedCard: card(11, "H") }),
     ).toThrow(RuleError);
   });
 
-  it("leading with an empty unseen set raises RuleError; meanValue([]) raises too (REQ-006 AC5 / RVW-071)", () => {
+  it("leading with an empty unseen set raises RuleError; meanRank([]) raises too (REQ-006 AC5 / RVW-071)", () => {
     // An empty set has no defined mean: a silent `0` would mask the boundary (RVW-071).
-    expect(() => meanValue([])).toThrow(RuleError);
+    expect(() => meanRank([])).toThrow(RuleError);
     // `decideCard` guards the same invariant explicitly when leading (REQ-006 AC5) ...
-    expect(() => decideCard({ hand: [card(3, "H")], unseen: [] })).toThrow(RuleError);
+    expect(() => decideCard({ hand: [card(9, "H")], unseen: [] })).toThrow(RuleError);
     // ... but only when leading: playing second needs no average, so an empty unseen set
     // is harmless there and the bot just plays its lowest legal card.
-    expect(decideCard({ hand: [card(3, "H")], unseen: [], playedCard: card(5, "H") })).toEqual(
-      card(3, "H"),
+    expect(decideCard({ hand: [card(9, "H")], unseen: [], playedCard: card(11, "H") })).toEqual(
+      card(9, "H"),
     );
   });
 
   it("TST-027 10 000 decisions complete in under one second (REQ-006 AC6)", () => {
-    const hand = [card(8, "S"), card(6, "H"), card(2, "D")];
+    const hand = [card(14, "S"), card(12, "H"), card(8, "D")]; // A♠, Q♥, 8♦
     const unseen = unseenFor(hand);
     const start = performance.now();
     for (let i = 0; i < 10_000; i++) {
       // exercise both roles across the loop
       if (i % 2 === 0) decideCard({ hand, unseen });
-      else decideCard({ hand, unseen, playedCard: card(5, "H") });
+      else decideCard({ hand, unseen, playedCard: card(11, "H") });
     }
     // measured ≈ a few ms locally; 1000 ms leaves a very wide, non-flaky margin
     expect(performance.now() - start).toBeLessThan(1000);

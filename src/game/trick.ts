@@ -1,6 +1,6 @@
-// Trick resolution — the stronger card takes the trick: higher value first, then
-// higher suit rank (REQ-002 / TASK-002). Framework-free (DES-001); pure functions:
-// inputs are never mutated, outputs are new values.
+// Trick resolution — the stronger card takes the trick: higher rank first, then
+// higher suit rank (REQ-002 / TASK-002, DEC-027). Framework-free (DES-001); pure
+// functions: inputs are never mutated, outputs are new values.
 //
 // Sequential play: the leader plays a card, the opponent sees it and then plays. The
 // engine receives both cards (the caller models "the opponent chooses after seeing");
@@ -9,19 +9,19 @@
 import { RuleError, SUIT_RANK, cardId, otherPlayer, type Card, type PlayerId } from "./types";
 
 /**
- * Compare two distinct cards: the higher value wins; between equal values, the
- * higher suit rank wins (♥ < ♦ < ♠ < ♣ — DES-003). A trick can never be a tie
- * because every card of the 32-card deck is unique.
+ * Compare two distinct cards: the higher rank wins; between equal ranks, the
+ * higher suit rank wins (♥ < ♦ < ♠ < ♣ — DES-003 / DEC-027). A trick can never be a
+ * tie because every card of the 32-card deck is unique.
  *
  * @param a the first card.
  * @param b the second card.
  * @returns `1` when `a` is the stronger card, `-1` when `b` is — never `0`.
- * @throws {RuleError} when the two cards are the same (value and suit) — there is
+ * @throws {RuleError} when the two cards are the same (rank and suit) — there is
  *   no tie to report, so an identical pair is a caller error (RVW-011).
  */
 export function compareCards(a: Card, b: Card): 1 | -1 {
-  if (a.value !== b.value) {
-    return a.value > b.value ? 1 : -1;
+  if (a.rank !== b.rank) {
+    return a.rank > b.rank ? 1 : -1;
   }
   if (a.suit === b.suit) {
     throw new RuleError(`two cards are the same (${cardId(a)}): a trick has no tie`);
@@ -30,7 +30,7 @@ export function compareCards(a: Card, b: Card): 1 | -1 {
 }
 
 /**
- * Resolve a trick: the stronger of the two cards takes it (value first, then suit
+ * Resolve a trick: the stronger of the two cards takes it (rank first, then suit
  * rank) and its owner is returned.
  *
  * `leader` is the alias of the player who played `leaderCard` first; `followerCard`
@@ -75,7 +75,7 @@ export function removeCard(hand: readonly Card[], card: Card): Card[] {
 }
 
 /**
- * The lowest card of a hand under the engine's `compareCards` order (value first,
+ * The lowest card of a hand under the engine's `compareCards` order (rank first,
  * then suit rank) — the **single source** of the "lowest" rule, co-located with the
  * comparison it is built on. It is shared by the play policy ({@link lowestCard} in
  * `play.ts`) and the bot's baseline move (`bot.ts`), so the two never drift apart

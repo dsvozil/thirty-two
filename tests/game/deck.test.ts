@@ -68,7 +68,7 @@ describe("deck, shuffle and dealing (REQ-001)", () => {
     // goodness-of-fit test (df = 31). Out of 32 positions the uniform shuffle sits near df
     // (measured ≈ 28–30); a modulo-biased shuffle collapses the distribution and explodes
     // the statistic (measured ≈ 1.3e5), so the ceiling below is generous yet discriminating.
-    const TRACKED = ["1H", "8C", "5S"] as const;
+    const TRACKED = ["7H", "AC", "KS"] as const; // valid common-deck ids (ranks 7..A)
     const trials = 32000;
     const buckets = new Map<string, number[]>(TRACKED.map((id) => [id, new Array(DECK_SIZE).fill(0)]));
     for (let t = 0; t < trials; t++) {

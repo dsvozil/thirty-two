@@ -36,7 +36,7 @@ export type ChooseCard = (
 ) => Card;
 
 /**
- * The default scripted policy: play the lowest card (lower value, then lower suit
+ * The default scripted policy: play the lowest card (lower rank, then lower suit
  * rank). Deterministic, and independent of the leader's card — a valid baseline.
  * @throws {RuleError} when the hand is empty (no card to play).
  */

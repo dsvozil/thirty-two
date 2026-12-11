@@ -1,16 +1,17 @@
 // Deck creation, shuffling and dealing (REQ-001 / TASK-001).
 // Pure functions: inputs are never mutated, outputs are new values (DES-001).
-import { ROUNDS, RuleError, SUITS, VALUES, type Card, type Deal, type Rng } from "./types";
+import { RANKS, ROUNDS, RuleError, SUITS, type Card, type Deal, type Rng } from "./types";
 
 /**
- * Build the 32 distinct cards: every (suit, value) pair, suit-major.
+ * Build the 32 distinct cards of the common deck: every (suit, rank) pair, suit-major,
+ * over the ranks 7..14 (DEC-027).
  * @returns a fresh array of the 32 cards of the deck.
  */
 export function createDeck(): Card[] {
   const deck: Card[] = [];
   for (const suit of SUITS) {
-    for (const value of VALUES) {
-      deck.push({ suit, value });
+    for (const rank of RANKS) {
+      deck.push({ suit, rank });
     }
   }
   return deck;

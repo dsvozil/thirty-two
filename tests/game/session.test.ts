@@ -214,8 +214,8 @@ describe("RVW-127 — the out-of-phase boundary holds in both directions", () =>
     round: 1,
     roundFirstLeader: Player1,
     hands: {
-      [Player1]: [{ value: 7, suit: "H" }],
-      [Player2]: [{ value: 3, suit: "H" }],
+      [Player1]: [{ rank: 13, suit: "H" }], // K♥
+      [Player2]: [{ rank: 9, suit: "H" }], // 9♥
     },
     trick: null,
     phase: "playerTurn",

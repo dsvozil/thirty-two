@@ -8,8 +8,8 @@
 // The two roles of the duel (REQ-006):
 //   * playing second (`playedCard` present) — the lowest card that beats the card just
 //     played, else the lowest card;
-//   * leading (`playedCard` absent) — the lowest card whose value strictly beats the
-//     average value of the unseen set, else the lowest card.
+//   * leading (`playedCard` absent) — the lowest card whose rank strictly beats the
+//     average rank of the unseen set, else the lowest card.
 import { RuleError, type Card } from "./types";
 import { compareCards, lowestCardOf } from "./trick";
 
@@ -30,24 +30,24 @@ export interface BotInput {
 }
 
 /**
- * The arithmetic mean of the values of `cards` (REQ-006 AC2) — the reference the
- * leading rule compares against: a card "beats the average" when its value is
- * strictly greater than this mean (`card.value > mean(unseen values)`).
+ * The arithmetic mean of the ranks of `cards` (REQ-006 AC2) — the reference the
+ * leading rule compares against: a card "beats the average" when its rank is
+ * strictly greater than this mean (`card.rank > mean(unseen ranks)`, DEC-027).
  *
  * @param cards the cards to average (the unseen set when the bot leads).
- * @returns the mean of the card values.
+ * @returns the mean of the card ranks.
  * @throws {RuleError} when `cards` is empty — an empty set has no defined mean, and
  *   returning a silent `0` would mask the boundary (RVW-071 / RVW-011). This cannot
  *   happen in play: when the bot leads, the opponent holds at least one card, so the
  *   unseen set is never empty (REQ-006 AC5) — `decideCard` guards that invariant
  *   explicitly before calling this.
  */
-export function meanValue(cards: readonly Card[]): number {
+export function meanRank(cards: readonly Card[]): number {
   if (cards.length === 0) {
     throw new RuleError("cannot average an empty set of cards");
   }
   let sum = 0;
-  for (const card of cards) sum += card.value;
+  for (const card of cards) sum += card.rank;
   return sum / cards.length;
 }
 
@@ -56,8 +56,8 @@ export function meanValue(cards: readonly Card[]): number {
  *
  * - **playing second** (`playedCard` present) — the lowest card, by `compareCards`,
  *   that beats the played card; when nothing beats it, the lowest card;
- * - **leading** (`playedCard` absent) — the lowest card whose **value** strictly
- *   exceeds `meanValue(unseen)`; when nothing beats that average, the lowest card.
+ * - **leading** (`playedCard` absent) — the lowest card whose **rank** strictly
+ *   exceeds `meanRank(unseen)`; when nothing beats that average, the lowest card.
  *
  * Suit rank is never compared against the average (REQ-006 "Beats the average").
  *
@@ -73,20 +73,20 @@ export function decideCard(input: BotInput): Card {
   const lowest = lowestCardOf(hand);
   // When leading, the unseen set is the opponent's hand plus the deck: the opponent
   // holds at least one card, so it is never empty (REQ-006 AC5). Guard it explicitly
-  // rather than letting `meanValue` (or a silent 0) hide the invariant.
+  // rather than letting `meanRank` (or a silent 0) hide the invariant.
   if (playedCard === undefined && unseen.length === 0) {
     throw new RuleError(
       "cannot lead with an empty unseen set: the opponent holds at least one card (REQ-006 AC5)",
     );
   }
-  const average = playedCard === undefined ? meanValue(unseen) : 0;
+  const average = playedCard === undefined ? meanRank(unseen) : 0;
 
   let best: Card | undefined;
   for (const candidate of hand) {
     const qualifies =
       playedCard !== undefined
         ? compareCards(candidate, playedCard) === 1
-        : candidate.value > average;
+        : candidate.rank > average;
     if (!qualifies) continue;
     if (best === undefined || compareCards(candidate, best) === -1) best = candidate;
   }
