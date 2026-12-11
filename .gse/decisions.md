@@ -1144,3 +1144,27 @@
 - **Traces:** derives_from [TASK-073, REQ-013, REQ-014]; impacts [REQ-013 AC3]; supersedes [].
 - **Status:** accepted
 - **Decided by:** user
+
+### DEC-049 — Sprint 9: TASK-076/077 commit WITHOUT running the npm test suite (user directive)
+
+- **Sprint:** 9
+- **Type:** methodology-deviation
+- **Tier:** Inform
+- **Date:** 2026-12-11
+- **Activity:** /gse:produce
+- **Branch:** gse/sprint-09/integration
+- **Decision:** the two final UI tasks — TASK-076 (pane every round + seat-coloured background) and TASK-077 (bid-vs-max badge while playing) — are implemented and committed WITHOUT running the npm test suite (no `test:run` / `coverage` / `check-docs`; no new test files). Compile checks are optional.
+- **Context:** the user's directive ("as tasks 76 and 77 are mostly ui, do not do npm tests!!!"). Both are presentational changes on already-covered components.
+- **Options considered:** (A) commit without running the suite; (B) run the full suite (ATDD/config default).
+- **Chosen:** A.
+- **Excluded alternative:** B — the default; overridden by the user for speed.
+- **Rationale:** the user's explicit call; presentational changes; the suite was green at TCP-036 (495/495) immediately before.
+- **Consequence horizon:**
+  - **Now:** the two changes are UNVERIFIED by the suite.
+  - **3 months:** a compile error or regression would surface at the next run/review.
+  - **1 year:** a one-off pattern (earlier tasks were tested).
+- **Reversibility:** Low cost (run the suite any time).
+- **Review trigger:** the sprint-9 REVIEW — the FULL suite MUST run before DELIVER (these tasks are unverified until then).
+- **Traces:** derives_from [TASK-076, TASK-077]; impacts []; supersedes [].
+- **Status:** accepted
+- **Decided by:** user
