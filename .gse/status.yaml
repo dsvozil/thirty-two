@@ -888,8 +888,8 @@ workflow_observations:
     sprint: 8
     timestamp: "2026-12-11T22:29:00+00:00"
     summarized: true
-last_activity: "/gse:compound"               # e.g., /gse:produce
-last_activity_timestamp: "2026-12-11T22:30:45+00:00"            # ISO 8601 timestamp
+last_activity: "/gse:integrate"               # e.g., /gse:produce
+last_activity_timestamp: "2026-12-11T22:31:08+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -935,6 +935,10 @@ activity_history:
     completed_at: "2026-12-11T22:30:45+00:00"
     sprint: 8
     notes: "Sprint 8 capitalization: 3 axes; 6 methodology themes (local export); LRN-010; sprint-09 seeded; alignment clean."
+  - activity: /gse:integrate
+    completed_at: "2026-12-11T22:31:08+00:00"
+    sprint: 8
+    notes: "Sprint 8 INTEGRATE: 4 review.custom_checks + TASK-063/064 (pool); Axe 2 local-only. LC03 closed."
 sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change
 task_status_snapshot:                  # map TASK-id -> status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress
   TASK-001: delivered
