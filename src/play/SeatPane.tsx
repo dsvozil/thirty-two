@@ -33,15 +33,24 @@ export interface SeatPaneProps {
   readonly outcome?: "hit" | "miss" | null;
 }
 
-/** The compact pane — a white card face, so the bid/tricks colours stay legible (REQ-103). */
-const paneStyle: CSSProperties = {
-  background: colors.cardFace,
-  border: `1px dashed ${colors.cardBorder}`,
-  borderRadius: 9,
-  padding: "0.4rem 0.75rem",
-  color: colors.text,
-  textAlign: "left",
-};
+/**
+ * The compact pane (TASK-076): its **background is the seat's own tint** (DES-026 — the SAME
+ * seat index that drives the swatch and the name), so each seat's pane is identifiable at a
+ * glance. The tint is PALE, so the pane's text colours are the un-changed tokens; TST-038
+ * asserts the name (`colors.text`), the bid (`colors.bid`) and the tricks
+ * (`colors.trickHit`/`colors.trickMiss`) each clear 4.5:1 on every seat tint (REQ-103). The
+ * fallback (no tint) stays the white card face.
+ */
+function paneStyle(tint?: string): CSSProperties {
+  return {
+    background: tint ?? colors.cardFace,
+    border: `1px dashed ${colors.cardBorder}`,
+    borderRadius: 9,
+    padding: "0.4rem 0.75rem",
+    color: colors.text,
+    textAlign: "left",
+  };
+}
 
 /** The seat swatch — the seat tint as a colour cue, paired with the name/tag (DES-026). */
 function swatchStyle(tint?: string): CSSProperties {
@@ -71,7 +80,7 @@ export function SeatPane({
   outcome = null,
 }: SeatPaneProps) {
   return (
-    <div className="seat-pane" style={paneStyle}>
+    <div className="seat-pane" style={paneStyle(tint)}>
       <div className="seat-pane-name" style={{ fontWeight: 700, display: "flex", alignItems: "center" }}>
         {/* The seat tint + the (Pn) tag are the non-colour/colour cues (DES-026); the accessible
             name of the pane stays the seat name (the hosting section's aria-label). */}

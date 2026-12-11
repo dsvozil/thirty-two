@@ -54,8 +54,13 @@ export const colors = {
    * sits on the card face, so the value clears 4.5:1 there (TST-038).
    */
   bid: "#1a5fb4",
-  /** The compact pane's **tricks value** on a HIT (tricks === bid) — green (REQ-007 AC10). */
-  trickHit: "#1a7f37",
+  /**
+   * The compact pane's **tricks value** on a HIT (tricks === bid) — green (REQ-007 AC10).
+   * TASK-076: darkened from #1a7f37 so the green clears 4.5:1 on EVERY seat tint the pane's
+   * background can take (the old green was 4.32:1 on the violet tint — below WCAG AA). Verified
+   * by TST-038 (pane tricks-hit on seat tint 1..5) and TST-132.
+   */
+  trickHit: "#18742f",
   /**
    * The compact pane's **tricks value** on a MISS (tricks !== bid) — red (REQ-007 AC10). The
    * numeric values stay the non-colour cue (REQ-103 — never colour alone).
@@ -124,7 +129,7 @@ export function seatColor(index: number): string {
 export const seatTextColors = [
   "#1a5fb4", // seat 1 — blue (the same hue as `colors.bid`)
   "#b3261e", // seat 2 — red (the same hue as `colors.cardRed`)
-  "#1a7f37", // seat 3 — green (the same hue as `colors.trickHit`)
+  "#18742f", // seat 3 — green (the same value as `colors.trickHit` — kept one source, TASK-076)
   "#7a4f01", // seat 4 — amber / brown
   "#5b21b6", // seat 5 — violet
 ] as const;

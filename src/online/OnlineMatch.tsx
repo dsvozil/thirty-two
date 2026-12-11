@@ -22,6 +22,7 @@ import {
 } from "../game";
 import { colors } from "../theme";
 import { BiddingStep } from "../play/BiddingStep";
+import { BlindHand } from "../play/BlindHand";
 import { BotHand } from "../play/BotHand";
 import { PlayerHand } from "../play/PlayerHand";
 import { Scoreboard } from "../play/Scoreboard";
@@ -196,12 +197,18 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, error }: Online
       )}
 
       {blind ? (
-        <p
-          role="note"
-          style={{ color: colors.text, textAlign: "center", fontStyle: "italic", margin: "1rem 0" }}
-        >
-          Blind round — your own hand is hidden; the opponents' hands are shown above.
-        </p>
+        // TASK-076 / REQ-016 AC6 (DES-027): the viewer's OWN bid/tricks pane is shown in a blind
+        // round too — the SAME shared `BlindHand` (`SeatPane` + note) the local page uses, so the
+        // per-seat overview is present in every round and the two views stay at parity.
+        <BlindHand
+          name={humanIdentity.name}
+          tag={humanIdentity.tag}
+          tint={tintFor(seat)}
+          count={session.handCounts[seat] ?? 0}
+          bid={humanResult?.bid ?? null}
+          tricks={humanResult?.tricks ?? 0}
+          outcome={humanResult?.outcome ?? null}
+        />
       ) : (
         // TASK-074 / REQ-016 AC6 (DES-027): the viewer's hand is the SHARED `PlayerHand` — the
         // SAME component the local game renders — so the online hand gains the human's own
