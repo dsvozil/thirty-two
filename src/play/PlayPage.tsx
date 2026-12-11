@@ -3,6 +3,7 @@
 // only and never re-implements a rule (REQ-007 AC5).
 import { useEffect, useReducer, useRef, useState } from "react";
 import {
+  ROUNDS,
   RuleError,
   actingSide,
   botStep,
@@ -100,13 +101,20 @@ export function summaryText(session: MatchSession): string | null {
 export interface PlayPageProps {
   /** How a fresh match is created. Defaults to a real shuffle with fresh entropy. */
   readonly createSession?: () => MatchSession;
-  /** How long the bot "thinks" before playing (ms). Default 350; tests pass 0. */
+  /** How long the bot "thinks" before playing (ms). Default {@link DEFAULT_BOT_MOVE_DELAY_MS}; tests pass 0. */
   readonly botMoveDelayMs?: number;
 }
 
+/**
+ * How long the bot "thinks" before answering, so its turn is visible (RVW-017). 350 ms is a
+ * deliberate, brisk pause — long enough to read "The bot leads", short enough to keep the
+ * duel flowing (RVW-133). Exported so a test can pin the applied delay, not just its name.
+ */
+export const DEFAULT_BOT_MOVE_DELAY_MS = 350;
+
 export default function PlayPage({
   createSession = () => startMatch(Math.random),
-  botMoveDelayMs = 350,
+  botMoveDelayMs = DEFAULT_BOT_MOVE_DELAY_MS,
 }: PlayPageProps) {
   const [state, dispatch] = useReducer(
     playReducer,
@@ -177,6 +185,8 @@ export default function PlayPage({
 
       <StatusRegion
         regionRef={statusRef}
+        round={session.round}
+        rounds={ROUNDS}
         turn={turnText(session)}
         result={resultText(session)}
         summary={summaryText(session)}
