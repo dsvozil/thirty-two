@@ -12,8 +12,12 @@
 #   BUILD_OUT    the folder the build writes (copied into the run stage)
 #   START_CMD    how the app starts
 #   HEALTH_PATH  the page that must answer 200
-# The app is a client-only game with a static-only express host (no database, no /api —
-# REQ-105 / DEC-024), so the image carries no DATA_DIR/DB_FILE.
+# The app IS a client-only game PLUS a server-authoritative online mode (REQ-016 / DEC-032):
+# a stateful express host with an /api/online surface and a built-in node:sqlite store. The
+# database lives at ONLINE_DB (default data/online.db) — the container has NO volume for it,
+# so rooms are EPHEMERAL (they vanish on redeploy/restart). Add a volume if persistence is
+# wanted. node:sqlite needs Node >= 22.13 (the build stage runs the tests, which import it —
+# a missing runtime feature fails the image build).
 
 ARG PORT=3000
 ARG TEST_CMD="npm run test:run"
