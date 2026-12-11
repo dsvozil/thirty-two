@@ -46,8 +46,11 @@ workflow:
     - activity: tests
       completed_at: "2026-12-11T22:35:54+00:00"
       notes: "Sprint 9 test strategy: 11 TSTs (TST-115..125) from REQ-021/108 + DES-035/036; ATDD. Strategy review pass not auto-triggered."
-  active: produce
-  pending: [review, deliver]
+    - activity: produce
+      completed_at: "2026-12-11T23:36:23+00:00"
+      notes: "Sprint 9 produced: 12 tasks (TASK-065..077) ATDD except the DEC-047/049 UI tasks; 495/495 at TASK-074; 076/077 committed WITHOUT the suite (DEC-049)."
+  active: review
+  pending: [deliver]
   skipped: []
   # FC01 opening note: COLLECT/ASSESS satisfied inline by /gse:go (this sprint's request is a user directive captured in docs/ideas.md).
 

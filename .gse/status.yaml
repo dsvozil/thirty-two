@@ -888,8 +888,8 @@ workflow_observations:
     sprint: 8
     timestamp: "2026-12-11T22:29:00+00:00"
     summarized: true
-last_activity: "/gse:plan"               # e.g., /gse:produce
-last_activity_timestamp: "2026-12-11T22:31:08+00:00"            # ISO 8601 timestamp
+last_activity: "/gse:produce"               # e.g., /gse:produce
+last_activity_timestamp: "2026-12-11T23:36:23+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
