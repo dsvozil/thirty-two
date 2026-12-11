@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-// Regression tests for the modal focus behaviour of TASK-020 (DES-010 / RVW-148/154):
-// the Tab trap keeps focus inside the dialog, and Esc is a no-op on the on-load menu
-// (there is no match to return to). Complements the acceptance tests in menu.test.tsx.
+// Regression tests for the modal focus behaviour of TASK-020 (DES-010 / RVW-148/154),
+// updated for the N-seat session (TASK-025 / DEC-028): the Tab trap keeps focus inside the
+// dialog, and Esc is a no-op on the on-load menu (there is no match to return to).
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import App from "../../src/App";
@@ -24,12 +24,13 @@ function deckWithout(cards: readonly Card[]): Card[] {
 }
 
 const SESSION: MatchSession = {
+  players: [Player1, Player2],
   human: Player1,
-  bot: Player2,
   round: 1,
   roundFirstLeader: Player1,
   hands: { [Player1]: [card(13, "H")], [Player2]: [card(9, "H")] }, // K♥, 9♥
   trick: null,
+  actor: Player1,
   phase: "playerTurn",
   history: [],
   result: null,

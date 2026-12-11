@@ -1,4 +1,5 @@
-// Acceptance tests for TASK-002 / REQ-002 (trick resolution — rank first, then suit rank).
+// Acceptance tests for TASK-002 / REQ-002 (trick resolution — rank first, then suit rank),
+// generalised to 2–5 played cards in turn order in TASK-025 / DEC-028.
 // Derived from REQ-002's Given/When/Then acceptance criteria and the TST-005/006/007/008
 // definitions in docs/sprints/sprint-01/test-strategy.md.
 //
@@ -9,6 +10,9 @@ import { describe, expect, it } from "vitest";
 import {
   Player1,
   Player2,
+  Player3,
+  Player4,
+  Player5,
   RuleError,
   RANKS,
   SUITS,
@@ -19,11 +23,18 @@ import {
   removeCard,
   resolveTrick,
   type Card,
+  type PlayerId,
   type Rank,
   type Suit,
+  type TrickPlay,
 } from "../../src/game";
 
 const card = (rank: Rank, suit: Suit): Card => ({ rank, suit });
+
+/** A trick of plays laid down in turn order by `plays` (one card per seat). */
+function trick(...plays: { player: PlayerId; card: Card }[]): TrickPlay[] {
+  return plays;
+}
 
 /**
  * The follower's policy used by TST-007 only: it answers AFTER seeing the leader's
@@ -41,17 +52,20 @@ describe("trick resolution (REQ-002)", () => {
     const opponent = card(10, "C"); // 10♣
     expect(compareCards(leader, opponent)).toBe(1);
     // Player1 leads this trick: the owner of K♥ takes it
-    expect(resolveTrick(Player1, leader, opponent)).toBe(Player1);
+    expect(resolveTrick(trick({ player: Player1, card: leader }, { player: Player2, card: opponent }))).toBe(Player1);
     // rank beats suit: A♥ beats 8♣ even though clubs rank above hearts
     expect(compareCards(card(8, "C"), card(14, "H"))).toBe(-1);
-    // the same trick led by Player2: the follower's A♥ takes it, so Player1's alias comes back
-    expect(resolveTrick(Player2, card(8, "C"), card(14, "H"))).toBe(Player1);
+    // the same cards with Player2 leading first: Player1's A♥ (played second) takes it
+    expect(
+      resolveTrick(trick({ player: Player2, card: card(8, "C") }, { player: Player1, card: card(14, "H") })),
+    ).toBe(Player1);
   });
 
   it("TST-005b a Player2-led trick Player2 wins returns Player2's alias (DEC-008 / REQ-005)", () => {
     // K♥ beats 10♣, and Player2 led: the winner's alias is Player2's
-    expect(resolveTrick(Player2, card(13, "H"), card(10, "C"))).toBe(Player2);
-    expect(resolveTrick(Player2, card(13, "H"), card(10, "C"))).toBe("Player2");
+    const plays = trick({ player: Player2, card: card(13, "H") }, { player: Player1, card: card(10, "C") });
+    expect(resolveTrick(plays)).toBe(Player2);
+    expect(resolveTrick(plays)).toBe("Player2");
   });
 
   it("TST-006 equal ranks: the higher suit wins for every suit pair (REQ-002 AC2)", () => {
@@ -74,7 +88,7 @@ describe("trick resolution (REQ-002)", () => {
     expect(compareCards(card(13, "H"), card(13, "C"))).toBe(-1);
   });
 
-  it("TST-007 the opponent answers knowing the leader's card; both hands shrink by one (REQ-002 AC3)", () => {
+  it("TST-007 the follower answers knowing the leader's card; both hands shrink by one (REQ-002 AC4)", () => {
     const player1Hand = [card(13, "H"), card(9, "S")]; // K♥, 9♠
     const player2Hand = [card(10, "C"), card(14, "D")]; // 10♣, A♦
     const leaderCard = player1Hand[0]!;
@@ -82,7 +96,9 @@ describe("trick resolution (REQ-002)", () => {
     // the follower chooses after seeing the leader's card: the lowest card that beats it
     const reply = chooseLowestThatBeats(leaderCard, player2Hand);
     expect(reply).toEqual(card(14, "D")); // 10♣ cannot beat K♥; A♦ can — the leader's card drove the choice
-    expect(resolveTrick(Player1, leaderCard, reply)).toBe(Player2);
+    expect(
+      resolveTrick(trick({ player: Player1, card: leaderCard }, { player: Player2, card: reply })),
+    ).toBe(Player2);
 
     // per-trick bookkeeping: both hands have exactly one card fewer
     const player1After = removeCard(player1Hand, leaderCard);
@@ -96,7 +112,7 @@ describe("trick resolution (REQ-002)", () => {
     expect(player2Hand).toHaveLength(2);
   });
 
-  it("TST-008 a trick is never a tie: any two distinct cards have exactly one winner (REQ-002 AC4)", () => {
+  it("TST-008 a trick is never a tie: any two distinct cards have exactly one winner (REQ-002 AC5)", () => {
     const deck = createDeck();
     let pairs = 0;
     for (let i = 0; i < deck.length; i++) {
@@ -107,20 +123,50 @@ describe("trick resolution (REQ-002)", () => {
         expect([1, -1]).toContain(ab); // never 0
         expect(compareCards(b, a)).toBe(-ab); // exactly one of the two is the winner
         const firstWins = ab === 1;
-        expect(resolveTrick(Player1, a, b)).toBe(firstWins ? Player1 : Player2);
-        expect(resolveTrick(Player2, b, a)).toBe(firstWins ? Player1 : Player2);
+        expect(resolveTrick(trick({ player: Player1, card: a }, { player: Player2, card: b }))).toBe(
+          firstWins ? Player1 : Player2,
+        );
+        expect(resolveTrick(trick({ player: Player2, card: b }, { player: Player1, card: a }))).toBe(
+          firstWins ? Player1 : Player2,
+        );
         pairs++;
       }
     }
     expect(pairs).toBe((32 * 31) / 2); // all distinct pairs of the 32-card deck
   });
 
-  it("TST-008b comparing a card with itself is an error, not a tie (RVW-011)", () => {
-    expect(() => compareCards(card(11, "C"), card(11, "C"))).toThrow(RuleError);
+  it("TST-008b the single highest of 2–5 played cards takes the trick (REQ-002 AC3, DEC-028)", () => {
+    // five cards laid in turn order; the A♥ (played third) is the only strongest
+    const plays = trick(
+      { player: Player1, card: card(8, "C") },
+      { player: Player2, card: card(11, "D") },
+      { player: Player3, card: card(14, "H") },
+      { player: Player4, card: card(13, "S") },
+      { player: Player5, card: card(9, "H") },
+    );
+    expect(resolveTrick(plays)).toBe(Player3);
+    // the ties on rank are broken by suit: three Ks, the ♣ is highest
+    expect(
+      resolveTrick(
+        trick(
+          { player: Player3, card: card(13, "H") },
+          { player: Player4, card: card(13, "C") },
+          { player: Player5, card: card(13, "D") },
+        ),
+      ),
+    ).toBe(Player4);
   });
 
-  it("TST-008c only a known player alias can lead a trick (DEC-008)", () => {
-    expect(() => resolveTrick("alice", card(13, "H"), card(10, "C"))).toThrow(RuleError);
+  it("TST-008c comparing a card with itself is an error, not a tie (RVW-011)", () => {
+    expect(() => compareCards(card(11, "C"), card(11, "C"))).toThrow(RuleError);
+    // the same card played twice in a trick is a caller error
+    expect(() =>
+      resolveTrick(trick({ player: Player1, card: card(11, "C") }, { player: Player2, card: card(11, "C") })),
+    ).toThrow(RuleError);
+  });
+
+  it("TST-008d resolving an empty trick is a caller error (boundary)", () => {
+    expect(() => resolveTrick([])).toThrow(RuleError);
   });
 
   it("TST-007b removeCard rejects a card that is not in the hand (RVW-030)", () => {
@@ -135,13 +181,20 @@ describe("trick resolution (REQ-002)", () => {
     // is a smoke check, not a performance baseline. REQ-101's "no network round-trip" clause
     // is enforced by TST-018 (tests/game/policy.test.ts). The amortised sum adds a cheap,
     // non-flaky upper bound on the real work.
+    const five = trick(
+      { player: Player1, card: card(13, "H") },
+      { player: Player2, card: card(10, "C") },
+      { player: Player3, card: card(12, "D") },
+      { player: Player4, card: card(9, "S") },
+      { player: Player5, card: card(8, "H") },
+    );
     const start = performance.now();
-    resolveTrick(Player1, card(13, "H"), card(10, "C"));
+    resolveTrick(five);
     expect(performance.now() - start).toBeLessThan(100);
 
     const batchStart = performance.now();
-    for (let i = 0; i < 10_000; i++) resolveTrick(Player1, card(13, "H"), card(10, "C"));
-    // measured ≈ 1.5 ms locally; 1000 ms leaves a very wide, non-flaky margin
+    for (let i = 0; i < 10_000; i++) resolveTrick(five);
+    // measured ≈ a few ms locally; 1000 ms leaves a very wide, non-flaky margin
     expect(performance.now() - batchStart).toBeLessThan(1000);
   });
 });

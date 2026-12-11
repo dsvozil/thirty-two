@@ -9,15 +9,16 @@ import { Player1, Player2, createRng, startMatch, type Card, type MatchSession, 
 
 const card = (rank: Rank, suit: Suit): Card => ({ rank, suit });
 
-/** The bot's turn, but it holds nothing — decideCard throws the engine's RuleError. */
+/** A bot's turn, but it holds nothing — decideCard throws the engine's RuleError. */
 const BOT_TURN_EMPTY_HAND: MatchSession = {
+  players: [Player1, Player2],
   human: Player1,
-  bot: Player2,
   round: 1,
   roundFirstLeader: Player2,
   hands: { [Player1]: [card(7, "H")], [Player2]: [] },
   trick: null,
-  phase: "botTurn",
+  actor: Player2,
+  phase: "othersTurn",
   history: [],
   result: null,
   deck: [],

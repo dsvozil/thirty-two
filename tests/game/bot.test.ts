@@ -16,12 +16,14 @@ import {
   ROUNDS,
   RuleError,
   cardId,
+  compareCards,
   createDeck,
   createRng,
   decideCard,
   lowestCard,
   meanRank,
   playMatch,
+  seats,
   shuffle,
   type BotInput,
   type Card,
@@ -40,10 +42,19 @@ function unseenFor(hand: readonly Card[]): Card[] {
 }
 
 /** The unseen set the bot would compute while holding `hand` in a live match. */
-function toBotInput(hand: readonly Card[], ctx: { leaderCard: Card | null }): BotInput {
+function toBotInput(
+  hand: readonly Card[],
+  ctx: { playedCards: readonly Card[] },
+): BotInput {
   const unseen = unseenFor(hand);
-  // `hand` is passed straight through: `BotInput.hand` is readonly, so no defensive copy is needed (RVW-077).
-  return ctx.leaderCard ? { hand, unseen, playedCard: ctx.leaderCard } : { hand, unseen };
+  // The bot beats the STRONGEST card played so far this trick (REQ-006 AC1); when it leads
+  // there is no played card. `hand` is passed straight through: `BotInput.hand` is readonly,
+  // so no defensive copy is needed (RVW-077).
+  if (ctx.playedCards.length === 0) return { hand, unseen };
+  const strongest = ctx.playedCards.reduce((best, card) =>
+    compareCards(card, best) === 1 ? card : best,
+  );
+  return { hand, unseen, playedCard: strongest };
 }
 
 describe("bot heuristic (REQ-006 / TASK-004)", () => {
@@ -211,12 +222,15 @@ describe("bot within a full match (TST-028 / REQ-006, REQ-002, REQ-005)", () => 
 
     const seeds = [11, 22, 33, 44, 55];
     for (const seed of seeds) {
-      const { result, rounds, state } = playMatch(createRng(seed), policy);
+      const { result, rounds, state } = playMatch(createRng(seed), seats(2), policy);
       // a valid MatchResult is produced at the end of the whole match
       const aliases: PlayerId[] = [Player1, Player2];
       expect([...aliases, "draw"]).toContain(result.result);
-      expect(Object.keys(result.roundsWon).sort()).toEqual([...aliases].sort());
-      expect(result.tricksWon[Player1] + result.tricksWon[Player2]).toBe(6);
+      for (const player of Object.keys(result.tricksWon)) {
+        expect(aliases).toContain(player);
+      }
+      const total = aliases.reduce((sum, p) => sum + (result.tricksWon[p] ?? 0), 0);
+      expect(total).toBe(6);
       expect(rounds).toHaveLength(ROUNDS);
       expect(state.history).toHaveLength(ROUNDS);
     }

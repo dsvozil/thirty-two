@@ -1,17 +1,20 @@
-// The scoreboard: a real <table> with an accessible name, `You`/`Bot` as row headers
-// (RVW-102) and a `Tricks` column. Values come from the engine's scored rounds — the page
-// holds no scoring logic.
+// The scoreboard: a real <table> with an accessible name and one row per seat (DEC-028 /
+// REQ-012). The human seat is labelled "You", every bot seat by its alias (RVW-408). It shows
+// the per-round winners (R1..R3) and the running trick tally. Values come from the engine's
+// scored rounds and the session's `tricksWon` selector — the page holds no scoring logic.
 import type { CSSProperties } from "react";
 import type { PlayerId, Round } from "../game";
 import { colors } from "../theme";
+import { seatName } from "./labels";
 
 export interface ScoreboardProps {
+  /** The table's seats, in seat order — one row each. */
+  readonly players: readonly PlayerId[];
   readonly human: PlayerId;
-  readonly bot: PlayerId;
   /** The completed rounds (in order); unplayed rounds render as `–`. */
   readonly rounds: readonly Round[];
-  readonly tricksHuman: number;
-  readonly tricksBot: number;
+  /** The live trick tally per seat (the session's `tricksWon` selector). */
+  readonly tricksWon: Readonly<Record<PlayerId, number>>;
 }
 
 function cell(head: boolean): CSSProperties {
@@ -23,7 +26,7 @@ function cell(head: boolean): CSSProperties {
   };
 }
 
-/** The round cell for one side: `1` won, `0` lost, `½` drawn, `–` not played yet. */
+/** The round cell for one seat: `1` won, `0` lost, `½` drawn, `–` not played yet. */
 function roundCell(rounds: readonly Round[], player: PlayerId, number: 1 | 2 | 3): string {
   const round = rounds.find((candidate) => candidate.number === number);
   if (round === undefined) return "–";
@@ -31,7 +34,7 @@ function roundCell(rounds: readonly Round[], player: PlayerId, number: 1 | 2 | 3
   return round.winner === player ? "1" : "0";
 }
 
-export function Scoreboard({ human, bot, rounds, tricksHuman, tricksBot }: ScoreboardProps) {
+export function Scoreboard({ players, human, rounds, tricksWon }: ScoreboardProps) {
   return (
     <table aria-label="Scoreboard" style={{ width: "100%", borderCollapse: "collapse", marginTop: "1rem" }}>
       <thead>
@@ -54,24 +57,17 @@ export function Scoreboard({ human, bot, rounds, tricksHuman, tricksBot }: Score
         </tr>
       </thead>
       <tbody>
-        <tr>
-          <th scope="row" style={cell(true)}>
-            You
-          </th>
-          <td style={cell(false)}>{roundCell(rounds, human, 1)}</td>
-          <td style={cell(false)}>{roundCell(rounds, human, 2)}</td>
-          <td style={cell(false)}>{roundCell(rounds, human, 3)}</td>
-          <td style={cell(false)}>{tricksHuman}</td>
-        </tr>
-        <tr>
-          <th scope="row" style={cell(true)}>
-            Bot
-          </th>
-          <td style={cell(false)}>{roundCell(rounds, bot, 1)}</td>
-          <td style={cell(false)}>{roundCell(rounds, bot, 2)}</td>
-          <td style={cell(false)}>{roundCell(rounds, bot, 3)}</td>
-          <td style={cell(false)}>{tricksBot}</td>
-        </tr>
+        {players.map((player) => (
+          <tr key={player}>
+            <th scope="row" style={cell(true)}>
+              {seatName(player, human)}
+            </th>
+            <td style={cell(false)}>{roundCell(rounds, player, 1)}</td>
+            <td style={cell(false)}>{roundCell(rounds, player, 2)}</td>
+            <td style={cell(false)}>{roundCell(rounds, player, 3)}</td>
+            <td style={cell(false)}>{tricksWon[player] ?? 0}</td>
+          </tr>
+        ))}
       </tbody>
     </table>
   );

@@ -1,12 +1,14 @@
-// Trick resolution — the stronger card takes the trick: higher rank first, then
-// higher suit rank (REQ-002 / TASK-002, DEC-027). Framework-free (DES-001); pure
-// functions: inputs are never mutated, outputs are new values.
+// Trick resolution — the stronger card takes the trick: higher rank first, then higher suit
+// rank (REQ-002 / TASK-002), generalised to 2–5 played cards in turn order (TASK-025 /
+// DEC-028). Framework-free (DES-001); pure functions: inputs are never mutated, outputs are
+// new values.
 //
-// Sequential play: the leader plays a card, the opponent sees it and then plays. The
-// engine receives both cards (the caller models "the opponent chooses after seeing");
-// this module only compares them and provides the per-trick bookkeeping that shrinks
-// the two hands by one card. The bot's own choice is TASK-004, scoring is TASK-003.
-import { RuleError, SUIT_RANK, cardId, otherPlayer, type Card, type PlayerId } from "./types";
+// Sequential play: the leader plays a card, the next player sees it and then plays, and so on
+// around the table. The engine receives every played card in turn order (the caller models
+// "each player chooses after seeing the cards already played"); this module compares them and
+// provides the per-trick bookkeeping that shrinks a hand by one card. The bot's own choice is
+// the bot module; scoring is the scoring module.
+import { RuleError, SUIT_RANK, cardId, type Card, type PlayerId, type TrickPlay } from "./types";
 
 /**
  * Compare two distinct cards: the higher rank wins; between equal ranks, the
@@ -30,35 +32,54 @@ export function compareCards(a: Card, b: Card): 1 | -1 {
 }
 
 /**
- * Resolve a trick: the stronger of the two cards takes it (rank first, then suit
- * rank) and its owner is returned.
+ * Resolve a trick: the single highest card (rank first, then suit rank) takes it and its
+ * owner is returned (REQ-002 AC3 / DEC-028). `plays` holds one card per player, in turn
+ * order — the order the cards were laid down, each after seeing the ones before it.
  *
- * `leader` is the alias of the player who played `leaderCard` first; `followerCard`
- * is the card the opponent played after seeing it. The caller owns the sequential
- * choice (the bot is TASK-004); the follower's alias is derived as the other side of
- * the duel. Both players are identified by an alias (DEC-008).
- *
- * @param leader the alias of the player who played `leaderCard`.
- * @param leaderCard the card played first (by the follower's opponent).
- * @param followerCard the card played second, after seeing `leaderCard`.
- * @returns the **winner's alias** — `leader` when the leader's card wins, otherwise
- *   the follower's alias.
- * @throws {RuleError} when the two cards are identical (see {@link compareCards}), or
- *   when `leader` is not one of the two known aliases of the duel.
+ * @param plays the cards played to the trick, in turn order (2–5 plays in a match).
+ * @returns the **winner's alias** — the owner of the highest card.
+ * @throws {RuleError} when `plays` is empty, or when two plays hold the same card
+ *   (see {@link compareCards}).
  */
-export function resolveTrick(leader: PlayerId, leaderCard: Card, followerCard: Card): PlayerId {
-  // validate the leader's alias at the boundary, whatever the cards decide
-  const follower = otherPlayer(leader);
-  return compareCards(leaderCard, followerCard) === 1 ? leader : follower;
+export function resolveTrick(plays: readonly TrickPlay[]): PlayerId {
+  if (plays.length === 0) {
+    throw new RuleError("cannot resolve an empty trick");
+  }
+  let best = plays[0]!;
+  for (let index = 1; index < plays.length; index++) {
+    const play = plays[index]!;
+    if (compareCards(play.card, best.card) === 1) best = play;
+  }
+  return best.player;
+}
+
+/**
+ * The strongest card played to an open trick (rank, then suit) — the reference the bot's
+ * "playing second" rule beats (REQ-006 AC1). The single home of "the strongest card played
+ * so far", so the session and the bot never drift apart.
+ *
+ * @param plays the cards played so far, in turn order.
+ * @returns the strongest played card.
+ * @throws {RuleError} when `plays` is empty.
+ */
+export function strongestPlayed(plays: readonly TrickPlay[]): Card {
+  if (plays.length === 0) {
+    throw new RuleError("cannot take the strongest of an empty trick");
+  }
+  let best = plays[0]!.card;
+  for (let index = 1; index < plays.length; index++) {
+    const card = plays[index]!.card;
+    if (compareCards(card, best) === 1) best = card;
+  }
+  return best;
 }
 
 /**
  * Remove one card from a hand by identity — returns a new array (pure).
  *
- * This is the minimal per-trick bookkeeping of sequential play (REQ-002 AC3): once
- * a trick has been played, the leader's hand and the follower's hand each hold one
- * card fewer. The follower's actual choice is the caller's (the bot is TASK-004);
- * this helper only applies it.
+ * This is the minimal per-trick bookkeeping of sequential play (REQ-002 AC4): once a card
+ * has been played, its owner's hand holds one card fewer. The player's actual choice is the
+ * caller's (the bot is the bot module); this helper only applies it.
  *
  * @param hand the hand to remove from (not modified).
  * @param card the card that was played.
@@ -77,7 +98,7 @@ export function removeCard(hand: readonly Card[], card: Card): Card[] {
 /**
  * The lowest card of a hand under the engine's `compareCards` order (rank first,
  * then suit rank) — the **single source** of the "lowest" rule, co-located with the
- * comparison it is built on. It is shared by the play policy ({@link lowestCard} in
+ * comparison it is built on. It is shared by the play policy (`lowestCard` in
  * `play.ts`) and the bot's baseline move (`bot.ts`), so the two never drift apart
  * (RVW-070 / DEC-003).
  *

@@ -1,6 +1,6 @@
-// The play page container (DES-005/DES-007). It owns the interactive `MatchSession` in a
-// single reducer and dispatches intents to the pure session module — it holds view state
-// only and never re-implements a rule (REQ-007 AC5).
+// The play page container (DES-005/DES-007), generalised to 2–5 seats (TASK-025 / DEC-028).
+// It owns the interactive `MatchSession` in a single reducer and dispatches intents to the
+// pure session module — it holds view state only and never re-implements a rule (REQ-007 AC6).
 import { useEffect, useReducer, useRef, useState } from "react";
 import {
   ROUNDS,
@@ -21,12 +21,12 @@ import { PlayerHand } from "./PlayerHand";
 import { Scoreboard } from "./Scoreboard";
 import { StatusRegion } from "./StatusRegion";
 import { Table } from "./Table";
-import { cardLabel } from "./labels";
+import { cardLabel, seatName } from "./labels";
 
 /**
  * The fixed, generic error message (RVW-097 / RVW-104): a caught `RuleError` renders it
  * verbatim — session/hand state is never interpolated, so an error cannot leak a card id
- * (REQ-007 AC6).
+ * (REQ-007 AC7).
  */
 export const GENERIC_ERROR = "That move was not allowed — choose another card.";
 
@@ -72,61 +72,71 @@ export function turnText(session: MatchSession): string | null {
   if (actor === null) return null;
   const leading = isLeading(session);
   if (actor === session.human) return leading ? "You lead" : "Your turn";
-  return leading ? "The bot leads" : "The bot's turn";
+  const name = seatName(actor, session.human);
+  return leading ? `${name} leads` : `${name}'s turn`;
 }
 
-/** The menu's context-line turn phrase: `your turn` / `the bot's turn` / a match-over note. */
+/** The menu's context-line turn phrase: `your turn` / a seat's turn / a match-over note. */
 export function menuTurnText(session: MatchSession): string {
   const actor = actingSide(session);
   if (actor === null) return "the match is over";
-  return actor === session.human ? "your turn" : "the bot's turn";
+  return actor === session.human ? "your turn" : `${seatName(actor, session.human)}'s turn`;
 }
 
-/** The last trick's result line (`7♥ beats 3♥ — you take the trick`), or null. */
+/** The last trick's result line (`You take the trick with A♥`), or null. */
 export function resultText(session: MatchSession): string | null {
   const trick = lastResolvedTrick(session);
-  if (trick === null || trick.followerCard === undefined || trick.winner === undefined) return null;
-  const winner = trick.winner;
-  const winnerCard = winner === trick.leader ? trick.leaderCard : trick.followerCard;
-  const loserCard = winner === trick.leader ? trick.followerCard : trick.leaderCard;
-  const who = winner === session.human ? "you take the trick" : "the bot takes the trick";
-  return `${cardLabel(winnerCard)} beats ${cardLabel(loserCard)} — ${who}`;
+  if (trick === null || trick.winner === undefined) return null;
+  const winnerPlay = trick.plays.find((play) => play.player === trick.winner);
+  if (winnerPlay === undefined) return null;
+  const who =
+    trick.winner === session.human
+      ? "You take"
+      : `${seatName(trick.winner, session.human)} takes`;
+  return `${who} the trick with ${cardLabel(winnerPlay.card)}`;
 }
 
-/** The final match summary (match end only), e.g. `Draw — rounds 1–1, tricks 3–3`. */
+/** The final match summary (match end only), e.g. `You win — tricks You 4 · Player2 2`. */
 export function summaryText(session: MatchSession): string | null {
   if (session.phase !== "matchOver" || session.result === null) return null;
-  const { roundsWon, tricksWon, result } = session.result;
-  const outcome = result === "draw" ? "Draw" : result === session.human ? "You win" : "The bot wins";
-  const youRounds = roundsWon[session.human] ?? 0;
-  const botRounds = roundsWon[session.bot] ?? 0;
-  const youTricks = tricksWon[session.human] ?? 0;
-  const botTricks = tricksWon[session.bot] ?? 0;
-  return `${outcome} — rounds ${youRounds}–${botRounds}, tricks ${youTricks}–${botTricks}`;
+  const { result, tricksWon: finalTricks } = session.result;
+  const outcome =
+    result === "draw"
+      ? "Draw"
+      : result === session.human
+        ? "You win"
+        : `${seatName(result, session.human)} wins`;
+  const tally = session.players
+    .map((player) => `${seatName(player, session.human)} ${finalTricks[player] ?? 0}`)
+    .join(" · ");
+  return `${outcome} — tricks ${tally}`;
 }
 
 export interface PlayPageProps {
-  /** How a fresh match is created. Defaults to a real shuffle with fresh entropy. */
+  /** How a fresh match is created. Defaults to a real shuffle of `playerCount` seats. */
   readonly createSession?: () => MatchSession;
-  /** How long the bot "thinks" before playing (ms). Default {@link DEFAULT_BOT_MOVE_DELAY_MS}; tests pass 0. */
+  /** How many players a default match starts with (2–5). Default 2. */
+  readonly playerCount?: number;
+  /** How long a bot "thinks" before playing (ms). Default {@link DEFAULT_BOT_MOVE_DELAY_MS}; tests pass 0. */
   readonly botMoveDelayMs?: number;
   /** Opens the pause menu — wired to the header's `Menu` control (REQ-008 AC3/RVW-150). */
   readonly onOpenMenu?: (opener: HTMLElement) => void;
   /** Reports the current round + whose turn, for the menu's context line (RVW-153). */
   readonly onMatchContext?: (context: { round: number; turn: string }) => void;
-  /** While true the bot does not play: the overlay is a PAUSE menu (DES-010). */
+  /** While true the bots do not play: the overlay is a PAUSE menu (DES-010). */
   readonly paused?: boolean;
 }
 
 /**
- * How long the bot "thinks" before answering, so its turn is visible (RVW-017). 350 ms is a
- * deliberate, brisk pause — long enough to read "The bot leads", short enough to keep the
- * duel flowing (RVW-133). Exported so a test can pin the applied delay, not just its name.
+ * How long a bot "thinks" before answering, so its turn is visible (RVW-017). 350 ms is a
+ * deliberate, brisk pause — long enough to read the turn line, short enough to keep the
+ * match flowing (RVW-133). Exported so a test can pin the applied delay, not just its name.
  */
 export const DEFAULT_BOT_MOVE_DELAY_MS = 350;
 
 export default function PlayPage({
-  createSession = () => startMatch(Math.random),
+  playerCount = 2,
+  createSession = () => startMatch(Math.random, playerCount),
   botMoveDelayMs = DEFAULT_BOT_MOVE_DELAY_MS,
   onOpenMenu,
   onMatchContext,
@@ -141,6 +151,7 @@ export default function PlayPage({
   const { session, error } = state;
   const humanTurn = actingSide(session) === session.human;
   const tallies = tricksWon(session);
+  const botSeats = session.players.filter((player) => player !== session.human);
 
   // RVW-115: the played button unmounts and the rest disable, so focus would fall back to
   // <body>. After a play we move focus deliberately — to the first remaining enabled card
@@ -150,11 +161,12 @@ export default function PlayPage({
   const statusRef = useRef<HTMLDivElement>(null);
   const pendingFocus = useRef(false);
 
-  // The bot plays on its turn, after a short pause so its turn is visible (RVW-017). While
-  // the overlay is open the page is PAUSED, so the bot does not advance behind the dialog.
+  // Each bot plays on its turn, after a short pause so its turn is visible (RVW-017). While the
+  // overlay is open the page is PAUSED, so no bot advances behind the dialog.
   useEffect(() => {
     if (paused) return undefined;
-    if (actingSide(session) !== session.bot) return undefined;
+    const actor = actingSide(session);
+    if (actor === null || actor === session.human) return undefined;
     const timer = setTimeout(() => dispatch({ type: "bot-step" }), botMoveDelayMs);
     return () => clearTimeout(timer);
   }, [session, botMoveDelayMs, paused]);
@@ -231,12 +243,15 @@ export default function PlayPage({
         </p>
       )}
 
-      <BotHand count={session.hands[session.bot]?.length ?? 0} />
+      {botSeats.map((seat) => (
+        <BotHand
+          key={seat}
+          count={session.hands[seat]?.length ?? 0}
+          label={`${seatName(seat, session.human)} hand`}
+        />
+      ))}
 
-      <Table
-        leaderCard={session.trick?.leaderCard ?? null}
-        followerCard={session.trick?.followerCard ?? null}
-      />
+      <Table plays={session.trick?.plays ?? []} players={session.players} human={session.human} />
 
       <PlayerHand
         sectionRef={handRef}
@@ -248,11 +263,10 @@ export default function PlayPage({
       />
 
       <Scoreboard
+        players={session.players}
         human={session.human}
-        bot={session.bot}
         rounds={session.history}
-        tricksHuman={tallies[session.human] ?? 0}
-        tricksBot={tallies[session.bot] ?? 0}
+        tricksWon={tallies}
       />
     </main>
   );

@@ -28,6 +28,8 @@ export default function App({ createSession, botMoveDelayMs }: AppProps) {
   // The app OPENS on the menu, before any match exists (REQ-008 AC1).
   const [screen, setScreen] = useState<Screen>("menu");
   const [started, setStarted] = useState(false);
+  // The match settings chosen in the menu (REQ-008 AC1 / REQ-012): the player count, 2–5.
+  const [playerCount, setPlayerCount] = useState(2);
   // Bumped only on a confirmed "New match": a fresh PlayPage (and a fresh deal). It is NOT
   // touched when an overlay opens or closes — that preserves the match (TST-058).
   const [matchKey, setMatchKey] = useState(0);
@@ -87,6 +89,7 @@ export default function App({ createSession, botMoveDelayMs }: AppProps) {
           <PlayPage
             key={matchKey}
             createSession={createSession}
+            playerCount={playerCount}
             botMoveDelayMs={botMoveDelayMs}
             onOpenMenu={handleOpenMenu}
             onMatchContext={setContext}
@@ -99,6 +102,8 @@ export default function App({ createSession, botMoveDelayMs }: AppProps) {
           inMatch={started}
           round={context?.round}
           turn={context?.turn}
+          playerCount={playerCount}
+          onPlayerCountChange={setPlayerCount}
           initialFocus={menuInitialFocus}
           onStart={handleStart}
           onResume={handleResume}

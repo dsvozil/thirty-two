@@ -1,13 +1,9 @@
 // @vitest-environment jsdom
 // Acceptance tests for TASK-020 / REQ-008 (menu overlay) + REQ-103 (accessibility) and
-// REQ-009 AC3 (Back to menu). Derived from REQ-008 AC1..AC7, REQ-009 AC3, REQ-103, DES-010
-// (the overlay over a preserved board) and the TST-046..049, 053, 054, 058 definitions in
-// docs/sprints/sprint-04/test-strategy.md.
-//
-// These are written BEFORE the overlay exists (atdd, Step 3.1): they render the real <App/>
-// over deterministic fixture sessions and assert by role / accessible name. The match state
-// is pinned by the injected `createSession` (and its call count, which is how TST-058 proves
-// PlayPage is not remounted when the overlay opens and closes).
+// REQ-009 AC3 (Back to menu), updated for the N-seat session (TASK-025 / DEC-028) and the
+// new player-count selector (REQ-008 AC1 / REQ-012).
+// Derived from REQ-008 AC1..AC7, REQ-009 AC3, REQ-103, DES-010 and the TST-046..049, 053,
+// 054, 058 definitions in docs/sprints/sprint-04/test-strategy.md.
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import App from "../../src/App";
@@ -32,12 +28,13 @@ function deckWithout(cards: readonly Card[]): Card[] {
 
 /** Round 1, the player leads a single K♥ while the bot holds 9♥ (human's turn). */
 const SESSION_A: MatchSession = {
+  players: [Player1, Player2],
   human: Player1,
-  bot: Player2,
   round: 1,
   roundFirstLeader: Player1,
   hands: { [Player1]: [card(13, "H")], [Player2]: [card(9, "H")] },
   trick: null,
+  actor: Player1,
   phase: "playerTurn",
   history: [],
   result: null,
@@ -65,12 +62,18 @@ function startMatch(): void {
 afterEach(cleanup);
 
 describe("REQ-008 AC1/AC2 (TST-046) — the app opens on the menu; Start match begins a match", () => {
-  it("TST-046 opens on the menu with Start match + How to play, no hand and no turn line; Start match begins", () => {
+  it("TST-046 opens on the menu with a player-count selector, Start match + How to play, no hand and no turn line", () => {
     render(<App createSession={() => SESSION_A} botMoveDelayMs={0} />);
 
     // the menu is the entry screen (AC1)
     expect(screen.getByRole("button", { name: "Start match" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "How to play" })).toBeTruthy();
+    // the player-count selector offers 2–5 and defaults to 2 (AC1)
+    const group = screen.getByRole("group", { name: "Players" });
+    for (const count of [2, 3, 4, 5]) {
+      expect(within(group).getByRole("radio", { name: `${count} players` })).toBeTruthy();
+    }
+    expect((within(group).getByRole("radio", { name: "2 players" }) as HTMLInputElement).checked).toBe(true);
     // no match yet: no hand and no role="status" turn line
     expect(screen.queryByRole("status")).toBeNull();
     expect(screen.queryByRole("button", { name: "K♥" })).toBeNull();
@@ -80,6 +83,21 @@ describe("REQ-008 AC1/AC2 (TST-046) — the app opens on the menu; Start match b
     expect(statusText()).toMatch(/you lead/i);
     expect(screen.getByRole("button", { name: "K♥" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Start match" })).toBeNull();
+  });
+
+  it("TST-046 the player-count selector starts a match with that many seats (REQ-012)", () => {
+    // no injected session: the real startMatch uses the chosen player count
+    render(<App botMoveDelayMs={100000} />);
+
+    const group = screen.getByRole("group", { name: "Players" });
+    fireEvent.click(within(group).getByRole("radio", { name: "4 players" }));
+    startMatch();
+
+    // 4 seats: the human's hand plus three bot hands, each one face-down card in round 1
+    expect(screen.getAllByLabelText("face-down card")).toHaveLength(3);
+    const scoreboard = screen.getByRole("table", { name: /score/i });
+    expect(within(scoreboard).getAllByRole("rowheader")).toHaveLength(4);
+    expect(within(scoreboard).getByRole("rowheader", { name: "Player4" })).toBeTruthy();
   });
 });
 

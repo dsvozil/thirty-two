@@ -1,23 +1,28 @@
-// Interactive match session (DES-005 / DEC-017, REQ-007) — a PURE, framework-free
-// state machine built on the engine (deck · trick · turn order · scoring) and the bot
-// policy. It has no UI, no DOM, no network and no randomness of its own: the only
-// randomness comes from the injected `Rng` (DEC-002), passed once to `startMatch`.
+// Interactive match session (DES-005 / DEC-017, REQ-007) — a PURE, framework-free state
+// machine built on the engine (deck · trick · turn order · scoring) and the bot policy. It
+// has no UI, no DOM, no network and no randomness of its own: the only randomness comes from
+// the injected `Rng` (DEC-002), passed once to `startMatch`.
+//
+// Sprint 5 (TASK-025 / DEC-028): the session generalises **in place to 2–5 players**. It
+// tracks every seat, its phase machine adds `othersTurn` (any bot's turn), and the current
+// actor is the seat that must bid or play next. Bidding is NOT part of this task (TASK-007);
+// the phases are `playerTurn | othersTurn | roundOver | matchOver`.
 //
 // The play page is a view-only layer that dispatches intents (`playerPlay` / `botStep`)
 // and swaps in the freshly returned, immutable `MatchSession` — it never re-implements a
-// rule (REQ-007 AC5; the import-graph policy test TST-034 enforces this).
+// rule (REQ-007 AC6; the import-graph policy test TST-034 enforces this).
 //
 // Boundary convention (RVW-071): `playerPlay` / `botStep` throw the engine's typed
-// `RuleError` when called out of phase (not the acting side's turn) or with a card that
-// is not in the acting hand. Every in-phase call returns a FRESH value; inputs are never
-// mutated.
+// `RuleError` when called out of phase (not the acting seat's turn) or with a card that is
+// not in the acting hand. Every in-phase call returns a FRESH value; inputs are never mutated.
 import {
+  MIN_PLAYERS,
   Player1,
-  Player2,
   ROUNDS,
   RuleError,
   cardId,
-  otherPlayer,
+  nextSeat,
+  seats,
   type Card,
   type MatchResult,
   type MatchState,
@@ -25,42 +30,43 @@ import {
   type Rng,
   type Round,
   type Trick,
+  type TrickPlay,
 } from "./types";
 import { createDeck, dealRound, shuffle } from "./deck";
-import { firstLeader, nextLeader, roundFirstLeader } from "./match";
-import { removeCard, resolveTrick } from "./trick";
+import { firstLeader, roundFirstLeader } from "./match";
+import { removeCard, resolveTrick, strongestPlayed } from "./trick";
 import { scoreMatch, scoreRound } from "./scoring";
 import { decideCard } from "./bot";
 
 /**
- * The interactive session's phase — the single discriminator the UI renders from
- * (DES-005):
+ * The interactive session's phase — the single discriminator the UI renders from (DES-005):
  * - `playerTurn`  — the human must play a card (lead or answer);
- * - `botTurn`     — the bot must play (the UI advances it after a short pause);
- * - `roundOver`   — a round just completed; the next round has been dealt and its
- *                   first leader opens it (the round boundary);
+ * - `othersTurn`  — a bot must play (the UI advances it after a short pause);
+ * - `roundOver`   — a round just completed; the next round has been dealt and its first
+ *                   leader opens it (the round boundary);
  * - `matchOver`   — all three rounds are done; the result is set.
+ *
+ * (Bidding — `bidding` — is TASK-007, not this task.)
  */
-export type Phase = "playerTurn" | "botTurn" | "roundOver" | "matchOver";
+export type Phase = "playerTurn" | "othersTurn" | "roundOver" | "matchOver";
 
 /**
- * The interactive match state (DES-005). Immutable: every transition returns a new
- * value. `hands` holds **both** hands; the bot's hand is PRIVATE and must never reach
- * the DOM (REQ-007 AC6) — the page renders only its count.
+ * The interactive match state (DES-005). Immutable: every transition returns a new value.
+ * `hands` holds **every** seat's hand; a bot's hand is PRIVATE and must never reach the DOM
+ * (REQ-007 AC7) — the page renders only its count.
  *
- * `deck` (the undealt cards used to deal rounds 2–3) and `roundTricks` (the resolved
- * tricks of the round in progress, rolled into `history` when the round completes) are
- * the session's internal bookkeeping: the short `MatchSession` shape in the design's
- * interface contracts (docs/sprints/sprint-04/design.md → Interface Contracts) cannot
- * deal later rounds or score a round without them.
+ * `actor` is the seat that must act next (`null` at match over); `deck` (the undealt cards
+ * used to deal rounds 2–3) and `roundTricks` (the resolved tricks of the round in progress,
+ * rolled into `history` when the round completes) are the session's internal bookkeeping.
  */
 export interface MatchSession {
+  readonly players: readonly PlayerId[];
   readonly human: PlayerId;
-  readonly bot: PlayerId;
   readonly round: 1 | 2 | 3;
   readonly roundFirstLeader: PlayerId;
   readonly hands: Readonly<Record<PlayerId, readonly Card[]>>;
   readonly trick: Trick | null;
+  readonly actor: PlayerId | null;
   readonly phase: Phase;
   readonly history: readonly Round[];
   readonly result: MatchResult | null;
@@ -74,34 +80,25 @@ function unseenFor(hand: readonly Card[]): Card[] {
   return createDeck().filter((candidate) => !owned.has(cardId(candidate)));
 }
 
-/** The phase that a side acts in: the human's turn, or the bot's. */
+/** The phase a seat acts in: the human's turn, or a bot's. */
 function turnPhaseFor(actor: PlayerId, session: MatchSession): Phase {
-  return actor === session.human ? "playerTurn" : "botTurn";
+  return actor === session.human ? "playerTurn" : "othersTurn";
 }
 
 /**
- * Whose turn it is — the alias that must act in the current state, or `null` when the
- * match is over. In `roundOver` the round's first leader opens the next round. This is
- * the pure selector the UI reads instead of re-deriving the rule.
+ * The seat that must act in the current state (bid or play), or `null` when the match is over.
+ * In `roundOver` the next round's first leader opens it. This is the pure selector the UI
+ * reads instead of re-deriving the rule.
  */
 export function actingSide(session: MatchSession): PlayerId | null {
-  switch (session.phase) {
-    case "playerTurn":
-      return session.human;
-    case "botTurn":
-      return session.bot;
-    case "roundOver":
-      return session.roundFirstLeader;
-    case "matchOver":
-      return null;
-  }
+  return session.actor;
 }
 
 /**
- * True when a **new trick is being led** (there is no open trick, or the last one is
- * already resolved) — the acting side opens the next trick rather than answering one.
- * The single home for this predicate (RVW-113): the session uses it to pick the bot's
- * role and the UI reads it instead of re-deriving it from `session.trick`.
+ * True when a **new trick is being led** (there is no open trick, or the last one is already
+ * resolved) — the acting seat opens the next trick rather than answering one. The single home
+ * for this predicate (RVW-113): the session uses it to pick a bot's role and the UI reads it
+ * instead of re-deriving it from `session.trick`.
  */
 export function isLeading(session: MatchSession): boolean {
   return session.trick === null || session.trick.winner !== undefined;
@@ -109,26 +106,27 @@ export function isLeading(session: MatchSession): boolean {
 
 /**
  * The **live trick tally** — the completed rounds plus the round in progress (RVW-113),
- * keyed by player alias. It is derived from the session, not recomputed by the view, so
- * REQ-007 AC5 ("the page holds view state only") holds literally.
+ * keyed by player alias (every seat is present, zero when it has won nothing). It is derived
+ * from the session, not recomputed by the view, so REQ-007 AC6 ("the page holds view state
+ * only") holds literally.
  */
 export function tricksWon(session: MatchSession): Record<PlayerId, number> {
-  const tally: Record<PlayerId, number> = { [session.human]: 0, [session.bot]: 0 };
-  for (const round of session.history) {
-    for (const trick of round.tricks) {
-      if (trick.winner !== undefined) tally[trick.winner] = (tally[trick.winner] ?? 0) + 1;
-    }
-  }
-  for (const trick of session.roundTricks) {
+  const tally: Record<PlayerId, number> = {};
+  for (const player of session.players) tally[player] = 0;
+  const add = (trick: Trick): void => {
     if (trick.winner !== undefined) tally[trick.winner] = (tally[trick.winner] ?? 0) + 1;
+  };
+  for (const round of session.history) {
+    for (const trick of round.tricks) add(trick);
   }
+  for (const trick of session.roundTricks) add(trick);
   return tally;
 }
 
 /**
  * The **last resolved trick** of the match (drives the result line), or `null` before the
- * first trick has been answered. A session selector (RVW-113) so the view never reaches
- * into `session.trick.winner` itself.
+ * first trick has been answered. A session selector (RVW-113) so the view never reaches into
+ * `session.trick.winner` itself.
  */
 export function lastResolvedTrick(session: MatchSession): Trick | null {
   if (session.trick !== null && session.trick.winner !== undefined) return session.trick;
@@ -139,38 +137,49 @@ export function lastResolvedTrick(session: MatchSession): Trick | null {
 }
 
 /**
- * Start a fresh match: shuffle a 32-card deck, draw the match's first leader at random
- * (REQ-005 AC1), deal round 1 (one card each) and put the session in the leader's turn.
+ * Start a fresh match of `playerCount` players: shuffle a 32-card deck, draw the match's first
+ * leader at random (REQ-005 AC1), deal round 1 (`playerCount` hands of one card) and put the
+ * session in the leader's turn.
  *
  * @param rng the injected random source (shuffle + first leader) — DEC-002.
- * @param human the alias the page acts for (default `Player1`; the bot is the other).
+ * @param playerCount the number of players, 2..5 (default 2).
+ * @param human the alias the page acts for (default `Player1`); must be a seat of the table.
  * @returns a fresh, immutable `MatchSession` for round 1.
+ * @throws {RuleError} when `playerCount` is outside 2..5 or `human` is not a seat.
  */
-export function startMatch(rng: Rng, human: PlayerId = Player1): MatchSession {
-  const bot = otherPlayer(human);
+export function startMatch(
+  rng: Rng,
+  playerCount: number = MIN_PLAYERS,
+  human: PlayerId = Player1,
+): MatchSession {
+  const players = seats(playerCount);
+  if (!players.includes(human)) {
+    throw new RuleError(`human "${human}" is not a seat of the table`);
+  }
   const deck = shuffle(createDeck(), rng);
   const scratch: MatchState = { deck: [], round: 1, history: [] };
-  const matchFirstLeader = firstLeader(scratch, rng);
+  const matchFirstLeader = firstLeader(scratch, rng, players);
   const round = 1 as const;
-  const leader = roundFirstLeader(round, matchFirstLeader);
-  const deal = dealRound(deck, round);
+  const leader = roundFirstLeader(round, matchFirstLeader, players);
+  const deal = dealRound(deck, round, players);
   return {
+    players,
     human,
-    bot,
     round,
     roundFirstLeader: leader,
-    hands: { [Player1]: deal.Player1, [Player2]: deal.Player2 },
+    hands: deal,
     trick: null,
-    phase: leader === human ? "playerTurn" : "botTurn",
+    actor: leader,
+    phase: leader === human ? "playerTurn" : "othersTurn",
     history: [],
     result: null,
-    deck: deal.remaining,
+    deck: deck.slice(round * players.length),
     roundTricks: [],
   };
 }
 
 /**
- * The human plays `card` for the current turn (leads, or answers the bot's card).
+ * The human plays `card` for the current turn (leads, or answers the open trick).
  * @throws {RuleError} when it is not the human's turn, or `card` is not in the human's hand.
  */
 export function playerPlay(session: MatchSession, card: Card): MatchSession {
@@ -181,25 +190,34 @@ export function playerPlay(session: MatchSession, card: Card): MatchSession {
 }
 
 /**
- * The bot plays for the current turn, choosing through the engine's `decideCard` from
- * public information only (its hand + the unseen set, and the played card when second).
- * @throws {RuleError} when it is not the bot's turn (or the bot has no legal move).
+ * A bot plays for the current turn, choosing through the engine's `decideCard` from public
+ * information only (its hand + the unseen set, and the strongest card already played when it
+ * is not leading — REQ-006 AC1).
+ * @throws {RuleError} when it is not a bot's turn (or the bot has no legal move).
  */
 export function botStep(session: MatchSession): MatchSession {
-  if (actingSide(session) !== session.bot) {
-    throw new RuleError("not the bot's turn: the session is out of phase");
+  const actor = actingSide(session);
+  if (actor === null || actor === session.human) {
+    throw new RuleError("not a bot's turn: the session is out of phase");
   }
-  const hand = session.hands[session.bot] ?? [];
+  const hand = session.hands[actor] ?? [];
   const unseen = unseenFor(hand);
-  const card = isLeading(session)
-    ? decideCard({ hand, unseen })
-    : decideCard({ hand, unseen, playedCard: session.trick!.leaderCard });
-  return playCard(session, session.bot, card);
+  const open = session.trick;
+  // When following, the bot beats the STRONGEST card played so far (REQ-006 AC1); when it
+  // leads there is no played card. `strongestPlayed` is the single home of that rule.
+  const playedCard =
+    open !== null && open.winner === undefined ? strongestPlayed(open.plays) : undefined;
+  const card =
+    playedCard === undefined
+      ? decideCard({ hand, unseen })
+      : decideCard({ hand, unseen, playedCard });
+  return playCard(session, actor, card);
 }
 
 /**
- * Apply one side's play: open a trick when leading, or resolve it when following, and
- * roll the round/match over when its last trick is done. Pure — returns a new session.
+ * Apply one seat's play: open a trick when leading, add to the open trick otherwise, resolve
+ * it when the last seat has played, and roll the round/match over when its last trick is done.
+ * Pure — returns a new session.
  * @throws {RuleError} when `actor` has no hand or `card` is not in it.
  */
 function playCard(session: MatchSession, actor: PlayerId, card: Card): MatchSession {
@@ -210,72 +228,84 @@ function playCard(session: MatchSession, actor: PlayerId, card: Card): MatchSess
   // `removeCard` already throws the typed RuleError when the card is not in the hand
   // (RVW-126): the membership check is not duplicated here.
   const newHand = removeCard(hand, card);
+  const hands = { ...session.hands, [actor]: newHand };
 
   if (isLeading(session)) {
-    // open a new trick: the follower (the other side) plays next
-    const trick: Trick = { leader: actor, leaderCard: card };
+    // open a new trick: the next seat plays next
+    const plays: TrickPlay[] = [{ player: actor, card }];
+    const trick: Trick = { leader: actor, plays };
+    const next = nextSeat(actor, session.players);
+    return { ...session, hands, trick, actor: next, phase: turnPhaseFor(next, session) };
+  }
+
+  // add to the open trick; if it is not full yet, the next seat plays
+  const open = session.trick!;
+  const plays: TrickPlay[] = [...open.plays, { player: actor, card }];
+  if (plays.length < session.players.length) {
+    const next = nextSeat(actor, session.players);
     return {
       ...session,
-      hands: { ...session.hands, [actor]: newHand },
-      trick,
-      phase: turnPhaseFor(otherPlayer(actor), session),
+      hands,
+      trick: { ...open, plays },
+      actor: next,
+      phase: turnPhaseFor(next, session),
     };
   }
 
-  // answer the open trick: the stronger card takes it
-  const open = session.trick!;
-  const winner = resolveTrick(open.leader, open.leaderCard, card);
-  const resolved: Trick = {
-    leader: open.leader,
-    leaderCard: open.leaderCard,
-    followerCard: card,
-    winner,
-  };
+  // the trick is complete: the strongest card takes it (REQ-002 / DEC-028)
+  const winner = resolveTrick(plays);
+  const resolved: Trick = { leader: open.leader, plays, winner };
   const roundTricks = [...session.roundTricks, resolved];
-  const hands = { ...session.hands, [actor]: newHand };
 
   if (roundTricks.length < session.round) {
-    // more tricks in this round: the trick winner leads the next (REQ-005 AC3) — read it
-    // through `nextLeader`, the single home of "who leads next" (RVW-135)
+    // more tricks in this round: the trick winner leads the next (REQ-005 AC3)
     return {
       ...session,
       hands,
       trick: resolved,
       roundTricks,
-      phase: turnPhaseFor(nextLeader(resolved), session),
+      actor: winner,
+      phase: turnPhaseFor(winner, session),
     };
   }
 
   // the round is complete: score it and roll up
-  const round: Round = { number: session.round, tricks: roundTricks, winner: scoreRound(roundTricks) };
+  const round: Round = {
+    number: session.round,
+    tricks: roundTricks,
+    winner: scoreRound(roundTricks),
+  };
   const history = [...session.history, round];
 
   if (session.round === ROUNDS) {
-    // the last round: the match is over
+    // the last round: the match is over (transitional result — TASK-025 / REQ-011 is TASK-007)
     return {
       ...session,
       hands,
       trick: resolved,
       roundTricks: [],
       history,
+      actor: null,
       phase: "matchOver",
       result: scoreMatch(history),
     };
   }
 
-  // deal the next round; its first leader alternates (REQ-005 AC2). The just-resolved
-  // trick stays on the table (session.trick) until the next round's leader plays.
+  // deal the next round; its first leader ROTATES around the table (REQ-005 AC2). The
+  // just-resolved trick stays on the table (session.trick) until the next leader plays.
   const nextRound = (session.round + 1) as 1 | 2 | 3;
-  const nextFirstLeader = otherPlayer(session.roundFirstLeader);
-  const deal = dealRound(session.deck, nextRound);
+  const nextFirstLeader = nextSeat(session.roundFirstLeader, session.players);
+  const deal = dealRound(session.deck, nextRound, session.players);
   return {
     ...session,
     round: nextRound,
     roundFirstLeader: nextFirstLeader,
-    hands: { [Player1]: deal.Player1, [Player2]: deal.Player2 },
+    hands: deal,
     trick: resolved,
     roundTricks: [],
     history,
+    actor: nextFirstLeader,
     phase: "roundOver",
+    deck: session.deck.slice(nextRound * session.players.length),
   };
 }
