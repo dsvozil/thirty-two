@@ -7,9 +7,9 @@
 // engine/session through the UI, asserting by role / accessible name, over deterministic
 // fixture deals. The bot's move is pinned by the fixture (the engine's decideCard output).
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../../src/App";
-import PlayPage, { turnText } from "../../src/play/PlayPage";
+import PlayPage, { DEFAULT_BOT_MOVE_DELAY_MS, turnText } from "../../src/play/PlayPage";
 import {
   Player1,
   Player2,
@@ -439,9 +439,40 @@ describe("RVW-114 — additional observable branches", () => {
     expect(turnText(BOT_FOLLOWS)).toBe("The bot's turn");
   });
 
-  it("<App/> renders the play page (smoke)", () => {
+  // REQ-008 (sprint 4) re-anchored app entry: <App/> now OPENS on the menu, so the play page
+  // (heading + New match) appears after activating Start match — not on the first render.
+  it("<App/> renders the play page after Start match (smoke)", () => {
     render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Start match" }));
     expect(screen.getByRole("heading", { name: "Thirty-Two" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "New match" })).toBeTruthy();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// RVW-129 / RVW-133 — the round indicator and the bot's move delay
+// ---------------------------------------------------------------------------
+describe("RVW-129/133 — the round indicator and the bot move delay", () => {
+  it("RVW-129 shows the round in the status region (\"Round x of 3\")", () => {
+    render(<PlayPage createSession={() => ROUND2_HUMAN_LEADS} botMoveDelayMs={0} />);
+    expect(statusRegion().textContent).toMatch(/Round 2 of 3/);
+  });
+
+  it("RVW-133 the bot waits the move delay before answering (the delay is applied, not just named)", () => {
+    vi.useFakeTimers();
+    try {
+      render(<PlayPage createSession={() => ROUND1_BOT_LEADS} />); // the default delay
+      // before the delay elapses, the bot has not led — only its face-down card is on screen
+      expect(screen.queryAllByText("3♥")).toHaveLength(0);
+
+      act(() => {
+        vi.advanceTimersByTime(DEFAULT_BOT_MOVE_DELAY_MS);
+      });
+
+      // once the delay elapses, the bot leads 3♥
+      expect(screen.getAllByText("3♥").length).toBeGreaterThanOrEqual(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

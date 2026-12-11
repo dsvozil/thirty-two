@@ -1,27 +1,78 @@
-// The JSON API. Add a route: one more app.get / app.post here, with its test in tests/api.test.ts.
-import express from "express";
-import type { DatabaseSync } from "node:sqlite";
-import { addItem, listItems } from "./db.js";
+// The static host (DES-011 / REQ-105): express serves the built SPA from `dist/client` and
+// nothing else. The starter JSON API is gone — there are no routes, no JSON body parser and
+// no database (RVW-096/147, DEC-024); express stays only as the static file server.
+//
+// Two guarantees from the SPA-fallback contract (RVW-146):
+//   · every `/api/*` path answers 404 — the removed API is provably absent, never index.html
+//     with a 200 (a soft-404 that would muddy the "no API surface" claim);
+//   · index.html is served only for an HTML navigation with no file extension, never for an
+//     asset-looking request (which would otherwise answer HTML where a script/css was asked).
+// express.static(…, { setHeaders }) sets the security/caching headers: hashed assets are
+// immutable, index.html is no-cache, and every response carries X-Content-Type-Options: nosniff.
+import express, { type Express, type Request } from "express";
+import path from "node:path";
 
-export function createApp(db: DatabaseSync) {
+/** Where `vite build` writes the SPA (see vite.config.ts → build.outDir). */
+const DEFAULT_CLIENT_DIR = "dist/client";
+
+/** Vite content-hashes emitted assets (`app-9f8c1a2b.js`) → safe to cache forever. */
+const HASHED_ASSET = /-[A-Za-z0-9_-]{8,}\.[a-z0-9]+$/;
+const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365;
+
+export interface CreateAppOptions {
+  /**
+   * The built SPA to serve. Defaults to `dist/client` (production and the server test).
+   * Pass `null` in development, where Vite's middleware serves the app instead.
+   */
+  readonly clientDir?: string | null;
+}
+
+/** True for a GET/HEAD request that reads as an HTML navigation, not an asset fetch. */
+function isHtmlNavigation(req: Request): boolean {
+  if (req.method !== "GET" && req.method !== "HEAD") return false;
+  if (req.accepts("html") === false) return false;
+  const lastSegment = req.path.split("/").pop() ?? "";
+  return !lastSegment.includes("."); // "/rules" → navigation; "/app.js" → asset
+}
+
+export function createApp({ clientDir = DEFAULT_CLIENT_DIR }: CreateAppOptions = {}): Express {
   const app = express();
-  app.use(express.json());
 
-  app.get("/api/health", (_req, res) => {
-    res.json({ status: "ok" });
+  // The removed API (REQ-105): every /api/* path is explicitly 404 — no route, no database.
+  app.use("/api", (_req, res) => {
+    res.status(404).json({ error: "not found" });
   });
 
-  app.get("/api/items", (_req, res) => {
-    res.json(listItems(db));
-  });
+  // Development: Vite's middleware is added by the caller; serve no static files here.
+  if (clientDir === null) return app;
 
-  app.post("/api/items", (req, res) => {
-    const title = typeof req.body?.title === "string" ? req.body.title.trim() : "";
-    if (title.length === 0 || title.length > 200) {
-      res.status(400).json({ error: "title must have 1 to 200 characters" });
-      return;
-    }
-    res.status(201).json(addItem(db, title));
+  const root = path.resolve(clientDir);
+
+  app.use(
+    express.static(root, {
+      setHeaders(res, filePath) {
+        res.setHeader("X-Content-Type-Options", "nosniff");
+        if (filePath.endsWith("index.html")) {
+          res.setHeader("Cache-Control", "no-cache");
+        } else if (HASHED_ASSET.test(filePath)) {
+          res.setHeader("Cache-Control", `public, max-age=${ONE_YEAR_SECONDS}, immutable`);
+        }
+      },
+    }),
+  );
+
+  // SPA fallback: an extension-less HTML navigation → index.html. Anything else that got this
+  // far is a genuinely missing asset → express's default 404 (never index.html).
+  app.use((req, res, next) => {
+    if (!isHtmlNavigation(req)) return next();
+    // sendFile would otherwise default to `public, max-age=0`; index.html must not be cached
+    // (it names the current content-hashed assets). Set them before sending.
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Cache-Control", "no-cache");
+    // Serve "index.html" RELATIVE to `root` (not as an absolute path): `send` applies its
+    // dotfile filter to the pathname, so an absolute path under a dot-directory (e.g. a
+    // `.worktrees/…` checkout) would be treated as a dotfile and 404.
+    res.sendFile("index.html", { root });
   });
 
   return app;

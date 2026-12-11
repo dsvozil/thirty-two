@@ -1,0 +1,108 @@
+// TST-056 — the project's static type-check passes (REQ-104). Level: policy.
+// Source: docs/sprints/sprint-04/test-strategy.md (TST-056), REQ-104, DEC-021.
+//
+// Why a policy test and not a unit test: vitest does NOT type-check and `npm run build`
+// compiles only the server sources, so a client/tests type error can slip through the whole
+// suite and the build unnoticed — exactly the v0.3.0 defect (advisor ticket #4), where the
+// sprint-3 review fix `e75929a` broke `npm run typecheck` AFTER the test campaign recorded
+// "typecheck: clean". This test runs the same check the DELIVER preflight now runs
+// (DEC-021), so "the static checks pass" is verified, not asserted.
+//
+// Tool choice: `npm run typecheck` (not `tsc -p tsconfig.json --noEmit`) — REQ-104's metric
+// is the exit status of `npm run typecheck` itself, and that script also compiles the server
+// project, so the whole static-check contract is exercised in one policy assertion. It runs
+// in ~4 s, acceptable for the policy tier.
+import { spawnSync } from "node:child_process";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const SELF = path.relative(ROOT, fileURLToPath(import.meta.url));
+
+describe("TST-056 `npm run typecheck` exits 0 (REQ-104)", () => {
+  it("TST-056 the project's static type-check passes (REQ-104 / DEC-021)", () => {
+    const result = spawnSync("npm", ["run", "typecheck"], {
+      cwd: ROOT,
+      encoding: "utf8",
+      timeout: 120_000,
+    });
+    const parts = [result.stdout ?? "", result.stderr ?? ""];
+    if (result.error) parts.push(`spawn error: ${result.error.message}`);
+    const output = parts.join("\n").trim();
+    expect(
+      result.status,
+      `REQ-104: \`npm run typecheck\` must exit 0 — the project's static checks must pass ` +
+        `(the DELIVER preflight runs this, DEC-021).\n\n${output}`,
+    ).toBe(0);
+  }, 120_000);
+});
+
+// TST-057 — the shipped artefact carries no starter API surface (REQ-105). Level: policy.
+// Source: docs/sprints/sprint-04/test-strategy.md (TST-057), REQ-105, RVW-096/147, DEC-024.
+//
+// The course starter shipped an express JSON API with an unauthenticated `POST /api/items`
+// write route and a sqlite database. The game is client-only and never called it, so it must
+// not ship (DES-011). This scan asserts the removal is COMPLETE — a dangling import of the
+// deleted `server/db` would break the build-stage test (RVW-147) — while the express STATIC
+// host that serves the SPA stays (DEC-024).
+
+/** Every .ts/.tsx source under a directory, recursively, with a repo-relative path. */
+function sourcesUnder(dir: string): { file: string; text: string }[] {
+  const out: { file: string; text: string }[] = [];
+  const walk = (current: string): void => {
+    for (const entry of readdirSync(current, { withFileTypes: true })) {
+      const absolute = path.join(current, entry.name);
+      if (entry.isDirectory()) walk(absolute);
+      else if (entry.isFile() && /\.tsx?$/.test(entry.name)) {
+        out.push({ file: path.relative(ROOT, absolute), text: readFileSync(absolute, "utf8") });
+      }
+    }
+  };
+  walk(dir);
+  return out;
+}
+
+describe("TST-057 the shipped artefact carries no starter API surface (REQ-105)", () => {
+  it("TST-057 src/api.ts, server/db.ts and tests/api.test.ts are deleted (REQ-105, DEC-024)", () => {
+    for (const gone of ["src/api.ts", "server/db.ts", "tests/api.test.ts"]) {
+      expect(existsSync(path.join(ROOT, gone)), `${gone} must be deleted (REQ-105)`).toBe(false);
+    }
+  });
+
+  it("TST-057 no /api/ or fetch reference remains under src/ (the client never calls an API)", () => {
+    const violations: string[] = [];
+    for (const { file, text } of sourcesUnder(path.join(ROOT, "src"))) {
+      if (/\/api\//.test(text)) violations.push(`${file}: references /api/`);
+      if (/\bfetch\b/.test(text)) violations.push(`${file}: references fetch`);
+    }
+    expect(violations, `API surface leaked into src/:\n${violations.join("\n")}`).toEqual([]);
+  });
+
+  it("TST-057 server/app.ts declares no HTTP route and no JSON body parser (static host only)", () => {
+    const text = readFileSync(path.join(ROOT, "server", "app.ts"), "utf8");
+    expect(text, "server/app.ts must not declare routes (REQ-105)").not.toMatch(
+      /app\.(?:get|post|put|patch|delete|all|options|head)\s*\(/,
+    );
+    expect(text, "server/app.ts must register no JSON body parser").not.toMatch(/express\.json\b/);
+    // the express STATIC host stays — it serves the built SPA (DEC-024)
+    expect(text, "server/app.ts must keep serving the SPA via express.static").toMatch(
+      /express\.static\s*\(/,
+    );
+  });
+
+  it("TST-057 nothing references the deleted server/db module (server/ or tests/)", () => {
+    const violations: string[] = [];
+    for (const { file, text } of [
+      ...sourcesUnder(path.join(ROOT, "server")),
+      ...sourcesUnder(path.join(ROOT, "tests")),
+    ]) {
+      if (file === SELF) continue; // this scanner names the forbidden tokens in its own source
+      if (/(?:server\/db|["']\.\/db(?:\.js)?["']|["']\.\.\/server\/db["']|\bopenDb\b)/.test(text)) {
+        violations.push(`${file}: references the deleted database module`);
+      }
+    }
+    expect(violations, `dangling database references:\n${violations.join("\n")}`).toEqual([]);
+  });
+});

@@ -1,4 +1,8 @@
-body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
-form { display: flex; gap: 0.5rem; align-items: center; }
-input { flex: 1; padding: 0.4rem; }
-[role="alert"] { color: #b00020; }
+/* Document baseline only (RVW-128). The board page (src/play/PlayPage.tsx) owns its own
+   layout and paints the page background from the shared tokens in src/theme.ts. The
+   starter's form/input rules and the dead [role="alert"] colour are gone — the play page
+   renders its error inline with the token colour. */
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+}

@@ -3,7 +3,7 @@
 #   stage 2 (run):   Node runs the built app, with the production dependencies only
 #
 #   docker build -t myapp .
-#   docker run --rm -p 3000:3000 -v "$PWD/data:/data" myapp     # then open http://localhost:3000
+#   docker run --rm -p 3000:3000 myapp                          # then open http://localhost:3000
 #
 # The contract, as build arguments (change one here, or with --build-arg, and the image follows):
 #   PORT         the port the app listens on (0.0.0.0); the health check uses it too
@@ -12,9 +12,8 @@
 #   BUILD_OUT    the folder the build writes (copied into the run stage)
 #   START_CMD    how the app starts
 #   HEALTH_PATH  the page that must answer 200
-#   DB_FILE      the database file inside DATA_DIR, named after the app (all the apps of one learner
-#                share the same /data folder on the course server)
-# DATA_DIR=/data is fixed: the course server keeps only /data across deployments.
+# The app is a client-only game with a static-only express host (no database, no /api —
+# REQ-105 / DEC-024), so the image carries no DATA_DIR/DB_FILE.
 
 ARG PORT=3000
 ARG TEST_CMD="npm run test:run"
@@ -43,15 +42,12 @@ ARG HEALTH_PATH
 LABEL org.opencontainers.image.revision="${SOURCE_COMMIT}"
 ENV NODE_ENV=production \
     PORT=${PORT} \
-    DATA_DIR=/data \
-    DB_FILE=miniproject.db \
     START_CMD=${START_CMD} \
     HEALTH_PATH=${HEALTH_PATH}
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
 COPY --from=build /app/${BUILD_OUT} ./${BUILD_OUT}
-RUN mkdir -p "$DATA_DIR"
 EXPOSE ${PORT}
 # busybox wget is part of the alpine base image (no curl needed)
 HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \

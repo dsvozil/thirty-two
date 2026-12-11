@@ -11,6 +11,7 @@
 import type { CSSProperties, Ref } from "react";
 import { cardId, type Card } from "../game";
 import { colors } from "../theme";
+import { cardFace } from "./cardFace";
 import { cardLabel } from "./labels";
 
 export interface PlayerHandProps {
@@ -26,15 +27,8 @@ export interface PlayerHandProps {
 }
 
 const base: CSSProperties = {
-  width: 64,
-  height: 92,
-  display: "grid",
-  placeItems: "center",
-  fontSize: "1.4rem",
-  borderRadius: 8,
-  border: `1px solid ${colors.cardBorder}`,
+  ...cardFace,
   background: colors.cardFace,
-  color: colors.text,
 };
 
 /**

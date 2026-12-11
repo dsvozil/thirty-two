@@ -7,6 +7,7 @@
 // an `opacity: .5` dim). The second block therefore reads the components' exported style
 // helpers and asserts the ACTUAL rendered pairs, so a placeholder or a disabled label can
 // no longer slip below 4.5:1 unnoticed.
+import type { CSSProperties } from "react";
 import { describe, expect, it } from "vitest";
 import { colors } from "../src/theme";
 import { handCardStyle } from "../src/play/PlayerHand";
@@ -53,12 +54,12 @@ function composite(fg: string, bg: string, alpha: number): string {
 }
 
 /** The rendered foreground of a style object (fails loudly if a component omits it). */
-function foreground(style: Record<string, unknown>): string {
+function foreground(style: CSSProperties): string {
   return String(style.color);
 }
 
 /** The rendered background of a style object (fails loudly if a component omits it). */
-function background(style: Record<string, unknown>): string {
+function background(style: CSSProperties): string {
   return String(style.background);
 }
 
@@ -95,7 +96,7 @@ describe("TST-038 declared colour tokens meet the WCAG contrast thresholds (REQ-
 // real rendered foreground/background the components apply (via their exported style
 // helpers), so the empty-table `—` and the disabled-hand label are actually covered.
 describe("TST-038 composed/rendered pairs meet the thresholds (RVW-109)", () => {
-  const renderedPairs: readonly { name: string; style: Record<string, unknown>; min: number }[] = [
+  const renderedPairs: readonly { name: string; style: CSSProperties; min: number }[] = [
     { name: "empty table slot (`—`) on its card face", style: tableFaceStyle(true), min: 4.5 },
     { name: "played table card label on its card face", style: tableFaceStyle(false), min: 4.5 },
     { name: "interactive hand card label on its surface", style: handCardStyle(true, false), min: 4.5 },
@@ -115,7 +116,7 @@ describe("TST-038 composed/rendered pairs meet the thresholds (RVW-109)", () => 
   }
 
   it("TST-038 a disabled card dims the SURFACE, never the label (no opacity text dimming)", () => {
-    const disabled = handCardStyle(false, false) as Record<string, unknown>;
+    const disabled = handCardStyle(false, false);
     // the old bug: `opacity: .5` dimmed the label over its face to ~3.36:1
     expect(disabled.opacity).toBeUndefined();
     expect(contrast(composite(colors.text, colors.cardFace, 0.5), colors.cardFace)).toBeLessThan(4.5);

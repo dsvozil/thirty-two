@@ -27,7 +27,7 @@ import {
   type Trick,
 } from "./types";
 import { createDeck, dealRound, shuffle } from "./deck";
-import { firstLeader, roundFirstLeader } from "./match";
+import { firstLeader, nextLeader, roundFirstLeader } from "./match";
 import { removeCard, resolveTrick } from "./trick";
 import { scoreMatch, scoreRound } from "./scoring";
 import { decideCard } from "./bot";
@@ -50,9 +50,9 @@ export type Phase = "playerTurn" | "botTurn" | "roundOver" | "matchOver";
  *
  * `deck` (the undealt cards used to deal rounds 2–3) and `roundTricks` (the resolved
  * tricks of the round in progress, rolled into `history` when the round completes) are
- * the session's internal bookkeeping — see the produce report (DES-005 contract
- * extension: the declared short shape cannot deal later rounds or score a round without
- * them).
+ * the session's internal bookkeeping: the short `MatchSession` shape in the design's
+ * interface contracts (docs/sprints/sprint-04/design.md → Interface Contracts) cannot
+ * deal later rounds or score a round without them.
  */
 export interface MatchSession {
   readonly human: PlayerId;
@@ -207,9 +207,8 @@ function playCard(session: MatchSession, actor: PlayerId, card: Card): MatchSess
   if (hand === undefined) {
     throw new RuleError(`no hand for player "${actor}"`);
   }
-  if (!hand.some((candidate) => cardId(candidate) === cardId(card))) {
-    throw new RuleError(`card ${cardId(card)} is not in the hand`);
-  }
+  // `removeCard` already throws the typed RuleError when the card is not in the hand
+  // (RVW-126): the membership check is not duplicated here.
   const newHand = removeCard(hand, card);
 
   if (isLeading(session)) {
@@ -236,8 +235,15 @@ function playCard(session: MatchSession, actor: PlayerId, card: Card): MatchSess
   const hands = { ...session.hands, [actor]: newHand };
 
   if (roundTricks.length < session.round) {
-    // more tricks in this round: the trick winner leads the next (REQ-005 AC3)
-    return { ...session, hands, trick: resolved, roundTricks, phase: turnPhaseFor(winner, session) };
+    // more tricks in this round: the trick winner leads the next (REQ-005 AC3) — read it
+    // through `nextLeader`, the single home of "who leads next" (RVW-135)
+    return {
+      ...session,
+      hands,
+      trick: resolved,
+      roundTricks,
+      phase: turnPhaseFor(nextLeader(resolved), session),
+    };
   }
 
   // the round is complete: score it and roll up
