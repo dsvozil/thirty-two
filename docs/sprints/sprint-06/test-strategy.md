@@ -8,7 +8,7 @@ gse:
     derives_from: [TASK-019, TASK-025, TASK-007, TASK-026, TASK-027, TASK-029, TASK-030]
     implements: [REQ-001, REQ-002, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015, REQ-101, REQ-102, REQ-103, REQ-104, REQ-105]
     decided_by: [DEC-027, DEC-028, DEC-029, DEC-030]
-  status: seeded
+  status: draft
   created: "2026-12-11"
   updated: "2026-12-11"
 ---
@@ -44,3 +44,27 @@ _Review passes (carried): the **Strategy review pass** (spec §6.5) is **skipped
 | seeded session RNG | deterministic `startMatch` deals and leaders | inline in the test |
 | declared colour-token pairs | the REQ-103 contrast test (incl. the new controls) | `src/theme.ts` |
 | bidding/table fixtures | a mid-bidding session + a scored round for the panel tests | inline in the test |
+
+
+## Test Definitions (Sprint 6 — the online epic)
+
+### TST-079 — create + join a room seats both players (REQ-016 AC1)
+- **Validates:** REQ-016 · **Level:** integration (server) — `POST /api/online/rooms` → a code; a second client joins by code; both get a seat.
+
+### TST-080 — an intent relays to the other client (REQ-016 AC2)
+- **Validates:** REQ-016 · **Level:** integration (server) — a play/bid POST appears on the opponent's SSE stream within the bound.
+
+### TST-081 — a disconnect holds and a reconnect resumes the state (REQ-016 AC3, REQ-106)
+- **Validates:** REQ-016, REQ-106 · **Level:** integration (server) — drop the SSE, rejoin with the token → the same state.
+
+### TST-082 — the opponent's hand never crosses the wire (REQ-016 AC5)
+- **Validates:** REQ-016 · **Level:** integration (server) + policy — the pushed projection for player X contains X's hand, never Y's; assert no Y card id in X's payload.
+
+### TST-083 — the menu offers a separate "Play online" mode (REQ-017)
+- **Validates:** REQ-017 · **Level:** integration (UI) — a control named "Play online" beside "Start match"; activating it opens the lobby; the local mode is unaffected.
+
+### TST-084 — the match state is persisted server-side (REQ-106)
+- **Validates:** REQ-106 · **Level:** integration (server) — after an intent, the room row holds the updated state; a fresh process read recovers it.
+
+### TST-085 — online intents are validated through the engine (policy)
+- **Validates:** REQ-016 · **Level:** policy — `server/online/` imports the rules only from `src/game/`; no `compareCards`/`legalBids`/`scoreRound` reimplementation server-side; all SQL uses bound parameters.

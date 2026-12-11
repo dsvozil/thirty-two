@@ -780,3 +780,46 @@
   - supersedes: []
 - **Status:** accepted
 - **Decided by:** user
+
+
+### DEC-032 — The online mode gets a stateful, server-authoritative architecture (reverses INT-001)
+
+- **Sprint:** 6
+- **Type:** architectural
+- **Tier:** Gate
+- **Date:** 2026-12-11
+- **Activity:** /gse:design
+- **Branch:** gse/sprint-06/integration
+- **Decision:** online play (REQ-016) is served by a **stateful server** (the existing express host, extended) that owns the **authoritative** match state; clients are thin — they POST intents (play a card / place a bid) and render the state the server pushes. The server keeps each player's **hidden hand private** and sends each client only what that player may see. **INT-001's client-only clause is superseded for the online mode only** (the local match stays client-only, REQ-105).
+- **Context:** the user wants to play against another human over the network; the game is currently client-only. A trusted client or a peer-to-peer design would leak the hidden hands.
+- **Options considered:** (A) server-authoritative; (B) peer-to-peer WebRTC; (C) a thin relay that trusts clients.
+- **Chosen:** A — server-authoritative.
+- **Excluded alternative:** B (P2P — no persistence, NAT/TURN complexity, and each peer would hold the other's secret state) and C (a trusting relay — trivially cheatable: the opponent's hand would leak to the client).
+- **Rationale:** only a server-authoritative model both **hides the hands** (REQ-016 AC5) and **persists** the match (REQ-106); the pure engine already exists and can run server-side unchanged (DEC-001).
+- **Consequence horizon:** Now — a real server + DB surface reappears (the sprint-4 removal is partially undone); 3 months — the online mode is the app's server-backed feature; 1 year — the server is a maintained surface needing its own security posture.
+- **Reversibility:** High cost (a new server, DB and protocol).
+- **Review trigger:** the mandatory design-time security review (Step 5.5).
+- **Traces:** derives_from [REQ-016, REQ-106, INT-001]; impacts [DES-018, DES-019, TASK-028, TASK-037]; supersedes [].
+- **Status:** accepted
+- **Decided by:** user
+
+### DEC-033 — Transport = Server-Sent Events; store = node:sqlite (no new dependency)
+
+- **Sprint:** 6
+- **Type:** architectural
+- **Tier:** Gate
+- **Date:** 2026-12-11
+- **Activity:** /gse:design
+- **Branch:** gse/sprint-06/integration
+- **Decision:** the client↔server channel is **Server-Sent Events (SSE)** for server→client state pushes plus plain `POST` for client→server intents (both express-native, **no new dependency** — DEC-018); the persistence store is **`node:sqlite`** (Node 22's built-in SQLite — the same engine the removed starter used, restored as an explicit DEC-032 reversal), holding a rooms table + per-room match state.
+- **Context:** the epic needs a transport and a database while the project holds a strict "zero new technology" rule (DEC-018).
+- **Options considered:** (A) SSE + `node:sqlite`; (B) WebSocket (`ws`) + `better-sqlite3`; (C) SSE + a JSON file store.
+- **Chosen:** A.
+- **Excluded alternative:** B (both are new dependencies — violates DEC-018) and C (a file store is not a database; the user asked for a database).
+- **Rationale:** both choices are built into Node 22 / express, so the zero-new-technology rule holds while still delivering a real DB and a real push channel.
+- **Consequence horizon:** Now — `node:sqlite` is experimental (a startup warning; pin the Node version); 3 months — revisit if `node:sqlite` stabilises or a dependency is authorised; 1 year — the store may migrate to a client-server DB if the app scales.
+- **Reversibility:** Medium cost (the transport is small; the store is behind a repository seam).
+- **Review trigger:** if SSE proves insufficient for turn latency, or `node:sqlite` breaks.
+- **Traces:** derives_from [REQ-016, REQ-106, DEC-018]; impacts [DES-018, TASK-028, TASK-037]; supersedes [].
+- **Status:** accepted
+- **Decided by:** user

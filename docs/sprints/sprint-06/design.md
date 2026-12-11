@@ -9,7 +9,7 @@ gse:
     implements: [REQ-001, REQ-002, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015]
     tested_by: []
     decided_by: [DEC-027, DEC-028, DEC-029, DEC-030]
-  status: seeded
+  status: draft
   created: "2026-12-11"
   updated: "2026-12-11"
 ---
@@ -152,3 +152,28 @@ The `match_view` sits **below** the overlay and is not remounted when the overla
 - **The UI:** React 19 + Vite; `@testing-library/react` + jsdom. **No router** and **no new dependency** (DEC-018); the rank labels (incl. `10`, `J`, `Q`, `K`, `A`) render as text in `cardFace.ts`.
 - **Deck:** no card asset or font; ranks render as their label (`rankLabel`), so **no new dependency** (DEC-027).
 - **Accessibility:** unchanged approach — contrast via the in-repo WCAG test (declared + composed pairs), keyboard reachability via Testing Library, focus **visibility** a manual check (no axe-core — DEC-018). The bidding controls are keyboard-operable (REQ-103).
+
+
+## Design Decisions
+
+### DES-018 — A stateful online server, server-authoritative (DEC-032)
+
+- **Decision:** `server/` gains an online layer (`server/online/`): an SSE endpoint (`GET /api/online/rooms/{code}/events`) pushing each client its own filtered view, and intent endpoints (`POST /api/online/rooms/{code}/play|bid`). The rule engine (`src/game/`) runs **server-side** on the authoritative state, unchanged. The local-match mode keeps the sprint-5 static host path.
+- **Rationale:** only the server can hide the opponent's hand (REQ-016 AC5) and persist the match (REQ-106); the engine is already pure and portable (DEC-001).
+- **Traces:** implements REQ-016, REQ-106; decided_by DEC-032; impacts TASK-028, TASK-037. **Gate-tier.**
+
+### DES-019 — The trust model: per-player filtered views, no hidden state crosses
+
+- **Decision:** the server holds the full `MatchSession`; each SSE push carries a **per-player projection** (that player's hand + the public table/bids/history) — the opponent's hand is never serialised to a client. Intents are validated server-side with the engine's `RuleError`. Rooms are keyed by an unguessable code; a reconnect token reseats a player.
+- **Rationale:** minimises the attack surface (no client trust) and satisfies REQ-016 AC5.
+- **Traces:** implements REQ-016; decided_by DEC-032/DEC-033; impacts TASK-028. **Gate-tier (security).**
+
+### DES-020 — The menu gains a separate "Play online" mode (REQ-017)
+
+- **Decision:** the menu offers **Play online** alongside **Start match**; it opens a small lobby (create a room → show its code; or join by code), then the online match view (a thin client over the SSE stream). The local match is untouched.
+- **Rationale:** the online mode is a distinct feature; the menu is the entry (REQ-008).
+- **Traces:** implements REQ-017, REQ-008; impacts TASK-038. **Inform-tier.**
+
+## Security Notes
+
+_Design-layer pass (Step 5.5). **HIGH-scrutiny** — this sprint reverses the client-only posture._ The new surface: an SSE endpoint, intent endpoints, a room registry, and a SQLite store. Focus for the security review: **room-code guessability** (use a CSPRNG code), **identity** (a room-scoped token, not a global account), **input validation** (bids/cards through the engine's `RuleError`), **hidden-state leakage** (the per-player projection — the single most important invariant), **DoS** (bound rooms + SSE connections), and **SQL** (parameterised statements only).
