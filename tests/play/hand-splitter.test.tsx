@@ -41,10 +41,16 @@ function deckWithout(cards: readonly Card[]): Card[] {
 /**
  * The hand's children, in DOM order, with `⁝` marking the splitter (everything else = a card
  * label). The splitter's visible legend (RVW-945) is skipped — it is decoration, not a card.
+ * TASK-075: the human's own status pane (`.hand-status` — seat identity + bid/tricks) is also
+ * skipped — it is a pane above the cards, not a card.
  */
 function handSequence(hand: HTMLElement): string[] {
   return Array.from(hand.children)
-    .filter((child) => !child.classList.contains("hand-split-legend"))
+    .filter(
+      (child) =>
+        !child.classList.contains("hand-split-legend") &&
+        !child.classList.contains("hand-status"),
+    )
     .map((child) => (child.getAttribute("role") === "separator" ? "⁝" : (child.textContent ?? "").trim()));
 }
 

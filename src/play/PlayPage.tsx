@@ -416,6 +416,18 @@ export default function PlayPage({
   // TASK-051 / RVW-926: each seat's light tint from the shared seat-index helper, so the local
   // and online views read the same mapping (DES-026).
   const tintFor = makeTintFor(session.players);
+  // TASK-075 (REQ-007 AC10 / REQ-010 / REQ-011 / REQ-103): the human's own seat identity and live
+  // bid/tricks, rendered in the HAND panel ONLY (no other panel repeats them — TASK-073 made the
+  // points panel a lean leaderboard). The values come from the same `roundResults` selector and
+  // the engine's `outcome` the opponents' pane uses (TASK-068: neutral until the round is scored —
+  // never the +10 bonus). The seat index drives both the swatch and the name (DES-026).
+  const humanIdentity = seatIdentity(
+    session.players.indexOf(session.human),
+    session.human,
+    session.human,
+    displayNames,
+  );
+  const humanResult = results[session.human];
 
   // TASK-053 (REQ-007 AC9): the just-resolved trick the overlay shows — read from the session
   // selector, never reached for directly (REQ-007 AC6). Null before a trick has resolved.
@@ -596,6 +608,17 @@ export default function PlayPage({
           // returns the open trick's best card (null when leading), so the splitter is the engine's
           // rule, not the view's.
           currentBest={humanTurn ? currentTrickBest(session) : null}
+          // TASK-075 (REQ-007 AC10): the human's own seat identity + live bid/tricks — the pane the
+          // opponents' hidden hands show (shared `SeatPane`). No count (the cards are visible) and
+          // no duplicated bid/tricks elsewhere. TASK-068: `outcome` is null until the round is
+          // scored, so the tricks stay neutral mid-round (never the +10 bonus).
+          status={{
+            name: humanIdentity.name,
+            tag: humanIdentity.tag,
+            bid: humanResult?.bid ?? null,
+            tricks: humanResult?.tricks ?? 0,
+            outcome: humanResult?.outcome ?? null,
+          }}
           onSelect={setSelected}
           onPlay={handlePlay}
         />
