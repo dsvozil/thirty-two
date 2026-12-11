@@ -83,6 +83,16 @@ const BASE: Projection = {
     difficulty: "expected",
     legalBids: [0, 1],
     yourTurn: true,
+    roundSize: 1,
+    rounds: 16,
+    isLastBidder: false,
+    bidEqualiser: null,
+    roundResults: {
+      Player1: { bid: null, tricks: 0, outcome: null },
+      Player2: { bid: null, tricks: 0, outcome: null },
+    },
+    tricksWon: { Player1: 0, Player2: 0 },
+    lastResolvedTrick: null,
   },
 };
 
