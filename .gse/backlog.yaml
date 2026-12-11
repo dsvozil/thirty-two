@@ -1338,3 +1338,38 @@ items:
       summary: null
     created: "2026-12-11"
     updated: "2026-12-11"
+
+  - id: TASK-039
+    title: "Bug: the pause menu had no return to the main menu (hotfix v0.5.1)"
+    description: "A post-delivery bug in v0.5.0: the play-page header 'Menu' control opened the pause overlay (Resume / New match / How to play) with NO route back to the main menu (the landing). Fixed by adding a 'Main menu' control in the pause overlay (App.handleMainMenu -> started=false, screen='menu'). Shipped as v0.5.1 (tag). Root cause: the pause variant of Menu.tsx never rendered a main-menu exit; App had no handler to leave the match back to the landing."
+    artefact_type: code
+    sprint: 6
+    priority: must
+    complexity: 1
+    traces:
+      implements: [REQ-008]
+      derives_from: [TST-086]
+    acceptance_criteria: "From the play page, Menu -> Main menu returns to the entry menu (Start match is offered again); the local-match mode is otherwise unchanged."
+    status: delivered
+    requires_review: false
+    delivered_at: "2026-12-11T15:20:00+00:00"
+    completed_at: "2026-12-11T15:20:00+00:00"
+    origin: user
+    origin_ref: "user bug report (chat)"
+    git:
+      branch: gse/sprint-06/fix/menu-back
+      branch_status: merged
+      worktree: .worktrees/sprint-06-fix-menu-back
+      worktree_status: active
+      last_commit: "6b958c1"
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: pass
+      campaign_ref: null
+      timestamp: "2026-12-11T15:18:00+00:00"
+      pass_rate: 100
+      code_coverage: null
+      summary: "195/195 tests pass (28 files) incl. the new TST-086; typecheck 0; build 0; deployed as v0.5.1 (live build index-BWr23WIk.js)."
+    created: "2026-12-11"
+    updated: "2026-12-11"
