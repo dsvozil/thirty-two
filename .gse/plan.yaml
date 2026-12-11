@@ -38,8 +38,8 @@ tasks:
 
 budget:
   total: 12                               # TASK-019 (3) + TASK-025 (3) + TASK-007 (3) + TASK-026 (1) + TASK-027 (1) + TASK-029 (1)
-  consumed: 0                             # sum of completed task complexity
-  remaining: 12                           # total - consumed
+  consumed: 3                             # TASK-019 delivered
+  remaining: 9                            # total - consumed
   # NOTE: total (11) EXCEEDS config.yaml complexity.budget_per_sprint (4) — an explicit Hard-guardrail
   # override accepted by the user (DEC-026). Velocity reference: sprints 1–4 each planned/delivered 4/4.
 

@@ -650,7 +650,7 @@ items:
       implements: [REQ-001, REQ-002, REQ-006]
       derives_from: [INT-001]
     acceptance_criteria: "The deck is the 32 common cards (ranks 7..A × four suits), comparison is by rank then suit, and every affected REQ (REQ-001/002/006) is superseded and re-tested; the UI shows the standard ranks."
-    status: in-progress
+    status: review
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -661,18 +661,18 @@ items:
       branch_status: active
       worktree: .worktrees/sprint-05-feat-common-deck
       worktree_status: active
-      last_commit: null
+      last_commit: "c84bce7"
       uncommitted_changes: 0
     github_issue: null
     test_evidence:
-      status: absent
-      campaign_ref: null
-      timestamp: null
-      pass_rate: null
-      code_coverage: null
-      summary: null
+      status: pass
+      campaign_ref: TCP-009
+      timestamp: "2026-12-11T12:15:00+00:00"
+      pass_rate: 100
+      code_coverage: 97.54
+      summary: "143/143 tests pass (20 files); typecheck 0; build 0; coverage 97.54% overall, src/game 98.6%."
     created: "2026-12-10"
-    updated: "2026-12-10"
+    updated: "2026-12-11"
 
   - id: TASK-020
     title: "Main menu"
