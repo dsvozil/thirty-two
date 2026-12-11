@@ -1,0 +1,54 @@
+---
+gse:
+  type: doc
+  sprint: 7
+  branch: gse/sprint-07/integration
+  status: done
+  created: "2026-12-11"
+  updated: "2026-12-11"
+  traces:
+    derives_from: [DEC-034, DEC-035]
+    decided_by: [DEC-034, DEC-035]
+---
+
+# Open Questions — carried to Sprint 8
+
+> **Written by `/gse:compound` Step 4.5 — Sprint Consolidation (Full mode)** at the close of sprint 7 (the final sprint, v0.7.0). These are the questions the close of the backlog leaves open; they are carried into `docs/sprints/sprint-08/`. Structured for the activity-entry scan (spec P6) — each entry carries a `resolves_in` tag and an `impact`.
+
+## OQ-007 — The LLM provider CORS wall (verify or proxy)
+
+- **Question:** the LLM opponent (REQ-019) calls the provider **browser-direct** (`api.openai.com` from `src/game/llm.ts`). The CSP now allows the origin (`connect-src … https://api.openai.com`), but the **provider's own CORS policy** may still block a browser-origin `fetch` **regardless of the CSP**. If it does, the LLM path is inert even with a valid key (the rule-based fallback holds silently). **Verify** a real browser-direct call to the provider, or route it through a **proxy** (which re-opens the key-handling decision, REQ-107).
+- **resolves_in:** DESIGN
+- **impact:** architectural
+- **status:** pending
+- **raised_at:** sprint 7 (release.md → Known Issues / carried to Sprint 8; the composition defect's tail)
+- **traces:** [REQ-019, REQ-107]
+
+## OQ-008 — The online DB volume / TTL decision
+
+- **Question:** the online match state is stored in a **`node:sqlite`** store (REQ-106, `server/online/db.ts`), but the DB is **ephemeral in the container** (no volume) — rooms vanish on redeploy, and the rejoin window is bounded by an in-process TTL sweep (default 30 min). Decide: **declare a persistent volume** (rooms survive a redeploy) **or accept ephemeral** (rooms are session-scoped by design) — and confirm the TTL/rejoin window is the intended policy.
+- **resolves_in:** DESIGN
+- **impact:** architectural
+- **status:** pending
+- **raised_at:** sprint 6 (TASK-040 residue) — carried through sprint 7 (release.md → Known Issues)
+- **traces:** [REQ-016, REQ-106, TASK-040]
+
+## OQ-009 — The online live verification
+
+- **Question:** the online mode (REQ-016) is exercised at the **server seam** (supertest) and the client UI in **jsdom**, but never end-to-end in a real browser: the **lobby seats/bots** selector (TASK-046) and a **real two-human match** on two browsers have not been observed live. Verify the lobby (seat + bot count) and a genuine two-client match in a browser.
+- **resolves_in:** TESTS
+- **impact:** behavioral
+- **status:** pending
+- **raised_at:** sprint 7 (release.md → Known Issues / carried to Sprint 8)
+- **traces:** [REQ-016, TASK-046]
+
+## OQ-010 — Compact the backlog (TASK-018, deferred)
+
+- **Question:** `backlog.yaml` is large (~1 500 lines); the sprint-7 release notes list **TASK-018** (move delivered TASKs to `backlog-archive.yaml`, keep the active backlog under ~200 lines — spec §13 resilience) as **deferred**. Complete the compaction so the active backlog stays bounded.
+- **resolves_in:** PLAN
+- **impact:** cosmetic
+- **status:** pending
+- **raised_at:** sprint 7 (release.md → Known Issues / carried to Sprint 8); origin TASK-018 / `docs/ideas.md`
+- **traces:** [TASK-018]
+
+> **Note on TASK-018 state.** `release.md` lists TASK-018 as **deferred**, while `.gse/backlog.yaml` records it `status: delivered` — a state/artefact discrepancy of the kind flagged at the sprint-7 review (RVW-843, "the backlog state was never advanced"). Recorded here as carried, per the release notes, so the next `/gse:plan`/`/gse:reqs` reconciles it.

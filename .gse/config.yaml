@@ -175,3 +175,6 @@ review:
     - "Review co-location: the review tree carries the sprint's REQS/DESIGN/DEC/TST (or the brief names one tree) — a branch-local review of docs held on main reads stale artefacts and reports false fabrication (RVW-740/741/743, LRN-008) [sprint 6]"
     - "Design overview freshness: the carried design overview describes the delivered server surface (static-only vs online) (RVW-749/LRN-008) [sprint 6]"
     - "Scoped reversal: a sprint that reverses an approved intent (INT-001) scopes the reversal (local stays client-only; the online mode is the exception) and records it (DEC-032, LRN-009) [sprint 6]"
+    - "Cross-feature composition: two features that interact (a security header vs an egress; a CSP vs a fetch) are verified TOGETHER before DELIVER (RVW-800/820, LRN-009) [sprint 7]"
+    - "Verify the SERVED build: DELIVER/deploy probes the live artefact (version + key endpoints + headers), not just the suite — jsdom models no CSP/layout/network (RVW-800/820, LRN-009) [sprint 7]"
+    - "Run the checker: the docs checker is wired into the pipeline AND fed the machine-readable links it reads (RVW-803/841) [sprint 7]"
