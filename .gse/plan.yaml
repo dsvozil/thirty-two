@@ -26,11 +26,12 @@ tasks:
   - {id: TASK-041, order: 15, complexity: 2, branch: gse/sprint-07/feat/mobile-ui}
   - {id: TASK-040, order: 16, complexity: 3, branch: gse/sprint-07/feat/online-hardening}
   - {id: TASK-009, order: 17, complexity: 3, branch: gse/sprint-07/feat/llm-opponent}
+  - {id: TASK-042, order: 18, complexity: 2, branch: gse/sprint-07/feat/rounds}
 
 budget:
-  total: 28
+  total: 30
   consumed: 0
-  remaining: 28
+  remaining: 30
   # NOTE: total (28) EXCEEDS config budget_per_sprint (4) — the user's explicit
   # "integrate all remaining tasks" for the final sprint (DEC-034).
 

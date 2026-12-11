@@ -1419,3 +1419,26 @@ items:
     test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
     created: "2026-12-11"
     updated: "2026-12-11"
+
+  - id: TASK-042
+    title: "Play up to 8 rounds (or the deck-limited maximum)"
+    description: "User request: play 8 rounds, or the most the deck allows. Round r deals r cards per seat, so an N-round match uses players x N(N+1)/2 of the 32-card deck; the deck-limited max depends on the seat count — 2 players -> 5 rounds (30 cards), 3 -> 4 (30), 4 -> 3 (24; a 4th round would need 40), 5 -> 3 (30). 8 rounds is unreachable for ANY player count (2 players max is 5). So: play up to 8 rounds, CLAMPED to the deck-limited maximum for the chosen player count. Couples with TASK-008 (configurable rounds)."
+    artefact_type: code
+    sprint: 7
+    priority: should
+    complexity: 2
+    traces:
+      implements: [REQ-001]
+      derives_from: [TASK-008]
+    acceptance_criteria: "A match plays up to 8 rounds, clamped to the deck-limited maximum for the chosen player count (2->5, 3->4, 4->3, 5->3); the deal and scoring follow; no card is dealt twice; a test pins the clamp for every player count."
+    status: planned
+    requires_review: true
+    delivered_at: null
+    completed_at: null
+    origin: user
+    origin_ref: "user request (chat)"
+    git: {branch: gse/sprint-07/feat/rounds, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    created: "2026-12-11"
+    updated: "2026-12-11"
