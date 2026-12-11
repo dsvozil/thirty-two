@@ -1997,13 +1997,13 @@ items:
       implements: [REQ-011, REQ-007]
       derives_from: [REQ-011, RVW-953, TASK-053, TASK-055]
     acceptance_criteria: "After a non-final trick the UI never applies the hit +10 bonus: the overlay, the compact pane and the scoreboard show a provisional/neutral state; the 'bonus + tricks = score' equation appears only when the round is complete; a round's final score equals the engine's scoreRound on the complete tricks; tests cover both a mid-round (no bonus) and a round-end (correct score) case."
-    status: in-progress
+    status: review
     requires_review: true
     origin: user
     origin_ref: "user bug report (chat)"
-    git: {branch: gse/sprint-09/fix/round-sumup, branch_status: active, worktree: .worktrees/sprint-09-fix-round-sumup, worktree_status: active, last_commit: null, uncommitted_changes: 0}
+    git: {branch: gse/sprint-09/fix/round-sumup, branch_status: merged, worktree: .worktrees/sprint-09-fix-round-sumup, worktree_status: active, last_commit: "0b25c35", uncommitted_changes: 0}
     github_issue: null
-    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    test_evidence: {status: pass, campaign_ref: TCP-028, timestamp: "2026-12-11T22:53:28+00:00", pass_rate: 100, code_coverage: 96.14, summary: "447/447 tests pass (67 files); typecheck 0; build 0; check-docs 0. Regression test RED first (10 failed). roundResults gains scored; the hit bonus gated to a completed round."}
     created: "2026-12-11"
     updated: "2026-12-11"
 
