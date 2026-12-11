@@ -23,7 +23,7 @@ health:
     traceability: 10                   # reverse links synced; the check is now executed at DELIVER (DEC-020)
     git_hygiene: 9                     # main clean; integration carries the sprint + the fixes
     ai_integrity: 8                    # the recurrence fixed at the root; unfalsifiable tests made falsifiable
-  last_computed: "2026-12-11T09:59:19+00:00"                    # ISO 8601 timestamp
+  last_computed: "2026-12-11T10:12:09+00:00"                    # ISO 8601 timestamp
 
 # (Sprint complexity budget lives in plan.yaml.budget, per gse-orchestrator.md Sprint Plan
 # Maintenance. Micro mode — no plan.yaml — has no budget by design.
@@ -50,7 +50,7 @@ counters_last_write: "2026-12-10T15:20:25.845216Z"                # ISO 8601 —
 # P6 scope reconciliation — recorded at start of creator activities (produce, task)
 # Used at closure to compute `git diff --name-status <sha>..HEAD` and detect scope drift
 # Cleared at activity closure; empty when not in a creator activity
-activity_start_sha: "311ef5f0e463d9378cdaec29854ac2b5d388eb5e"                 # HEAD SHA at the start of the current creator activity (cleared at closure)
+activity_start_sha: ""                 # HEAD SHA at the start of the current creator activity (cleared at closure)
 
 # P14 coach agent — pedagogy-axis history (spec P14 + agents/coach.md)
 # Each entry records a preamble offered by the coach and the user's response.
@@ -493,9 +493,17 @@ workflow_observations:
     timestamp: "2026-12-11T09:59:19+00:00"
     sprint: 4
     summarized: false
+  - axis: quality_trends
+    moment: "activity_closure:/gse:produce (TASK-022)"
+    observation: "TASK-022 produced ATDD: TST-057 (the API-surface policy scan) + TST-060 (the static-host test) committed failing first, then the strip — server/db.ts, src/api.ts, tests/api.test.ts deleted, server/app.ts static-only, the SPA fallback contract implemented (404 /api/*, HTML-only fallback, cache headers, nosniff). 118/118 tests, typecheck 0, build 0, coverage 98.64%. A real defect surfaced and was root-caused (sendFile's dotfile filter broke the fallback in a .worktrees/ path; fixed + the fixture made falsifiable). 9 sprint-3 LOWs also cleared; the manual TST-039 check stays a human action. Exceeded the literal task list with an STACK.md doc update (flagged)."
+    evidence: "docs/sprints/sprint-04/test-reports/TCP-006-2026-12-11.md; branch gse/sprint-04/feat/cleanups"
+    severity: info
+    timestamp: "2026-12-11T10:12:09+00:00"
+    sprint: 4
+    summarized: false
 
 last_activity: "/gse:produce"               # e.g., /gse:produce
-last_activity_timestamp: "2026-12-11T09:59:19+00:00"            # ISO 8601 timestamp
+last_activity_timestamp: "2026-12-11T10:12:09+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.

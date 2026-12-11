@@ -28,8 +28,8 @@ tasks:
 
 budget:
   total: 4                                # TASK-023 (1) + TASK-022 (1) + TASK-020 (1) + TASK-021 (1)
-  consumed: 1                             # sum of completed task complexity (TASK-023)
-  remaining: 3                            # total - consumed
+  consumed: 2                             # sum of completed task complexity (TASK-023 + TASK-022)
+  remaining: 2                            # total - consumed
 
 workflow:
   expected: [collect, assess, plan, reqs, design, preview, tests, produce, review, deliver]

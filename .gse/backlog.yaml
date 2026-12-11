@@ -755,7 +755,7 @@ items:
       implements: [REQ-105]
       derives_from: [RVW-120, RVW-135, RVW-096]
     acceptance_criteria: "The 16 sprint-3 LOW findings are resolved or explicitly closed; the starter API is stripped (delete server/db.ts and src/api.ts, remove the /api/* routes so server/app.ts is static-only), proven by REQ-105's policy scan; and the TST-039 focus check is recorded."
-    status: in-progress
+    status: review
     requires_review: false
     delivered_at: null
     completed_at: null
@@ -766,18 +766,18 @@ items:
       branch_status: active
       worktree: .worktrees/sprint-04-feat-cleanups
       worktree_status: active
-      last_commit: null
+      last_commit: "65fa1a1"
       uncommitted_changes: 0
     github_issue: null
     test_evidence:
-      status: absent
-      campaign_ref: null
-      timestamp: null
-      pass_rate: null
-      code_coverage: null
-      summary: null
+      status: pass
+      campaign_ref: TCP-006
+      timestamp: "2026-12-11T10:11:45+00:00"
+      pass_rate: 100
+      code_coverage: 98.64
+      summary: "118/118 tests pass (15 files); typecheck 0; build 0; coverage 98.64%; npm start smoke: / 200, /api/* 404."
     created: "2026-12-10"
-    updated: "2026-12-10"
+    updated: "2026-12-11"
 
   - id: TASK-023
     title: "Fix the v0.3.0 typecheck defect; gate DELIVER on typecheck (advisor #4)"
