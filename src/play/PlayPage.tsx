@@ -38,6 +38,7 @@ import { Scoreboard } from "./Scoreboard";
 import { StatusRegion } from "./StatusRegion";
 import { Table } from "./Table";
 import { TrickHistory } from "./TrickHistory";
+import TrickResultOverlay from "./TrickResultOverlay";
 import { cardLabel, seatName } from "./labels";
 
 /**
@@ -261,6 +262,13 @@ export default function PlayPage({
   const statusRef = useRef<HTMLDivElement>(null);
   const pendingFocus = useRef(false);
   const confirmNewRef = useRef<HTMLButtonElement>(null);
+  // TASK-053 (REQ-007 AC9 / DES-024): the trick-result overlay opens when a trick RESOLVES
+  // mid-round. `resolvedCountRef` remembers the finished-trick count across renders (`null` on
+  // the first render, so a resumed/reloaded session never pops the overlay for an old trick);
+  // `resultOpenerRef` is the control focus returns to when the overlay is dismissed.
+  const [resultOpen, setResultOpen] = useState(false);
+  const resolvedCountRef = useRef<number | null>(null);
+  const resultOpenerRef = useRef<HTMLElement | null>(null);
 
   // Focus moves to the confirmation's confirm control when it opens (keyboard-operable).
   useEffect(() => {
@@ -272,7 +280,7 @@ export default function PlayPage({
   // dialog. With an LLM chooser (TASK-009) a bot's PLAY turn asks the chooser asynchronously;
   // a stale answer is dropped via `cancelled` if the page moved on. Bidding stays rule-based.
   useEffect(() => {
-    if (paused) return undefined;
+    if (paused || resultOpen) return undefined;
     const actor = actingSide(session);
     if (actor === null || actor === session.human) return undefined;
     let cancelled = false;
@@ -294,7 +302,7 @@ export default function PlayPage({
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [session, botMoveDelayMs, paused, llm]);
+  }, [session, botMoveDelayMs, paused, llm, resultOpen]);
 
   // Report the round + whose turn + whether the match is over, for the menu's context line
   // (RVW-153 / RVW-166). App owns the menu, so the summary is pushed up rather than the session.
@@ -314,6 +322,37 @@ export default function PlayPage({
     if (firstCard) firstCard.focus();
     else statusRef.current?.focus();
   }, [session]);
+
+  // TASK-053 (REQ-007 AC9 / DES-024): when a trick RESOLVES mid-round, open the trick-result
+  // overlay. A trick resolves when the finished-trick count grows (a completed round moves its
+  // tricks from `roundTricks` into `history`, so the count still grows by one). The round-boundary
+  // and match-over states are skipped: their outcomes are reported by the bidding step and the
+  // final summary (REQ-007 AC5), and the per-round results are available only mid-round. Declared
+  // AFTER the pending-focus effect so the opener is the control the play moved focus to. The view
+  // adds no rule (REQ-007 AC6): it reads `lastResolvedTrick`, the existing selector.
+  useEffect(() => {
+    const count = finishedTricks.length;
+    if (resolvedCountRef.current === null) {
+      resolvedCountRef.current = count; // first render — announce nothing for an existing trick
+      return;
+    }
+    if (count > resolvedCountRef.current) {
+      resolvedCountRef.current = count;
+      const trick = lastResolvedTrick(session);
+      if (
+        trick !== null &&
+        trick.winner !== undefined &&
+        session.phase !== "roundOver" &&
+        session.phase !== "matchOver"
+      ) {
+        resultOpenerRef.current =
+          document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        setResultOpen(true);
+      }
+    } else {
+      resolvedCountRef.current = count;
+    }
+  }, [finishedTricks.length, session]);
 
   function handlePlay(card: Card): void {
     setSelected(null);
@@ -335,6 +374,17 @@ export default function PlayPage({
     dispatch({ type: "new-match", session: createSession() });
   }
 
+  // TASK-053 (REQ-007 AC9): dismiss the trick-result overlay on any click/tap, Continue, or Esc,
+  // and RESTORE focus to the control that was focused when it opened (falling back to the status
+  // region if that control has since unmounted — REQ-103).
+  function handleDismissResult(): void {
+    setResultOpen(false);
+    const opener = resultOpenerRef.current;
+    if (opener !== null && opener.isConnected) opener.focus();
+    else statusRef.current?.focus();
+    resultOpenerRef.current = null;
+  }
+
   // The round's bidding context — whether the human bids last and the equalising value
   // removed in that case — is read from the engine selector, NOT re-derived here (RVW-501 /
   // RVW-564 / REQ-007 AC6); the offered set comes from `legalBids(session)`.
@@ -351,6 +401,10 @@ export default function PlayPage({
   const blindRound = isBlindRound(session.round - 1, matchRounds(session)) && bidding;
   // TASK-051: each seat's light tint, so a player's hand and cards are identifiable at a glance.
   const tintFor = (seat: PlayerId): string => seatColor(session.players.indexOf(seat));
+
+  // TASK-053 (REQ-007 AC9): the just-resolved trick the overlay shows — read from the session
+  // selector, never reached for directly (REQ-007 AC6). Null before a trick has resolved.
+  const resultTrick = resultOpen ? lastResolvedTrick(session) : null;
 
   return (
     <main
@@ -490,6 +544,22 @@ export default function PlayPage({
       />
 
       <TrickHistory tricks={finishedTricks} human={session.human} names={displayNames} />
+
+      {/* TASK-053 (REQ-007 AC9 / DES-024): the trick-result overlay, shown over the preserved
+          board after a trick resolves. Dismissible by any click, Continue, or Esc. */}
+      {resultTrick !== null && resultTrick.winner !== undefined && (
+        <TrickResultOverlay
+          trick={resultTrick}
+          players={session.players}
+          human={session.human}
+          names={displayNames}
+          results={results}
+          round={session.round}
+          trickNumber={session.roundTricks.length}
+          tintFor={tintFor}
+          onDismiss={handleDismissResult}
+        />
+      )}
     </main>
   );
 }

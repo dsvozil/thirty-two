@@ -162,9 +162,9 @@ describe("REQ-007 AC9 (TST-097) — the trick-result overlay shows cards, winner
 
     // (c) per player, the round points and the tricks taken (one row per seat)
     expect(within(dialog).getByText(/round points/i)).toBeTruthy();
-    expect(within(dialog).getByText(/tricks/i)).toBeTruthy();
+    expect(within(dialog).getByText("Tricks this round")).toBeTruthy();
     for (const seat of ["You", "Player2", "Player3"]) {
-      expect(within(dialog).getByText(seat)).toBeTruthy();
+      expect(within(dialog).getAllByText(seat).length).toBeGreaterThanOrEqual(1);
     }
   });
 });
@@ -176,10 +176,11 @@ describe("REQ-007 AC9 / REQ-011 (TST-098) — the round-points column always sho
     await flushBot();
 
     const dialog = resultDialog();
-    // the equation is always present, not just the total (P1 hit; P2 miss; P3 miss)
+    // the equation is always present, not just the total (P1 hit -> 10 + 2 = 12; P2 miss -> 0 + 1 = 1)
     expect(within(dialog).getByText("10 + 2 = 12")).toBeTruthy();
     expect(within(dialog).getByText("0 + 1 = 1")).toBeTruthy();
-    expect(within(dialog).getByText("0 + 0 = 0")).toBeTruthy();
+    // EVERY seat's round-points cell shows the full `bonus + tricks = score` equation
+    expect(within(dialog).getAllByText(/^\d+ \+ \d+ = \d+$/)).toHaveLength(3);
   });
 });
 

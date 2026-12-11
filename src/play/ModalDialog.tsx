@@ -27,6 +27,12 @@ export interface ModalDialogProps {
   readonly title: string;
   /** Called when Escape is pressed. When omitted, Escape is ignored (the screen decides). */
   readonly onEscape?: () => void;
+  /**
+   * Called when the scrim (or anything inside it, by bubbling) is clicked — TASK-053's
+   * trick-result overlay dismisses on any click/tap. Omitted by the menu and help, which do not
+   * dismiss on a stray click.
+   */
+  readonly onScrimClick?: () => void;
   /** Focus this control on open instead of the panel (unchanged RVW-154 focus behaviour). */
   readonly initialFocusRef?: RefObject<HTMLElement | null>;
   /** A lead paragraph shown under the heading (a short "what is this" line). */
@@ -38,6 +44,7 @@ export default function ModalDialog({
   headingId,
   title,
   onEscape,
+  onScrimClick,
   initialFocusRef,
   lead,
   children,
@@ -60,7 +67,13 @@ export default function ModalDialog({
   }
 
   return (
-    <div ref={scrimRef} className="overlay-scrim" style={scrimStyle()} onKeyDown={handleKeyDown}>
+    <div
+      ref={scrimRef}
+      className="overlay-scrim"
+      style={scrimStyle()}
+      onKeyDown={handleKeyDown}
+      onClick={onScrimClick}
+    >
       <div
         ref={panelRef}
         role="dialog"

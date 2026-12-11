@@ -310,6 +310,9 @@ describe("RVW-115 — focus is moved deliberately after a play (never lost to <b
     render(<PlayPage createSession={() => ROUND2_BOT_LEADS} botMoveDelayMs={0} />);
     playCard("J♥"); // beats 10♦ -> the human leads the next trick
 
+    // TASK-053: a trick resolved mid-round, so the trick-result overlay is up with focus inside
+    // it. Dismiss it (Esc) and focus is restored to the opener — the first remaining card.
+    fireEvent.keyDown(screen.getByRole("dialog", { name: /trick won by/i }), { key: "Escape" });
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "8♣" }));
   });
 });
