@@ -182,7 +182,7 @@ describe("TST-064 — turn order rotates around N players (REQ-005)", () => {
 describe("TST-070 — a full 5-player match runs end to end (REQ-012)", () => {
   /** Drive a match to its end: the human bids/plays its lowest card, every bot uses the engine. */
   function driveFull(playerCount: number, seed: number): MatchSession {
-    let session = startMatch(createRng(seed), playerCount, Player1);
+    let session = startMatch(createRng(seed), playerCount, Player1, "expected", 3);
     for (let guard = 0; guard < 2000 && session.phase !== "matchOver"; guard++) {
       const actor = actingSide(session);
       if (actor === null) break;

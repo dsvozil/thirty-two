@@ -91,6 +91,7 @@ const ROUND1_HUMAN_LEADS: MatchSession = {
   roundTricks: [],
   bids: [],
   roundScores: {},
+  rounds: 3,
   difficulty: "expected",
 };
 
@@ -122,6 +123,7 @@ const ROUND2_HUMAN_LEADS: MatchSession = {
   roundTricks: [],
   bids: [],
   roundScores: {},
+  rounds: 3,
   difficulty: "expected",
 };
 
@@ -141,6 +143,7 @@ const ROUND2_BOT_LEADS: MatchSession = {
   roundTricks: [],
   bids: [],
   roundScores: {},
+  rounds: 3,
   difficulty: "expected",
 };
 
@@ -204,6 +207,7 @@ const DRAW_MATCH: MatchSession = {
   roundTricks: [],
   bids: [],
   roundScores: {},
+  rounds: 3,
   difficulty: "expected",
 };
 
@@ -421,6 +425,7 @@ const HUMAN_WINS_MATCH: MatchSession = {
   roundTricks: [],
   bids: [],
   roundScores: {},
+  rounds: 3,
   difficulty: "expected",
 };
 
@@ -460,6 +465,7 @@ const BOT_WINS_MATCH: MatchSession = {
   roundTricks: [],
   bids: [],
   roundScores: {},
+  rounds: 3,
   difficulty: "expected",
 };
 

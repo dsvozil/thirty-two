@@ -17,6 +17,7 @@ import {
   placeBid,
   playerPlay,
   roundResults,
+  roundSize,
   scoredPoints,
   startMatch,
   tricksWon,
@@ -330,7 +331,7 @@ export default function PlayPage({
       {bidding ? (
         humanBidding ? (
           <BiddingStep
-            tricks={session.round}
+            tricks={roundSize(session)}
             legalBids={legalBids(session)}
             isLast={biddingCtx.isLast}
             equaliser={biddingCtx.equaliser}

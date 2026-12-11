@@ -224,7 +224,7 @@ describe("bot within a full match (TST-028 / REQ-006, REQ-002, REQ-005)", () => 
 
     const seeds = [11, 22, 33, 44, 55];
     for (const seed of seeds) {
-      const { result, rounds, state } = playMatch(createRng(seed), seats(2), policy);
+      const { result, rounds, state } = playMatch(createRng(seed), seats(2), policy, 3);
       // a valid MatchResult is produced at the end of the whole match
       const aliases: PlayerId[] = [Player1, Player2];
       expect([...aliases, "draw"]).toContain(result.result);

@@ -175,24 +175,21 @@ export const DEFAULT_ROUNDS = 3;
 export const ROUNDS = DEFAULT_ROUNDS;
 
 /**
- * The hard ceiling on a match's round count (TASK-042): a match may ask for **up to 8 rounds**.
- * The only remaining physical bound is the **per-round** deck capacity — round r deals r cards
- * to each of N seats, so it fits one fresh 32-card deck only while `r · N <= 32`
- * (TASK-044 reshuffles a full deck each round, so the cumulative deal no longer depletes it).
+ * The ceiling on the **pyramid peak** (TASK-045): the largest per-round card count a match may
+ * reach. The peak is further bounded by the per-round deck capacity.
  */
 export const MAX_ROUNDS = 8;
 
 /**
- * The maximum number of rounds a match of `playerCount` players can actually play (TASK-044 /
- * TASK-042): the smaller of {@link MAX_ROUNDS} (8) and the per-round deck capacity
- * `⌊DECK_SIZE / playerCount⌋` — round r deals `r · playerCount` cards from a **freshly
- * shuffled full deck**, so the largest round must fit the 32 cards.
+ * The maximum **per-round card count** — the pyramid peak M — for a table of `playerCount`
+ * players (TASK-044 / TASK-045): the smaller of {@link MAX_ROUNDS} (8) and the per-round deck
+ * capacity `⌊DECK_SIZE / playerCount⌋`, since round r deals `r · playerCount` cards from a
+ * **freshly shuffled full deck**.
  *
- * Examples: 2 players → 8 (round 8 needs 16 cards), 3 → 8 (24), 4 → 8 (32), **5 → 6** (round 7
- * would need 35 > 32, so a 5-player match cannot reach 8 rounds with a 32-card deck).
+ * Examples: 2 players → 8, 3 → 8, 4 → 8, **5 → 6** (round 7 would need 35 > 32 cards).
  *
  * @param playerCount the number of players, an integer in {@link MIN_PLAYERS}..{@link MAX_PLAYERS}.
- * @returns the largest feasible round count (≤ 8).
+ * @returns the pyramid peak M (≤ 8).
  * @throws {RuleError} when `playerCount` is not an integer in 2..5.
  */
 export function maxRounds(playerCount: number): number {
@@ -204,12 +201,37 @@ export function maxRounds(playerCount: number): number {
   return Math.min(MAX_ROUNDS, Math.floor(DECK_SIZE / playerCount));
 }
 
+/** The number of rounds in a full **pyramid** with peak `peak` (TASK-045): `2 · peak`. */
+export function pyramidLength(peak: number): number {
+  return 2 * peak;
+}
+
 /**
- * The match's **actual** round count (TASK-042): the requested count clamped to 1..{@link
- * maxRounds}(playerCount). The old cumulative deck-depletion clamp is gone (TASK-044): a
- * per-round reshuffle means each round draws from a full deck, so only the per-round capacity
- * (and the 8-round ceiling) bound the request. Examples: `clampRounds(8, 2|3|4) → 8`,
- * `clampRounds(8, 5) → 6`, `clampRounds(0, n) → 1`.
+ * The card count of **pyramid round** `index` (TASK-045): the sequence ascends `1..peak`, then
+ * descends `peak..1` — the peak appearing **twice**. So `index ∈ 1..2·peak`, and e.g. peak 8 is
+ * `1,2,3,4,5,6,7,8,8,7,6,5,4,3,2,1`.
+ *
+ * @param index the 1-based round index, in `1..2·peak`.
+ * @param peak the pyramid peak M.
+ * @returns the number of cards dealt to each seat this round.
+ * @throws {RuleError} when `index` is not an integer in `1..2·peak`.
+ */
+export function pyramidRound(index: number, peak: number): number {
+  if (!Number.isInteger(index) || index < 1 || index > 2 * peak) {
+    throw new RuleError(`pyramid round index must be an integer in 1..${2 * peak}, got ${index}`);
+  }
+  return index <= peak ? index : 2 * peak - index + 1;
+}
+
+/** The number of rounds a full match of `playerCount` plays (TASK-045): `2 · M`. */
+export function matchRoundCount(playerCount: number): number {
+  return pyramidLength(maxRounds(playerCount));
+}
+
+/**
+ * The match's **actual** round count (TASK-045): the requested pyramid length clamped to
+ * `1..matchRoundCount(playerCount)`. A caller may ask for a shorter match (TASK-008); the
+ * default (`undefined`) plays the whole pyramid. Examples: 2/3/4 players → 16, 5 players → 12.
  *
  * @param requested the requested round count (clamped, not rejected).
  * @param playerCount the number of players (2–5).
@@ -217,11 +239,10 @@ export function maxRounds(playerCount: number): number {
  * @throws {RuleError} when `playerCount` is out of range (via {@link maxRounds}).
  */
 export function clampRounds(requested: number, playerCount: number): number {
-  const limit = maxRounds(playerCount);
-  const capped = Number.isFinite(requested)
-    ? Math.min(Math.max(Math.trunc(requested), 1), MAX_ROUNDS)
+  const limit = matchRoundCount(playerCount);
+  return Number.isFinite(requested)
+    ? Math.min(Math.max(Math.trunc(requested), 1), limit)
     : 1;
-  return Math.min(capped, limit);
 }
 
 /** The display label of each rank (DEC-027 / DES-013). */

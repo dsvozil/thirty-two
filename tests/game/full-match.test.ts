@@ -43,7 +43,7 @@ function playedIds(rounds: readonly Round[], player: PlayerId): string[] {
 describe("full match integration (TST-017 / REQ-001, REQ-002, REQ-005)", () => {
   it("TST-017 plays a whole 3-round match through the real engine (deal → trick → leader → score)", () => {
     const seed = 2026;
-    const { result, rounds, state } = playMatch(createRng(seed), TWO);
+    const { result, rounds, state } = playMatch(createRng(seed), TWO, undefined, 3);
 
     // ---- REQ-001 AC1/AC2: three rounds, round r has r tricks, each seat plays r cards
     expect(rounds).toHaveLength(ROUNDS);
@@ -133,8 +133,8 @@ describe("full match integration (TST-017 / REQ-001, REQ-002, REQ-005)", () => {
   });
 
   it("TST-017b the same seed replays the identical match (DEC-002 determinism)", () => {
-    const a = playMatch(createRng(7), TWO);
-    const b = playMatch(createRng(7), TWO);
+    const a = playMatch(createRng(7), TWO, undefined, 3);
+    const b = playMatch(createRng(7), TWO, undefined, 3);
     expect(a.rounds.map((r) => r.tricks.map((t) => t.winner))).toEqual(
       b.rounds.map((r) => r.tricks.map((t) => t.winner)),
     );

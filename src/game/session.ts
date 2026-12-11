@@ -19,11 +19,12 @@
 import {
   MIN_PLAYERS,
   Player1,
-  DEFAULT_ROUNDS,
   RuleError,
   cardId,
   clampRounds,
+  maxRounds,
   nextSeat,
+  pyramidRound,
   seats,
   type Bid,
   type Card,
@@ -102,9 +103,23 @@ export interface MatchSession {
   readonly roundSeed?: number;
 }
 
-/** The match's round count (TASK-008) — the stored `rounds`, or {@link DEFAULT_ROUNDS} (3). */
+/** The match's round count (TASK-045): the stored `rounds`, or the full pyramid `2·M`. */
 export function matchRounds(session: MatchSession): number {
-  return session.rounds ?? DEFAULT_ROUNDS;
+  return session.rounds ?? 2 * maxRounds(session.players.length);
+}
+
+/** The pyramid peak M for the table's size (TASK-045): `min(8, ⌊32/players⌋)`. */
+export function peak(session: MatchSession): number {
+  return maxRounds(session.players.length);
+}
+
+/**
+ * The number of cards each seat is dealt in the **current** round (TASK-045): the pyramid value
+ * for the round index. This is the `r` the bidding and trick rules use (counts/ranges/mean) —
+ * the round *index* (`session.round`) is distinct from it (the peak appears twice).
+ */
+export function roundSize(session: MatchSession): number {
+  return pyramidRound(session.round, peak(session));
 }
 
 /** The public unseen set implied by a hand (REQ-006), optionally minus the already-played cards. */
@@ -277,9 +292,8 @@ export function lastResolvedTrick(session: MatchSession): Trick | null {
  * @param playerCount the number of players, 2..5 (default 2).
  * @param human the alias the page acts for (default `Player1`); must be a seat of the table.
  * @param difficulty the bots' policy (REQ-015/TASK-015; default `"expected"`).
- * @param rounds the requested number of rounds (TASK-008/TASK-042; default {@link DEFAULT_ROUNDS}).
- *   It is CLAMPED to 1..8 and then to the per-round deck capacity ({@link maxRounds}), so the
- *   match may ask for "up to 8 rounds" without ever dealing more cards than the deck holds.
+ * @param rounds the requested number of **pyramid** rounds (TASK-008/TASK-045). Omitted → the
+ *   full pyramid (`2·M`); otherwise clamped to `1..2·M` for a shorter match.
  * @returns a fresh, immutable `MatchSession` for round 1's bidding.
  * @throws {RuleError} when `playerCount` is outside 2..5, `human` is not a seat, or the
  *   difficulty is unknown.
@@ -289,7 +303,7 @@ export function startMatch(
   playerCount: number = MIN_PLAYERS,
   human: PlayerId = Player1,
   difficulty: Difficulty = "expected",
-  rounds: number = DEFAULT_ROUNDS,
+  rounds?: number,
 ): MatchSession {
   const players = seats(playerCount);
   if (!players.includes(human)) {
@@ -298,9 +312,9 @@ export function startMatch(
   if (difficulty !== "expected" && difficulty !== "simple" && difficulty !== "advanced") {
     throw new RuleError(`unknown bot difficulty "${difficulty}"`);
   }
-  // TASK-042: the requested round count is CLAMPED to 1..8 and then to the deck-limited
-  // maximum for the player count — never rejected, so a caller may ask for "up to 8 rounds".
-  const matchRoundCount = clampRounds(rounds, playerCount);
+  // TASK-045: the match plays a PYRAMID of rounds; `rounds` (optional) shortens it, clamped
+  // to the full pyramid (2·M). Round 1 deals one card per seat.
+  const totalRounds = rounds === undefined ? 2 * maxRounds(playerCount) : clampRounds(rounds, playerCount);
   const deck = shuffle(createDeck(), rng);
   const scratch: MatchState = { deck: [], round: 1, history: [] };
   const matchFirstLeader = firstLeader(scratch, rng, players);
@@ -308,15 +322,16 @@ export function startMatch(
   // and survive serialisation (it is a number, unlike the injected rng function).
   const roundSeed = Math.floor(rng() * 0x1_0000_0000) >>> 0;
   const round = 1;
+  const firstRoundCards = pyramidRound(round, maxRounds(playerCount));
   const leader = roundFirstLeader(round, matchFirstLeader, players);
-  const deal = dealRound(deck, round, players);
+  const deal = dealRound(deck, firstRoundCards, players);
   const roundScores: Record<PlayerId, number> = {};
   for (const player of players) roundScores[player] = 0;
   return {
     players,
     human,
     round,
-    rounds: matchRoundCount,
+    rounds: totalRounds,
     roundFirstLeader: leader,
     hands: deal,
     trick: null,
@@ -324,7 +339,7 @@ export function startMatch(
     phase: "bidding",
     history: [],
     result: null,
-    deck: deck.slice(round * players.length),
+    deck: deck.slice(firstRoundCards * players.length),
     roundTricks: [],
     bids: [],
     roundScores,
@@ -417,7 +432,7 @@ function botBid(session: MatchSession, actor: PlayerId): MatchSession {
   const amount = decideBid({
     hand,
     unseen,
-    r: session.round,
+    r: roundSize(session),
     bidsSoFar: session.bids,
     difficulty: session.difficulty,
     isLast,
@@ -432,7 +447,7 @@ function botBid(session: MatchSession, actor: PlayerId): MatchSession {
  */
 function applyBid(session: MatchSession, actor: PlayerId, amount: number): MatchSession {
   const isLast = isLastBidder(session, actor);
-  validateBid(session.round, session.bids, amount, isLast);
+  validateBid(roundSize(session), session.bids, amount, isLast);
   const bids = [...session.bids, { player: actor, amount }];
   if (bids.length === session.players.length) {
     // bidding is done: the round's first leader opens the play, on a clear table
@@ -492,7 +507,7 @@ function playCard(session: MatchSession, actor: PlayerId, card: Card): MatchSess
   const resolved: Trick = { leader: open.leader, plays, winner };
   const roundTricks = [...session.roundTricks, resolved];
 
-  if (roundTricks.length < session.round) {
+  if (roundTricks.length < roundSize(session)) {
     // more tricks in this round: the trick winner leads the next (REQ-005 AC3)
     return {
       ...session,
@@ -536,17 +551,17 @@ function playCard(session: MatchSession, actor: PlayerId, card: Card): MatchSess
   }
 
   // deal the next round from a **freshly shuffled full deck** (TASK-044): the deck no longer
-  // depletes across a match, so a later round (up to 8) always draws r cards per seat from all
-  // 32 cards. Its first leader ROTATES around the table (REQ-005 AC2). The just-resolved trick
-  // stays on the table (session.trick) until the next round's first bid.
+  // depletes across a match, so a later round always draws its pyramid card count per seat from
+  // all 32 cards (TASK-045). Its first leader ROTATES around the table (REQ-005 AC2).
   const nextRound = session.round + 1;
+  const nextCards = pyramidRound(nextRound, peak(session));
   const nextFirstLeader = nextSeat(session.roundFirstLeader, session.players);
   // A reloaded/hand-built session has no seed; a fresh, unshuffled deck keeps the deal valid.
   const freshDeck =
     session.roundSeed === undefined
       ? createDeck()
       : shuffle(createDeck(), createRng((session.roundSeed + nextRound) >>> 0));
-  const deal = dealRound(freshDeck, nextRound, session.players);
+  const deal = dealRound(freshDeck, nextCards, session.players);
   return {
     ...session,
     round: nextRound,
@@ -559,6 +574,6 @@ function playCard(session: MatchSession, actor: PlayerId, card: Card): MatchSess
     bids: [],
     actor: biddingOrder(nextFirstLeader, session.players)[0],
     phase: "roundOver",
-    deck: freshDeck.slice(nextRound * session.players.length),
+    deck: freshDeck.slice(nextCards * session.players.length),
   };
 }

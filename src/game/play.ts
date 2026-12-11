@@ -8,8 +8,9 @@
 // framework-free and pure (DEC-001 / DES-001) — the only randomness comes from the injected
 // `Rng` (DEC-002).
 import {
-  DEFAULT_ROUNDS,
   clampRounds,
+  maxRounds,
+  pyramidRound,
   nextSeat,
   seats,
   type Card,
@@ -62,13 +63,17 @@ function turnOrder(leader: PlayerId, players: readonly PlayerId[]): PlayerId[] {
 }
 
 /**
- * Play one round end-to-end: deal `round` cards to each seat, then play `round` tricks. The
- * first trick is led by `roundFirstLeader(round, matchFirstLeader, players)`; each further
+ * Play one round end-to-end: deal `cards` cards to each seat, then play `cards` tricks. The
+ * first trick is led by `roundFirstLeader(roundIndex, matchFirstLeader, players)`; each further
  * trick is led by the previous trick's winner (REQ-005 AC3). Within a trick every seat plays
  * once, in turn order, after seeing the cards already laid down (DEC-028).
  *
+ * TASK-045: the round's card count (`cards`, the pyramid value for `roundIndex`) is passed
+ * explicitly — the round *index* and its card count differ (`Round.number` is the index).
+ *
  * @param deck the current deck order (not modified).
- * @param round the round number, 1..3.
+ * @param roundIndex the 1-based round index (drives the leader rotation).
+ * @param cards the number of cards each seat is dealt this round (the pyramid value).
  * @param matchFirstLeader the alias chosen for the match's first trick.
  * @param players the table's seats, in seat order (2–5).
  * @param policy the scripted card-choosing policy (defaults to {@link lowestCard}).
@@ -76,18 +81,19 @@ function turnOrder(leader: PlayerId, players: readonly PlayerId[]): PlayerId[] {
  */
 export function playRound(
   deck: readonly Card[],
-  round: Round["number"],
+  roundIndex: number,
+  cards: number,
   matchFirstLeader: PlayerId,
   players: readonly PlayerId[],
   policy: ChooseCard = lowestCard,
 ): RoundPlay {
-  const deal = dealRound(deck, round, players);
+  const deal = dealRound(deck, cards, players);
   const hands: Record<PlayerId, Card[]> = {};
   for (const player of players) hands[player] = [...(deal[player] ?? [])];
 
-  let leader = roundFirstLeader(round, matchFirstLeader, players);
+  let leader = roundFirstLeader(roundIndex, matchFirstLeader, players);
   const tricks: Trick[] = [];
-  for (let played = 0; played < round; played++) {
+  for (let played = 0; played < cards; played++) {
     const plays: TrickPlay[] = [];
     for (const player of turnOrder(leader, players)) {
       const playedCards = plays.map((play) => play.card);
@@ -107,8 +113,8 @@ export function playRound(
     // rounds carry no bids and score no points. `scoreMatch` ranks every seat that appears
     // (a seat with no point entry counts as 0 — RVW-503), so with no points at all the
     // outcome falls to the trick tie-break — the deal→trick→leader behaviour this exercises.
-    round: { number: round, tricks, bids: [], scores: {} },
-    remaining: deck.slice(round * players.length),
+    round: { number: roundIndex, tricks, bids: [], scores: {} },
+    remaining: deck.slice(cards * players.length),
   };
 }
 
@@ -134,31 +140,33 @@ export interface MatchOutcome {
  * @param rng the injected random source (shuffle + first leader) — DEC-002.
  * @param players the table's seats, in seat order (2–5; default a two-player duel).
  * @param policy the scripted card-choosing policy (defaults to {@link lowestCard}).
- * @param rounds the requested number of rounds (TASK-042; default {@link DEFAULT_ROUNDS}); it
- *   is clamped to 1..8 and to the per-round deck capacity for the player count.
+ * @param rounds the requested number of **pyramid** rounds (TASK-045; omitted → the full
+ *   pyramid `2·M`); clamped to `1..2·M` for a shorter match.
  * @returns the `MatchResult`, the finished rounds, and the final `MatchState`.
  */
 export function playMatch(
   rng: Rng,
   players: readonly PlayerId[] = seats(2),
   policy: ChooseCard = lowestCard,
-  rounds: number = DEFAULT_ROUNDS,
+  rounds?: number,
 ): MatchOutcome {
-  const effectiveRounds = clampRounds(rounds, players.length);
+  const peak = maxRounds(players.length);
+  const total = rounds === undefined ? 2 * peak : clampRounds(rounds, players.length);
   const scratch: MatchState = { deck: [], round: 1, history: [] };
   const matchFirstLeader = firstLeader(scratch, rng, players);
 
   let remaining: Card[] = [];
   const roundsPlayed: Round[] = [];
-  for (let round = 1; round <= effectiveRounds; round++) {
-    // TASK-044: every round is dealt from a freshly shuffled FULL deck (no cumulative depletion).
+  for (let index = 1; index <= total; index++) {
+    // TASK-044/045: every round is dealt from a freshly shuffled FULL deck; the round's card
+    // count is the pyramid value for its index.
     const deck = shuffle(createDeck(), rng);
-    const played = playRound(deck, round, matchFirstLeader, players, policy);
+    const played = playRound(deck, index, pyramidRound(index, peak), matchFirstLeader, players, policy);
     roundsPlayed.push(played.round);
     remaining = played.remaining;
   }
 
   const result = scoreMatch(roundsPlayed);
-  const state: MatchState = { deck: remaining, round: effectiveRounds, history: roundsPlayed };
+  const state: MatchState = { deck: remaining, round: total, history: roundsPlayed };
   return { result, rounds: roundsPlayed, state };
 }

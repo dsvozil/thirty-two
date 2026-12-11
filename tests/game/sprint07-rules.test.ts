@@ -23,11 +23,13 @@ import {
   decideBid,
   isBidding,
   legalBids,
+  matchRoundCount,
   matchRounds,
   maxRounds,
   placeBid,
   playedCards,
   playerPlay,
+  pyramidRound,
   scoreMatch,
   seats,
   startMatch,
@@ -63,54 +65,65 @@ function driveToEnd(session: MatchSession): MatchSession {
   return s;
 }
 
-describe("TST-092 — up to 8 rounds, reshuffled per round (TASK-044 / TASK-042, REQ-001)", () => {
-  it("TST-092 maxRounds is min(8, ⌊32/players⌋): 2→8, 3→8, 4→8, 5→6", () => {
+describe("TST-092 — the pyramid round sequence (TASK-045 / TASK-044 / REQ-001)", () => {
+  it("TST-092 the peak M = min(8, ⌊32/players⌋): 2→8, 3→8, 4→8, 5→6; the match plays 2·M rounds", () => {
     expect(maxRounds(2)).toBe(8);
     expect(maxRounds(3)).toBe(8);
     expect(maxRounds(4)).toBe(8);
-    // 5 players: round 7 needs 35 > 32 cards, so the deck caps the match at 6 rounds
     expect(maxRounds(5)).toBe(6);
+    expect(matchRoundCount(2)).toBe(16);
+    expect(matchRoundCount(3)).toBe(16);
+    expect(matchRoundCount(4)).toBe(16);
+    expect(matchRoundCount(5)).toBe(12);
   });
 
-  it("TST-092 clampRounds caps the request at the per-round capacity (the cumulative clamp is gone)", () => {
-    expect(clampRounds(8, 2)).toBe(8);
-    expect(clampRounds(8, 3)).toBe(8);
-    expect(clampRounds(8, 4)).toBe(8);
-    expect(clampRounds(8, 5)).toBe(6); // the deck binds before the 8-round ceiling
-    for (const n of [2, 3, 4, 5] as const) {
-      expect(clampRounds(3, n)).toBe(3); // a below-capacity request is honoured unchanged
-      expect(clampRounds(1, n)).toBe(1);
-      expect(clampRounds(0, n)).toBe(1); // clamped up to at least one round
-      expect(clampRounds(99, n)).toBe(maxRounds(n)); // never above the capacity
+  it("TST-092 the pyramid card counts: 4 players → 1..8,8..1; 5 players → 1..6,6..1", () => {
+    expect(Array.from({ length: 16 }, (_, i) => pyramidRound(i + 1, 8))).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8, 8, 7, 6, 5, 4, 3, 2, 1,
+    ]);
+    expect(Array.from({ length: 12 }, (_, i) => pyramidRound(i + 1, 6))).toEqual([
+      1, 2, 3, 4, 5, 6, 6, 5, 4, 3, 2, 1,
+    ]);
+    // every round's deal fits one fresh deck: players × r ≤ 32
+    for (const [n, m] of [
+      [2, 8],
+      [3, 8],
+      [4, 8],
+      [5, 6],
+    ] as const) {
+      for (let i = 1; i <= 2 * m; i++) expect(n * pyramidRound(i, m)).toBeLessThanOrEqual(32);
     }
   });
 
-  it("TST-092 a match plays up to 8 rounds from a fresh deck each round; each round is internally distinct", () => {
-    // With a per-round reshuffle (TASK-044) the deck no longer depletes: 2/3/4 players reach 8;
-    // 5 players reach 6 (the per-round capacity). A card MAY recur across rounds — only the
-    // per-round deal must be distinct (REQ-001 relaxed from match-wide to per-round by TASK-044).
-    const expected: Readonly<Record<number, number>> = { 2: 8, 3: 8, 4: 8, 5: 6 };
+  it("TST-092 clampRounds caps a request at 2·M (the full pyramid)", () => {
+    expect(clampRounds(8, 2)).toBe(8);
+    expect(clampRounds(99, 4)).toBe(16);
+    expect(clampRounds(99, 5)).toBe(12);
+    expect(clampRounds(0, 2)).toBe(1);
+  });
+
+  it("TST-092 a match plays the pyramid: the deal follows the sequence, each round is distinct", () => {
+    const expectedPeak: Readonly<Record<number, number>> = { 2: 8, 3: 8, 4: 8, 5: 6 };
     for (const n of [2, 3, 4, 5] as const) {
-      const session = startMatch(createRng(1000 + n), n, Player1, "expected", 8);
-      expect(matchRounds(session), `${n} players`).toBe(expected[n]);
+      const m = expectedPeak[n];
+      const session = startMatch(createRng(1000 + n), n, Player1);
+      expect(matchRounds(session), `${n} players`).toBe(2 * m);
       const done = driveToEnd(session);
       expect(done.phase).toBe("matchOver");
-      expect(done.history).toHaveLength(expected[n]);
-
-      // per-ROUND distinctness: round r deals r cards per seat = r·n distinct cards
+      expect(done.history).toHaveLength(2 * m);
       done.history.forEach((round, index) => {
-        const r = index + 1;
+        const r = pyramidRound(index + 1, m);
         const ids = round.tricks.flatMap((trick) => trick.plays.map((play) => cardId(play.card)));
-        expect(ids, `${n} players, round ${r}: deal size`).toHaveLength(r * n);
-        expect(new Set(ids).size, `${n} players, round ${r}: no duplicate within the round`).toBe(r * n);
+        expect(round.tricks, `${n} players, round ${index + 1} tricks`).toHaveLength(r);
+        expect(ids, `${n} players, round ${index + 1} deal size`).toHaveLength(r * n);
+        expect(new Set(ids).size, `${n} players, round ${index + 1} distinctness`).toBe(r * n);
       });
     }
   });
 
-  it("TST-092 startMatch defaults to 3 rounds and rejects an unknown difficulty", () => {
-    expect(matchRounds(startMatch(createRng(1), 2, Player1))).toBe(3);
+  it("TST-092 a shorter match is honoured (rounds: 3) and an unknown difficulty is rejected", () => {
+    expect(matchRounds(startMatch(createRng(1), 2, Player1, "expected", 3))).toBe(3);
     expect(matchRounds(startMatch(createRng(1), 2, Player1, "advanced", 4))).toBe(4);
-    expect(matchRounds(startMatch(createRng(1), 3, Player1, "expected", 4))).toBe(4);
     expect(() => startMatch(createRng(1), 2, Player1, "nope" as never)).toThrow(RuleError);
   });
 });
