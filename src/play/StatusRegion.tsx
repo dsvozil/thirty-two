@@ -3,6 +3,7 @@
 // double-announce.
 import type { CSSProperties, Ref } from "react";
 import { colors } from "../theme";
+import { SuitText } from "./CardLabel";
 
 export interface StatusRegionProps {
   /** The round number (1..3). */
@@ -47,7 +48,13 @@ export function StatusRegion({
       {summary !== null && <p style={line}>{summary}</p>}
       {turn !== null && <p style={line}>{turn}</p>}
       {bid !== null && <p style={line}>{bid}</p>}
-      {result !== null && <p style={line}>{result}</p>}
+      {/* TASK-067 / REQ-103: the winning card's suit glyph is coloured (♥/♦ red, ♣/♠ dark);
+          the glyph stays the non-colour cue and the line's text is unchanged. */}
+      {result !== null && (
+        <p style={line}>
+          <SuitText>{result}</SuitText>
+        </p>
+      )}
     </div>
   );
 }

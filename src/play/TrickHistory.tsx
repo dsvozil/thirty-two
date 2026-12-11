@@ -7,9 +7,11 @@
 // View-only: it renders the tricks the session already resolved (the completed rounds plus the
 // round in progress) and derives no rule (REQ-007 AC6) — reversing for display is presentation,
 // not a rule. The human seat is labelled "You" (RVW-408).
+import type { ReactNode } from "react";
 import { type PlayerId, type Trick } from "../game";
 import { colors } from "../theme";
-import { cardLabel, seatName } from "./labels";
+import { CardLabel } from "./CardLabel";
+import { seatName } from "./labels";
 
 /** How many finished-trick records the pane shows at once (REQ-013 AC2 / DES-028). */
 export const HISTORY_VISIBLE_ROWS = 5;
@@ -26,20 +28,26 @@ export interface TrickHistoryProps {
   readonly names?: Readonly<Record<PlayerId, string>>;
 }
 
-/** One finished trick's line, e.g. `You K♥ · Player2 9♥ → You take the trick`. */
+/** One finished trick's line, e.g. `You K♥ · Player2 9♥ → You take the trick`. The suit
+ * glyphs are coloured (TASK-067 / REQ-103) — the text content is otherwise unchanged. */
 export function trickLine(
   trick: Trick,
   human: PlayerId,
   names?: Readonly<Record<PlayerId, string>>,
-): string {
+): ReactNode {
   const { plays, winner } = trick;
-  const played = plays
-    .map((play) => `${seatName(play.player, human, names)} ${cardLabel(play.card)}`)
-    .join(" · ");
-  if (winner === undefined) return played;
-  const took =
-    winner === human ? "You take the trick" : `${seatName(winner, human, names)} takes the trick`;
-  return `${played} → ${took}`;
+  const nodes: ReactNode[] = [];
+  plays.forEach((play, index) => {
+    if (index > 0) nodes.push(" · ");
+    nodes.push(`${seatName(play.player, human, names)} `);
+    nodes.push(<CardLabel key={`card-${index}`} card={play.card} />);
+  });
+  if (winner !== undefined) {
+    const took =
+      winner === human ? "You take the trick" : `${seatName(winner, human, names)} takes the trick`;
+    nodes.push(` → ${took}`);
+  }
+  return <>{nodes}</>;
 }
 
 export function TrickHistory({ tricks, human, names }: TrickHistoryProps) {
