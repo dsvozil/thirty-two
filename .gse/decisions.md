@@ -1010,3 +1010,23 @@
 - **Traces:** derives_from [REQ-019, REQ-107, REQ-020, RVW-910]; impacts [DES-031]; supersedes [].
 - **Status:** accepted
 - **Decided by:** agent
+
+### DEC-043 — Sprint 8 reverse-trace completion accepted as deliberate (docs-only, beyond TASK-052 scope)
+
+- **Sprint:** 8
+- **Type:** scope-shaping
+- **Tier:** Inform
+- **Date:** 2026-12-11
+- **Activity:** /gse:produce (TASK-052, unattended)
+- **Branch:** gse/sprint-08/feat/last-round-blind
+- **Decision:** accept the docs-only reverse-trace completion (the 8 sprint-8 changed REQs' `tested_by` gaps filled in `reqs.md`) delivered under TASK-052, beyond its strict scope.
+- **Context:** Scope Reconciliation flagged it as an addition beyond the planned REQ-020 trace; it is the only way the committed `check-docs` policy test goes green.
+- **Options considered:** (A) accept as deliberate; (B) revert and re-do per-REQ.
+- **Chosen:** A.
+- **Rationale:** docs-only traceability, no code impact, required for the policy test.
+- **Consequence horizon:** Now — the audit is green; 3 months — traceability current; 1 year — no impact.
+- **Reversibility:** Low cost.
+- **Review trigger:** none.
+- **Traces:** derives_from [TASK-052]; impacts []; supersedes [].
+- **Status:** accepted
+- **Decided by:** agent
