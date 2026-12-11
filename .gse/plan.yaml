@@ -55,16 +55,22 @@ workflow:
     - activity: tests
       completed_at: "2026-12-11T09:55:18+00:00"
       notes: "15 TSTs (TST-046..060) defined: the overlay flow, the help content, the modal accessibility, typecheck (REQ-104) and the API-surface scan (REQ-105) + a server test; review passes skipped (no trigger)"
-  active: produce
-  pending: [review, deliver]
+    - activity: produce
+      completed_at: "2026-12-11T10:24:45+00:00"
+      notes: "All four tasks produced ATDD — TASK-023 (typecheck fix), TASK-022 (API strip + 9 LOWs), TASK-020 (menu overlay + modal shell), TASK-021 (help content); 138 tests, typecheck 0, build 0; budget 4/4; TCP-005..008"
+    - activity: review
+      completed_at: "2026-12-11T10:33:48+00:00"
+      notes: "Review: 27 findings (1 HIGH, 9 MEDIUM, 17 LOW) via 6 isolated perspectives + devil's advocate; one standard finding disproved by simulation; fix inserted. TASK-023/022/020/021 → fixing."
+  active: fix
+  pending: [deliver]
   skipped: []
 
 coherence:
-  last_evaluated: "2026-12-11T09:55:18+00:00"
+  last_evaluated: "2026-12-11T10:33:48+00:00"
   scope_changes: []
   alerts: []
 
 risks: []
 
 created: "2026-12-11T09:28:05+00:00"
-updated: "2026-12-11T09:55:18+00:00"
+updated: "2026-12-11T10:33:48+00:00"

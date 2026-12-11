@@ -685,7 +685,7 @@ items:
       implements: []
       derives_from: [INT-001]
     acceptance_criteria: "The app opens on a menu overlay; **Start match** begins a match; the play page's **Menu** control opens it mid-match with **Resume** (the match is preserved) and a confirmed **New match**; **How to play** opens the help overlay; the overlay is a modal (focus trap, Esc, inert background) and every control is keyboard operable (REQ-008, REQ-103)."
-    status: review
+    status: fixing
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -720,7 +720,7 @@ items:
       implements: []
       derives_from: [INT-001]
     acceptance_criteria: "A help screen documents the rules — suit order, card values, rounds per match, the trick winner and the round winner — with at least one worked example; it is reachable from the menu and keyboard operable."
-    status: review
+    status: fixing
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -755,7 +755,7 @@ items:
       implements: [REQ-105]
       derives_from: [RVW-120, RVW-135, RVW-096]
     acceptance_criteria: "The 16 sprint-3 LOW findings are resolved or explicitly closed; the starter API is stripped (delete server/db.ts and src/api.ts, remove the /api/* routes so server/app.ts is static-only), proven by REQ-105's policy scan; and the TST-039 focus check is recorded."
-    status: review
+    status: fixing
     requires_review: false
     delivered_at: null
     completed_at: null
@@ -790,7 +790,7 @@ items:
       implements: []
       derives_from: [REQ-102, RVW-107]
     acceptance_criteria: "`npm run typecheck` exits 0 on main, and the DELIVER preflight runs it so a type error cannot ship again."
-    status: review
+    status: fixing
     requires_review: true
     delivered_at: null
     completed_at: null
