@@ -686,6 +686,38 @@ workflow_observations:
     timestamp: "2026-12-11T18:40:00+00:00"
     sprint: 7
     summarized: false
+  - axis: profile_calibration
+    moment: "activity_closure:/gse:pause (coach end-of-session)"
+    observation: "[coach advise, medium] Declared budget_per_sprint 4 no longer describes reality: sprints 1-4 matched it (4/4/4/4), sprints 5/6/7 ran 13/13/37 pts. complexity_budget scored 6/10 purely on the 37-vs-4 compare, not on weak work. Recalibrate via /gse:hug --update (raise to ~8-12) or declare over-budget the intended style."
+    evidence: "coach advise; .gse/config.yaml budget_per_sprint; DEC-026/DEC-034"
+    severity: medium
+    timestamp: "2026-12-11T14:31:00+00:00"
+    sprint: 7
+    summarized: false
+  - axis: sustainability
+    moment: "activity_closure:/gse:pause (coach end-of-session)"
+    observation: "[coach advise, medium] 7 sprints in ~33h, capped by a 37-pt closure sprint (spec section 8 guidance ~12 pts). Two quick fixes (TASK-047/048) + the deck landed in the same session after the sprint closed, with no recovery gap. Suggest a deliberate pause and more, smaller sprints next time."
+    evidence: "coach advise; activity_history; DEC-034"
+    severity: medium
+    timestamp: "2026-12-11T14:31:00+00:00"
+    sprint: 7
+    summarized: false
+  - axis: quality_trends
+    moment: "activity_closure:/gse:pause (coach end-of-session)"
+    observation: "[coach advise, low] Code quality stayed high for all 7 sprints (302/302, 0 open findings) but every sprint's findings came from the measuring substrate; ai_integrity is the only health dim < 8 (6/10). This session's two quick fixes were both substrate-invisible (jsdom: no scroll-fold, no cumulative-vs-round check). Reply: 17 accumulated review.custom_checks. Front-load the substrate in sprint 1 next project."
+    evidence: "coach advise; status.health.ai_integrity=6; .gse/config.yaml review.custom_checks"
+    severity: low
+    timestamp: "2026-12-11T14:31:00+00:00"
+    sprint: 7
+    summarized: false
+  - axis: workflow_health
+    moment: "activity_closure:/gse:pause (coach end-of-session)"
+    observation: "[coach skip] Full collect->...->deliver flow every sprint; review-driven fix inserted correctly; no activity silently skipped. The two frozen-sprint quick fixes (TASK-047/048) were sanctioned by the Sprint Freeze Invariant (<=1pt, no security, pool TASKs, no write into the frozen sprint) -> process_deviation also skip. sprint_velocity folded into profile_calibration; engagement_pattern low-value at project close."
+    evidence: "coach skip (workflow_health, process_deviation, sprint_velocity, engagement_pattern)"
+    severity: info
+    timestamp: "2026-12-11T14:31:00+00:00"
+    sprint: 7
+    summarized: false
 last_activity: "/gse:task --quick"               # e.g., /gse:produce
 last_activity_timestamp: "2026-12-11T18:40:00+00:00"            # ISO 8601 timestamp
 
