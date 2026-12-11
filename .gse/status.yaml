@@ -629,9 +629,25 @@ workflow_observations:
     timestamp: "2026-12-11T14:20:00+00:00"
     sprint: 5
     summarized: false
+  - axis: quality_trends
+    moment: "activity_closure:/gse:compound (sprint 5)"
+    observation: "Capitalization done (docs/sprints/sprint-05/{compound,methodology-feedback,alignment}.md; sprint-06 seeded with the carried reqs/design/test-strategy). Blunt verdict: the CODE stayed high and honest (DA-verified: the rank model, the in-place 2–5 generalisation, the complete points transition, ATDD for all 7 tasks), but the recurring failure lives in the MEASUREMENT SUBSTRATE — the reverse-trace sync (5th), now shown to be structurally unchecked (the audit parser matched H4 headings against an H3 regex → a false pass); declared-vs-implemented TSTs; artefact-lag; the over-budget norm (13 vs 4). 1 new LRN (LRN-006, the measurement substrate)."
+    evidence: "docs/sprints/sprint-05/compound.md; methodology-feedback.md; alignment.md; LRN-006"
+    severity: medium
+    timestamp: "2026-12-11T14:35:00+00:00"
+    sprint: 5
+    summarized: false
+  - axis: workflow_health
+    moment: "activity_closure:/gse:integrate (sprint 5)"
+    observation: "INTEGRATE closed LC03. Axe 1 → 4 config review.custom_checks (reverse traces cover CHANGED REQs; H3 TST heading format; declared-vs-implemented before REVIEW; design contracts match the code) + the pool (TASK-033 the residual audit, TASK-034 the checker self-test). Axe 2 → the methodology feedback written locally (no submission; github.upstream_repo unset). Axe 3 → LRN-006 (the measurement substrate). Sprint 5 cycle complete; sprint-06 seeded, awaiting /gse:go."
+    evidence: ".gse/config.yaml review.custom_checks; LRN-006; TASK-033/034; docs/sprints/sprint-06/"
+    severity: info
+    timestamp: "2026-12-11T14:40:00+00:00"
+    sprint: 5
+    summarized: false
 
-last_activity: "/gse:deliver"               # e.g., /gse:produce
-last_activity_timestamp: "2026-12-11T14:20:00+00:00"            # ISO 8601 timestamp
+last_activity: "/gse:integrate"               # e.g., /gse:produce
+last_activity_timestamp: "2026-12-11T14:40:00+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -681,6 +697,14 @@ activity_history:                   # sprint-5 activities (reset at promotion; s
     completed_at: "2026-12-11T14:20:00+00:00"
     sprint: 5
     notes: "Sprint 5 delivered as v0.5.0 (merge dbdfd33, --no-ff); TASK-019/025/007/026/027/029/030 -> delivered; branches + worktrees cleaned (backup tags); plan completed."
+  - activity: /gse:compound
+    completed_at: "2026-12-11T14:35:00+00:00"
+    sprint: 5
+    notes: "Capitalization: compound.md + methodology-feedback.md + alignment.md; sprint-06 seeded (carried reqs/design/strategy); 1 new LRN (LRN-006)."
+  - activity: /gse:integrate
+    completed_at: "2026-12-11T14:40:00+00:00"
+    sprint: 5
+    notes: "Routed: 4 config review.custom_checks; TASK-033/034 to the pool; LRN-006; methodology feedback local-only. LC03 closed; sprint-06 awaits /gse:go."
 sessions_without_progress: 1           # incremented each /gse:go or /gse:resume with no TASK status change
 task_status_snapshot:                  # map TASK-id → status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress
   TASK-001: delivered

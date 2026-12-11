@@ -1163,3 +1163,38 @@ items:
       summary: null
     created: "2026-12-11"
     updated: "2026-12-11"
+
+  - id: TASK-034
+    title: "Make the deterministic checks read what they claim (changed-REQ traces + TST heading format)"
+    description: "Sprint-5 INTEGRATE (LRN-006): project-audit.py's traceability check parses only H3 `### TST-NNN` headings and is blind to changed/draft REQs; with the project on H4 it matched nothing and reported a false pass. Add (a) a format assertion that every test-strategy.md uses H3 TST headings, (b) extend the reverse-trace check to cover REQs *changed or added* this sprint, and (c) a self-test that seeds one known violation so the checker is proven to read data."
+    artefact_type: test
+    sprint: null
+    priority: should
+    complexity: 2
+    traces:
+      implements: []
+      derives_from: [RVW-540, RVW-620, LRN-006]
+    acceptance_criteria: "A deterministic check fails when a current-sprint REQ has an empty tested_by/matrix, and when a test-strategy.md uses a non-H3 TST heading; the checker is proven against a seeded violation."
+    status: open
+    requires_review: false
+    delivered_at: null
+    completed_at: null
+    origin: review
+    origin_ref: docs/sprints/sprint-05/methodology-feedback.md
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-11"
+    updated: "2026-12-11"

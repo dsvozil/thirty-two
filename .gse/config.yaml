@@ -168,3 +168,7 @@ review:
     - "No rule logic in the view: the UI derives nothing — the 'leading' predicate and the live tally live in src/game selectors, not the page (REQ-007 AC5; RVW-113) [sprint 3]"
     - "Reconcile before branching: fast-forward the sprint integration branch to main before creating a feature branch (RVW-085/RVW-107) [sprint 3]"
     - "Typecheck: `npm run typecheck` exits 0 (REQ-104) — EXECUTED at /gse:deliver Step 1, next to the reverse-trace check, so a type error cannot ship (advisor #4/DEC-021) [sprint 4]"
+    - "Reverse traces cover CHANGED REQs: every REQ added OR changed this sprint has a non-empty tested_by + matrix row — the DEC-020 check must cover changed/draft REQs, not only new Must ones (RVW-540/RVW-621) [sprint 5]"
+    - "TST heading format: every test-strategy.md uses H3 `### TST-NNN` (the template's canonical heading) so project-audit.py parses the links (RVW-620; the H4 drift made the check blind) [sprint 5]"
+    - "Declared-vs-implemented: run the deterministic TST-coverage check (every declared TST-NNN appears in tests/) BEFORE REVIEW, not at DELIVER (RVW-542) [sprint 5]"
+    - "Design contracts match the code: the carried Interface Contracts' signatures match the delivered code (e.g. scoreMatch(rounds)) (RVW-560) [sprint 5]"
