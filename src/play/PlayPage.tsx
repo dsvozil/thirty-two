@@ -173,7 +173,8 @@ export interface PlayPageProps {
   readonly botMoveDelayMs?: number;
   /** Opens the pause menu — wired to the header's `Menu` control (REQ-008 AC3/RVW-150). */
   readonly onOpenMenu?: (opener: HTMLElement) => void;
-  /** Opens the help overlay — wired to the bidding step's "How to play" control (RVW-600). */
+  /** Opens the help overlay — wired to the header's "How to play" control (TASK-056 / REQ-008
+   * AC8) and the bidding step's "How to play" control (RVW-600). */
   readonly onHelp?: (opener: HTMLElement) => void;
   /**
    * Reports the current round + whose turn + the match's round count, for the menu's context
@@ -424,6 +425,16 @@ export default function PlayPage({
             style={headerButtonStyle()}
           >
             Menu
+          </button>
+          {/* TASK-056 / REQ-008 AC8 / DES-029: an in-match "How to play" control of the SAME
+              control type/role as "New match", adjacent in this header row, opens the help
+              overlay (REQ-009) — the rules stay reachable without pausing (DEC-023). */}
+          <button
+            type="button"
+            onClick={(event) => onHelp?.(event.currentTarget)}
+            style={headerButtonStyle()}
+          >
+            How to play
           </button>
           <button type="button" onClick={() => setConfirmingNew(true)} style={headerButtonStyle()}>
             New match
