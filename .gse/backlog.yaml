@@ -1422,7 +1422,7 @@ items:
 
   - id: TASK-042
     title: "Play up to 8 rounds (or the deck-limited maximum)"
-    description: "User request: play 8 rounds, or the most the deck allows. Round r deals r cards per seat, so an N-round match uses players x N(N+1)/2 of the 32-card deck; the deck-limited max depends on the seat count — 2 players -> 5 rounds (30 cards), 3 -> 4 (30), 4 -> 3 (24; a 4th round would need 40), 5 -> 3 (30). 8 rounds is unreachable for ANY player count (2 players max is 5). So: play up to 8 rounds, CLAMPED to the deck-limited maximum for the chosen player count. Couples with TASK-008 (configurable rounds)."
+    description: "User request: play 8 rounds, or the most the deck allows. CORRECTED model (the user is right): with the per-round reshuffle (TASK-044) every round deals from a FULL 32-card deck, so round r needs players x r <= 32 cards and the largest playable round is floor(32 / players); capped by the 8-round limit the max rounds = min(8, floor(32/players)) — 2/3/4 players -> 8 rounds, 5 players -> 6 rounds (floor(32/5)=6; round 6 = 5x6 = 30 <= 32, round 7 = 35 > 32). The earlier cumulative-depletion clamp (2->5, 3->4, 4->3, 5->3) was WRONG and is superseded. Couples with TASK-008 (configurable rounds)."
     artefact_type: code
     sprint: 7
     priority: should
@@ -1430,7 +1430,7 @@ items:
     traces:
       implements: [REQ-001]
       derives_from: [TASK-008]
-    acceptance_criteria: "A match plays up to 8 rounds, clamped to the deck-limited maximum for the chosen player count (2->5, 3->4, 4->3, 5->3); the deal and scoring follow; no card is dealt twice; a test pins the clamp for every player count."
+    acceptance_criteria: "With the per-round reshuffle (TASK-044), a match plays up to min(8, floor(32/players)) rounds: 2/3/4 players -> 8, 5 players -> 6; round r deals r cards per seat from a full deck and players x r <= 32; a test pins the cap for every player count (2->8, 3->8, 4->8, 5->6)."
     status: planned
     requires_review: true
     delivered_at: null
@@ -1453,7 +1453,7 @@ items:
     traces:
       implements: [REQ-001]
       derives_from: [TASK-042, DEC-002]
-    acceptance_criteria: "After each round the deck is reshuffled (full 32, or the round's cards returned), so a match runs up to TASK-042's cap (8 rounds) for any player count; a round's hands are distinct (r cards per seat); the per-round shuffle is deterministic given the RNG; REQ-001 is amended to per-round distinctness."
+    acceptance_criteria: "After each round the deck is reshuffled (full 32, or the round's cards returned), so every round deals r cards per seat from a full deck and a match runs up to min(8, floor(32/players)) rounds (2/3/4 players -> 8, 5 -> 6; round r needs players x r <= 32); a round's hands are distinct; the per-round shuffle is deterministic; REQ-001 is amended to per-round distinctness."
     status: planned
     requires_review: true
     delivered_at: null
