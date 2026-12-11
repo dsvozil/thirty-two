@@ -403,12 +403,12 @@ gse:
 - **Feature:** build
 - **Status:** approved
 - **Since:** sprint 4
-- **Changed:** —
+- **Changed:** sprint 6 — the client-only clause is **scoped to the local mode**: `src/` may contain exactly one network module, `src/online/client.ts` (the online mode — DEC-032). The starter API remains gone.
 - **Type:** non-functional
 - **Category:** security (attack surface) + maintainability
-- **Rationale:** the course starter shipped an express server with an unauthenticated `POST /api/items` write route; the game is client-only and never calls it, so it must not be shipped.
+- **Rationale:** the course starter shipped an express server with an unauthenticated `POST /api/items` write route; the local game is client-only and never calls it, so it must not be shipped. *(Sprint 6 deliberately adds a server-authoritative online surface — REQ-016/DEC-032 — so this REQ now scopes the client-only rule to every module except the one listed online client.)*
 - **Metric:** presence of the starter server in the source tree and the build
-- **Target:** the unauthenticated `/api/*` routes and the sqlite database are **gone** (`server/db.ts`/`src/api.ts` deleted; `server/app.ts` static-only) and `src/` contains no `fetch`/`/api/` reference; express remains only as the static file server serving `dist/client` (DES-011). A policy scan asserts the API routes and the database are absent.
+- **Target:** the unauthenticated `/api/*` routes and the sqlite database are **gone** (`server/db.ts`/`src/api.ts` deleted; `server/app.ts` static-only); express serves `dist/client` (DES-011) **and** the online API (REQ-016). A policy scan asserts the starter routes and database are absent; every `src/` module except the listed `src/online/client.ts` is network-free (TST-057, scoped at sprint 6 — DEC-032).
 - **Measurement:** a static policy test (level: policy) + the updated `package.json` scripts
 - **Priority:** Must
 - **Traces:** derives_from (TASK-022) | tested_by (TST-057, TST-060) | supersedes (—) | superseded_by (—)
