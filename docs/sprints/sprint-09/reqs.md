@@ -137,6 +137,7 @@ gse:
 - **Status:** approved
 - **Since:** sprint 3
 - **Changed:** sprint 8 — a **trick-result overlay** after each trick (cards tinted by seat colour, the trick winner, the round's tricks+bonus) and a **compact blind-hand pane** (hidden hands as "seat ncards tricks/bid" instead of face-down cards). *(Prior: sprint 5 — generalised to 2–5 players; the bidding phase precedes each round; the table clears between tricks (REQ-013); the panel shows points (REQ-014).)*
+- **Changed (sprint 9):** the bid/tricks pane is shown in **every** round incl. blind (AC11; TASK-076).
 - **Type:** functional
 - **Actor:** player
 - **Capability:** play a full 3-round match against the bots in the browser, with 2–5 players, including the per-round bidding
@@ -153,7 +154,8 @@ gse:
   7. Given a bot's hand is rendered face-down, then **no bot card rank or suit appears anywhere in the rendered DOM or an accessible name** — only the card *count* is exposed (the bot relies on public information, REQ-006).
   8. Given the player uses only the **keyboard**, when they navigate the hand, the bidding controls and the buttons, then every interactive control is reachable and operable — per **REQ-103**.
   9. Given a trick resolves (the last card is played), when the result is shown, then a **trick-result overlay** presents the cards played (each tinted by the player's **seat colour** — the `theme.seatColors` set, confirmed at DESIGN), **who won the trick**, and, per player, the **points this round (REQ-011 scoring) and the tricks taken**; it is dismissible and keyboard-operable (REQ-103). *(sprint 8 — TASK-053)*
-  10. Given a hand **hidden from the viewer** (a non-blind round — in a blind round the opponents' hands are instead revealed face-up, REQ-020 AC1), when it is shown, then it is represented by a **compact pane** naming the seat, its card count and its tricks/bid — **no face-down card row** is rendered — and the layout stays within a phone-width viewport (REQ-018). *(sprint 8 — TASK-055)*
+  10. Given a hand **hidden from the viewer**, when it is shown, then it is represented by a **compact pane** naming the seat, its card count and its tricks/bid — **no face-down card row** is rendered — and the layout stays within a phone-width viewport (REQ-018). *(sprint 8 — TASK-055)*
+  11. Given **any** round — including the **blind rounds** (REQ-020) — then each seat's **bid/tricks pane** is shown: in a blind round it appears **alongside** the face-up reveal (not instead of it). It is a **live** indicator (neutral until the round is scored — it never implies the +10 bonus) and its background is that seat's colour tint. *(sprint 9 — TASK-076; DEC-050)*
 - **Traces:** derives_from (TASK-005, TASK-025, TASK-007, TASK-053, TASK-055) | tested_by (TST-030..033, TST-034, TST-045, TST-072, TST-073, TST-077, TST-097, TST-098, TST-099, TST-100, TST-101, TST-113, TST-114) | supersedes (—) | superseded_by (—)
 
 ### REQ-008 — Start, resume and pause a match from a menu overlay
@@ -280,14 +282,14 @@ gse:
 - **Feature:** scoreboard
 - **Status:** approved
 - **Since:** sprint 5
-- **Changed:** sprint 8 — players are marked by **seat colour**; the explicit **"winner" column** and the green winner marker are removed (the winner-first sort stays). *(Prior: unchanged since sprint 5.)*
+- **Changed:** sprint 9 — reduced to a lean **leaderboard** (seat identity + total points only; DEC-048). *(Prior: sprint 8 — players marked by seat colour; the "winner" column + green marker removed.)*
 - **Type:** functional
 - **Actor:** player
 - **Capability:** see each player's points and predicted tricks
 - **Rationale:** the panel shows the running points (the prediction model's outcome) instead of round winners
 - **Priority:** Should
 - **Acceptance Criteria:**
-  1. Given the **points panel**, when it renders, then it shows a **Points** column (the running total, REQ-011), each player's **predicted tricks** for the current round (REQ-010), and the **tricks taken so far** (REQ-013) on demand.
+  1. Given the **points panel**, when it renders, then it is a lean **leaderboard**: each player's seat identity (seat colour + `(Pn)` tag + name) and their **total points** (the running total, REQ-011), sorted by points (winner-first). The per-round bid/tricks live in the compact pane (REQ-007 AC10) and the trick-result sumup — **not** in this panel. *(sprint 9 — TASK-073; DEC-048)*
   2. Given a round ends, when the panel updates, then the points are updated and the **round-winner display is removed**.
   3. Given the match ends, then the final points and the winner are shown.
   4. Given the points panel at any time, then each player's row is marked by that player's **seat colour** (a light tint from `theme.seatColors`, confirmed at DESIGN) **with a non-colour cue** (the seat's name/label); there is **no "winner" column** and no green winner marker; rows are sorted by points ("winner-first") throughout, and the winner is **named only at match end** (REQ-011 AC2) — mid-match no winner cue is shown — REQ-103 (never colour alone). *(sprint 8 — TASK-054)*
@@ -414,7 +416,7 @@ gse:
 - **Priority:** Must
 - **Acceptance Criteria:**
   1. Given the **entry menu only** (not the in-match pause overlay), when it renders, then a control accessible-named **Leave a like** is present; activating it opens an **overlay** with a **Name** field, a **hearts selector offering 1, 2 or 3 hearts**, and a **Send** control; keyboard-operable (REQ-103).
-  2. Given the overlay, when the user activates **Send**, then the entry `{ name, hearts, date }` is stored **server-side** in a JSON file on the server's **persistent volume**; the **date is set server-side** (ISO-8601, with time, UTC); **nothing is stored before Send**; the overlay confirms the save in a `role="status"` line.
+  2. Given the overlay, when the user activates **Send**, then the entry `{ name, hearts, date }` is stored **server-side** in a JSON file, **ephemeral per container** (no persistent volume is declared — entries are lost on redeploy; DEC-045 / OQ-008); the **date is set server-side** (ISO-8601, with time, UTC); **nothing is stored before Send**; the overlay confirms the save in a `role="status"` line.
   3. Given stored likes, when the overlay renders, then it shows the **last 10** entries (name, hearts, date) **newest first**; the server retains **at most the last 60**; ordering breaks ties by insertion order.
   4. Given the input, when it is submitted, then validation is **server-side authoritative** (the client is UX only): the **name is required** (trimmed length **1..40**) and **hearts ∈ {1,2,3}**; an invalid submission is rejected with **HTTP 400** and a machine-readable reason (**nothing is stored**).
   5. Given the overlay, when the player uses only the keyboard, then every control is reachable and operable, and the heart rating is **not conveyed by colour alone** (REQ-103).
@@ -569,29 +571,29 @@ _REQs that no longer apply. Kept here (never deleted) so their ids stay reserved
 | REQ-004 | documentation     | sprint 1 | —      | TST-019 | approved | — |
 | REQ-005 | turn-order        | sprint 1 | DES-002 | TST-012, TST-013, TST-014, TST-017, TST-064 | approved | — |
 | REQ-006 | bot-opponent      | sprint 2 | DES-004 | TST-020..029, TST-068, TST-069 | approved | — |
-| REQ-007 | play-page         | sprint 3 | DES-005, DES-007, DES-008, **DES-024, DES-025, DES-026, DES-029** | TST-030..035, 045, 072, 073, 077, **097..101, 113, 114** | approved | — |
+| REQ-007 | play-page         | sprint 3 | DES-005, DES-007, DES-008, DES-024..029, **DES-033, DES-034** | TST-030..035, 045, 072, 073, 077, 097..101, 113, 114, **126, 129** | approved | — |
 | REQ-008 | navigation        | sprint 4 | DES-010, DES-012, **DES-029** | TST-046, TST-047, TST-048, TST-049, TST-053, TST-058, TST-071, TST-078, **102** | approved | — |
 | REQ-009 | help              | sprint 4 | DES-010, DES-012, **DES-026** | TST-052, TST-053, TST-075, TST-078, **110** | approved | — |
 | REQ-010 | prediction        | sprint 5 | DES-015, **DES-026** | TST-065, TST-066, **111** | approved | — |
 | REQ-011 | scoring           | sprint 5 | DES-015 | TST-067 | approved | — |
 | REQ-012 | multi-player      | sprint 5 | DES-014 | TST-070 | approved | — |
-| REQ-013 | table             | sprint 5 | DES-017, **DES-028** | TST-073, **103** | approved | — |
-| REQ-014 | scoreboard        | sprint 5 | DES-017, **DES-026** | TST-074, **104, 105** | approved | — |
+| REQ-013 | table             | sprint 5 | DES-017, DES-028 | TST-073, 103, **127** | approved | — |
+| REQ-014 | scoreboard        | sprint 5 | DES-017, DES-026 | TST-074, 104, 105, **128** | approved | — |
 | REQ-015 | prediction        | sprint 5 | DES-016 | TST-069, TST-071 | approved | — |
-| REQ-016 | online-play       | sprint 6 | DES-018, DES-019, **DES-027, DES-030** | TST-079..082, 085, 096, **106, 112** | approved | — |
+| REQ-016 | online-play       | sprint 6 | DES-018, DES-019, DES-027, DES-030 | TST-079..082, 085, 096, 106, 112, **130, 131** | approved | — |
 | REQ-017 | online-menu       | sprint 6 | DES-020 | TST-083 | approved | — |
 | REQ-101 | game-rules        | sprint 1 | DES-002 | TST-015, TST-016, TST-018 | approved | — |
 | REQ-102 | game-rules        | sprint 1 | DES-001 | TST-001..018, TST-065, TST-066, TST-067, TST-070 + coverage report | approved | — |
-| REQ-103 | screens           | sprint 3 | DES-006, DES-008, DES-009, DES-010, DES-012, **DES-026** | TST-036..040, 053, 054, 055, 076, **105, 113** | approved | — |
+| REQ-103 | screens           | sprint 3 | DES-006, DES-008, DES-009, DES-010, DES-012, DES-026 | TST-036..040, 053, 054, 055, 076, 105, 113, **126..129** | approved | — |
 | REQ-104 | build             | sprint 4 | —      | TST-056 | approved | — |
-| REQ-105 | build             | sprint 4 | DES-011, DES-018 | TST-057, TST-060 | approved | — |
+| REQ-105 | build             | sprint 4 | DES-011, DES-018 | TST-057, TST-060, TST-125 | approved | — |
 | REQ-106 | persistence       | sprint 6 | DES-018 | TST-081, TST-084, TST-087 | approved | — |
 | REQ-018 | mobile-ui         | sprint 7 | DES-021 | TST-088 | approved | — |
 | REQ-019 | llm-opponent      | sprint 7 | DES-022 | TST-090 | approved | — |
 | REQ-020 | blind-round       | sprint 7 | DES-023, **DES-025** | TST-091, **107, 108, 109** | approved | — |
 | REQ-107 | llm-opponent      | sprint 7 | DES-022 | TST-089 | approved | — |
-| REQ-021 | likes             | sprint 9 | DES-035 | (TESTS) | approved | — |
-| REQ-108 | likes             | sprint 9 | DES-036 | (TESTS) | approved | — |
+| REQ-021 | likes             | sprint 9 | DES-035 | TST-115..122 | approved | — |
+| REQ-108 | likes             | sprint 9 | DES-036 | TST-118, 120, 121, 122, 124 | approved | — |
 
 > **Sprint-8 amendments (reverse-trace).** REQ-002 (TST-114), REQ-007, REQ-008, REQ-009, REQ-010, REQ-013, REQ-014, REQ-016, REQ-020 and REQ-103 changed this sprint (`**Changed:** sprint 8`) and their `tested_by` bullets now carry the new TSTs (TST-097..114); the Traceability Matrix rows above are also updated. Sprint-8 task→REQ map: TASK-052→REQ-020; TASK-053/055→REQ-007; TASK-056→REQ-008; TASK-057→REQ-013; TASK-054→REQ-014; TASK-058→REQ-016; TASK-060→REQ-010/REQ-009; TASK-061→REQ-007/REQ-103; TASK-062→REQ-007/REQ-002.
 
@@ -599,14 +601,14 @@ _REQs that no longer apply. Kept here (never deleted) so their ids stay reserved
 
 ## Quality Coverage Matrix
 
-_Results of the ISO 25010-inspired quality assurance checklist (Step 7 of `/gse:reqs`) — **refreshed at sprint 8 (and corrected at FIX: the online view is now at parity; the scoped blind reveal named)**. The sprint-8 changes (trick-result overlay, seat-coloured points, compact blind pane, scrollable history, in-match help control, last-round blind, online parity) are usability/accessibility/reliability refinements under the existing dimensions; no new quality dimension was introduced. No HIGH gap was raised._
+_Results of the ISO 25010-inspired quality assurance checklist (Step 7 of `/gse:reqs`) — **refreshed at sprint 9 (re-checked at FIX: REQ-021 + REQ-108 added; the online view is at parity; the scoped blind reveal named)**. The sprint-8 changes (trick-result overlay, seat-coloured points, compact blind pane, scrollable history, in-match help control, last-round blind, online parity) are usability/accessibility/reliability refinements under the existing dimensions; no new quality dimension was introduced. No HIGH gap was raised._
 
 | Quality Dimension | Covered? | Requirements | Gaps / Deferred |
 |-------------------|----------|--------------|-----------------|
 | Performance       | ✓ partial | REQ-101, REQ-006 | load/stress conditions N/A for a local rules engine; 10 000 bot decisions < 1 s; the online relay bound is measured by TST-080 |
-| Security          | ✓ partial | REQ-016, REQ-105, REQ-106, REQ-107 | the hidden-state invariant holds **outside a blind bidding window**; the blind reveal is the one scoped, never-persisted exception (DES-030/DEC-041); SQL is parameterised, tokens hashed; the LLM key stays in-browser (REQ-107 shipped in sprint 7); **residual** read-path rate-limit → TASK-040 lineage |
+| Security          | ✓ partial | REQ-016, REQ-105, REQ-106, REQ-107, **REQ-108** | the hidden-state invariant holds **outside a blind bidding window**; the blind reveal is the one scoped, never-persisted exception (DES-030/DEC-041); SQL is parameterised, tokens hashed; the LLM key stays in-browser (REQ-107 shipped in sprint 7); **residual** read-path rate-limit → TASK-040 lineage |
 | Reliability       | ✓ partial | REQ-106 | the online match state survives a reload within the hold window (a TTL sweep, TST-087); the DB is **ephemeral in the container** (no volume) → TASK-040 |
-| Usability         | ✓        | REQ-007, REQ-008, REQ-009, REQ-013, REQ-014, REQ-017, REQ-103 | the play page (bidding + history + points + overlay) + the menu + help; **the online view is at parity with the local game** (REQ-016 AC6 / TASK-058, closing the TASK-040 residue) |
+| Usability         | ✓        | REQ-007, REQ-008, REQ-009, REQ-013, REQ-014, REQ-017, REQ-103, **REQ-021** | the play page (bidding + history + points + overlay) + the menu + help; **the online view is at parity with the local game** (REQ-016 AC6 / TASK-058, closing the TASK-040 residue) |
 | Maintainability   | ✓        | REQ-102, REQ-104, REQ-004 | coverage floor defined; static checks gated at DELIVER; docs via REQ-004; the online layer imports the engine (no rule re-implementation, TST-085) |
 | Accessibility     | ✓        | REQ-103      | WCAG 2.1 AA across **all screens**; focus visibility is a manual browser check (no axe-core — DEC-018) |
 | Compatibility     | ✓        | REQ-101      | target browsers: the course stack (Chromium/Firefox/WebKit); no responsive target yet |
@@ -615,7 +617,7 @@ _Results of the ISO 25010-inspired quality assurance checklist (Step 7 of `/gse:
 
 _Structured entries auto-consumed by the activity-entry scan (spec P6). **Only pending questions are carried** from the sprint-8 close; OQ-007 (DEC-037), OQ-008 (DEC-038) and OQ-010 (accepted-deferred) were resolved at sprint 8. Full entries in [docs/sprints/sprint-07/open-questions.md](../sprint-07/open-questions.md)._
 
-- **OQ-009** — the online live verification (the lobby seats/bots + a real two-human match in a browser) — `resolves_in: TESTS` · `impact: behavioral` · **`status: resolved (partial)`** (2026-12-11, TESTS/TASK-074): the **served-build half is closed** — `tools/smoke-served-build.mjs` builds + serves the real `dist/client` through the production express host and probes 22 checks (200 HTML, the CSP + nosniff/XFO/Referrer-Policy, hashed-asset integrity, the SPA fallback, `/api/*` 404), wired as `npm run smoke:served` + **TST-131**; the **browser half (a real two-client match) is deferred** — Playwright is off (`testing.visual.enabled: false`) with no offline browser download. No browser check is claimed (P15).
+- **OQ-009** — the online live verification (the lobby seats/bots + a real two-human match in a browser) — `resolves_in: TESTS` · `impact: behavioral` · **`status: pending`** (TESTS/TASK-074 closed the served-build half; the browser half remains open): the **served-build half is closed** — `tools/smoke-served-build.mjs` builds + serves the real `dist/client` through the production express host and probes 22 checks (200 HTML, the CSP + nosniff/XFO/Referrer-Policy, hashed-asset integrity, the SPA fallback, `/api/*` 404), wired as `npm run smoke:served` + **TST-131**; the **browser half (a real two-client match) is deferred** — Playwright is off (`testing.visual.enabled: false`) with no offline browser download. No browser check is claimed (P15).
 
 _Resolved earlier: OQ-001 (PLAN), OQ-002 (REQS), OQ-003 (DESIGN — resolved at sprint 7, the TASK-009 sprint, with the key-handling security review), OQ-004 (DESIGN, sprint 4), OQ-005 and OQ-006 (DESIGN, sprint 5 — DEC-030 / DEC-027), OQ-007 and OQ-008 (DESIGN, sprint 8 — DEC-037 / DEC-038), OQ-010 (PLAN, sprint 8 — accepted-deferred). The next `/gse:reqs` may raise new ones._
 

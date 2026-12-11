@@ -1132,7 +1132,7 @@
 - **Date:** 2026-12-11
 - **Activity:** /gse:produce (TASK-073)
 - **Branch:** gse/sprint-09/feat/points-leaderboard
-- **Decision:** the points panel is reduced to a **total leaderboard** (Seat + Points only); the Bid / Result / Tricks columns are removed. This **supersedes REQ-013 AC3** ("the trick count is shown on demand behind a labelled disclosure in the points panel") — the per-round tally now lives in the compact hand pane (REQ-007 AC10) and the sumup overlay (REQ-007 AC9).
+- **Decision:** the points panel is reduced to a **total leaderboard** (Seat + Points only); the Bid / Result / Tricks columns are removed. This **supersedes REQ-013 AC3** ("the trick count is shown on demand behind a labelled disclosure in the points panel") **and amends REQ-014 AC1** (which mandated the predicted-tricks + tricks-taken columns) — the per-round tally now lives in the compact hand pane (REQ-007 AC10/AC11) and the sumup overlay (REQ-007 AC9).
 - **Context:** the user's directive ("rethink the points table make it only a kind of total leaderboard as bids and tricks are already processed elsewhere").
 - **Options considered:** (A) reduce to a leaderboard + amend REQ-013 AC3; (B) keep the columns.
 - **Chosen:** A.
@@ -1141,7 +1141,7 @@
 - **Consequence horizon:** Now — REQ-013 AC3 amended; 3 months — the panel is a leaderboard; 1 year — stable.
 - **Reversibility:** Low cost.
 - **Review trigger:** the sprint-9 review.
-- **Traces:** derives_from [TASK-073, REQ-013, REQ-014]; impacts [REQ-013 AC3]; supersedes [].
+- **Traces:** derives_from [TASK-073, REQ-013, REQ-014]; impacts [REQ-013 AC3, REQ-014 AC1]; supersedes [].
 - **Status:** accepted
 - **Decided by:** user
 
@@ -1166,5 +1166,26 @@
 - **Reversibility:** Low cost (run the suite any time).
 - **Review trigger:** the sprint-9 REVIEW — the FULL suite MUST run before DELIVER (these tasks are unverified until then).
 - **Traces:** derives_from [TASK-076, TASK-077]; impacts []; supersedes [].
+- **Status:** accepted
+- **Decided by:** user
+
+### DEC-050 — Sprint 9: the bid/tricks pane is shown in every round (REQ-007 AC10 amended, AC11 added)
+
+- **Sprint:** 9
+- **Type:** scope-shaping
+- **Tier:** Gate
+- **Date:** 2026-12-11
+- **Activity:** /gse:fix
+- **Branch:** gse/sprint-09/fix/review-findings
+- **Decision:** the compact bid/tricks pane is shown for every seat in **every** round — including the blind rounds (round 1 / the final round), **alongside** the face-up reveal, not instead of it. REQ-007 AC10 is de-scoped (dropped its "non-blind round" parenthetical) and **AC11** added. The pane's background is the seat's colour tint; it is a live indicator (neutral until the round is scored).
+- **Context:** the user's request ("show the bid tricks pane in every round as a musthave nice overview" + "the pane's background colour should be the player's colour"); TASK-076 implemented it against the earlier REQ-007 AC10 wording.
+- **Options considered:** (A) amend AC10 + add AC11 (match the delivered, user-approved behaviour); (B) revert TASK-076.
+- **Chosen:** A.
+- **Excluded alternative:** B — the user explicitly wants the pane every round.
+- **Rationale:** reconcile the requirement with the user-approved, delivered behaviour.
+- **Consequence horizon:** Now — the REQ matches the code; 3 months — stable; 1 year — stable.
+- **Reversibility:** Low cost.
+- **Review trigger:** the sprint-9 review (this reconciliation).
+- **Traces:** derives_from [TASK-076, REQ-007]; impacts [REQ-007 AC10/AC11]; supersedes [].
 - **Status:** accepted
 - **Decided by:** user
