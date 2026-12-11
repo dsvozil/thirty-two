@@ -1028,22 +1028,22 @@ items:
     title: "Menu info line — the game credit (idea #10)"
     description: "Idea #10 in docs/moreideas.md: show an info line on the menu — 'Thirty-Two — a card game inspired by Neanderthaler, dsvozil'. A small menu-content addition (REQ-008); no engine change. Captured from moreideas.md on 2026-12-11."
     artefact_type: code
-    sprint: null
+    sprint: 5
     priority: could
     complexity: 1
     traces:
       implements: [REQ-008]
       derives_from: [INT-001]
     acceptance_criteria: "The menu shows the info line 'Thirty-Two — a card game inspired by Neanderthaler, dsvozil'."
-    status: open
+    status: planned
     requires_review: true
     delivered_at: null
     completed_at: null
     origin: user
     origin_ref: docs/moreideas.md
     git:
-      branch: null
-      branch_status: null
+      branch: gse/sprint-05/feat/menu-credit
+      branch_status: planned
       worktree: null
       worktree_status: null
       last_commit: null
