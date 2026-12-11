@@ -439,8 +439,11 @@ describe("RVW-114 — additional observable branches", () => {
     expect(turnText(BOT_FOLLOWS)).toBe("The bot's turn");
   });
 
-  it("<App/> renders the play page (smoke)", () => {
+  // REQ-008 (sprint 4) re-anchored app entry: <App/> now OPENS on the menu, so the play page
+  // (heading + New match) appears after activating Start match — not on the first render.
+  it("<App/> renders the play page after Start match (smoke)", () => {
     render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Start match" }));
     expect(screen.getByRole("heading", { name: "Thirty-Two" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "New match" })).toBeTruthy();
   });
