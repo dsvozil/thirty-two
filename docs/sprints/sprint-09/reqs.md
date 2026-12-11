@@ -4,14 +4,18 @@ gse:
   sprint: 9
   branch: gse/sprint-09/integration
   carried_from: 8
-  status: seeded
+  elicitation_summary: "Sprint 9 elicitation (from the user's request): a reduced 'Leave a like' guestbook — a menu control opening a mask with a Name and a 1-3 hearts selector; on Send, store {name, hearts, date} server-side on the persistent volume; keep the last 60; show the last 10 in the same mask. The full wish (comment, 0-5 stars, a confirm step, a separate Likes list) is deferred to docs/ideas.md."
+  traces:
+    derives_from: [PLN-009, TASK-065]
+    decided_by: []
+  status: draft
   created: "2026-12-11"
   updated: "2026-12-11"
 ---
 
 # Requirements — Sprint 9
 
-> **SEEDED FILE** — written by `/gse:compound` Step 4.5 — Sprint Consolidation (Full mode) at the close of sprint 8. This is the **complete current requirements state** (every REQ, active and retired, with `Feature` / `Status` / `Since` / `Changed` filled). **Sprint 8 added no new REQ ids and retired none** — the 10 sprint-8 tasks amended existing REQs (REQ-007/008/009/010/013/014/016/020, each `**Changed:** sprint 8`). Sprint 9 has not yet run REQS; this file is the carried state until the next `/gse:reqs`. **Only pending Open Questions are carried (OQ-009).**
+> **SEEDED FILE** — written by `/gse:compound` Step 4.5 — Sprint Consolidation (Full mode) at the close of sprint 8. This is the **complete current requirements state** (every REQ, active and retired, with `Feature` / `Status` / `Since` / `Changed` filled). **Sprint 8 added no new REQ ids and retired none** — the 10 sprint-8 tasks amended existing REQs (REQ-007/008/009/010/013/014/016/020, each `**Changed:** sprint 8`). **Sprint 9 ran REQS**: it added **REQ-021** (the "Leave a like" guestbook — functional) and **REQ-108** (the public-write-endpoint security NFR); no REQ was retired. The carried state below remains the complete set. **Only pending Open Questions are carried (OQ-009).**
 >
 > **Sprint 8 (the last completed)** delivered **v0.8.0** — the **UX-polish sprint**: a **trick-result overlay** (REQ-007 AC9), a **compact blind-hand pane** (REQ-007 AC10), **seat-coloured points** with the single-sourced seat-identity invariant (REQ-014 AC4 / DES-026), a **newest-first scrollable history** (REQ-013 AC2), an **in-match "How to play"** control (REQ-008 AC8), a **bid-vs-max indicator** (REQ-010 AC7), **red hearts/diamonds** (REQ-103), a **sorted hand with a "beats the trick" splitter** (REQ-007 / REQ-002), and **online view parity** with the local game (REQ-016 AC6). The **blind rule now covers round 1 AND the final round** (REQ-020); online, the blind reveal is a **scoped, never-persisted server payload** (DES-030 / DEC-041). 10 tasks; **409/409 tests**; typecheck 0; build 0; review **0 HIGH** / 19 MEDIUM / 16 LOW (the devil's advocate **falsified one claim** — a rule re-derived in the view, RVW-924); **13 pts vs a 4-pt budget** (DEC-036).
 >
@@ -157,7 +161,7 @@ gse:
 - **Feature:** navigation
 - **Status:** approved
 - **Since:** sprint 4
-- **Changed:** sprint 8 — an in-match **"How to play"** control beside **"New match"**. *(Prior: sprint 5 — the menu gains a **2–5 player selector** before a match starts.)*
+- **Changed:** sprint 9 — the entry menu gains a **Leave a like** control (REQ-021). *(Prior: sprint 8 — an in-match **"How to play"** control beside **"New match"**; sprint 5 — the **2–5 player selector**.)*
 - **Type:** functional
 - **Actor:** player
 - **Capability:** start a match (choosing 2–5 players), pause it and return to it, open the help screen, or knowingly start a new match — from a menu overlay
@@ -165,7 +169,7 @@ gse:
 - **Priority:** Should
 - **Test layer:** Vitest + **Testing Library** (jsdom) component tests, rendering `<App/>`; the screens live under `src/play/` so the structural policy scans cover them.
 - **Acceptance Criteria:**
-  1. Given the app is rendered (`<App/>`, no match in progress), when it loads, then it shows the menu with a button accessible-named **Start match**, a control named **How to play**, a **player-count selector** offering 2–5 players (default 2), and a **bidding-difficulty selector** (REQ-015); it renders **no hand** and **no `role="status"` turn line**.
+  1. Given the app is rendered (`<App/>`, no match in progress), when it loads, then it shows the menu with a button accessible-named **Start match**, a control named **How to play**, a **player-count selector** offering 2–5 players (default 2), a **bidding-difficulty selector** (REQ-015) and a **Leave a like** control (REQ-021, **entry menu only** — not the pause overlay); it renders **no hand** and **no `role="status"` turn line**.
   2. Given the menu with no match in progress, when the player picks a player count and activates **Start match**, then the play page appears and a match with that many players begins (REQ-012).
   3. Given a match in progress, when the player activates the **Menu** control on the play page, then the menu overlay appears **over** the play page with a **Resume** control and the match is **preserved**.
   4. Given the menu overlay over a live match, when the player activates **Resume** (or presses `Esc`), then the overlay closes and the **same** match resumes — not a new one.
@@ -397,6 +401,25 @@ gse:
   4. Given the **"last possible round"**, it is the **final deal of the pyramid** (round 2·M — the pyramid's last, 1-card deal, which mirrors round 1), **not** the pyramid peak (round M). *(sprint 8 — settles the TASK-052 ambiguity.)*
 - **Traces:** derives_from (TASK-035, TASK-050, TASK-052) | tested_by (TST-091, TST-107, TST-108, TST-109, TST-112) | supersedes (—) | superseded_by (—)
 
+### REQ-021 — Leave a like: a name + 1–3 hearts; see the last 10
+
+- **Feature:** likes
+- **Status:** approved
+- **Since:** sprint 9
+- **Changed:** —
+- **Type:** functional
+- **Actor:** player / visitor
+- **Capability:** leave a short "like" — a name, a 1–3 heart rating and the date — and see the most recent ones
+- **Rationale:** let visitors leave a small public trace on the game (a lightweight guestbook)
+- **Priority:** Must
+- **Acceptance Criteria:**
+  1. Given the **entry menu only** (not the in-match pause overlay), when it renders, then a control accessible-named **Leave a like** is present; activating it opens an **overlay** with a **Name** field, a **hearts selector offering 1, 2 or 3 hearts**, and a **Send** control; keyboard-operable (REQ-103).
+  2. Given the overlay, when the user activates **Send**, then the entry `{ name, hearts, date }` is stored **server-side** in a JSON file on the server's **persistent volume**; the **date is set server-side** (ISO-8601, with time, UTC); **nothing is stored before Send**; the overlay confirms the save in a `role="status"` line.
+  3. Given stored likes, when the overlay renders, then it shows the **last 10** entries (name, hearts, date) **newest first**; the server retains **at most the last 60**; ordering breaks ties by insertion order.
+  4. Given the input, when it is submitted, then validation is **server-side authoritative** (the client is UX only): the **name is required** (trimmed length **1..40**) and **hearts ∈ {1,2,3}**; an invalid submission is rejected with **HTTP 400** and a machine-readable reason (**nothing is stored**).
+  5. Given the overlay, when the player uses only the keyboard, then every control is reachable and operable, and the heart rating is **not conveyed by colour alone** (REQ-103).
+- **Traces:** derives_from (TASK-065) | tested_by (—) | supersedes (—) | superseded_by (—)
+
 ## Non-Functional Requirements
 
 ### REQ-101 — Immediate, offline play
@@ -463,12 +486,12 @@ gse:
 - **Feature:** build
 - **Status:** approved
 - **Since:** sprint 4
-- **Changed:** sprint 6 — the client-only clause is **scoped to the local mode**: `src/` may contain exactly one network module, `src/online/client.ts` (the online mode — DEC-032). The starter API remains gone.
+- **Changed:** sprint 9 — a **second** listed `src/` network exception is added: `src/likes/client.ts` (the public likes endpoint — REQ-021/REQ-108, **DEC-045**). *(Prior: sprint 6 — the client-only clause scoped to the local mode, with `src/online/client.ts` (DEC-032) listed.)*
 - **Type:** non-functional
 - **Category:** security (attack surface) + maintainability
-- **Rationale:** the course starter shipped an express server with an unauthenticated `POST /api/items` write route; the local game is client-only and never calls it, so it must not be shipped. *(Sprint 6 deliberately adds a server-authoritative online surface — REQ-016/DEC-032 — so this REQ now scopes the client-only rule to every module except the one listed online client.)*
+- **Rationale:** the course starter shipped an express server with an unauthenticated `POST /api/items` write route; the local game is client-only and never calls it, so it must not be shipped. *(Sprints 6–9 deliberately add server-backed surfaces — the online mode REQ-016/DEC-032, the LLM adapter REQ-019, and the likes endpoint REQ-021/DEC-045 — so this REQ scopes the client-only rule to every module except the listed exceptions.)*
 - **Metric:** presence of the starter server in the source tree and the build
-- **Target:** the unauthenticated `/api/*` routes and the sqlite database are **gone** (`server/db.ts`/`src/api.ts` deleted; `server/app.ts` static-only); express serves `dist/client` (DES-011) **and** the online API (REQ-016). A policy scan asserts the starter routes and database are absent; every `src/` module except the listed `src/online/client.ts` is network-free (TST-057, scoped at sprint 6 — DEC-032).
+- **Target:** the unauthenticated `/api/*` routes and the sqlite database are **gone** (`server/db.ts`/`src/api.ts` deleted; `server/app.ts` static-only); express serves `dist/client` (DES-011) **and** the online + likes APIs. A policy scan asserts the starter routes and database are absent; every `src/` module except the listed network clients (`src/online/client.ts` — DEC-032; `src/game/llm.ts` — REQ-019/DEC-042; `src/likes/client.ts` — DEC-045) is network-free (TST-057, scoped at sprints 6/7/9).
 - **Measurement:** a static policy test (level: policy) + the updated `package.json` scripts
 - **Priority:** Must
 - **Traces:** derives_from (TASK-022) | tested_by (TST-057, TST-060) | supersedes (—) | superseded_by (—)
@@ -502,6 +525,21 @@ gse:
 - **Measurement:** a policy test + a key-handling security review before PRODUCE
 - **Priority:** Must
 - **Traces:** derives_from (TASK-009) | tested_by (TST-089) | supersedes (—) | superseded_by (—)
+
+### REQ-108 — The public "Leave a like" write endpoint is bounded and safe
+
+- **Feature:** likes
+- **Status:** approved
+- **Since:** sprint 9
+- **Changed:** —
+- **Type:** non-functional
+- **Category:** security
+- **Rationale:** the likes overlay is the app's first **public, unauthenticated write** surface; an unbounded or unvalidated endpoint would be a spam/DoS and injection vector.
+- **Metric:** the public likes endpoint's exposure
+- **Target:** the endpoint accepts only a validated payload (name trimmed 1..40 chars; hearts ∈ {1,2,3}); the request body is capped (**≤ 4 KB**, else **HTTP 413**); it is **rate-limited to ≤ 5 writes per IP per minute** (over-limit → **HTTP 429**, nothing stored); the store caps at the **last 60** entries; **concurrent writes never lose or corrupt an entry** (the whole-file rewrite is atomic — write-temp-then-rename); stored text is rendered as **text nodes** (never HTML) and no stored field is ever interpreted.
+- **Measurement:** an integration test posts an over-long name, invalid hearts, an oversized body and a `<script>`-bearing name and asserts the rejection (400/413) and text-safe rendering; a rate-limit test asserts the 429 bound; a concurrency test asserts no lost entry.
+- **Priority:** Must
+- **Traces:** derives_from (TASK-065) | tested_by (—) | supersedes (—) | superseded_by (—)
 
 ## Retired Requirements
 
@@ -552,6 +590,8 @@ _REQs that no longer apply. Kept here (never deleted) so their ids stay reserved
 | REQ-019 | llm-opponent      | sprint 7 | DES-022 | TST-090 | approved | — |
 | REQ-020 | blind-round       | sprint 7 | DES-023, **DES-025** | TST-091, **107, 108, 109** | approved | — |
 | REQ-107 | llm-opponent      | sprint 7 | DES-022 | TST-089 | approved | — |
+| REQ-021 | likes             | sprint 9 | DES-035 | (TESTS) | approved | — |
+| REQ-108 | likes             | sprint 9 | DES-036 | (TESTS) | approved | — |
 
 > **Sprint-8 amendments (reverse-trace).** REQ-002 (TST-114), REQ-007, REQ-008, REQ-009, REQ-010, REQ-013, REQ-014, REQ-016, REQ-020 and REQ-103 changed this sprint (`**Changed:** sprint 8`) and their `tested_by` bullets now carry the new TSTs (TST-097..114); the Traceability Matrix rows above are also updated. Sprint-8 task→REQ map: TASK-052→REQ-020; TASK-053/055→REQ-007; TASK-056→REQ-008; TASK-057→REQ-013; TASK-054→REQ-014; TASK-058→REQ-016; TASK-060→REQ-010/REQ-009; TASK-061→REQ-007/REQ-103; TASK-062→REQ-007/REQ-002.
 

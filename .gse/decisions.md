@@ -1051,3 +1051,27 @@
 - **Traces:** derives_from [REQ-016, REQ-020, DES-030, DEC-041, TASK-058]; impacts [TST-082]; supersedes [].
 - **Status:** accepted (flagged for REVIEW)
 - **Decided by:** agent (unattended) — implements the user-approved DEC-041
+
+### DEC-045 — The likes store is persistent (scopes DEC-038's ephemeral decision to the online rooms)
+
+- **Sprint:** 9
+- **Type:** architectural
+- **Tier:** Gate
+- **Date:** 2026-12-11
+- **Activity:** /gse:reqs
+- **Branch:** gse/sprint-09/integration
+- **Decision:** the "Leave a like" entries are stored as a JSON file on a **persistent volume** declared by `gse:deploy` — a **second** server-persistence surface, **persistent** (unlike the online rooms, which stay ephemeral per DEC-038). This revises INT-001's "no server, no persistence" for the likes — the same kind of scoped revision DEC-032 made for online play.
+- **Context:** REQ-021 AC2 requires the entries to survive a redeploy; DEC-038 accepted an ephemeral store for the online rooms.
+- **Options considered:** (A) a persistent JSON file on a mounted volume; (B) reuse the ephemeral store (entries vanish on redeploy).
+- **Chosen:** A.
+- **Excluded alternative:** B — the user explicitly wants the likes on the persistent drive.
+- **Rationale:** the user's request; a small bounded data set; a volume is the right home for user content that must survive redeploys.
+- **Consequence horizon:**
+  - **Now:** a volume is declared; the file survives redeploys.
+  - **3 months:** the likes persist; a backup/retention question may arise.
+  - **1 year:** the project's first persistent user data on the server.
+- **Reversibility:** Low cost.
+- **Review trigger:** a retention/privacy request; the deploy volume change.
+- **Traces:** derives_from [REQ-021, REQ-108, TASK-065]; impacts [DEC-038, INT-001]; supersedes [].
+- **Status:** accepted
+- **Decided by:** user
