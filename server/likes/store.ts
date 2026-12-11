@@ -6,7 +6,9 @@
 //
 // Three invariants, all pinned by TST-123:
 //   · FAIL CLOSED — a missing, truncated or corrupt file reads as `[]` and NEVER throws; a boot
-//     never creates or truncates the file (RVW-966/969);
+//     never creates or truncates the file (RVW-966/969). RVW-1035: an `addLike` write failure
+//     ALSO fails closed — memory is committed only AFTER a successful persist, so a GET never
+//     serves an entry a restart would lose;
 //   · SERVE FROM MEMORY — the set is loaded once at boot, so a read never hits the disk (RVW-967);
 //   · ATOMIC + SERIALISED WRITES — `JSON.stringify` to a SAME-DIRECTORY `${file}.tmp`, then
 //     `rename`, mode 0600, so a concurrent write can never leave a partial file (RVW-966/967).
@@ -40,7 +42,11 @@ export interface LikesStore {
   readLikes(): Like[];
   /** The last `n` entries, NEWEST first (ordering ties break by insertion order). */
   recentLikes(n: number): Like[];
-  /** Append one entry (server-set date) and flush to disk; returns the created entry. */
+  /**
+   * Append one entry (server-set date) and flush to disk; returns the created entry.
+   * RVW-1035: THROWS if the flush fails, leaving the in-memory set unchanged (fail-closed) — the
+   * caller bounds the failure to a JSON 5xx.
+   */
   addLike(input: { name: string; hearts: Hearts }): Like;
 }
 
@@ -75,12 +81,12 @@ export function createLikesStore(filePath: string = DEFAULT_LIKES_FILE): LikesSt
     }
   })();
 
-  function persist(): void {
+  function persist(entries: readonly Like[]): void {
     // A same-directory temp so `rename` cannot fail with EXDEV (RVW-966); mode 0600 because the
     // file may hold self-supplied names.
     mkdirSync(path.dirname(path.resolve(filePath)), { recursive: true });
     const tmp = `${filePath}.tmp`;
-    writeFileSync(tmp, JSON.stringify(likes), { mode: 0o600 });
+    writeFileSync(tmp, JSON.stringify(entries), { mode: 0o600 });
     chmodSync(tmp, 0o600); // ensure 0600 even if a stale temp already existed
     renameSync(tmp, filePath);
   }
@@ -99,9 +105,15 @@ export function createLikesStore(filePath: string = DEFAULT_LIKES_FILE): LikesSt
     },
     addLike({ name, hearts }) {
       const like: Like = { name, hearts, date: new Date().toISOString() };
-      likes.push(like);
-      if (likes.length > MAX_LIKES) likes.splice(0, likes.length - MAX_LIKES);
-      persist(); // synchronous → serialised: no interleaving, so no entry is lost or torn
+      // RVW-1035 (FAIL-CLOSED): build the PROSPECTIVE set, persist it FIRST, and only then commit
+      // it to memory. If the write throws (read-only / full volume), the in-memory set is LEFT
+      // UNCHANGED — no entry a GET would serve but a restart would lose — and the error
+      // propagates so the router answers a bounded JSON 5xx (never an unhandled HTML 500).
+      const next = [...likes, like];
+      if (next.length > MAX_LIKES) next.splice(0, next.length - MAX_LIKES);
+      persist(next); // synchronous → serialised: no interleaving, so no entry is lost or torn
+      likes.length = 0;
+      likes.push(...next);
       return { ...like };
     },
   };
