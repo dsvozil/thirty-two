@@ -121,6 +121,8 @@ export interface MenuProps {
   readonly onStart?: () => void;
   /** Enter the separate online mode (REQ-017) — create/join a room. */
   readonly onPlayOnline?: () => void;
+  /** Open the "Leave a like" guestbook overlay (REQ-021) — the ENTRY menu only. */
+  readonly onLeaveALike?: () => void;
   readonly onResume?: () => void;
   readonly onNewMatch?: () => void;
   /** Leaves the match and returns to the main (entry) menu — the pause overlay's exit. */
@@ -146,6 +148,7 @@ export default function Menu({
   initialFocus = "first",
   onStart,
   onPlayOnline,
+  onLeaveALike,
   onResume,
   onNewMatch,
   onMainMenu,
@@ -317,6 +320,18 @@ export default function Menu({
         </>
       )}
       <div className="overlay-actions" style={{ marginTop: "0.5rem" }}>
+        {/* REQ-021 AC1: the "Leave a like" guestbook control lives on the ENTRY menu only —
+            never the in-match pause overlay. It announces a dialog (RVW-108). */}
+        {!inMatch && (
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            onClick={() => onLeaveALike?.()}
+            style={overlayButtonStyle()}
+          >
+            Leave a like
+          </button>
+        )}
         <button
           ref={howToPlayRef}
           type="button"

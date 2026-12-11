@@ -13,6 +13,8 @@ import express, { type Express, type NextFunction, type Request, type Response }
 import path from "node:path";
 import { createOnlineRouter, type OnlineRouterLimits } from "./online/router.js";
 import type { RoomService } from "./online/room.js";
+import { createLikesRouter, type LikesRouterLimits } from "./likes/router.js";
+import type { LikesStore } from "./likes/store.js";
 
 /** Where `vite build` writes the SPA (see vite.config.ts → build.outDir). */
 const DEFAULT_CLIENT_DIR = "dist/client";
@@ -82,6 +84,13 @@ export interface CreateAppOptions {
   readonly online?: RoomService;
   /** Overrides for the online DoS bounds (RVW-703/722) — tests pin them; production uses env. */
   readonly onlineLimits?: OnlineRouterLimits;
+  /**
+   * The "Leave a like" store (TASK-065 / REQ-021). When omitted the likes surface is not mounted
+   * (the static host stays unchanged); `index.ts` injects the real JSON-file store.
+   */
+  readonly likes?: LikesStore;
+  /** Overrides for the likes rate-limit buckets (RVW-967) — tests pin them; production uses env. */
+  readonly likesLimits?: LikesRouterLimits;
 }
 
 /** True for a GET/HEAD request that reads as an HTML navigation, not an asset fetch. */
@@ -92,10 +101,15 @@ function isHtmlNavigation(req: Request): boolean {
   return !lastSegment.includes("."); // "/rules" → navigation; "/app.js" → asset
 }
 
-export function createApp({ clientDir = DEFAULT_CLIENT_DIR, online, onlineLimits }: CreateAppOptions = {}): Express {
+export function createApp({ clientDir = DEFAULT_CLIENT_DIR, online, onlineLimits, likes, likesLimits }: CreateAppOptions = {}): Express {
   const app = express();
   // Computed per app so the LLM provider origin reflects the current environment (RVW-800/820).
   const csp = contentSecurityPolicy();
+
+  // Behind the reverse proxy (Traefik/Coolify) the true client IP is in `X-Forwarded-For`
+  // (RVW-962, HIGH): without this the per-IP token buckets collapse to ONE global bucket. One
+  // trusted hop (the edge proxy) — set once for every rate-limited surface (online + likes).
+  app.set("trust proxy", 1);
 
   // Baseline security headers on every response (RVW-723): no framework banner, no MIME
   // sniffing, no framing, no referrer, and a restrictive CSP (TASK-031). The online router
@@ -114,6 +128,13 @@ export function createApp({ clientDir = DEFAULT_CLIENT_DIR, online, onlineLimits
   // unchanged for the local match — REQ-105, DEC-024).
   if (online !== undefined) {
     app.use("/api/online", createOnlineRouter({ service: online, ...onlineLimits }));
+  }
+
+  // The public "Leave a like" guestbook (TASK-065 / REQ-021 / REQ-108): a same-origin JSON API
+  // mounted ahead of the /api 404. Absent unless a store is injected (the static host stays
+  // unchanged otherwise — REQ-105).
+  if (likes !== undefined) {
+    app.use("/api/likes", createLikesRouter({ store: likes, ...likesLimits }));
   }
 
   // The removed starter API (REQ-105): every other /api/* path is explicitly 404 — no route,
