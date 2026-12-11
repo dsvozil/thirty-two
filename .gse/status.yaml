@@ -678,13 +678,25 @@ workflow_observations:
     timestamp: "2026-12-11T18:10:00+00:00"
     sprint: 7
     summarized: false
+  - axis: workflow_health
+    moment: "activity_closure:/gse:task --quick (TASK-048)"
+    observation: "Quick-path UI fix ('show the number of tricks won within a round per player'). The on-demand 'Tricks' column showed the match-cumulative tally; it now shows the current round's tricks (roundResults().tricks), consistent with the Bid/Result columns (all reset when a round rolls over). One test pinned the old cumulative value: retargeted to a mid-round fixture. 302/302, typecheck 0, build 0. Delivered as a pool TASK (sprint 7 frozen); v0.7.2 redeployed."
+    evidence: "5316f22; tag v0.7.2; TASK-048"
+    severity: info
+    timestamp: "2026-12-11T18:40:00+00:00"
+    sprint: 7
+    summarized: false
 last_activity: "/gse:task --quick"               # e.g., /gse:produce
-last_activity_timestamp: "2026-12-11T18:10:00+00:00"            # ISO 8601 timestamp
+last_activity_timestamp: "2026-12-11T18:40:00+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
 # Scoped to the current sprint — reset when `/gse:plan --strategic` creates a new sprint.
 activity_history:
+  - activity: "/gse:task --quick"
+    completed_at: "2026-12-11T18:40:00+00:00"
+    sprint: 7
+    notes: "TASK-048 (quick): the scoreboard Tricks column now shows the current round's tricks per player. v0.7.2 delivered + deployed."
   - activity: "/gse:task --quick"
     completed_at: "2026-12-11T18:10:00+00:00"
     sprint: 7

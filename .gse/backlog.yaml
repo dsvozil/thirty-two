@@ -1534,3 +1534,26 @@ items:
     test_evidence: {status: pass, campaign_ref: TCP-016, timestamp: "2026-12-11T18:05:00+00:00", pass_rate: 100, code_coverage: null, summary: "302/302 after the dropdown change (v0.7.1)"}
     created: "2026-12-11"
     updated: "2026-12-11"
+
+  - id: TASK-048
+    title: "Scoreboard: show the CURRENT ROUND's tricks per player"
+    description: "The on-demand 'Tricks' column showed the match-cumulative tally. Show the current round's tricks taken per seat (the engine's roundResults().tricks) so it sits beside the round's Bid and Result ('bid 2, taken 1'). The match-cumulative tally is kept only for the winner->loser sort (TASK-045)."
+    artefact_type: code
+    sprint: null
+    priority: should
+    complexity: 1
+    traces:
+      implements: [REQ-013, REQ-014]
+      derives_from: []
+    acceptance_criteria: "The 'Tricks' disclosure column shows each seat's tricks taken in the current round; it resets when a round completes and the next begins (consistent with the Bid/Result columns); the match-cumulative tally is still used for the winner->loser sort."
+    status: delivered
+    requires_review: false
+    delivered_at: "2026-12-11T18:40:00+00:00"
+    completed_at: "2026-12-11T18:40:00+00:00"
+    origin: ad-hoc
+    origin_ref: quick
+    git: {branch: gse/quick/round-tricks, branch_status: merged, worktree: null, worktree_status: null, last_commit: "5316f22", uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: pass, campaign_ref: TCP-016, timestamp: "2026-12-11T18:35:00+00:00", pass_rate: 100, code_coverage: null, summary: "302/302 after the round-tricks change (v0.7.2)"}
+    created: "2026-12-11"
+    updated: "2026-12-11"
