@@ -720,7 +720,7 @@ items:
       implements: []
       derives_from: [INT-001]
     acceptance_criteria: "A help screen documents the rules — suit order, card values, rounds per match, the trick winner and the round winner — with at least one worked example; it is reachable from the menu and keyboard operable."
-    status: planned
+    status: in-progress
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -728,9 +728,9 @@ items:
     origin_ref: docs/moreideas.md
     git:
       branch: gse/sprint-04/feat/help-screen
-      branch_status: planned
-      worktree: null
-      worktree_status: null
+      branch_status: active
+      worktree: .worktrees/sprint-04-feat-help-screen
+      worktree_status: active
       last_commit: null
       uncommitted_changes: 0
     github_issue: null
