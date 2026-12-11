@@ -988,3 +988,38 @@ items:
       summary: "110/110 tests pass (15 files); npm run typecheck exits 0; build exit 0."
     created: "2026-12-11"
     updated: "2026-12-11"
+
+  - id: TASK-029
+    title: "Help screen refresh for the revised rules (REQ-009)"
+    description: "RVW-400 (the sprint-5 UX pass): REQ-009 was modified in sprint 5 (ranks 7–A, 2–5 players, round prediction, the points model) but no task implemented the refresh, so the delivered help still teaches the RETIRED rules (values 1–8, 'most rounds wins the match'). Refresh HelpScreen.tsx to teach: the ranks 7–A + suit order ♥<♦<♠<♣; 2–5 players; round prediction (bidding, the no-total-hits rule, the leader bids last); and the points model (hit = 10 + tricks; the match is won by points). Reachable from the menu and from the bidding step."
+    artefact_type: code
+    sprint: 5
+    priority: must
+    complexity: 1
+    traces:
+      implements: [REQ-009]
+      derives_from: [RVW-400]
+    acceptance_criteria: "The help screen's rendered text covers the ranks 7–A and suit order, 2–5 players, round prediction (bidding + no-total-hits) and the points model (REQ-009 AC1–AC3); it is reachable from the menu and the bidding step; keyboard-operable (REQ-103)."
+    status: planned
+    requires_review: true
+    delivered_at: null
+    completed_at: null
+    origin: review
+    origin_ref: docs/sprints/sprint-05/preview.md
+    git:
+      branch: gse/sprint-05/feat/help-refresh
+      branch_status: planned
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-11"
+    updated: "2026-12-11"

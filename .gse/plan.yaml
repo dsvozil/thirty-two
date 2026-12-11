@@ -31,11 +31,15 @@ tasks:
     order: 5
     complexity: 1
     branch: gse/sprint-05/feat/points-panel
+  - id: TASK-029
+    order: 6
+    complexity: 1
+    branch: gse/sprint-05/feat/help-refresh
 
 budget:
-  total: 11                               # TASK-019 (3) + TASK-025 (3) + TASK-007 (3) + TASK-026 (1) + TASK-027 (1)
+  total: 12                               # TASK-019 (3) + TASK-025 (3) + TASK-007 (3) + TASK-026 (1) + TASK-027 (1) + TASK-029 (1)
   consumed: 0                             # sum of completed task complexity
-  remaining: 11                           # total - consumed
+  remaining: 12                           # total - consumed
   # NOTE: total (11) EXCEEDS config.yaml complexity.budget_per_sprint (4) — an explicit Hard-guardrail
   # override accepted by the user (DEC-026). Velocity reference: sprints 1–4 each planned/delivered 4/4.
 
@@ -57,8 +61,11 @@ workflow:
     - activity: design
       completed_at: "2026-12-11T11:25:00+00:00"
       notes: "Sprint 5 design approved: DEC-027 (rank 7..14), DEC-028 (N-player engine in place), DEC-029 (bidding + points scoring), DEC-030 (two bid policies + a difficulty setting → REQ-015); DES-013..017; OQ-005/006 resolved; carried overview reconciled; security pass = no new surface"
-  active: preview
-  pending: [tests, produce, review, deliver]
+    - activity: preview
+      completed_at: "2026-12-11T11:45:00+00:00"
+      notes: "Sprint 5 preview approved (static wireframes): the menu selectors, the bidding step, the N-player table, the cleared table + history + points panel. UX pass 1 HIGH/6 MED/3 LOW — the HIGH (RVW-400: the bid rule undiscoverable + REQ-009's help refresh had no implementing task) fixed in the preview and scoped as TASK-029 (+1 pt → budget 12). The grid was updated for the pass."
+  active: tests
+  pending: [produce, review, deliver]
   skipped: []
 
 coherence:

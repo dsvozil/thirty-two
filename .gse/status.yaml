@@ -589,9 +589,17 @@ workflow_observations:
     timestamp: "2026-12-11T11:25:00+00:00"
     sprint: 5
     summarized: false
+  - axis: workflow_health
+    moment: "activity_closure:/gse:preview (sprint 5)"
+    observation: "Sprint 5 preview approved (static wireframes). The UX heuristic pass found 1 HIGH / 6 MEDIUM / 3 LOW. The HIGH (RVW-400) exposed a real traceability gap: REQ-009 (help) was modified this sprint but had NO implementing task, so the help would ship teaching the retired rules — fixed by adding TASK-029 (help refresh, +1 pt → budget 12) and by making the bid constraint discoverable in the bidding step. The 6 MEDIUMs were fixed in the wireframe (hand visible during bidding, labelled Tricks disclosure, points panel legibility + hit/miss, menu default/labels, 5-player wrapping, bidding-modal a11y); 3 LOWs → UX Notes. This is the third sprint running where a UI/UX pass caught a user-blocking gap before code."
+    evidence: "docs/sprints/sprint-05/preview.md; RVW-400..409; TASK-029"
+    severity: medium
+    timestamp: "2026-12-11T11:45:00+00:00"
+    sprint: 5
+    summarized: false
 
-last_activity: "/gse:design"               # e.g., /gse:produce
-last_activity_timestamp: "2026-12-11T11:25:00+00:00"            # ISO 8601 timestamp
+last_activity: "/gse:preview"               # e.g., /gse:produce
+last_activity_timestamp: "2026-12-11T11:45:00+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -617,6 +625,10 @@ activity_history:                   # sprint-5 activities (reset at promotion; s
     completed_at: "2026-12-11T11:25:00+00:00"
     sprint: 5
     notes: "Sprint 5 design approved: DEC-027 (rank 7..14), DEC-028 (N-player engine), DEC-029 (bidding + points), DEC-030 (bid policies + difficulty → REQ-015); DES-013..017; OQ-005/006 resolved; security = no new surface."
+  - activity: /gse:preview
+    completed_at: "2026-12-11T11:45:00+00:00"
+    sprint: 5
+    notes: "Sprint 5 preview approved (static wireframes); UX pass 1 HIGH/6 MED/3 LOW; the HIGH (RVW-400) → TASK-029 (help refresh, budget 12) + a discoverable bid constraint; MEDIUMs fixed in the wireframe; LOWs → UX Notes."
 sessions_without_progress: 1           # incremented each /gse:go or /gse:resume with no TASK status change
 task_status_snapshot:                  # map TASK-id → status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress
   TASK-001: delivered

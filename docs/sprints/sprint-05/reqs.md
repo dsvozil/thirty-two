@@ -186,7 +186,7 @@ gse:
   3. Given the help screen, then its rendered text explains **round prediction and points**: bidding before each round, the no-total-hits rule, and the scoring (a hit = 10 + tricks, a miss = tricks; the match is won by points).
   4. Given the help screen, when the player activates a control whose accessible name is **Back to menu**, then the menu appears (REQ-008).
   5. Given any control on the help screen, when the player uses only the keyboard, then it is reachable and operable — per **REQ-103**.
-- **Traces:** derives_from (TASK-021, TASK-007, TASK-025) | tested_by (TST-050, TST-051, TST-052, TST-053) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-021, TASK-007, TASK-025, TASK-029) | tested_by (TST-050, TST-051, TST-052, TST-053) | supersedes (—) | superseded_by (—)
 
 ### REQ-010 — Predict the round's tricks (bidding)
 
