@@ -592,7 +592,7 @@
 - **Status:** accepted
 - **Decided by:** user
 
-### DEC-024 — A minimal dependency-free static server replaces the starter express server
+### DEC-024 — The starter API is stripped from the express server, which stays as the static host
 
 - **Sprint:** 4
 - **Type:** architectural
@@ -600,18 +600,18 @@
 - **Date:** 2026-12-11
 - **Activity:** /gse:design
 - **Branch:** gse/sprint-04/integration
-- **Decision:** delete the starter express server (`server/app.ts`, `server/db.ts`), `src/api.ts`, the `/api/*` routes and the sqlite db; add **`server/index.ts`** — a ~20-line Node `http` static server serving `dist/client` with an SPA fallback on `PORT` (default 3000). `npm start` and the course Dockerfile's `START_CMD` are unchanged.
-- **Context:** RVW-096/REQ-105 require the unauthenticated starter API (a `POST /api/items` write route) out of the shipped artefact — but the **live deploy works because `npm start` runs that express server** (the course webapp-ts Dockerfile's `START_CMD`, health check on port 3000). Removing the server outright would break the deployed app.
-- **Options considered:** (A) a minimal Node `http` static server (chosen); (B) keep express, strip the API routes; (C) build a Vite static bundle and serve it with nginx (a new Dockerfile).
-- **Chosen:** A.
-- **Excluded alternative:** B (keep express) — it leaves express, a heavy runtime dependency, in the shipped artefact purely to serve static files; C (nginx) — it diverges from the course Node convention and changes the deployed port (3000 → 80), forcing a Coolify reconfiguration and a redeploy.
-- **Rationale:** A removes the API surface **and** the pointless express dependency, keeps the deploy contract intact (so the live app keeps working untouched), and uses only Node built-ins (zero new technology).
+- **Decision:** delete `server/db.ts` and `src/api.ts`; remove the `/api/*` routes so `server/app.ts` is **static-only** (no database, no write endpoint); `server/index.ts` keeps serving `dist/client` with the SPA fallback on `PORT` (default 3000). **express stays** as the static file server — and remains the sole runtime dependency. `npm start`, the course Dockerfile and the deploy contract are unchanged.
+- **Context:** RVW-096/REQ-105 require the unauthenticated starter API (a `POST /api/items` write route) out of the shipped artefact. The live deploy works because `npm start` runs the express server (the course webapp-ts Dockerfile's `START_CMD`, health check on port 3000) — so the serving layer must keep working.
+- **Options considered:** (A) replace express with a hand-written minimal Node `http` static server; (B) **keep express, strip the API** (chosen); (C) build a Vite static bundle and serve it with nginx (a new Dockerfile).
+- **Chosen:** B — keep express as the static host, remove the API.
+- **Excluded alternative:** A (a hand-written static server) — it removes the express dependency but adds a hand-rolled static-file server, i.e. a new attack surface (path traversal, MIME handling) to own and test for no functional gain; C (nginx) — it diverges from the course Node convention and changes the deployed port (3000 → 80), forcing a Coolify reconfiguration and a redeploy.
+- **Rationale:** the smallest change that removes the unauthenticated surface: `express.static` + its SPA fallback are already path-safe and battle-tested, the deploy contract is untouched (zero deploy risk), and no new code owns static-file serving.
 - **Consequence horizon:**
-  - **Now:** `/api/items` is gone; `npm start` serves the SPA from a ~20-line server.
-  - **3 months:** one fewer runtime dependency; the deploy contract is unchanged.
-  - **1 year:** no lasting effect.
-- **Reversibility:** Medium cost (the server is the entry point of the deployment)
-- **Review trigger:** if the app ever needs a server-side feature, revisit (a real framework may become warranted).
+  - **Now:** `/api/items` is gone; the app is served exactly as before.
+  - **3 months:** express remains (accepted) — a known, low-cost dependency kept for static serving.
+  - **1 year:** no lasting effect; if a server-side feature ever appears, the dependency is already there.
+- **Reversibility:** Low cost
+- **Review trigger:** if express's static host is ever replaced (e.g. a CDN or a static host in front), revisit.
 - **Traces:**
   - derives_from: [REQ-105, RVW-096, TASK-006]
   - impacts: [DES-011, TASK-022]

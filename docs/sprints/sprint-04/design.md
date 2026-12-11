@@ -34,9 +34,10 @@ Sprint 4 turns the app into **three views over one board** (DES-010): the play p
 **preserved** behind the overlay and resumes unchanged when it closes (REQ-008 AC5). The overlay state
 lives in the app entry (`src/App.tsx`); **no router and no new dependency** are added (DEC-018).
 
-Sprint 4 also **replaces the starter express server with a minimal dependency-free static server**
-(DES-011): the unauthenticated starter API is gone, and `server/index.ts` (Node `http`) serves the built
-SPA. The deploy contract (`npm start`, port 3000, the course Dockerfile) is unchanged.
+Sprint 4 also **strips the unauthenticated starter API** (DES-011): the `/api/*` routes and the sqlite
+database are gone, `src/api.ts` is deleted, and **express stays only as the static host** (a static-only
+`server/app.ts`) serving the built SPA. The deploy contract (`npm start`, port 3000, the course Dockerfile)
+is unchanged.
 
 ## Component Diagram
 
@@ -57,7 +58,7 @@ graph TD
   T["Tests: engine + bot (s1+2), session + UI (s3), screens + policy (s4)"] --> RE
   T --> S
   RE["src/game/ — pure, framework-free — engine + bot"]
-  SRV["server/index.ts — minimal static server (Node http), no express/API (DES-011)"]
+  SRV["server/ — express, static-only: serves dist/client + SPA fallback (no API/db — DES-011)"]
 ```
 
 Fallback (ASCII):
@@ -81,8 +82,8 @@ Fallback (ASCII):
                               │  src/game/  (pure)  engine + bot │
                               └──────────────────────────────────┘
 
-   server/index.ts  —  minimal Node `http` static server serving dist/client (SPA fallback), :3000
-                       (no express, no /api, no db — DES-011 / REQ-105)
+   server/  —  express, static-only: serves dist/client (SPA fallback) on :3000
+                (no /api routes, no db — DES-011 / REQ-105)
 ```
 
 Dependencies flow one way only: **UI → session → engine**. `src/game/` never imports the UI (DEC-001,
@@ -153,15 +154,16 @@ type Screen = 'menu' | 'help' | null      // null = no overlay (gameplay). Held 
 // control that opened it on close (REQ-103).
 ```
 
-**Sprint 4 — the serving layer** (`server/index.ts`, DES-011/REQ-105):
+**Sprint 4 — the serving layer** (`server/index.ts` + `server/app.ts`, DES-011/REQ-105):
 
 ```
-// A minimal dependency-free Node `http` static server:
-//   · serves the files under dist/client
-//   · SPA fallback: an unknown GET → dist/client/index.html
+// express, STATIC-ONLY — the starter API is removed in sprint 4:
+//   · createApp() returns an express app with NO routes (no /api, no express.json(), no database)
+//   · serves the files under dist/client            (express.static)
+//   · SPA fallback: a non-/api GET → dist/client/index.html
 //   · listens on 0.0.0.0:$PORT (default 3000)
-// No express, no /api routes, no database. `npm start` runs it (the course Dockerfile's START_CMD,
-// the deploy's health check on port 3000) — so removing the starter API does not break the deploy.
+// server/db.ts and src/api.ts are DELETED. `npm start` is unchanged (the course Dockerfile's
+// START_CMD; the deploy's port-3000 health check), so the change carries no deploy risk.
 ```
 
 ## Data Model
@@ -212,7 +214,7 @@ _Carried over from sprint 3; **extended in sprint 4**._
 - **Colour tokens:** the colours live in **`src/theme.ts`**; the **new screens reuse those tokens** and export any per-screen style helper so REQ-103's contrast test reads them too (DES-009, DES-012).
 - **Accessibility checks:** contrast via an in-repo WCAG-luminance unit test (declared **and composed** pairs); keyboard reachability via Testing Library; focus **visibility** is a **manual** checklist item (jsdom computes no CSS; no axe-core — DEC-018).
 - **Sprint 4 — screens/overlay:** **no router**; the app entry holds the overlay state; the overlay is a modal surface (focus trap + Esc) — no new dependency (DES-010).
-- **Sprint 4 — serving:** a **minimal dependency-free Node `http` static server** (`server/index.ts`) replaces the starter express server; **express and the unauthenticated `/api/*` surface are removed** (DES-011, REQ-105).
+- **Sprint 4 — serving:** the unauthenticated starter **API is stripped** — the `/api/*` routes and the sqlite database are removed, `server/db.ts` and `src/api.ts` deleted; **express stays as the static host** (a static-only `server/app.ts`). No new dependency; the deploy contract (port 3000, `npm start`) is unchanged (DES-011, REQ-105).
 
 ## Design Decisions
 
@@ -224,10 +226,10 @@ _Sprint 4 decisions (DES-010..DES-012). Earlier sprints' DES- stay in their own 
 - **Rationale:** the board keeps its state (a pause menu), the UI stays view-only, and the zero-new-technology rule holds. Removing the match on menu-open would also make the "return to the menu" AC destructive for no gain.
 - **Traces:** implements REQ-008, REQ-009, REQ-103; decided_by DEC-023; impacts TASK-020, TASK-021. **Gate-tier** (the overlay semantics were validated with the user; the excluded alternative — a screen swap — is recorded in DEC-023).
 
-### DES-011 — A minimal dependency-free static server replaces the starter express server (DEC-024)
+### DES-011 — The starter API is stripped; express stays as the static host (DEC-024)
 
-- **Decision:** delete the starter express server (`server/app.ts`, `server/db.ts`), `src/api.ts`, the `/api/*` routes and the sqlite db; add `server/index.ts` — a ~20-line Node `http` server serving `dist/client` with an SPA fallback on `PORT` (default 3000). `npm start` and the course Dockerfile's `START_CMD` are unchanged.
-- **Rationale:** removes the unauthenticated write surface (RVW-096/REQ-105) **and** the now-pointless express runtime dependency, while keeping the deploy contract (`npm start`, port 3000) intact so the live app keeps working.
+- **Decision:** delete `server/db.ts` and `src/api.ts`; remove the `/api/*` routes so `server/app.ts` is **static-only** (no routes, no database); `server/index.ts` keeps serving `dist/client` with the SPA fallback on `PORT` (default 3000). **express stays** as the static file server and the only runtime dependency. `npm start`, the course Dockerfile and the deploy contract are unchanged.
+- **Rationale:** the smallest change that removes the unauthenticated write surface (RVW-096/REQ-105) — `express.static` + its SPA fallback are already path-safe and battle-tested, the deploy is untouched (zero deploy risk), and no new code owns static-file serving.
 - **Traces:** implements REQ-105; decided_by DEC-024; impacts TASK-022, TASK-006. **Gate-tier.**
 
 ### DES-012 — The new screens live under `src/play/` and reuse the declared tokens
@@ -246,7 +248,7 @@ _(Filled after the security design pass.)_
 
 - **No router** — the overlay mechanism (DES-010) was chosen over a screen-state swap or a router; the user's own proposal, recorded as the decision.
 - **The overlay is a modal surface** (focus trap + Esc to close) rather than a non-modal layer — the strongest reading of REQ-103 for an overlay.
-- **The static server keeps port 3000 and `npm start`** — the deploy contract is deliberately unchanged, so no Coolify reconfiguration is needed.
+- **express stays as the static host** (rather than a hand-written server) — the deploy contract (port 3000, `npm start`) is unchanged and no new code owns static-file serving.
 - **`server/index.ts` keeps its name** (rather than a new `serve.ts`) so the course `tsconfig.server.json` and the Dockerfile keep working.
 
 ## Open Questions

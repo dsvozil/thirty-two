@@ -276,7 +276,7 @@ gse:
 - **Category:** security (attack surface) + maintainability
 - **Rationale:** the course starter shipped an express server with an unauthenticated `POST /api/items` write route (RVW-096, [DESIGN-SECURITY]); the game is client-only and never calls it, so it must not be shipped.
 - **Metric:** presence of the starter server in the source tree and the build
-- **Target:** the express **starter server** and its unauthenticated `/api/*` routes are **gone** (`server/app.ts`, `server/db.ts` and `src/api.ts` deleted), `src/` contains no `fetch`/`/api/` reference, and the only runtime dependency left is the Node runtime itself — a **minimal dependency-free static server** (`server/index.ts`, Node `http`) serves `dist/client` (DES-011). A policy scan asserts the API surface and the express dependency are absent.
+- **Target:** the unauthenticated `/api/*` routes and the sqlite database are **gone** (`server/db.ts` and `src/api.ts` deleted; `server/app.ts` becomes **static-only**) and `src/` contains no `fetch`/`/api/` reference; **express remains only as the static file server** serving `dist/client` (DES-011), so `npm start` and the deploy contract still work. A policy scan asserts the API routes and the database are absent.
 - **Measurement:** a static policy test (level: policy) + the updated `package.json` scripts (TASK-022)
 - **Priority:** Must
 - **Traces:** derives_from (TASK-022) | tested_by (—) | supersedes (—) | superseded_by (—)
