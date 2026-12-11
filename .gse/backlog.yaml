@@ -1976,13 +1976,13 @@ items:
       implements: [REQ-007, REQ-103]
       derives_from: [REQ-103, TASK-061]
     acceptance_criteria: "Every hearts/diamonds glyph in the UI is red (card faces AND text labels: help screen, trick history, the trick-result status line); clubs/spades stay dark; the suit glyph remains the non-colour cue; the red pair keeps >= 4.5:1 (REQ-103); a test asserts the text-label colour."
-    status: in-progress
+    status: review
     requires_review: true
     origin: user
     origin_ref: "user bug report (chat)"
-    git: {branch: gse/sprint-09/fix/suit-colour-everywhere, branch_status: active, worktree: .worktrees/sprint-09-fix-suit-colour-everywhere, worktree_status: active, last_commit: null, uncommitted_changes: 0}
+    git: {branch: gse/sprint-09/fix/suit-colour-everywhere, branch_status: merged, worktree: .worktrees/sprint-09-fix-suit-colour-everywhere, worktree_status: active, last_commit: "77fc123", uncommitted_changes: 0}
     github_issue: null
-    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    test_evidence: {status: pass, campaign_ref: TCP-031, timestamp: "2026-12-11T23:08:11+00:00", pass_rate: 100, code_coverage: 96.19, summary: "456/456 tests pass (69 files); typecheck/build/check-docs 0. Regression RED first. CardLabel colours hearts/diamonds red in the help, history and status text."}
     created: "2026-12-11"
     updated: "2026-12-11"
 
