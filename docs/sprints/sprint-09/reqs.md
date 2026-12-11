@@ -272,7 +272,7 @@ gse:
 - **Acceptance Criteria:**
   1. Given a trick resolves, when the next trick begins, then the played cards are **cleared** from the table and the finished trick is recorded in a **history panel** (the cards played and the winner).
   2. Given the history panel, then it lists the finished tricks **newest first**, **retaining the full match history**, in a **scrollable pane that shows at most five records at once** (the page does not grow with the history). *(sprint 8 — TASK-057)*
-  3. Given the points panel (REQ-014), then each player's **trick count is shown on demand** (behind a labelled, `aria-expanded` disclosure, collapsed by default) — a distinct value from the predicted-tricks row (REQ-014) — not displayed directly.
+  3. Given a round is in progress, then each player's **trick count for the round is shown in the compact hand pane** (REQ-007 AC10) — a distinct value from the predicted-tricks row — **not** in the points panel (which is a lean leaderboard: seat + total points, REQ-014 AC4; DEC-048).
 - **Traces:** derives_from (TASK-026, TASK-057) | tested_by (TST-073, TST-103) | supersedes (—) | superseded_by (—)
 
 ### REQ-014 — A points panel

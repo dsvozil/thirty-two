@@ -2084,19 +2084,19 @@ items:
       derives_from: [REQ-014, TASK-054, TASK-068]
     tests: omitted (DEC-047 — user directive)
     acceptance_criteria: "The points panel shows only a seat identity (colour + (Pn) tag + name) and the total points, sorted by points (winner first); there is no Bid, Result or Tricks column; the winner is named only at match end (REQ-014 AC4); the seat colour is never the sole cue (REQ-103); a test asserts the lean columns."
-    status: planned
+    status: review
     requires_review: true
     origin: user
     origin_ref: "user request (chat)"
-    git: {branch: gse/sprint-09/feat/points-leaderboard, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: null}
+    git: {branch: gse/sprint-09/feat/points-leaderboard, branch_status: merged, worktree: .worktrees/sprint-09-feat-points-leaderboard, worktree_status: active, last_commit: "c617442", uncommitted_changes: 0}
     github_issue: null
-    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    test_evidence: {status: pass, campaign_ref: TCP-033, timestamp: "2026-12-11T23:16:02+00:00", pass_rate: 100, code_coverage: 96.19, summary: "465/465 tests; typecheck/build/check-docs 0. Tests omitted per DEC-047. Points panel reduced to Player + Points (leaderboard); supersedes REQ-013 AC3 (DEC-048)."}
     created: "2026-12-11"
     updated: "2026-12-11"
 
   - id: TASK-074
     title: "Verify online multiplayer parity end-to-end (post sprint-9 UI changes)"
-    description: "User directive: 'make sure in the end, that the online multiplayer is implemented perfectly (parity).' The sprint-9 UI work (sumup Bid column TASK-069, the lean status line TASK-071, history seat colours TASK-072, the points leaderboard TASK-073, the card colours TASK-067, the round-sumup fix TASK-068) all touch the SHARED src/play components — so the online view must render the SAME UI as the local game, with no reduced/minimal view (REQ-016 AC6 / DES-027). VERIFY: (1) the online view mounts the same components (BiddingStep, Table, BotHand, Scoreboard, TrickHistory, TrickResultOverlay, StatusRegion) with the SAME roles/accessible names as the local game, covering the sprint-9 changes — an updated parity test; (2) confirm the sprint-8 parity-drift fixes still hold (TASK-058: the shared data assembly RVW-926 + the reconnect-overlay guard RVW-927); (3) close OQ-009 with a REAL two-client browser match (the lobby seats/bots + a full match) + a served-build smoke, or explicitly defer it with a recorded reason; (4) the hidden-state invariant holds (TST-112 — no opponent hand outside the scoped blind reveal). NOTE: the 'Leave a like' overlay is an entry-menu-only guestbook (REQ-021) — confirm it is intentionally local-menu-only and NOT expected in the online flow (or add it there if parity requires)."
+    description: "User directive: 'make sure in the end, that the online multiplayer is implemented perfectly (parity).' The sprint-9 UI work (sumup Bid column TASK-069, the lean status line TASK-071, history seat colours TASK-072, the points leaderboard TASK-073, the card colours TASK-067, the round-sumup fix TASK-068) all touch the SHARED src/play components — so the online view must render the SAME UI as the local game, with no reduced/minimal view (REQ-016 AC6 / DES-027). VERIFY: (1) the online view mounts the same components (BiddingStep, Table, BotHand, Scoreboard, TrickHistory, TrickResultOverlay, StatusRegion) with the SAME roles/accessible names as the local game, covering the sprint-9 changes — an updated parity test; (2) confirm the sprint-8 parity-drift fixes still hold (TASK-058: the shared data assembly RVW-926 + the reconnect-overlay guard RVW-927); (3) close OQ-009 with a REAL two-client browser match (the lobby seats/bots + a full match) + a served-build smoke, or explicitly defer it with a recorded reason; (4) the hidden-state invariant holds (TST-112 — no opponent hand outside the scoped blind reveal). NOTE: the 'Leave a like' overlay is an entry-menu-only guestbook (REQ-021) — confirm it is intentionally local-menu-only and NOT expected in the online flow (or add it there if parity requires). *** USER DIRECTIVE — the SINGLE test home for sprint 9: 'do not do tests until 074' — this task MUST also add the acceptance/unit tests for the sprint-9 UI tasks whose tests were omitted (DEC-047): TASK-071 (lean status line), TASK-072 (history seat colours), TASK-073 (points leaderboard), TASK-075 (human hand bid/tricks) — i.e. author the tests for those four here, in addition to the online parity test + the OQ-009 live verification. ***"
     artefact_type: test
     sprint: 9
     priority: must

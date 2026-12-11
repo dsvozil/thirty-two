@@ -1123,3 +1123,24 @@
 - **Traces:** derives_from [TASK-071, TASK-072, TASK-073, TASK-075]; impacts []; supersedes [].
 - **Status:** accepted
 - **Decided by:** user
+
+### DEC-048 — Sprint 9: the points panel becomes a lean leaderboard; REQ-013 AC3 amended
+
+- **Sprint:** 9
+- **Type:** scope-shaping
+- **Tier:** Gate
+- **Date:** 2026-12-11
+- **Activity:** /gse:produce (TASK-073)
+- **Branch:** gse/sprint-09/feat/points-leaderboard
+- **Decision:** the points panel is reduced to a **total leaderboard** (Seat + Points only); the Bid / Result / Tricks columns are removed. This **supersedes REQ-013 AC3** ("the trick count is shown on demand behind a labelled disclosure in the points panel") — the per-round tally now lives in the compact hand pane (REQ-007 AC10) and the sumup overlay (REQ-007 AC9).
+- **Context:** the user's directive ("rethink the points table make it only a kind of total leaderboard as bids and tricks are already processed elsewhere").
+- **Options considered:** (A) reduce to a leaderboard + amend REQ-013 AC3; (B) keep the columns.
+- **Chosen:** A.
+- **Excluded alternative:** B — the user explicitly wants the lean panel.
+- **Rationale:** no information is lost (the pane + overlay carry it); the panel becomes a score summary.
+- **Consequence horizon:** Now — REQ-013 AC3 amended; 3 months — the panel is a leaderboard; 1 year — stable.
+- **Reversibility:** Low cost.
+- **Review trigger:** the sprint-9 review.
+- **Traces:** derives_from [TASK-073, REQ-013, REQ-014]; impacts [REQ-013 AC3]; supersedes [].
+- **Status:** accepted
+- **Decided by:** user
