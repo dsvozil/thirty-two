@@ -1051,3 +1051,51 @@
 - **Traces:** derives_from [REQ-016, REQ-020, DES-030, DEC-041, TASK-058]; impacts [TST-082]; supersedes [].
 - **Status:** accepted (flagged for REVIEW)
 - **Decided by:** agent (unattended) — implements the user-approved DEC-041
+
+### DEC-045 — The likes store is persistent (scopes DEC-038's ephemeral decision to the online rooms)
+
+- **Sprint:** 9
+- **Type:** architectural
+- **Tier:** Gate
+- **Date:** 2026-12-11
+- **Activity:** /gse:reqs
+- **Branch:** gse/sprint-09/integration
+- **Decision:** the "Leave a like" entries are stored as a JSON file on a **persistent volume** declared by `gse:deploy` — a **second** server-persistence surface, **persistent** (unlike the online rooms, which stay ephemeral per DEC-038). This revises INT-001's "no server, no persistence" for the likes — the same kind of scoped revision DEC-032 made for online play.
+- **Context:** REQ-021 AC2 requires the entries to survive a redeploy; DEC-038 accepted an ephemeral store for the online rooms.
+- **Options considered:** (A) a persistent JSON file on a mounted volume; (B) reuse the ephemeral store (entries vanish on redeploy).
+- **Chosen:** A.
+- **Excluded alternative:** B — the user explicitly wants the likes on the persistent drive.
+- **Rationale:** the user's request; a small bounded data set; a volume is the right home for user content that must survive redeploys.
+- **Consequence horizon:**
+  - **Now:** a volume is declared; the file survives redeploys.
+  - **3 months:** the likes persist; a backup/retention question may arise.
+  - **1 year:** the project's first persistent user data on the server.
+- **Reversibility:** Low cost.
+- **Review trigger:** a retention/privacy request; the deploy volume change.
+- **Traces:** derives_from [REQ-021, REQ-108, TASK-065]; impacts [DEC-038, INT-001]; supersedes [].
+- **Status:** accepted
+- **Decided by:** user
+
+### DEC-046 — The public likes endpoint: server-authoritative validation + a per-IP token bucket + text-safe rendering
+
+- **Sprint:** 9
+- **Type:** security
+- **Tier:** Gate
+- **Date:** 2026-12-11
+- **Activity:** /gse:design
+- **Branch:** gse/sprint-09/integration
+- **Decision:** `POST /api/likes` validates **server-side** (name trimmed 1..40; hearts ∈ {1,2,3}) → 400; caps the request body at **4 KB** → 413; applies a **per-IP token bucket (≤ 5 writes / minute)** → 429 (nothing stored); stored text is rendered as **text nodes** (never HTML). The client (`src/likes/client.ts`) is UX only and a listed `src/` network module (REQ-105/DEC-045). The CSP is unchanged (same-origin `connect-src 'self'`).
+- **Context:** the app's first public unauthenticated write surface (REQ-108). No accounts, so the defences are validation + rate-limiting + size caps + safe rendering.
+- **Options considered:** (A) in-process token bucket + server validation + text-node rendering; (B) a third-party WAF/captcha.
+- **Chosen:** A.
+- **Excluded alternative:** B — a new dependency/service for a course guestbook; disproportionate.
+- **Rationale:** the smallest bound that makes a public write safe; no new dependency.
+- **Consequence horizon:**
+  - **Now:** the endpoint is bounded.
+  - **3 months:** a spam wave may need a captcha (revisit).
+  - **1 year:** the pattern generalises to future public writes.
+- **Reversibility:** Low cost.
+- **Review trigger:** abuse observed; the sprint-9 review's security pass.
+- **Traces:** derives_from [REQ-021, REQ-108, TASK-065]; impacts [DES-036]; supersedes [].
+- **Status:** accepted
+- **Decided by:** agent

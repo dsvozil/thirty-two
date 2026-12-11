@@ -4,14 +4,18 @@ gse:
   sprint: 9
   branch: gse/sprint-09/integration
   carried_from: 8
-  status: seeded
+  traces:
+    derives_from: [PLN-009, TASK-065]
+    implements: [REQ-021, REQ-108]
+    decided_by: [DEC-045, DEC-046]
+  status: approved
   created: "2026-12-11"
   updated: "2026-12-11"
 ---
 
 # Test Definitions — Sprint 9
 
-> **SEEDED FILE** — written by `/gse:compound` Step 4.5 — Sprint Consolidation (Full mode) at the close of sprint 8. It holds the **`## Test Strategy` and `## Test Data` sections only** (the two sections carried over sprint to sprint), carried from `docs/sprints/sprint-08/test-strategy.md` (`carried_from: 8`). **No TST definitions are carried** — they stay in the sprint where they were written; the next `/gse:tests` adds the sprint-9 TSTs. TST ids are project-unique and never reused; **TST references use H3 headings** (`### TST-NNN`, not H4 — the sprint-5 format lesson, so the deterministic audit's parser sees the links). The sprint-8 TSTs (TST-097..TST-114) live in `docs/sprints/sprint-08/test-strategy.md`.
+> **SEEDED FILE** — written by `/gse:compound` Step 4.5 — Sprint Consolidation (Full mode) at the close of sprint 8. It holds the **`## Test Strategy` and `## Test Data` sections only** (the two sections carried over sprint to sprint), carried from `docs/sprints/sprint-08/test-strategy.md` (`carried_from: 8`). **No TST definitions are carried** — they stay in the sprint where they were written; **Sprint 9 ran `/gse:tests`**: it added TST-115..TST-125 (the "Leave a like" feature + the public-endpoint security). TST ids are project-unique and never reused; **TST references use H3 headings** (`### TST-NNN`, not H4 — the sprint-5 format lesson, so the deterministic audit's parser sees the links). The sprint-8 TSTs (TST-097..TST-114) live in `docs/sprints/sprint-08/test-strategy.md`.
 
 ## Test Strategy
 
@@ -50,3 +54,75 @@ _Review passes (sprint 8): the **Strategy review pass** (spec §6.5) is **skippe
 | room fixtures + a two-client harness | create/join, relay, hold/reconnect, persist, and the leak check | inline in the online server tests |
 | an in-memory store seam | the online tests avoid the real `data/online.db` (a test-only in-memory store) | `server/online/db.ts` seam |
 
+
+## Test Definitions — Sprint 9 (TST-115..TST-125)
+
+> Derived from the sprint-9 REQs (REQ-021, REQ-108) and DESIGN (DES-035/036). Validation = from REQS ACs; verification = from DESIGN; policy = structural. **H3 headings** for the deterministic audit parser.
+
+### TST-115 — The entry menu offers "Leave a like"; it opens the overlay (REQ-021 AC1)
+
+- **Level:** integration (Testing Library / jsdom)
+- **Validates:** REQ-021 AC1
+- **Given** the entry menu, **when** it renders, **then** a control accessible-named "Leave a like" is present and activating it opens the likes overlay with a Name field, a 1/2/3 hearts control and a Send control; it is absent from the in-match pause overlay.
+
+### TST-116 — Send stores {name, hearts, date}; nothing is stored before Send (REQ-021 AC2)
+
+- **Level:** integration (client) + server
+- **Validates:** REQ-021 AC2
+- **Given** the overlay, **when** no Send has occurred, **then** no entry exists server-side; **when** Send is activated, **then** the server stores `{ name, hearts, date }` (the `date` is server-set, ISO-8601 UTC) and the overlay shows a `role="status"` confirmation.
+
+### TST-117 — The overlay shows the last 10 (newest first); the server keeps ≤ 60 (REQ-021 AC3)
+
+- **Level:** integration + unit
+- **Validates:** REQ-021 AC3
+- **Given** more than 60 stored likes, **when** the overlay renders, **then** it shows the last **10** newest-first; the store holds **at most 60** (the oldest dropped on write).
+
+### TST-118 — Validation is server-authoritative: bad payloads → 400, nothing stored (REQ-021 AC4 / REQ-108)
+
+- **Level:** integration (server)
+- **Validates:** REQ-021 AC4, REQ-108
+- **Given** a POST with an empty/whitespace name, a name > 40 chars, non-integer hearts, or hearts ∉ {1,2,3}, **when** it is sent, **then** it is rejected with **HTTP 400** and a machine-readable reason, and nothing is stored.
+
+### TST-119 — The overlay is keyboard-operable and the hearts rating is not colour-only (REQ-021 AC5 / REQ-103)
+
+- **Level:** integration (jsdom)
+- **Validates:** REQ-021 AC5, REQ-103
+- **Given** the overlay, **when** the player uses only the keyboard, **then** every control (Name, the hearts control, Send) is reachable and operable, and the heart count is conveyed as text (not colour alone).
+
+### TST-120 — An oversized request body is rejected with 413 (REQ-108)
+
+- **Level:** integration (server)
+- **Validates:** REQ-108
+- **Given** a POST body larger than 4 KB, **when** it is sent, **then** the response is **HTTP 413** and nothing is stored.
+
+### TST-121 — The write path is rate-limited per IP; distinct XFF values are independent (REQ-108 / RVW-962)
+
+- **Level:** integration (server)
+- **Validates:** REQ-108
+- **Given** `app.set("trust proxy", 1)`, **when** more than 5 writes arrive from one IP in a minute, **then** the 6th is **HTTP 429** and nothing more is stored; **when** two requests carry **distinct `X-Forwarded-For`** values, **then** they get **independent** buckets.
+
+### TST-122 — Stored text is rendered as text, never HTML (REQ-108, no stored XSS)
+
+- **Level:** integration (client)
+- **Validates:** REQ-108
+- **Given** a stored name containing `<script>alert(1)</script>`, **when** the overlay lists it, **then** it appears as literal text (no element is created; no `innerHTML` path).
+
+### TST-123 — The store keeps ≤ 60, writes atomically, and fails closed (DES-035)
+
+- **Level:** unit + policy
+- **Validates:** REQ-021 AC3, REQ-108
+- **Given** a missing, truncated or corrupt `LIKES_FILE`, **when** `readLikes()` runs, **then** it returns `[]` (no throw, no re-initialisation); writing serialises with `JSON.stringify` to a same-directory temp then renames; a boot does **not** truncate an existing file.
+
+### TST-124 — A cross-site POST is rejected (same-origin guard, DES-036)
+
+- **Level:** integration (server)
+- **Validates:** REQ-108
+- **Given** a POST whose `Origin`/`Sec-Fetch-Site` is cross-site, **when** it is sent, **then** the response is **HTTP 403** and nothing is stored.
+
+### TST-125 — `src/likes/client.ts` is a listed network module (policy, REQ-105)
+
+- **Level:** policy
+- **Validates:** REQ-105
+- **Given** the policy scan's network-free allow-list, **when** it runs, **then** it includes `src/likes/client.ts` (alongside `src/online/client.ts` and `src/game/llm.ts`) and flags any other `src/` network module.
+
+<small>_TST-spec review pass: not auto-triggered (11 new TSTs < 20; no `quality_gap` TST). The **strategy review pass** fires this sprint — the domain is `web` but the sprint touches a **public write endpoint**; force with `--review-strategy` if wanted (recorded in the strategy review-pass line)._</small>

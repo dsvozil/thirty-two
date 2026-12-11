@@ -4,14 +4,18 @@ gse:
   sprint: 9
   branch: gse/sprint-09/integration
   carried_from: 8
-  status: seeded
+  traces:
+    derives_from: [TASK-065]
+    implements: [REQ-021, REQ-108, REQ-008, REQ-105]
+    decided_by: [DEC-045, DEC-046]
+  status: approved
   created: "2026-12-11"
   updated: "2026-12-11"
 ---
 
 # Design — Sprint 9
 
-> **SEEDED FILE** — written by `/gse:compound` Step 4.5 — Sprint Consolidation (Full mode) at the close of sprint 8. It holds the **six system-overview sections only** (carried over sprint to sprint and **updated in place**, so the latest design.md is always complete), carried from `docs/sprints/sprint-08/design.md` (`carried_from: 8`) and reconciled to the **v0.8.0** system. **No `DES-` decisions are carried** — they stay in the sprint where they were taken (sprint 8's are DES-024..034). The next `/gse:design` reconciles this overview to the delivered system.
+> **SEEDED FILE** — written by `/gse:compound` Step 4.5 — Sprint Consolidation (Full mode) at the close of sprint 8. It holds the **six system-overview sections only** (carried over sprint to sprint and **updated in place**, so the latest design.md is always complete), carried from `docs/sprints/sprint-08/design.md` (`carried_from: 8`) and reconciled to the **v0.8.0** system. **No `DES-` decisions are carried** — they stay in the sprint where they were taken (sprint 8's are DES-024..034). **Sprint 9 ran `/gse:design`**: it reconciled this overview and appended a **Sprint 9 additions** section at the end (the "Leave a like" guestbook — DES-035/036; DEC-045/046).
 >
 > _Carried from sprint 8: the local UX-polish view changes (trick-result overlay, compact blind-hand pane, seat-coloured points, newest-first scrollable history, in-match "How to play", the blind rule extended to the final round, online view parity) plus the sprint-7 client-side LLM adapter and the sprint-6 server-authoritative online layer._
 ## Architecture Overview
@@ -184,3 +188,69 @@ The local `match_view` sits **below** the overlay and is not remounted when the 
 - **Accessibility:** unchanged approach — contrast via the in-repo WCAG test (declared + composed pairs), keyboard reachability via Testing Library, focus **visibility** a manual check (no axe-core — DEC-018); mobile adds a ≥ 44 px touch-target target (REQ-018).
 - **Visual style (RVW-949, recorded):** the delivered play page keeps the **plain white surface** with seat tints; the green-felt board in the approved preview (`preview_ui_now.html`) is **illustrative** rather than a binding style guide — flagged for a user decision; a cosmetic restyle is out of sprint-8 scope.
 - **Rendering safety (sprint 8):** every player-supplied string (display name, seat label) renders as a React **text node**; no `dangerouslySetInnerHTML` (RVW-913 / REQ-103).
+
+## Sprint 9 additions — the "Leave a like" guestbook
+
+> **Overview delta (sprint 9).** The app gains a **public guestbook**: a menu overlay ("Leave a like") that POSTs to a same-origin `/api/likes` and lists the last 10. Entries are stored as a **JSON file on a persistent volume** (**DEC-045**) — the project's first **persistent** user data (the online rooms stay ephemeral, DEC-038). `src/likes/client.ts` is a **third** listed `src/` network module (REQ-105).
+
+### Interface: the likes API (`server/likes/`)
+
+```
+GET  /api/likes      // → { likes: Like[] }   the LAST 10, newest first
+POST /api/likes      // body { name, hearts } → 201 { like }
+                     //   | 400 { error }  invalid payload (server-authoritative validation)
+                     //   | 413           request body > 4 KB
+                     //   | 429           per-IP rate limit (≤ 5 writes / minute), nothing stored
+// Like = { name: string (trimmed 1..40); hearts: 1|2|3; date: string (ISO-8601 UTC, SERVER-set) }
+// the store keeps AT MOST the last 60; writes are atomic (temp file + rename) and serialised.
+```
+
+### Data model (sprint 9)
+
+| Type | Shape | Notes |
+|------|-------|-------|
+| `Like` | `{ name: string; hearts: 1\|2\|3; date: string }` | **sprint 9** — one guestbook entry; `date` is **server-set** (ISO-8601, UTC) so it cannot be forged |
+| `LikesFile` | `Like[]` (newest last) | the JSON on the volume (`LIKES_FILE`, default `/data/likes.json` locally `data/likes.json`); capped at **60** |
+
+### DES-035 — The likes store is a JSON file on the persistent volume (REQ-021)
+
+- **Decision:** a single JSON file, `LIKES_FILE` (default `/data/likes.json` on the mounted volume; `data/likes.json` locally), holding an array of `{ name, hearts, date }` newest-last. Writes are **atomic and serialised**: serialise with `JSON.stringify`; write to `${LIKES_FILE}.tmp` **in the same directory** (so `rename` cannot fail with `EXDEV`), then `fs.rename` over the target, mode `0600` (RVW-966). `readLikes()` **fails closed** — a missing, truncated or corrupt file yields `[]` and is **never re-initialised/truncated at boot** (RVW-966/969). The store keeps **at most the last 60** (oldest dropped on write). `date` is **server-set** (ISO-8601 UTC).
+- **Interface:** `readLikes(): Like[]`, `recentLikes(n): Like[]`, `addLike({name, hearts}): Like` in `server/likes/store.ts`; the retained set is held **in memory** (loaded once at boot) so reads never hit disk (RVW-967).
+- **Retention / privacy (RVW-968):** the rolling **last-60** *is* the retention statement; self-supplied names persist on the volume until overwritten; the file is **operator-purgeable** (delete `LIKES_FILE`); the public-board / impersonation risk (anyone may post any name) is an **accepted, disclosed** decision on REQ-021.
+- **Traces:** REQ-021, REQ-108; decided_by DEC-045.
+
+### DES-036 — The public likes endpoint is validated, rate-limited and text-safe (REQ-108)
+
+- **Decision:** `server/likes/router.ts` exposes `GET /api/likes` (the last 10, served from the in-memory array) and `POST /api/likes` (create). Defences, in order:
+  - **trust proxy (RVW-962, HIGH):** `app.set("trust proxy", 1)` so `req.ip` is the real client IP behind Traefik/Coolify — without it the per-IP bucket collapses to **one global bucket**. An integration test asserts two distinct `X-Forwarded-For` values get **independent** buckets.
+  - **same-origin (RVW-963):** reuse `requireSameOrigin` (Origin + `Sec-Fetch-Site`) on `POST /api/likes` → **403** cross-site.
+  - **body cap (RVW-964):** `express.json({ limit: "4kb", type: "application/json" })` mounted **before** the routes; express's `entity.too.large` mapped to a JSON **413** (never a client `Content-Length` check).
+  - **validation, server-authoritative (RVW-965/970):** construct the entry **explicitly** `{ name, hearts, date: new Date().toISOString() }` — **never** spread `req.body`; reject/ignore every other key; `Number.isInteger(hearts) && hearts >= 1 && hearts <= 3`; the name is trimmed to 1..40 **after stripping C0/C1 controls and bidi-format chars and collapsing internal whitespace**; the posted name/body is **never logged**. Invalid → **400** with a machine-readable reason.
+  - **rate limit (RVW-967):** a per-IP token bucket — **≤ 5 writes / minute** (429, nothing stored), and a **read-appropriate** limit on `GET /api/likes`.
+  - **rendering (RVW-971):** the client renders stored text as **text nodes** (never HTML) and posts via `fetch` (not a navigating form). The **CSP is unchanged** (same-origin `connect-src 'self'` covers it).
+  - The client is `src/likes/client.ts` — a listed `src/` network module (REQ-105/DEC-045); the network-free policy scan's allow-list must include it (RVW-971).
+- **Traces:** REQ-021, REQ-108, REQ-105; decided_by DEC-046.
+
+### Security Notes (sprint 9)
+
+_Security design pass (`security-auditor`, 2026-12-11). 1 HIGH + 6 MEDIUM + 3 LOW — all folded into DES-035/036 before Persist (no HIGH blocks the architecture)._
+
+| Finding | Sev | Resolution |
+|---------|-----|------------|
+| RVW-962 | HIGH | `app.set("trust proxy", 1)` + a per-IP-independence test (DES-036) — else the rate limit is global behind Traefik |
+| RVW-963 | MED | reuse `requireSameOrigin` on the POST (DES-036) |
+| RVW-964 | MED | `express.json({limit:"4kb"})` before the routes → 413 (DES-036) |
+| RVW-965 | MED | explicit entry construction; strict integer hearts; server-set date; ignore extra keys (DES-035/036) |
+| RVW-966 | MED | temp file in the same dir; `JSON.stringify`; fail-closed parse; mode 0600 (DES-035) |
+| RVW-967 | MED | GET behind a read rate limit; serve from the in-memory array (DES-035/036) |
+| RVW-968 | MED | retention policy stated; operator purge path; public-board/impersonation risk accepted + disclosed (DES-035) |
+| RVW-969 | LOW | never re-initialise/truncate the file at boot (DES-035) |
+| RVW-970 | LOW | strip control/bidi chars; collapse whitespace; never log the name (DES-036) |
+| RVW-971 | LOW | keep the client a `fetch`; add `src/likes/client.ts` to the policy-scan allow-list (DES-036) |
+
+**Clean surfaces (verified):** stored-XSS closed by text-node rendering; no SQL/shell injection (none present); no secret introduced; the CSP needs no change.
+
+### Technology Choices (sprint 9)
+
+- **The likes store:** a **JSON file** on a **persistent volume** (DEC-045) — `LIKES_FILE` (default `/data/likes.json`); atomic writes; **no new dependency**; `gse:deploy` declares the volume mount.
+- **The likes endpoint:** `express` + a small in-process per-IP token bucket — **no new dependency**; the client `src/likes/client.ts` is a listed `src/` network module (REQ-105).
