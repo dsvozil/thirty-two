@@ -231,3 +231,68 @@ describe("REQ-007 AC9 (TST-099) — the overlay is dismissible and moves/restore
     expect(document.activeElement).toBe(opener);
   });
 });
+
+// ---------------------------------------------------------------------------
+// RVW-928 / RVW-942 / RVW-938 — the round-FINAL trick still shows the overlay; the board is
+// inert while it is open; the result panel is wider than the 360px menu/help cap.
+// ---------------------------------------------------------------------------
+
+/** A one-round, two-player match whose FIRST trick is also its LAST (the round completes and
+ *  the match is over): the human leads A♥, the bot answers 9♥. */
+const FINAL_TRICK_MATCH: MatchSession = {
+  players: [Player1, Player2],
+  human: Player1,
+  round: 1,
+  rounds: 1,
+  roundFirstLeader: Player1,
+  hands: { [Player1]: [card(14, "H")], [Player2]: [card(9, "H")] },
+  trick: null,
+  actor: Player1,
+  phase: "playerTurn",
+  history: [],
+  result: null,
+  roundTricks: [],
+  bids: [bid(Player1, 1), bid(Player2, 0)],
+  roundScores: {},
+  difficulty: "expected",
+};
+
+describe("RVW-928 — the overlay shows for a round's FINAL trick (REQ-007 AC9 is unconditional)", () => {
+  it("RVW-928 opens the overlay for the last trick of a round (and reads as its round's last trick)", async () => {
+    render(<PlayPage createSession={() => FINAL_TRICK_MATCH} botMoveDelayMs={0} />);
+    expect(screen.queryByRole("dialog", { name: /trick won by/i })).toBeNull();
+
+    playCard("A♥"); // the human leads the round's only trick
+    await flushBot(); // the bot answers; the round — and the match — complete
+
+    const dialog = resultDialog();
+    expect(within(dialog).getByText("A♥")).toBeTruthy();
+    // the final trick is the round's LAST trick, not "Trick 0"
+    expect(within(dialog).getByText(/Trick 1 of round 1/)).toBeTruthy();
+  });
+});
+
+describe("RVW-942 — the board is inert while the result overlay is open", () => {
+  it("RVW-942 applies inert to the board only while the overlay is open (mirrors App)", async () => {
+    const { container } = render(<PlayPage createSession={() => BOT_COMPLETES} botMoveDelayMs={0} />);
+    const board = container.querySelector<HTMLElement>(".play-board");
+    expect(board).not.toBeNull();
+    // closed: the board is interactive (not inert)
+    expect(board!.hasAttribute("inert")).toBe(false);
+
+    await flushBot(); // the bot completes a trick -> the overlay opens
+    resultDialog();
+
+    // open: the covered board is inert, so it is neither focusable nor announced
+    expect(board!.hasAttribute("inert")).toBe(true);
+  });
+});
+
+describe("RVW-938 — the result panel is wider than the menu/help panel", () => {
+  it("RVW-938 gives the result overlay a ~600px max-width (the menu/help stay at 360px)", async () => {
+    render(<PlayPage createSession={() => BOT_COMPLETES} botMoveDelayMs={0} />);
+    await flushBot();
+    const panel = resultDialog();
+    expect(Number.parseFloat(panel.style.maxWidth)).toBe(600);
+  });
+});

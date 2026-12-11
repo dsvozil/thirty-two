@@ -128,8 +128,15 @@ describe("REQ-013 AC2 (TST-103) — the pane shows at most five records at once"
     expect(bounded).toBeGreaterThan(0);
     const records = within(pane).getAllByRole("listitem");
     expect(records).toHaveLength(LEADER_LABELS_IN_PLAY_ORDER.length); // full history retained
-    const lineHeight = Number.parseFloat((records[0] as HTMLElement).style.lineHeight);
-    expect(lineHeight).toBeGreaterThan(0);
-    expect(bounded / lineHeight).toBe(5);
+    // RVW-946: a record uses a MIN height (a wrapped record grows), not a fixed line-height.
+    const rowHeight = Number.parseFloat((records[0] as HTMLElement).style.minHeight);
+    expect(rowHeight).toBeGreaterThan(0);
+    expect(bounded / rowHeight).toBe(5);
+  });
+
+  it("TST-103 shows a 'scroll for older' hint when the history exceeds the visible window (RVW-946)", () => {
+    render(<PlayPage createSession={() => SIX_FINISHED_TRICKS} botMoveDelayMs={100000} />);
+    // more than HISTORY_VISIBLE_ROWS (5) records -> the reader is told to scroll for older ones
+    expect(screen.getByText(/scroll for older tricks/i)).toBeTruthy();
   });
 });

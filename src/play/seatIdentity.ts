@@ -44,3 +44,12 @@ export function seatIdentity(
 ): SeatIdentity {
   return { color: seatColor(index), tag: seatTag(index), name: seatName(player, human, names) };
 }
+
+/**
+ * The seat-tint reader shared by the local and online views (RVW-926): given the table's seat
+ * order, returns `(player) => tint` from the SAME 0-based index {@link seatIdentity} uses, so
+ * the tint and the label can never diverge (DES-026).
+ */
+export function tintFor(players: readonly PlayerId[]): (player: PlayerId) => string {
+  return (player) => seatColor(players.indexOf(player));
+}

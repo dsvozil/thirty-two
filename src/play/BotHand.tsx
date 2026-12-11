@@ -27,8 +27,14 @@ export interface BotHandProps {
   readonly tag?: string;
   /** The seat's current-round bid — the pane's blue value (`null` before it has bid). */
   readonly bid?: number | null;
-  /** The seat's current-round tricks — green when it equals `bid`, red otherwise. */
+  /** The seat's current-round tricks — green on a hit, red on a miss. */
   readonly tricks?: number;
+  /**
+   * The engine's outcome for the seat (`RoundResult.outcome`): `"hit"` -> green, `"miss"` ->
+   * red, `null`/omitted -> neutral. The view reads this instead of re-deriving `tricks === bid`
+   * from REQ-011's scoring rule (RVW-924 / REQ-007 AC6).
+   */
+  readonly outcome?: "hit" | "miss" | null;
 }
 
 /** The face-up card box of a revealed seat — the shared card face, tinted to the seat. */
@@ -68,12 +74,13 @@ export function BotHand({
   tag,
   bid = null,
   tricks = 0,
+  outcome = null,
 }: BotHandProps) {
-  // REQ-007 AC10: the tricks value is GREEN when it equals the bid and RED otherwise. Before the
-  // seat has bid (bid === null) there is nothing to hit, so the value stays neutral rather than
-  // showing a premature red "miss".
-  const hit = bid !== null && tricks === bid;
-  const trickColor = bid === null ? colors.text : hit ? colors.trickHit : colors.trickMiss;
+  // REQ-007 AC10: the tricks value is GREEN on a hit and RED on a miss. RVW-924: the outcome is
+  // the ENGINE's (`RoundResult.outcome`) — the view no longer re-derives `tricks === bid` (the
+  // REQ-011 scoring rule). `null` (before the seat has bid) stays neutral, never a premature red.
+  const trickColor =
+    outcome === "hit" ? colors.trickHit : outcome === "miss" ? colors.trickMiss : colors.text;
 
   return (
     <section

@@ -49,17 +49,22 @@ describe("BotHand — the compact pane for a hand hidden from the viewer (REQ-00
     expect(value("Player2 hand", "bid").style.color).toBe(toRgb(colors.bid));
   });
 
-  it("colours the tricks green when they equal the bid and red otherwise", () => {
-    const hit = render(<BotHand count={2} name="Player2" bid={2} tricks={2} label="Player2 hand" />);
+  it("colours the tricks from the ENGINE's outcome — green on a hit, red on a miss (RVW-924)", () => {
+    // The view no longer re-derives `tricks === bid`: it reads `RoundResult.outcome`.
+    const hit = render(
+      <BotHand count={2} name="Player2" bid={2} tricks={2} outcome="hit" label="Player2 hand" />,
+    );
     expect(value("Player2 hand", "tricks").style.color).toBe(toRgb(colors.trickHit));
     hit.unmount();
 
-    render(<BotHand count={2} name="Player2" bid={2} tricks={1} label="Player2 hand" />);
+    render(<BotHand count={2} name="Player2" bid={2} tricks={1} outcome="miss" label="Player2 hand" />);
     expect(value("Player2 hand", "tricks").style.color).toBe(toRgb(colors.trickMiss));
   });
 
-  it("keeps the tricks neutral before the seat has bid (no premature red miss)", () => {
-    render(<BotHand count={2} name="Player2" bid={null} tricks={0} label="Player2 hand" />);
+  it("keeps the tricks neutral when there is no outcome (before the seat has bid)", () => {
+    render(
+      <BotHand count={2} name="Player2" bid={null} tricks={0} outcome={null} label="Player2 hand" />,
+    );
     expect(value("Player2 hand", "bid").textContent).toMatch(/bid —/);
     expect(value("Player2 hand", "tricks").style.color).toBe(toRgb(colors.text));
   });

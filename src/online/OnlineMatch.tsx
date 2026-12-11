@@ -8,9 +8,18 @@
 // SECURITY (REQ-016 AC5 / DES-030): the view never derives a hidden hand. The only point at which
 // another player's hand is rendered is the server's SCOPED `blindReveal` payload, present during a
 // blind round's bidding window only — the view simply renders what the server chose to reveal.
-import { useState } from "react";
-import { bidVsMaxFromBids, type Card, type PlayerId } from "../game";
-import { colors, seatColor } from "../theme";
+import { useEffect, useRef, useState } from "react";
+import {
+  bidVsMaxFromBids,
+  botSeats,
+  finishedTricks,
+  isBidding,
+  resolvedTrickNumber,
+  roundScored,
+  type Card,
+  type PlayerId,
+} from "../game";
+import { colors } from "../theme";
 import { BiddingStep } from "../play/BiddingStep";
 import { BotHand } from "../play/BotHand";
 import { Scoreboard } from "../play/Scoreboard";
@@ -21,7 +30,7 @@ import TrickResultOverlay from "../play/TrickResultOverlay";
 import { cardFace } from "../play/cardFace";
 import { cardLabel } from "../play/labels";
 import { overlayButtonStyle } from "../play/overlay";
-import { seatIdentity } from "../play/seatIdentity";
+import { seatIdentity, tintFor as makeTintFor } from "../play/seatIdentity";
 import type { Projection, SessionView } from "./protocol";
 
 export interface OnlineMatchProps {
@@ -36,7 +45,8 @@ export interface OnlineMatchProps {
 function turnPhrase(session: SessionView, seat: PlayerId): string | null {
   if (session.actor === null) return null;
   const mine = session.actor === seat;
-  const bidding = session.phase === "bidding" || session.phase === "roundOver";
+  // RVW-925: the engine's `isBidding` predicate, not an inlined `phase` pair (REQ-007 AC6).
+  const bidding = isBidding(session);
   if (mine) return bidding ? "Your bid" : "Your turn";
   return bidding ? `${session.actor} is bidding` : `${session.actor}'s turn`;
 }
@@ -58,6 +68,25 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, error }: Online
   // TASK-053: remember the trick whose overlay the player dismissed, so a re-pushed projection
   // does not re-open it; a NEW resolved trick carries a new key and re-opens it.
   const [dismissedKey, setDismissedKey] = useState<string | null>(null);
+  // RVW-927: mirror the local page's first-render guard — a client that joins/reconnects while
+  // `lastResolvedTrick` is already set must NOT pop the overlay for an already-resolved trick.
+  // The overlay only opens when the finished-trick COUNT grows across pushed projections.
+  const [showResult, setShowResult] = useState(false);
+  const resolvedCountRef = useRef<number | null>(null);
+  useEffect(() => {
+    if (session === null) return;
+    const count = finishedTricks(session).length;
+    if (resolvedCountRef.current === null) {
+      resolvedCountRef.current = count; // first projection — announce nothing for an existing trick
+      return;
+    }
+    if (count > resolvedCountRef.current) {
+      resolvedCountRef.current = count;
+      setShowResult(true);
+    } else {
+      resolvedCountRef.current = count;
+    }
+  }, [session]);
 
   if (session === null) {
     return (
@@ -76,17 +105,15 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, error }: Online
   const seat = projection.seat;
   // Gate on the server-pushed `phase` (RVW-710), never on `legalBids.length`: an empty bid
   // list during bidding must not be read as "play is allowed".
-  const bidding = session.phase === "bidding" && session.yourTurn;
+  const bidding = isBidding(session) && session.yourTurn;
   const canPlay = session.phase === "playerTurn" && session.yourTurn;
   // The scoped blind reveal (DES-030): present only in a blind round's bidding window.
   const blind = session.blindReveal !== undefined;
-  const botSeats = session.players.filter((player) => player !== seat);
-  const tintFor = (player: PlayerId): string => seatColor(session.players.indexOf(player));
-  const roundScored = session.history.some((round) => round.number === session.round);
-  const finishedTricks = [
-    ...session.history.flatMap((round) => round.tricks),
-    ...session.roundTricks,
-  ];
+  // RVW-926: the projection→props helpers are the SHARED selectors (the same ones PlayPage
+  // uses), so the two views cannot drift (REQ-016 AC6).
+  const opponents = botSeats(session.players, seat);
+  const tintFor = makeTintFor(session.players);
+  const finished = finishedTricks(session);
 
   // The shared trick-result overlay (DES-024): the just-resolved trick from the projection.
   const resolved = session.lastResolvedTrick;
@@ -95,6 +122,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, error }: Online
       ? `${session.round}:${resolved.plays.map((play) => `${play.player}${cardLabel(play.card)}`).join(",")}`
       : null;
   const showOverlay =
+    showResult &&
     resolvedKey !== null &&
     resolvedKey !== dismissedKey &&
     session.phase !== "roundOver" &&
@@ -118,7 +146,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, error }: Online
       {/* The opponents' hands — the SAME component as the local game: face-up only when the
           server sent a scoped blind reveal, otherwise the compact pane (REQ-007 AC10). */}
       <div className="bot-hands">
-        {botSeats.map((player) => {
+        {opponents.map((player) => {
           const identity = seatIdentity(session.players.indexOf(player), player, seat);
           const result = session.roundResults[player];
           return (
@@ -131,6 +159,8 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, error }: Online
               tag={identity.tag}
               bid={result?.bid ?? null}
               tricks={result?.tricks ?? 0}
+              // RVW-924: the engine's outcome, never re-derived from bid/tricks in the view.
+              outcome={result?.outcome ?? null}
               label={`${identity.name} hand`}
             />
           );
@@ -188,11 +218,11 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, error }: Online
         points={session.roundScores}
         results={session.roundResults}
         tricksWon={session.tricksWon}
-        roundScored={roundScored}
+        roundScored={roundScored(session)}
         result={session.result}
       />
 
-      <TrickHistory tricks={finishedTricks} human={seat} />
+      <TrickHistory tricks={finished} human={seat} />
 
       {showOverlay && resolved !== null && resolved.winner !== undefined && (
         <TrickResultOverlay
@@ -201,7 +231,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, error }: Online
           human={seat}
           results={session.roundResults}
           round={session.round}
-          trickNumber={session.roundTricks.length}
+          trickNumber={resolvedTrickNumber(session)}
           tintFor={tintFor}
           onDismiss={() => setDismissedKey(resolvedKey)}
         />

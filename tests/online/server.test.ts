@@ -549,3 +549,52 @@ describe("RVW-723/724/725 the online responses carry the private / hardened base
     expect(response.status, JSON.stringify(response.body)).toBe(200);
   });
 });
+
+// RVW-951: a WIRE-LEVEL (SSE-frame) assertion alongside the in-process TST-112 — the blind
+// reveal is scoped on the network path too: an SSE frame delivered OUTSIDE the blind bidding
+// window carries NO opponent card (REQ-016 AC5 / DES-030 / DEC-041).
+describe("RVW-951 the SSE wire carries no opponent card outside the blind window", () => {
+  it("RVW-951 a reconnected stream outside the bidding window leaks no opponent hand card", async () => {
+    const app = createApp({ clientDir: null, online: service });
+    const created = await createRoom(app);
+    const joined = await request(app).post(`/api/online/rooms/${created.body.code}/join`).send({});
+    const code: string = created.body.code;
+    const tokens: Record<string, string> = {
+      Player1: created.body.token,
+      Player2: joined.body.token,
+    };
+
+    // During the blind window (round 1, bidding) the stream is live.
+    const p1 = await openSse(code, tokens.Player1!);
+    const p2 = await openSse(code, tokens.Player2!);
+    const first = await p1.next();
+    await p2.next();
+    expect(first.session!.phase).toBe("bidding"); // round 1 opens blind
+
+    // Finish round-1 bidding over HTTP (the sanctioned blind window); no card is played yet.
+    let guard = 0;
+    while (
+      (service.getRoom(code)!.session!.phase === "bidding" ||
+        service.getRoom(code)!.session!.phase === "roundOver") &&
+      guard++ < 10
+    ) {
+      const actor = service.getRoom(code)!.session!.actor!;
+      const amount = service.project(code, actor)!.session!.legalBids[0]!;
+      const response = await request(app)
+        .post(`/api/online/rooms/${code}/bid`)
+        .send({ token: tokens[actor]!, amount });
+      expect(response.status, JSON.stringify(response.body)).toBe(200);
+    }
+    expect(service.getRoom(code)!.session!.phase).not.toBe("bidding");
+    expect(service.getRoom(code)!.session!.trick).toBeNull(); // no card played yet -> hand intact
+
+    // Reconnect: the FIRST frame is the post-bidding state, OUTSIDE the blind window.
+    const after = await openSse(code, tokens.Player1!);
+    const view = await after.next();
+    expect(view.session!.blindReveal).toBeUndefined();
+    const leaked = collectCards(view).map(cardKey);
+    for (const card of service.getRoom(code)!.session!.hands.Player2!) {
+      expect(leaked, `opponent card ${cardKey(card)} leaked over SSE`).not.toContain(cardKey(card));
+    }
+  });
+});

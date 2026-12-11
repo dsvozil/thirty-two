@@ -25,6 +25,7 @@
 import { useState, type CSSProperties } from "react";
 import type { MatchResult, PlayerId, RoundResult } from "../game";
 import { colors } from "../theme";
+import { SeatChip } from "./SeatChip";
 import { seatIdentity } from "./seatIdentity";
 
 export interface ScoreboardProps {
@@ -172,13 +173,18 @@ export function Scoreboard({
           return (
             <tr key={player}>
               <th scope="row" data-seat-color={identity.color} style={cell(true, identity.color)}>
-                {/* The non-colour cue (REQ-103 SC 1.4.1): a compact tag + the seat name, so the
-                    seat is never conveyed by colour alone. The tag is decorative for AT (the
-                    accessible name stays the seat name). */}
-                <span aria-hidden="true" style={{ fontWeight: 600, marginRight: 6 }}>
-                  {identity.tag}
-                </span>
-                {identity.name}
+                {/* DES-026 / REQ-103: the shared seat chip — the colour SWATCH (RVW-940) plus
+                    the non-colour cues (the compact (Pn) tag + the seat name), all from ONE
+                    seat index. The name is wrapped in `.pname`, hidden at phone width so the
+                    row cannot force an inner scroll (REQ-018 AC3 / RVW-939). */}
+                <SeatChip
+                  index={players.indexOf(player)}
+                  player={player}
+                  human={human}
+                  names={names}
+                  withTag
+                  nameClassName="pname"
+                />
               </th>
               <td style={cell(false, identity.color)}>{points[player] ?? 0}</td>
               <td style={cell(false, identity.color)}>{roundResult?.bid ?? "—"}</td>
