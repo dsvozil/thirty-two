@@ -27,9 +27,9 @@ tasks:
     branch: gse/sprint-04/feat/help-screen
 
 budget:
-  total: 4                                # config budget_per_sprint; TASK-023 (1) + TASK-022 (1) + TASK-020 (1) + TASK-021 (1)
-  consumed: 0                             # sum of completed task complexity
-  remaining: 4                            # total - consumed
+  total: 4                                # TASK-023 (1) + TASK-022 (1) + TASK-020 (1) + TASK-021 (1)
+  consumed: 1                             # sum of completed task complexity (TASK-023)
+  remaining: 3                            # total - consumed
 
 workflow:
   expected: [collect, assess, plan, reqs, design, preview, tests, produce, review, deliver]

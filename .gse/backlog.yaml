@@ -790,7 +790,7 @@ items:
       implements: []
       derives_from: [REQ-102, RVW-107]
     acceptance_criteria: "`npm run typecheck` exits 0 on main, and the DELIVER preflight runs it so a type error cannot ship again."
-    status: in-progress
+    status: review
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -801,15 +801,15 @@ items:
       branch_status: active
       worktree: .worktrees/sprint-04-fix-typecheck-gate
       worktree_status: active
-      last_commit: null
+      last_commit: "311ef5f"
       uncommitted_changes: 0
     github_issue: 4
     test_evidence:
-      status: absent
-      campaign_ref: null
-      timestamp: null
-      pass_rate: null
+      status: pass
+      campaign_ref: TCP-005
+      timestamp: "2026-12-11T09:59:01+00:00"
+      pass_rate: 100
       code_coverage: null
-      summary: null
+      summary: "110/110 tests pass (15 files); npm run typecheck exits 0; build exit 0."
     created: "2026-12-11"
     updated: "2026-12-11"
