@@ -1807,13 +1807,13 @@ items:
       implements: [REQ-010, REQ-009]
       derives_from: [REQ-010]
     acceptance_criteria: "While bidding, a badge shows the total bids vs r: blue '+' (gap) when below, red '-' (gap) when above; the equal case is unreachable (no-total-hits); the sign is the non-colour cue (REQ-103); the help screen explains it (REQ-009)."
-    status: in-progress
+    status: review
     requires_review: true
     origin: user
     origin_ref: "user request (sprint-8 preview review)"
-    git: {branch: gse/sprint-08/feat/bid-indicator, branch_status: active, worktree: .worktrees/sprint-08-feat-bid-indicator, worktree_status: active, last_commit: null, uncommitted_changes: 0}
+    git: {branch: gse/sprint-08/feat/bid-indicator, branch_status: merged, worktree: .worktrees/sprint-08-feat-bid-indicator, worktree_status: active, last_commit: "969bbd0", uncommitted_changes: 0}
     github_issue: null
-    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    test_evidence: {status: pass, campaign_ref: TCP-024, timestamp: "2026-12-11T21:46:56+00:00", pass_rate: 100, code_coverage: 95.97, summary: "361/361 tests pass (58 files); typecheck 0; build 0; selectors.ts 100%. ATDD: TST-110/111 added (RED first). Blue +/red - badge + help text."}
     created: "2026-12-11"
     updated: "2026-12-11"
 
@@ -1828,11 +1828,11 @@ items:
       implements: [REQ-007, REQ-103]
       derives_from: [REQ-103]
     acceptance_criteria: "Every card face renders ♥ and ♦ in red and ♣ and ♠ in black/dark; the suit glyph remains the non-colour cue; the red-on-white pair keeps >= 4.5:1 (contrast test); it applies on the hand, the table, the blind reveal and the trick-result overlay."
-    status: planned
+    status: in-progress
     requires_review: true
     origin: user
     origin_ref: "user request (chat)"
-    git: {branch: gse/sprint-08/feat/card-colours, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: 0}
+    git: {branch: gse/sprint-08/feat/card-colours, branch_status: active, worktree: .worktrees/sprint-08-feat-card-colours, worktree_status: active, last_commit: null, uncommitted_changes: 0}
     github_issue: null
     test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
     created: "2026-12-11"
