@@ -564,3 +564,57 @@
   - supersedes: []
 - **Status:** accepted
 - **Decided by:** user
+
+### DEC-023 — The menu and help are overlays over a preserved board
+
+- **Sprint:** 4
+- **Type:** architectural
+- **Tier:** Gate
+- **Date:** 2026-12-11
+- **Activity:** /gse:design
+- **Branch:** gse/sprint-04/integration
+- **Decision:** `src/App.tsx` owns a single `Screen = 'menu' | 'help' | null` state; `Menu` and `HelpScreen` render as an **overlay** on top of a mounted `PlayPage`. The match is **preserved** behind the overlay and resumes when it closes (a pause menu); the overlay is a modal surface (focus trap + Esc). **No router**, no new dependency.
+- **Context:** sprint 4 adds a main menu (REQ-008) and a help screen (REQ-009) to an app that currently renders `PlayPage` directly. The user proposed an overlay rather than a screen swap — it preserves the match and needs no routing.
+- **Options considered:** (A) an overlay over the live board (chosen); (B) a `screen` state machine that swaps the view (discards the match); (C) a router — rejected (a new dependency, DEC-018).
+- **Chosen:** A — an overlay, match preserved.
+- **Excluded alternative:** B (screen swap) — it would make "return to the menu" destructive (REQ-008 AC5 originally said "discarded"); an overlay keeps the board and is simpler.
+- **Rationale:** the board keeps its state, the UI stays view-only, the overlay is testable by role, and the zero-new-technology rule holds. REQ-008 was amended ("discarded" → "preserved / resumes").
+- **Consequence horizon:**
+  - **Now:** the menu/help float over the board; the match survives a menu visit.
+  - **3 months:** a pause menu is the natural home for future settings (TASK-011 names, TASK-015 difficulty).
+  - **1 year:** the overlay layer scales to more panels without a router.
+- **Reversibility:** Low cost
+- **Review trigger:** if a second-level navigation (e.g. settings → sub-page) appears, revisit the no-router choice.
+- **Traces:**
+  - derives_from: [REQ-008, REQ-009, OQ-004]
+  - impacts: [DES-010, TASK-020, TASK-021]
+  - supersedes: []
+- **Status:** accepted
+- **Decided by:** user
+
+### DEC-024 — A minimal dependency-free static server replaces the starter express server
+
+- **Sprint:** 4
+- **Type:** architectural
+- **Tier:** Gate
+- **Date:** 2026-12-11
+- **Activity:** /gse:design
+- **Branch:** gse/sprint-04/integration
+- **Decision:** delete the starter express server (`server/app.ts`, `server/db.ts`), `src/api.ts`, the `/api/*` routes and the sqlite db; add **`server/index.ts`** — a ~20-line Node `http` static server serving `dist/client` with an SPA fallback on `PORT` (default 3000). `npm start` and the course Dockerfile's `START_CMD` are unchanged.
+- **Context:** RVW-096/REQ-105 require the unauthenticated starter API (a `POST /api/items` write route) out of the shipped artefact — but the **live deploy works because `npm start` runs that express server** (the course webapp-ts Dockerfile's `START_CMD`, health check on port 3000). Removing the server outright would break the deployed app.
+- **Options considered:** (A) a minimal Node `http` static server (chosen); (B) keep express, strip the API routes; (C) build a Vite static bundle and serve it with nginx (a new Dockerfile).
+- **Chosen:** A.
+- **Excluded alternative:** B (keep express) — it leaves express, a heavy runtime dependency, in the shipped artefact purely to serve static files; C (nginx) — it diverges from the course Node convention and changes the deployed port (3000 → 80), forcing a Coolify reconfiguration and a redeploy.
+- **Rationale:** A removes the API surface **and** the pointless express dependency, keeps the deploy contract intact (so the live app keeps working untouched), and uses only Node built-ins (zero new technology).
+- **Consequence horizon:**
+  - **Now:** `/api/items` is gone; `npm start` serves the SPA from a ~20-line server.
+  - **3 months:** one fewer runtime dependency; the deploy contract is unchanged.
+  - **1 year:** no lasting effect.
+- **Reversibility:** Medium cost (the server is the entry point of the deployment)
+- **Review trigger:** if the app ever needs a server-side feature, revisit (a real framework may become warranted).
+- **Traces:**
+  - derives_from: [REQ-105, RVW-096, TASK-006]
+  - impacts: [DES-011, TASK-022]
+  - supersedes: []
+- **Status:** accepted
+- **Decided by:** user

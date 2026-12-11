@@ -179,7 +179,7 @@ gse:
   2. Given the menu, when the player activates **Start match**, then the play page appears and a match begins (REQ-007) — the hand and the `role="status"` turn line are rendered.
   3. Given the menu, when the player activates **How to play**, then the help screen appears (REQ-009).
   4. Given the help screen, when the player activates **Back to menu**, then the menu appears (the menu ↔ help cycle is tested in both directions).
-  5. Given a match is in progress, when the player activates the **Menu** control on the play page, then the current match is discarded and the menu appears (play → menu is reachable).
+  5. Given a match is in progress, when the player opens the menu overlay, then the menu appears **over** the play page and the match is **preserved** — closing the overlay (or pressing Esc) resumes the same match (DES-010).
   6. Given any screen, when the player uses only the keyboard, then every control is reachable and operable — per **REQ-103** (contrast, focus visibility and keyboard operability across all screens).
 - **Traces:** derives_from (TASK-020) | tested_by (—) | supersedes (—) | superseded_by (—)
 
@@ -276,7 +276,7 @@ gse:
 - **Category:** security (attack surface) + maintainability
 - **Rationale:** the course starter shipped an express server with an unauthenticated `POST /api/items` write route (RVW-096, [DESIGN-SECURITY]); the game is client-only and never calls it, so it must not be shipped.
 - **Metric:** presence of the starter server in the source tree and the build
-- **Target:** a policy scan asserts that `server/`, `src/api.ts` and the `tsconfig.server.json` build step are **gone**, that `src/` contains no `fetch`/`/api/` reference, and that the `typecheck`/`build` scripts no longer compile the server — so the shipped artefact has no unauthenticated write endpoint.
+- **Target:** the express **starter server** and its unauthenticated `/api/*` routes are **gone** (`server/app.ts`, `server/db.ts` and `src/api.ts` deleted), `src/` contains no `fetch`/`/api/` reference, and the only runtime dependency left is the Node runtime itself — a **minimal dependency-free static server** (`server/index.ts`, Node `http`) serves `dist/client` (DES-011). A policy scan asserts the API surface and the express dependency are absent.
 - **Measurement:** a static policy test (level: policy) + the updated `package.json` scripts (TASK-022)
 - **Priority:** Must
 - **Traces:** derives_from (TASK-022) | tested_by (—) | supersedes (—) | superseded_by (—)
@@ -328,10 +328,16 @@ _Results of the ISO 25010-inspired quality assurance checklist (Step 7 of `/gse:
 
 _Structured entries auto-consumed by the activity-entry scan (spec P6)._
 
-- **OQ-004** — The carried design overview (`docs/sprints/sprint-04/design.md`) still says the app is a "single screen" (Shared State) and describes only `PlayPage` (Architecture Overview / Component Diagram); the menu (REQ-008) and help screen (REQ-009) make that stale. DESIGN must reconcile the carried overview (add the screens + the screen-switch decision) — RVW-137 `[REQ-QUALITY]`.
+- **OQ-004** — The carried design overview (`docs/sprints/sprint-04/design.md`) still says the app is a "single screen" (Shared State) and describes only `PlayPage` (Architecture Overview / Component Diagram); the menu (REQ-008) and help screen (REQ-009) make that stale. — RVW-137 `[REQ-QUALITY]`.
   - resolves_in: DESIGN
   - impact: architectural
-  - status: pending
+  - status: resolved
+  - resolved_at: "2026-12-11"
+  - resolved_in: DESIGN
+  - answer: "Resolved at DESIGN: the carried overview is reconciled — Architecture Overview, Component Diagram, Interface Contracts, Data Model and Shared State now describe the three views (menu/help overlays + play page) and the static serving layer; DES-010/011/012 record the mechanism; the stale 'single screen' wording is gone. The overlay mechanism is DEC-023."
+  - answered_by: user
+  - confidence: verified
+  - traces: [DEC-023, DES-010, REQ-008, REQ-009]
   - raised_at: INT-001 (RVW-137)
 
 _Resolved: OQ-001 (PLAN); OQ-002 (REQS); OQ-003 (DESIGN — deferred to the TASK-009 sprint)._
