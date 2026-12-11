@@ -27,25 +27,29 @@ Presented in **7 minutes**. Source of every number: this project's `.gse/`, `doc
 
 ## 1 · Intro
 
-**Domain** — a browser **card duel**: a trick-taking card game, playable start-to-finish in a
-couple of minutes. A **32-card deck** (♣ ♦ ♥ ♠ × values 1–8); suits carry a rank
-(**♥ < ♦ < ♠ < ♣**); a card is compared **value first, then suit**; every card is unique, so
-there are **no ties**.
+**Domain** — a browser **card game**: a trick-taking game, playable start-to-finish in a couple
+of minutes. It **began as a two-player duel** (you versus one bot) and is **multiplayer now** —
+**2–5 seats**, locally against bots or **online against other humans**. A **32-card deck**
+(♣ ♦ ♥ ♠ × values 1–8); suits carry a rank (**♥ < ♦ < ♠ < ♣**); a card is compared **value
+first, then suit**; every card is unique, so there are **no ties**.
 
-**User** — one person **with two spare minutes** who wants a card duel against the computer.
-No account, no install, no second human, no waiting for an opponent. Explicitly **not** a
-card-game expert wanting a full ruleset, a group of friends, or a mobile-native player.
+**User** — **originally** one person **with two spare minutes** who wants a duel against the
+computer: no account, no install, no second human, no waiting for an opponent. **Now** also a
+**small group (2–5)** who want to play together — on one screen against bots, or **online**
+across browsers.
 
 **Goals**
-- A duel that can be **started, played and finished inside a coffee break**.
-- An opponent that **answers immediately** (< 1 s) and **does not cheat**.
-- A **static, offline** web app: no backend game logic, no database, no environment variable —
-  the match state lives in browser memory.
+- A game that can be **started, played and finished inside a coffee break**.
+- An opponent that **answers immediately** (< 1 s) and **does not cheat** — with optional
+  **hidden-hand bots, an LLM opponent, or other humans**.
+- An **offline-first** web app: the local game needs no backend; the **online mode** adds a
+  small server-authoritative layer (REQ-016).
 
-**What it became (v0.7.1)** — local play vs 1–4 bots (2–5 seats), **pyramid rounds** with a
-per-round reshuffle, **predictions / bidding** + points, a **blind round 1**, a **bot
-difficulty** selector, **display names**, an optional **LLM opponent** (player-supplied key),
-an **online mode**, and a **phone-responsive** UI.
+**What it became (v0.7.2)** — from a **two-player bot duel** to a **2–5 player multiplayer
+game**: local play vs 1–4 bots (or an optional **LLM opponent** with a player-supplied key)
+**and** an **online mode** against other humans, plus **pyramid rounds** with a per-round
+reshuffle, **predictions / bidding** + points, a **blind round 1**, a **bot-difficulty**
+selector, **display names**, a **sorted winner scoreboard**, and a **phone-responsive** UI.
 
 ---
 
