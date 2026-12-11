@@ -9,6 +9,7 @@ import {
   actingSide,
   applyBotPlay,
   biddingContext,
+  bidVsMax,
   botDecisionView,
   botStep,
   isBidding,
@@ -532,6 +533,7 @@ export default function PlayPage({
             legalBids={legalBids(session)}
             isLast={biddingCtx.isLast}
             equaliser={biddingCtx.equaliser}
+            bidVsMax={bidVsMax(session)}
             onBid={handleBid}
             onHelp={onHelp}
           />

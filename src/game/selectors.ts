@@ -54,3 +54,37 @@ export function legalBids(a: MatchSession | number, bidsSoFar?: readonly Bid[]):
   const r = roundSize(a);
   return biddingContext(a).isLast ? legalBidsFor(r, a.bids) : allBidValues(r);
 }
+
+/**
+ * The **running total of the current round's bids** against the round's cards *r* (REQ-010
+ * AC7 / TASK-060) — the single home of the bid-vs-max computation, so the view renders the
+ * badge without re-deriving anything (REQ-007 AC6).
+ *
+ * `direction` is `"below"` when the total is under *r*, `"above"` when over, and `"equal"`
+ * when level. The equal case is **unreachable once every bid is in** (the no-total-hits rule,
+ * REQ-010 AC3); it can only appear transiently mid-bidding while bids are still being placed.
+ * `gap` is the absolute distance from *r*.
+ */
+export interface BidVsMax {
+  /** The sum of the bids placed so far this round. */
+  readonly total: number;
+  /** The round's cards *r* (the tricks available) — the comparison top. */
+  readonly max: number;
+  /** The absolute gap between the total and *r* (`|max − total|`). */
+  readonly gap: number;
+  /** The total's position relative to *r*. */
+  readonly direction: "below" | "above" | "equal";
+}
+
+/** The bid-vs-max computation from a raw bid list and *r* (the pure form the online room/projection reuses). */
+export function bidVsMaxFromBids(bids: readonly Bid[], max: number): BidVsMax {
+  let total = 0;
+  for (const entry of bids) total += entry.amount;
+  const direction = total < max ? "below" : total > max ? "above" : "equal";
+  return { total, max, gap: Math.abs(max - total), direction };
+}
+
+/** The human's/round's bid-vs-max indicator for the session's current round (REQ-010 AC7). */
+export function bidVsMax(session: MatchSession): BidVsMax {
+  return bidVsMaxFromBids(session.bids, roundSize(session));
+}

@@ -53,6 +53,17 @@ export const colors = {
    * numeric values stay the non-colour cue (REQ-103 — never colour alone).
    */
   trickMiss: "#b3261e",
+  /**
+   * The bid-vs-max badge (REQ-010 AC7 / TASK-060) — the running total of the round's bids
+   * against its cards *r*. A blue **"+"** badge when below *r*, a red **"−"** badge when
+   * above (the equal case is unreachable — the no-total-hits rule, REQ-010 AC3), so the
+   * **sign** is the non-colour cue (REQ-103); the colour is secondary. Each foreground
+   * clears 4.5:1 on its surface and the border reuses the foreground (>= 3:1, TST-038).
+   */
+  bidBelowSurface: "#e8f0fe",
+  bidBelowText: "#1a5fb4",
+  bidAboveSurface: "#fdeaea",
+  bidAboveText: "#b3261e",
 } as const;
 
 /** The scrim as a CSS `rgba()` colour — the declared token composited at its alpha. */

@@ -9,7 +9,7 @@
 // another player's hand is rendered is the server's SCOPED `blindReveal` payload, present during a
 // blind round's bidding window only — the view simply renders what the server chose to reveal.
 import { useState } from "react";
-import type { Card, PlayerId } from "../game";
+import { bidVsMaxFromBids, type Card, type PlayerId } from "../game";
 import { colors, seatColor } from "../theme";
 import { BiddingStep } from "../play/BiddingStep";
 import { BotHand } from "../play/BotHand";
@@ -143,6 +143,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, error }: Online
           legalBids={session.legalBids}
           isLast={session.isLastBidder}
           equaliser={session.bidEqualiser}
+          bidVsMax={bidVsMaxFromBids(session.bids, session.roundSize)}
           onBid={onBid}
         />
       ) : (
