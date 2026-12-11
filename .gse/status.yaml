@@ -13,17 +13,17 @@ pause_checkpoint: ""                   # filename of the active checkpoint (e.g.
 # (active | completed | abandoned). Fallback file-existence check for pre-v0.20 projects.
 
 health:
-  score: 7.8                           # Composite score 0-10 (mean of dimensions) — after the sprint-4 review
+  score: 8.6                           # Composite score 0-10 (mean of dimensions) — refreshed at sprint 7 close
   dimensions:
-    requirements_coverage: 10          # all REQs covered; REQ-008/009/103/104/105 tested
-    test_pass_rate: 10                 # 138/138 tests passing; typecheck 0; build 0
-    design_debt: 8                     # the carried Interface Contracts are stale (RVW-167) + the modal-shell duplication (RVW-173)
-    review_findings: 4                 # 10 open HIGH+MEDIUM findings (1 HIGH, 9 MEDIUM)
-    complexity_budget: 10              # 4/4 pts consumed
-    traceability: 6                    # the reverse links empty for 4 approved REQs — the 4th recurrence (RVW-159)
-    git_hygiene: 9                     # main clean; integration carries the sprint; 4 worktrees (cleaned at DELIVER)
-    ai_integrity: 5                    # the recurrence; the truth-in-measurement class (TST-053); a rejected standard finding saved by simulation
-  last_computed: "2026-12-11T10:33:48+00:00"                    # ISO 8601 timestamp
+    requirements_coverage: 10          # all active REQs covered; sprint-7 REQs synced
+    test_pass_rate: 10                 # 302/302; typecheck 0; build 0; check-docs 0
+    design_debt: 8                     # design overview carried; session.deck deprecated; minor drift
+    review_findings: 10                # 0 open (all 22 sprint-7 findings addressed)
+    complexity_budget: 6              # 37 vs 4 (a deliberate closure sprint, DEC-034)
+    traceability: 9                    # reverse traces synced (sprint-6 + 7); 3 LOW audit residual (retired REQ-003)
+    git_hygiene: 10                    # main clean; tagged v0.7.0; no stray branches
+    ai_integrity: 6                    # the recurring reverse-trace (7th) + the composition defect (CSP x LLM) + the inert checker
+  last_computed: "2026-12-11T17:40:00+00:00"                    # ISO 8601 timestamp
 
 # (Sprint complexity budget lives in plan.yaml.budget, per gse-orchestrator.md Sprint Plan
 # Maintenance. Micro mode — no plan.yaml — has no budget by design.
