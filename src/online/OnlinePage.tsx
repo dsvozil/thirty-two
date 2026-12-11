@@ -88,8 +88,14 @@ export default function OnlinePage({ client, onBack }: OnlinePageProps) {
   }
 
   return (
-    <div style={scrimStyle()}>
-      <div role="dialog" aria-modal="true" aria-label="Play online" style={dialogPanelStyle()}>
+    <div className="overlay-scrim" style={scrimStyle()}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Play online"
+        className="overlay-panel"
+        style={dialogPanelStyle()}
+      >
         <h2 style={{ marginTop: 0, color: colors.text }}>Play online</h2>
         {room === null ? (
           <OnlineLobby onCreate={handleCreate} onJoin={handleJoin} onBack={onBack} error={error} busy={busy} />

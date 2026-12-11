@@ -46,8 +46,14 @@ export default function HelpScreen({ onBack }: HelpScreenProps) {
   }
 
   return (
-    <div ref={scrimRef} style={scrimStyle()} onKeyDown={handleKeyDown}>
-      <div role="dialog" aria-modal="true" aria-labelledby={HEADING_ID} style={dialogPanelStyle()}>
+    <div ref={scrimRef} className="overlay-scrim" style={scrimStyle()} onKeyDown={handleKeyDown}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={HEADING_ID}
+        className="overlay-panel"
+        style={dialogPanelStyle()}
+      >
         <h2 id={HEADING_ID} style={{ marginTop: 0 }}>
           How to play
         </h2>

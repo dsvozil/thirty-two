@@ -82,8 +82,9 @@ export function Scoreboard({
   const [showTricks, setShowTricks] = useState(false);
 
   return (
-    <table aria-label="Scoreboard" style={{ width: "100%", borderCollapse: "collapse", marginTop: "1rem" }}>
-      <thead>
+    <div className="scoreboard-wrap">
+      <table aria-label="Scoreboard" className="scoreboard">
+        <thead>
         <tr>
           <th scope="col" style={cell(true)}>
             Player
@@ -125,7 +126,8 @@ export function Scoreboard({
             </tr>
           );
         })}
-      </tbody>
-    </table>
+        </tbody>
+      </table>
+    </div>
   );
 }

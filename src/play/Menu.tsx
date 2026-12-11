@@ -101,8 +101,14 @@ export default function Menu({
   }
 
   return (
-    <div ref={scrimRef} style={scrimStyle()} onKeyDown={handleKeyDown}>
-      <div role="dialog" aria-modal="true" aria-labelledby={HEADING_ID} style={dialogPanelStyle()}>
+    <div ref={scrimRef} className="overlay-scrim" style={scrimStyle()} onKeyDown={handleKeyDown}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={HEADING_ID}
+        className="overlay-panel"
+        style={dialogPanelStyle()}
+      >
         <h2 id={HEADING_ID} style={{ marginTop: 0 }}>
           Menu
         </h2>
@@ -112,7 +118,7 @@ export default function Menu({
             <p style={{ color: colors.text }}>
               Match in progress — Round {round ?? "?"} of 3{turn !== undefined ? ` · ${turn}` : ""}
             </p>
-            <div style={{ display: "grid", gap: "0.5rem", marginTop: "1rem" }}>
+            <div className="overlay-actions" style={{ marginTop: "1rem" }}>
               {confirming ? (
                 <>
                   <p style={{ color: colors.text }}>
@@ -150,7 +156,7 @@ export default function Menu({
             {/* REQ-008 AC1: the entry menu picks the player count (2–5, default 2). */}
             <fieldset style={{ border: "none", padding: 0, margin: "0 0 1rem" }}>
               <legend style={{ color: colors.text, padding: 0 }}>Players</legend>
-              <div style={{ display: "flex", gap: "0.75rem", marginTop: "0.25rem" }}>
+              <div className="choice-row">
                 {PLAYER_COUNTS.map((count) => (
                   <label key={count} style={{ color: colors.text, minHeight: 44, display: "flex", gap: "0.25rem", alignItems: "center" }}>
                     <input
@@ -168,7 +174,7 @@ export default function Menu({
             {/* REQ-015 AC1: the entry menu picks the bots' bidding difficulty (default Expected). */}
             <fieldset style={{ border: "none", padding: 0, margin: "0 0 1rem" }}>
               <legend style={{ color: colors.text, padding: 0 }}>Bidding difficulty</legend>
-              <div style={{ display: "flex", gap: "0.75rem", marginTop: "0.25rem" }}>
+              <div className="choice-row">
                 {DIFFICULTIES.map((level) => (
                   <label key={level} style={{ color: colors.text, minHeight: 44, display: "flex", gap: "0.25rem", alignItems: "center" }}>
                     <input
@@ -196,7 +202,7 @@ export default function Menu({
             </p>
           </>
         )}
-        <div style={{ display: "grid", gap: "0.5rem", marginTop: "0.5rem" }}>
+        <div className="overlay-actions">
           <button
             ref={howToPlayRef}
             type="button"

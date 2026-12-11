@@ -29,7 +29,7 @@ export function trickLine(trick: Trick, human: PlayerId): string {
 
 export function TrickHistory({ tricks, human }: TrickHistoryProps) {
   return (
-    <section aria-label="History" style={{ marginTop: "1rem", color: colors.text }}>
+    <section aria-label="History" className="trick-history" style={{ color: colors.text }}>
       <h2 style={{ margin: "0 0 0.25rem", fontSize: "1rem" }}>History</h2>
       {tricks.length === 0 ? (
         <p style={{ margin: 0, color: colors.text }}>No finished tricks yet.</p>

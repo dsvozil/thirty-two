@@ -19,10 +19,7 @@ const faceDown: CSSProperties = {
 
 export function BotHand({ count, label = "Bot hand" }: BotHandProps) {
   return (
-    <section
-      aria-label={label}
-      style={{ display: "flex", gap: "0.5rem", justifyContent: "center", margin: "1rem 0", minHeight: 92 }}
-    >
+    <section className="bot-hand" aria-label={label}>
       {Array.from({ length: count }, (_, index) => (
         <span key={index} role="img" aria-label="face-down card" style={faceDown}>
           🂠

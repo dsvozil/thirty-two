@@ -40,21 +40,7 @@ export function Table({ plays, players, human }: TableProps) {
   for (let i = plays.length; i < players.length; i++) slots.push({ player: null, card: null });
 
   return (
-    <section
-      aria-label="Table"
-      style={{
-        display: "flex",
-        gap: "1rem",
-        flexWrap: "wrap",
-        justifyContent: "center",
-        alignItems: "flex-end",
-        minHeight: 120,
-        background: colors.tableSurface,
-        borderRadius: 12,
-        margin: "1rem 0",
-        padding: "0.5rem",
-      }}
-    >
+    <section aria-label="Table" className="game-table" style={{ background: colors.tableSurface }}>
       {slots.map((slot, index) => (
         <div key={slot.player ?? `empty-${index}`} style={{ textAlign: "center" }}>
           <div style={{ color: colors.text, fontSize: "0.8rem", minHeight: "1rem" }}>

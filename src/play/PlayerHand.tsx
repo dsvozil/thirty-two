@@ -55,11 +55,7 @@ export function PlayerHand({
   sectionRef,
 }: PlayerHandProps) {
   return (
-    <section
-      ref={sectionRef}
-      aria-label="Your hand"
-      style={{ display: "flex", gap: "0.75rem", justifyContent: "center", margin: "1rem 0", minHeight: 92 }}
-    >
+    <section ref={sectionRef} className="player-hand" aria-label="Your hand">
       {cards.map((card) => {
         const id = cardId(card);
         const selected = selectedId === id;

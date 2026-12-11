@@ -36,11 +36,12 @@ export function StatusRegion({
     <div
       ref={regionRef}
       role="status"
+      className="status-region"
       // RVW-132: not atomic — the previous trick's result must not re-announce on every turn
       // change; only the node that actually changed is read out.
       aria-atomic="false"
       tabIndex={-1}
-      style={{ textAlign: "center", color: colors.text, minHeight: "1.5rem" }}
+      style={{ color: colors.text, minHeight: "1.5rem" }}
     >
       <p style={line}>{`Round ${round} of ${rounds}`}</p>
       {summary !== null && <p style={line}>{summary}</p>}

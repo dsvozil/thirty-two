@@ -266,19 +266,15 @@ export default function PlayPage({
 
   return (
     <main
+      className="play-page"
       style={{
-        minHeight: "100vh",
-        maxWidth: 720,
-        margin: "0 auto",
-        padding: "2rem 1rem",
-        fontFamily: "system-ui, sans-serif",
         color: colors.text,
         background: colors.background,
       }}
     >
-      <header style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+      <header className="game-header">
         <h1 style={{ margin: 0 }}>Thirty-Two</h1>
-        <div style={{ display: "flex", gap: "0.5rem" }}>
+        <div className="game-header-actions">
           <button
             type="button"
             onClick={(event) => onOpenMenu?.(event.currentTarget)}
