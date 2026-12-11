@@ -1488,3 +1488,26 @@ items:
     test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
     created: "2026-12-11"
     updated: "2026-12-11"
+
+  - id: TASK-046
+    title: "Online lobby: the creator picks the human/bot count"
+    description: "The shipped online lobby always creates a 2-seat room (1 join). The SERVER already accepts `playerCount` (2-5) + `bots` (0..playerCount-1) on POST /rooms (server/online/router.ts), but the client's `createRoom(playerCount)` never sends `bots` (src/online/client.ts) and the lobby hardcodes `createRoom(2)` (src/online/OnlinePage.tsx). Add a lobby selector: total seats (2-5) + how many are bots. The room then admits `playerCount - bots` humans (creator + joiners) and fills the rest with bots. Show the free human seats + the room code."
+    artefact_type: code
+    sprint: 7
+    priority: should
+    complexity: 2
+    traces:
+      implements: [REQ-016, REQ-012]
+      derives_from: [TASK-028, TASK-038]
+    acceptance_criteria: "The lobby lets the creator pick 2-5 seats and the bot count; POST /rooms carries both; the room admits (playerCount - bots) human joins (a join beyond that -> 409); the UI shows the free human seats + the room code; the local mode is unaffected (REQ-103)."
+    status: planned
+    requires_review: true
+    delivered_at: null
+    completed_at: null
+    origin: user
+    origin_ref: "user request (chat)"
+    git: {branch: gse/sprint-07/feat/online-lobby, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    created: "2026-12-11"
+    updated: "2026-12-11"
