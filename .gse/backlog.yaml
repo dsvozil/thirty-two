@@ -1580,3 +1580,49 @@ items:
     test_evidence: {status: pass, campaign_ref: TCP-016, timestamp: "2026-12-11T14:50:00+00:00", pass_rate: 100, code_coverage: null, summary: "302/302 after the opponents-row change (v0.7.3)"}
     created: "2026-12-11"
     updated: "2026-12-11"
+
+  - id: TASK-050
+    title: "Round 1 blind reveal: show ALL opponents' hands (multiplayer)"
+    description: "In round 1 (blind) the player saw only the seat to their left's hand (DES-023). For multiplayer, reveal EVERY opponent's hand face-up in its own seat area; the player's own hand stays hidden. Fixes the reported 'I only see one card of one of my opponents'."
+    artefact_type: code
+    sprint: null
+    priority: should
+    complexity: 1
+    traces:
+      implements: [REQ-020]
+      derives_from: []
+    acceptance_criteria: "In round 1 bidding every non-human seat's hand is rendered face-up (role=img card faces) in its BotHand section; the human's own hand is hidden (a blind note stands in); rounds 2+ and the play phase are unchanged."
+    status: delivered
+    requires_review: false
+    delivered_at: "2026-12-11T15:05:00+00:00"
+    completed_at: "2026-12-11T15:05:00+00:00"
+    origin: ad-hoc
+    origin_ref: quick
+    git: {branch: gse/quick/seat-colors, branch_status: merged, worktree: null, worktree_status: null, last_commit: "b01a15d", uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: pass, campaign_ref: TCP-016, timestamp: "2026-12-11T15:05:00+00:00", pass_rate: 100, code_coverage: null, summary: "309/309 after the change (v0.7.4)"}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-051
+    title: "Per-seat light background colour for hands and cards"
+    description: "Give each seat a distinct light tint (theme.seatColors) applied to the seat's hand area, its hand cards and its played table cards, so a player is identifiable at a glance (and the revealed round-1 hands are easy to tell apart)."
+    artefact_type: code
+    sprint: null
+    priority: should
+    complexity: 1
+    traces:
+      implements: [REQ-018, REQ-103]
+      derives_from: []
+    acceptance_criteria: "Each seat's hand section, hand cards and played cards carry that seat's light tint; every tint keeps text >= 4.5:1 and is covered by TST-038; the empty table slot keeps the neutral card face."
+    status: delivered
+    requires_review: false
+    delivered_at: "2026-12-11T15:05:00+00:00"
+    completed_at: "2026-12-11T15:05:00+00:00"
+    origin: ad-hoc
+    origin_ref: quick
+    git: {branch: gse/quick/seat-colors, branch_status: merged, worktree: null, worktree_status: null, last_commit: "b01a15d", uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: pass, campaign_ref: TCP-016, timestamp: "2026-12-11T15:05:00+00:00", pass_rate: 100, code_coverage: null, summary: "309/309 after the change (v0.7.4)"}
+    created: "2026-12-11"
+    updated: "2026-12-11"
