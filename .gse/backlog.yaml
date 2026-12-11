@@ -1744,13 +1744,13 @@ items:
       implements: [REQ-013]
       derives_from: [INT-001, TASK-026]
     acceptance_criteria: "The history panel lists the most recent trick first, is scrollable, and displays at most five records without growing the page."
-    status: in-progress
+    status: review
     requires_review: true
     origin: user
     origin_ref: docs/moreideas.md
-    git: {branch: gse/sprint-08/feat/history-pane, branch_status: active, worktree: .worktrees/sprint-08-feat-history-pane, worktree_status: active, last_commit: null, uncommitted_changes: 0}
+    git: {branch: gse/sprint-08/feat/history-pane, branch_status: merged, worktree: .worktrees/sprint-08-feat-history-pane, worktree_status: active, last_commit: "ce5ec61", uncommitted_changes: 0}
     github_issue: null
-    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    test_evidence: {status: pass, campaign_ref: TCP-022, timestamp: "2026-12-11T21:33:34+00:00", pass_rate: 100, code_coverage: 95.87, summary: "343/343 tests pass (53 files); typecheck 0; build 0; TrickHistory.tsx 100%. ATDD: TST-103 added (RED first). Newest-first, scrollable, 5 rows."}
     created: "2026-12-11"
     updated: "2026-12-11"
 
@@ -1765,11 +1765,11 @@ items:
       implements: [REQ-016]
       derives_from: [INT-001, TASK-040]
     acceptance_criteria: "The online match view and flow match the local single-human game (history, bidding helper, overlays); the parity is proven by tests, including a real-browser check (OQ-009)."
-    status: planned
+    status: in-progress
     requires_review: true
     origin: user
     origin_ref: docs/moreideas.md
-    git: {branch: gse/sprint-08/feat/online-parity, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: 0}
+    git: {branch: gse/sprint-08/feat/online-parity, branch_status: active, worktree: .worktrees/sprint-08-feat-online-parity, worktree_status: active, last_commit: null, uncommitted_changes: 0}
     github_issue: null
     test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
     created: "2026-12-11"
