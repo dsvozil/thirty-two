@@ -12,7 +12,7 @@
 
 version: 1                                  # Schema version (for future migration)
 created: "2026-12-10"                       # ISO 8601 date — first /gse:hug completion
-updated: "2026-12-10"                       # ISO 8601 date — last /gse:hug --update
+updated: "2026-12-11"                       # ISO 8601 date — last /gse:hug --update
 
 user:
   name: "dominiksvozil"                     # User-provided display name
@@ -98,3 +98,8 @@ competency_map:
       last_session: "2026-12-10"
       mode: deep
       note: LRN-005
+    scope-matched-checks:
+      level: explained
+      last_session: "2026-12-11"
+      mode: deep
+      note: LRN-010
