@@ -98,6 +98,23 @@ function playCard(name: string): void {
   fireEvent.click(button); // play
 }
 
+/**
+ * A History record whose text content contains a card label (e.g. `K♥`).
+ *
+ * NOTE (TASK-067): a suit glyph is now its own coloured `<span>` (so ♥/♦ are red), which means
+ * `getByText(/K♥/)` no longer matches — testing-library only sees an element's DIRECT text, not
+ * text crossing an element boundary. The record is matched through its `textContent` instead.
+ */
+function historyRecordWith(label: string): string {
+  const history = screen.getByRole("region", { name: "History" });
+  const match = within(history)
+    .getAllByRole("listitem")
+    .map((item) => item.textContent ?? "")
+    .find((text) => text.includes(label));
+  expect(match, `a history record must contain ${label}`).toBeTruthy();
+  return match as string;
+}
+
 afterEach(cleanup);
 
 describe("REQ-013 AC1/AC2 (TST-073) — the table clears and the finished trick is recorded", () => {
@@ -111,10 +128,9 @@ describe("REQ-013 AC1/AC2 (TST-073) — the table clears and the finished trick 
     expect(within(table).queryByText("9♥")).toBeNull();
 
     // the finished trick is recorded in History, cards and winner (AC1/AC2)
-    const history = screen.getByRole("region", { name: "History" });
-    expect(within(history).getByText(/K♥/)).toBeTruthy();
-    expect(within(history).getByText(/9♥/)).toBeTruthy();
-    expect(within(history).getByText(/You take the trick/i)).toBeTruthy();
+    expect(historyRecordWith("K♥")).toBeTruthy();
+    expect(historyRecordWith("9♥")).toBeTruthy();
+    expect(within(screen.getByRole("region", { name: "History" })).getByText(/You take the trick/i)).toBeTruthy();
   });
 
   it("TST-073 a LIVE trick resolution is appended to History with its winner", async () => {
@@ -128,8 +144,9 @@ describe("REQ-013 AC1/AC2 (TST-073) — the table clears and the finished trick 
     await flushBot(); // the bot answers 9♥ — the trick resolves
 
     const after = screen.getByRole("region", { name: "History" });
-    expect(within(after).getByText(/K♥/)).toBeTruthy();
-    expect(within(after).getByText(/9♥/)).toBeTruthy();
+    // NOTE (TASK-067): the glyph is its own coloured element — match through textContent.
+    expect(historyRecordWith("K♥")).toBeTruthy();
+    expect(historyRecordWith("9♥")).toBeTruthy();
     expect(within(after).getByText(/You take the trick/i)).toBeTruthy();
   });
 });

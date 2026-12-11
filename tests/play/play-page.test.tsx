@@ -44,9 +44,18 @@ function statusRegion(): HTMLElement {
   return regions[0]!;
 }
 
-/** The result line of REQ-007 AC3, e.g. `You take the trick with A♥` / `Player2 takes the trick with K♥`. */
+/** The result line of REQ-007 AC3, e.g. `You take the trick with A♥` / `Player2 takes the trick with K♥`.
+ *
+ * NOTE (TASK-067): the winning card's suit glyph is now its own coloured element, so the line is
+ * located through its `textContent` — `getByText` only sees an element's DIRECT text, and the
+ * glyph now crosses an element boundary. The visible text is unchanged. */
 function resultLine(): HTMLElement {
-  return within(statusRegion()).getByText(/takes? the trick with [0-9JQKA]+[HDSC♥♦♠♣]/);
+  const text = /takes? the trick with [0-9JQKA]+[HDSC♥♦♠♣]/;
+  const match = Array.from(statusRegion().querySelectorAll("p")).find((p) =>
+    text.test(p.textContent ?? ""),
+  );
+  expect(match, "the status region must show the trick result line").toBeTruthy();
+  return match as HTMLElement;
 }
 
 /** A bot "thinks" then plays; flush its pending timer (tests pass botMoveDelayMs=0). */

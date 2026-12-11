@@ -6,6 +6,7 @@
 // bottom-most "Back to menu"), and the duplicated scrim/dialog/keydown is gone.
 import type { CSSProperties } from "react";
 import { colors } from "../theme";
+import { CardLabel, SuitGlyph } from "./CardLabel";
 import { overlayButtonStyle } from "./overlay";
 import ModalDialog from "./ModalDialog";
 
@@ -44,7 +45,9 @@ export default function HelpScreen({ onBack, rounds }: HelpScreenProps) {
         <h3 style={sectionHeadingStyle}>The cards and the match</h3>
         <ul style={listStyle}>
           <li>{"Ranks, from low to high: 7 8 9 10 J Q K A (A highest)."}</li>
-          <li>{"Suits, from low to high: ♥ < ♦ < ♠ < ♣"}</li>
+          {/* TASK-067 / REQ-103: each suit glyph is coloured from the ONE suit→colour
+              decision (♥/♦ red, ♣/♠ dark); the glyph stays the non-colour cue. */}
+          <li>Suits, from low to high: <SuitGlyph suit="H" /> &lt; <SuitGlyph suit="D" /> &lt; <SuitGlyph suit="S" /> &lt; <SuitGlyph suit="C" /></li>
           <li>A match plays a <strong>pyramid</strong> of rounds: the deal grows one card per seat each round up to a peak, then shrinks back down to one.</li>
           <li>
             {rounds === undefined
@@ -58,8 +61,8 @@ export default function HelpScreen({ onBack, rounds }: HelpScreenProps) {
         <h3 style={sectionHeadingStyle}>Who takes a trick</h3>
         <ul style={listStyle}>
           <li>The higher rank first, then the higher suit.</li>
-          <li>{"8♥ vs 7♣ → 8♥ wins (the higher rank takes it)"}</li>
-          <li>{"8♥ vs 8♣ → 8♣ wins (equal rank, the higher suit takes it)"}</li>
+          <li><CardLabel card={{ rank: 8, suit: "H" }} /> vs <CardLabel card={{ rank: 7, suit: "C" }} /> → <CardLabel card={{ rank: 8, suit: "H" }} /> wins (the higher rank takes it)</li>
+          <li><CardLabel card={{ rank: 8, suit: "H" }} /> vs <CardLabel card={{ rank: 8, suit: "C" }} /> → <CardLabel card={{ rank: 8, suit: "C" }} /> wins (equal rank, the higher suit takes it)</li>
         </ul>
       </section>
 
