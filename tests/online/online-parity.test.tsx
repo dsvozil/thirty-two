@@ -34,6 +34,7 @@ import {
   type Card,
   type MatchSession,
   type Rank,
+  type Round,
   type Suit,
   type Trick,
 } from "../../src/game";
@@ -190,10 +191,11 @@ const OVERLAY: Projection = {
 };
 
 /** Create a room and wait until the stream is open (the waiting banner is shown). */
-async function openRoom(fake: ReturnType<typeof fakeClient>): Promise<void> {
-  render(<OnlinePage client={fake.client} />);
+async function openRoom(fake: ReturnType<typeof fakeClient>): Promise<HTMLElement> {
+  const { container } = render(<OnlinePage client={fake.client} />);
   fireEvent.click(screen.getByRole("button", { name: "Create room" }));
   await screen.findByText(/share this code/i, undefined, { timeout: 5000 });
+  return container;
 }
 
 describe("TST-106 the online view reuses the local game's components (REQ-016 AC6 / DES-027)", () => {
@@ -400,5 +402,173 @@ describe("TST-130 online parity includes the sprint-9 UI (REQ-016 AC6 / TASK-074
         `online ${role} ${name}`,
       ).toBeTruthy();
     }
+  });
+});
+
+// ---------------------------------------------------------------------------
+// TST-130 (BEHAVIOURAL) — RVW-1000/1007/1008/1009/1010/1034 (online parity) + TASK-076/077
+// backfill. TST-130 asserted only roles/names; these assert the BEHAVIOUR the sprint-9 fix makes
+// true — the boundary overlay, the announced bid/result, the inert board, the shared chrome and
+// the badge — so a structural-only regression can no longer pass.
+// ---------------------------------------------------------------------------
+
+/** The round-1 trick (Player1 led A♥, Player2 answered 9♥, P1 won) — a completed round's trick. */
+const TRICK1: Trick = {
+  leader: "Player1",
+  plays: [
+    { player: "Player1", card: { suit: "H", rank: 14 } },
+    { player: "Player2", card: { suit: "H", rank: 9 } },
+  ],
+  winner: "Player1",
+};
+
+const ROUND1: Round = {
+  number: 1,
+  tricks: [TRICK1],
+  bids: [
+    { player: "Player1", amount: 1 },
+    { player: "Player2", amount: 0 },
+  ],
+  scores: { Player1: 11, Player2: 10 },
+};
+
+/** Round 1 is COMPLETE; the session has advanced to round 2 at the boundary (phase roundOver). */
+const ROUND_OVER: Projection = {
+  ...BASE,
+  session: {
+    ...BASE.session!,
+    round: 2,
+    rounds: 3,
+    roundSize: 2,
+    phase: "roundOver",
+    actor: "Player1",
+    yourTurn: false,
+    legalBids: [],
+    hand: [
+      { suit: "D", rank: 7 },
+      { suit: "D", rank: 8 },
+    ],
+    handCounts: { Player1: 2, Player2: 2 },
+    bids: [],
+    trick: TRICK1,
+    history: [ROUND1],
+    roundTricks: [],
+    lastResolvedTrick: TRICK1,
+    roundResults: {
+      Player1: { bid: 1, tricks: 1, outcome: "hit", scored: true },
+      Player2: { bid: 0, tricks: 0, outcome: "hit", scored: true },
+    },
+    tricksWon: { Player1: 1, Player2: 0 },
+  },
+};
+
+/** A BLIND round 1 mid-bidding: the opponents' hands are scoped-revealed (DES-030). */
+const BLIND: Projection = {
+  ...BASE,
+  session: {
+    ...BASE.session!,
+    phase: "bidding",
+    round: 1,
+    roundSize: 1,
+    actor: "Player1",
+    yourTurn: true,
+    legalBids: [0, 1],
+    bids: [],
+    blindReveal: { Player2: [{ suit: "H", rank: 9 }] },
+  },
+};
+
+describe("TST-130 behavioural parity — the online view behaves like the local game (REQ-016 AC6)", () => {
+  it("RVW-1000/1034 opens the trick-result overlay at a round BOUNDARY (final trick of a round)", async () => {
+    const fake = fakeClient();
+    await openRoom(fake);
+    act(() => fake.push(BASE)); // first projection — no trick yet (the count-growth guard)
+    await screen.findByRole("region", { name: "Bidding" }, { timeout: 5000 });
+
+    // the round's LAST trick resolves and the session advances to round 2 (roundOver) — the exact
+    // boundary the old phase guard (`phase !== "roundOver"`) suppressed.
+    act(() => fake.push(ROUND_OVER));
+    const dialog = await screen.findByRole("dialog", { name: /Trick won by/i }, { timeout: 5000 });
+    expect(dialog).toBeTruthy();
+    // …and it shows the SCORED round's sumup (RVW-1036 via the server projection), not "not final".
+    expect(within(dialog).getByText("10 + 1 = 11")).toBeTruthy();
+    expect(within(dialog).getByText(/Trick 1 of round 1/)).toBeTruthy();
+  });
+
+  it("RVW-1007 mounts the shared board chrome (header + Round N of M progress + How to play/New match)", async () => {
+    const fake = fakeClient();
+    const container = await openRoom(fake);
+    act(() => fake.push(PLAYING));
+    await screen.findByRole("region", { name: "Your hand" }, { timeout: 5000 });
+
+    const header = container.querySelector<HTMLElement>("header.game-header");
+    expect(header, "the online view must mount the shared .game-header chrome").not.toBeNull();
+    // the same progress line the local page shows
+    expect(within(header!).getByText(/Round 2 of 3 · trick/)).toBeTruthy();
+    // the in-match help + new-match controls (REQ-008 AC8) — the breakpoint classes reach them
+    expect(container.querySelector(".game-header-actions")).not.toBeNull();
+    const howToPlay = within(header!).getByRole("button", { name: "How to play" });
+    expect(within(header!).getByRole("button", { name: "New match" })).toBeTruthy();
+    // the help opens over the online dialog (the room is preserved)
+    fireEvent.click(howToPlay);
+    expect(screen.getByRole("dialog", { name: "How to play" })).toBeTruthy();
+  });
+
+  it("RVW-1008/TASK-077 shows the bid-vs-max badge on the progress line while PLAYING", async () => {
+    const fake = fakeClient();
+    const container = await openRoom(fake);
+    act(() => fake.push(PLAYING));
+    await screen.findByRole("region", { name: "Your hand" }, { timeout: 5000 });
+
+    const meta = container.querySelector<HTMLElement>(".game-header .game-header-meta");
+    expect(meta).not.toBeNull();
+    // bids 1 + 0 = 1 of 2 — the running total stays visible during play (REQ-010 AC7)
+    expect(within(meta!).getByRole("img", { name: /bids total 1 of 2/i })).toBeTruthy();
+  });
+
+  it("RVW-1009/1037 announces the latest bid in the shared live region", async () => {
+    const fake = fakeClient();
+    await openRoom(fake);
+    act(() => fake.push(PLAYING));
+    const status = await screen.findByRole("status", undefined, { timeout: 5000 });
+    // the latest bid (Player2's 0) is now announced (the projection's `bids`), not dropped (was null)
+    expect(status.textContent).toContain("Player2 bids 0");
+  });
+
+  it("RVW-1037 announces the trick result (from the projection's lastResolvedTrick)", async () => {
+    const fake = fakeClient();
+    await openRoom(fake);
+    // Push the resolved trick as the FIRST projection: no overlay opens (the reconnect guard), so
+    // the live region is reachable and its announced result can be asserted.
+    act(() => fake.push(OVERLAY));
+    const status = await screen.findByRole("status", undefined, { timeout: 5000 });
+    expect(status.textContent).toMatch(/You take the trick with K♥/);
+  });
+
+  it("RVW-1010/1038 makes the online board inert while the overlay is open", async () => {
+    const fake = fakeClient();
+    const container = await openRoom(fake);
+    act(() => fake.push(BASE));
+    await screen.findByRole("region", { name: "Bidding" }, { timeout: 5000 });
+    act(() => fake.push(OVERLAY));
+    await screen.findByRole("dialog", { name: /Trick won by/i }, { timeout: 5000 });
+
+    const board = container.querySelector<HTMLElement>(".play-board");
+    expect(board).not.toBeNull();
+    expect(board!.hasAttribute("inert"), "the covered board must be inert (SC 2.4.3)").toBe(true);
+  });
+
+  it("TASK-076 (RVW-1005a) shows the viewer's own pane in a BLIND round alongside the reveal", async () => {
+    const fake = fakeClient();
+    const container = await openRoom(fake);
+    act(() => fake.push(BLIND));
+    await screen.findByRole("region", { name: "Bidding" }, { timeout: 5000 });
+
+    // the viewer's own seat pane (the shared BlindHand/SeatPane) is present in the blind round…
+    expect(container.querySelector(".blind-hand .seat-pane")).not.toBeNull();
+    // …AND the opponent's hand is revealed face-up beside it (never instead of)
+    const revealed = container.querySelector<HTMLElement>('section.bot-hand[data-revealed="true"]');
+    expect(revealed).not.toBeNull();
+    expect(within(revealed!).getByRole("img", { name: "9♥" })).toBeTruthy();
   });
 });
