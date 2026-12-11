@@ -2084,13 +2084,13 @@ items:
       derives_from: [REQ-014, TASK-054, TASK-068]
     tests: omitted (DEC-047 — user directive)
     acceptance_criteria: "The points panel shows only a seat identity (colour + (Pn) tag + name) and the total points, sorted by points (winner first); there is no Bid, Result or Tricks column; the winner is named only at match end (REQ-014 AC4); the seat colour is never the sole cue (REQ-103); a test asserts the lean columns."
-    status: in-progress
+    status: review
     requires_review: true
     origin: user
     origin_ref: "user request (chat)"
-    git: {branch: gse/sprint-09/feat/points-leaderboard, branch_status: active, worktree: .worktrees/sprint-09-feat-points-leaderboard, worktree_status: active, last_commit: null, uncommitted_changes: 0}
+    git: {branch: gse/sprint-09/feat/points-leaderboard, branch_status: merged, worktree: .worktrees/sprint-09-feat-points-leaderboard, worktree_status: active, last_commit: "c617442", uncommitted_changes: 0}
     github_issue: null
-    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    test_evidence: {status: pass, campaign_ref: TCP-033, timestamp: "2026-12-11T23:16:02+00:00", pass_rate: 100, code_coverage: 96.19, summary: "465/465 tests; typecheck/build/check-docs 0. Tests omitted per DEC-047. Points panel reduced to Player + Points (leaderboard); supersedes REQ-013 AC3 (DEC-048)."}
     created: "2026-12-11"
     updated: "2026-12-11"
 
