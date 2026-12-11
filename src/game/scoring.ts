@@ -45,8 +45,29 @@ function leaders(tally: Record<PlayerId, number>, players: readonly PlayerId[]):
 }
 
 /**
+ * The flat bonus a **hit** adds on top of the tricks taken (REQ-011 / DEC-029): a hit scores
+ * `HIT_BONUS + tricks`, a miss scores only the tricks.
+ */
+export const HIT_BONUS = 10;
+
+/**
+ * The round-scoring BONUS for one seat (REQ-011): `HIT_BONUS` on a hit (the bid equals the
+ * tricks taken), `0` on a miss or before a bid is placed (`null`). The SINGLE home of the
+ * hit/miss bonus — {@link scoreRound} uses it, and the trick-result overlay reads it for the
+ * `bonus + tricks = score` equation instead of re-deriving the rule in the view (REQ-007 AC6,
+ * RVW-953).
+ *
+ * @param bidAmount the seat's bid for the round, or `null` before it has bid.
+ * @param tricks the tricks the seat has taken this round.
+ */
+export function roundBonus(bidAmount: number | null, tricks: number): number {
+  return bidAmount !== null && bidAmount === tricks ? HIT_BONUS : 0;
+}
+
+/**
  * Score one round's points (REQ-011 AC1). For each bid, a **hit** (bid == the tricks the
- * player took) scores 10 + tricks; otherwise the player scores only the tricks taken.
+ * player took) scores 10 + tricks; otherwise the player scores only the tricks taken. The
+ * hit/miss distinction is the single {@link roundBonus} rule, so it is never duplicated.
  *
  * @param bids this round's bids (one per seat), in bidding order.
  * @param tricksWon the tricks each seat took this round (a seat absent from the tally took 0).
@@ -61,7 +82,7 @@ export function scoreRound(
   for (const bid of bids) {
     requirePlayer(bid.player, "cannot score a bid by a player outside the table");
     const taken = tricksWon[bid.player] ?? 0;
-    points[bid.player] = bid.amount === taken ? 10 + taken : taken;
+    points[bid.player] = roundBonus(bid.amount, taken) + taken;
   }
   return points;
 }

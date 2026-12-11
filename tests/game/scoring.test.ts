@@ -12,6 +12,7 @@ import {
   Player2,
   Player3,
   RuleError,
+  roundBonus,
   scoreMatch,
   scoreRound,
   type Bid,
@@ -215,5 +216,27 @@ describe("RVW-503 — a seat with no points entry is still ranked", () => {
     const result = scoreMatch([round]);
     expect(result.points).toEqual({ [Player1]: 11 });
     expect(result.result).toBe(Player1);
+  });
+});
+
+// RVW-953: the hit/miss BONUS is a single engine rule (`roundBonus`), consumed by `scoreRound`
+// and read by the trick-result overlay for its `bonus + tricks = score` equation — so the
+// equation is NOT re-derived in the view.
+describe("roundBonus (REQ-011 / RVW-953)", () => {
+  it("adds the flat 10 bonus on a hit (bid === tricks)", () => {
+    expect(roundBonus(2, 2)).toBe(10);
+    expect(roundBonus(0, 0)).toBe(10);
+  });
+
+  it("adds no bonus on a miss or before a bid is placed", () => {
+    expect(roundBonus(2, 1)).toBe(0);
+    expect(roundBonus(0, 3)).toBe(0);
+    expect(roundBonus(null, 0)).toBe(0);
+  });
+
+  it("is consistent with scoreRound (score = roundBonus + tricks)", () => {
+    const { bids, tricksWon } = bidsAndTricks([{ player: Player1, amount: 3, take: 3 }]);
+    const scores = scoreRound(bids, tricksWon);
+    expect(scores[Player1]).toBe(roundBonus(3, 3) + 3);
   });
 });

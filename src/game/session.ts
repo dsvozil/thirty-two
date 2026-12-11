@@ -57,8 +57,14 @@ import { decideBid, decideCard, type BotInput } from "./bot.js";
  */
 export type Phase = "bidding" | "playerTurn" | "othersTurn" | "roundOver" | "matchOver";
 
-/** True for the phases in which bids are being placed (the round boundary and bidding). */
-export function isBidding(session: MatchSession): boolean {
+/**
+ * True for the phases in which bids are being placed (the round boundary and bidding).
+ *
+ * RVW-925: the parameter is the structural `{ phase }` shape, so the ONLINE view's
+ * `SessionView` (which is not a `MatchSession`) can call the SAME predicate instead of
+ * re-inlining `phase === "bidding" || phase === "roundOver"` (REQ-007 AC6).
+ */
+export function isBidding(session: { readonly phase: Phase }): boolean {
   return session.phase === "bidding" || session.phase === "roundOver";
 }
 

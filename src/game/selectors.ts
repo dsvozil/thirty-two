@@ -12,9 +12,9 @@
 //
 // They live OUTSIDE `bidding.ts` (RVW-562) so that module stays a pure leaf that never
 // imports `MatchSession`, breaking the old `bidding.ts ↔ session.ts` type cycle.
-import type { Bid } from "./types.js";
+import type { Bid, PlayerId, Round, Trick } from "./types.js";
 import { allBidValues, biddingOrder, equalisingBid, legalBidsFor } from "./bidding.js";
-import { roundSize, type MatchSession } from "./session.js";
+import { matchRounds, roundSize, type MatchSession } from "./session.js";
 
 /** The round's bidding context for the human seat (RVW-501: the view reads this verbatim). */
 export interface BiddingContext {
@@ -87,4 +87,82 @@ export function bidVsMaxFromBids(bids: readonly Bid[], max: number): BidVsMax {
 /** The human's/round's bid-vs-max indicator for the session's current round (REQ-010 AC7). */
 export function bidVsMax(session: MatchSession): BidVsMax {
   return bidVsMaxFromBids(session.bids, roundSize(session));
+}
+
+// ---------------------------------------------------------------------------
+// Shared projection→props helpers (RVW-926). These were copy-pasted verbatim by the local
+// `PlayPage` and the online `OnlineMatch`; they live here once so the two views cannot drift
+// (REQ-016 AC6). Each takes the STRUCTURAL shape it needs, so the online `SessionView` (which
+// is not a `MatchSession`) consumes the same function as the local session.
+// ---------------------------------------------------------------------------
+
+/**
+ * Every finished trick of the match, in play order: the completed rounds' tricks followed by
+ * the tricks resolved in the round in progress. A pure composition of session data — the view
+ * resolves no rule (REQ-007 AC6 / REQ-013 AC2).
+ */
+export function finishedTricks(session: {
+  readonly history: readonly Round[];
+  readonly roundTricks: readonly Trick[];
+}): Trick[] {
+  return [...session.history.flatMap((round) => round.tricks), ...session.roundTricks];
+}
+
+/**
+ * True once the current round has been scored and rolled into the match history (RVW-506) —
+ * the Result marker turns from provisional to final.
+ */
+export function roundScored(session: {
+  readonly history: readonly Round[];
+  readonly round: number;
+}): boolean {
+  return session.history.some((round) => round.number === session.round);
+}
+
+/** The seats OTHER than the viewer, in seat order (the opponents whose hands are shown). */
+export function botSeats(
+  players: readonly PlayerId[],
+  viewer: PlayerId,
+): PlayerId[] {
+  return players.filter((player) => player !== viewer);
+}
+
+/**
+ * The 1-based position of the last resolved trick WITHIN its round (the overlay's "Trick x of
+ * round N"). Mid-round it is the count of the round's resolved tricks; at a round/match
+ * boundary (when `roundTricks` is already emptied into `history`) it is the finished round's
+ * trick count, so the final trick still reads as the round's last trick (RVW-928).
+ */
+export function resolvedTrickNumber(session: {
+  readonly history: readonly Round[];
+  readonly roundTricks: readonly Trick[];
+}): number {
+  if (session.roundTricks.length > 0) return session.roundTricks.length;
+  const lastRound = session.history[session.history.length - 1];
+  return lastRound?.tricks.length ?? 0;
+}
+
+/** The in-match header's round/trick progress ("Round N of M · trick x/y"). */
+export interface RoundProgress {
+  readonly round: number;
+  readonly rounds: number;
+  /** The trick currently being played (1-based), clamped to the round's trick count. */
+  readonly trick: number;
+  /** The tricks available this round. */
+  readonly tricks: number;
+}
+
+/** The header's round/trick progress (REQ-008 / TASK-056 header meta, RVW-948). */
+export function roundProgress(session: MatchSession): RoundProgress {
+  const rounds = matchRounds(session);
+  const tricks = roundSize(session);
+  const lastRound = session.history[session.history.length - 1];
+  const finished =
+    session.roundTricks.length > 0
+      ? session.roundTricks.length
+      : lastRound !== undefined && lastRound.number === session.round
+        ? lastRound.tricks.length
+        : 0;
+  const trick = session.phase === "matchOver" ? tricks : Math.min(finished + 1, tricks);
+  return { round: session.round, rounds, trick, tricks };
 }
