@@ -71,13 +71,23 @@ describe("TST-057 the shipped artefact carries no starter API surface (REQ-105)"
     }
   });
 
-  it("TST-057 no /api/ or fetch reference remains under src/ (the client never calls an API)", () => {
+  it("TST-057 no /api/ or fetch reference remains under src/ except the online client (the local game never calls an API)", () => {
+    // Sprint 6 (DEC-032) deliberately adds ONE network module — the online client — so the
+    // "client-only" scan is scoped to it: every OTHER src/ module must stay network-free, and
+    // `src/online/client.ts` is the single, listed exception (the local match is unchanged).
+    const NETWORK_MODULE = path.join("src", "online", "client.ts");
     const violations: string[] = [];
+    const networkFiles: string[] = [];
     for (const { file, text } of sourcesUnder(path.join(ROOT, "src"))) {
-      if (/\/api\//.test(text)) violations.push(`${file}: references /api/`);
-      if (/\bfetch\b/.test(text)) violations.push(`${file}: references fetch`);
+      if (!/\/api\//.test(text) && !/\b(?:fetch|EventSource)\b/.test(text)) continue;
+      networkFiles.push(file);
+      if (file !== NETWORK_MODULE) {
+        violations.push(`${file}: references /api/ or a network primitive (only the online client may)`);
+      }
     }
-    expect(violations, `API surface leaked into src/:\n${violations.join("\n")}`).toEqual([]);
+    expect(violations, `API surface leaked outside the online client:\n${violations.join("\n")}`).toEqual([]);
+    // not vacuously clean: the online client IS the network module
+    expect(networkFiles).toContain(NETWORK_MODULE);
   });
 
   it("TST-057 server/app.ts declares no HTTP route and no JSON body parser (static host only)", () => {
@@ -94,12 +104,14 @@ describe("TST-057 the shipped artefact carries no starter API surface (REQ-105)"
 
   it("TST-057 nothing references the deleted server/db module (server/ or tests/)", () => {
     const violations: string[] = [];
+    // The deleted module is the TOP-LEVEL `server/db.ts` (imported as `./db`), not the sprint-6
+    // `server/online/db.ts` (whose local import `./db.js` is a different file).
     for (const { file, text } of [
       ...sourcesUnder(path.join(ROOT, "server")),
       ...sourcesUnder(path.join(ROOT, "tests")),
     ]) {
       if (file === SELF) continue; // this scanner names the forbidden tokens in its own source
-      if (/(?:server\/db|["']\.\/db(?:\.js)?["']|["']\.\.\/server\/db["']|\bopenDb\b)/.test(text)) {
+      if (/(?:server\/db\b|\.\.\/server\/db(?:\.js)?|\bopenDb\b)/.test(text)) {
         violations.push(`${file}: references the deleted database module`);
       }
     }

@@ -1,0 +1,112 @@
+// @vitest-environment jsdom
+// The online match view is a thin client over the server's projection (TASK-038 / REQ-017).
+// An injected fake transport drives the view: it renders the pushed projection and dispatches
+// intents to the server (Bid / card click) — it derives no rule (REQ-007 AC6).
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+import OnlinePage from "../../src/online/OnlinePage";
+import type { OnlineClient } from "../../src/online/client";
+import type { Projection } from "../../src/online/protocol";
+
+afterEach(cleanup);
+
+/** A fake transport: `push` stands in for an SSE `state` frame arriving from the server. */
+function fakeClient(): {
+  client: OnlineClient;
+  calls: { play: unknown[]; bid: unknown[] };
+  push: (projection: Projection) => void;
+} {
+  const calls = { play: [] as unknown[], bid: [] as unknown[] };
+  let sink: ((projection: Projection) => void) | null = null;
+  const client: OnlineClient = {
+    async createRoom() {
+      return { code: "TESTROOM", token: "tok", seat: "Player1", playerCount: 2 };
+    },
+    async joinRoom() {
+      return { token: "tok", seat: "Player2" };
+    },
+    async play(_code, _token, card) {
+      calls.play.push(card);
+    },
+    async bid(_code, _token, amount) {
+      calls.bid.push(amount);
+    },
+    openEvents(_code, _token, handlers) {
+      sink = handlers.onState;
+      return () => {
+        sink = null;
+      };
+    },
+  };
+  return { client, calls, push: (projection) => sink?.(projection) };
+}
+
+const BASE: Projection = {
+  type: "state",
+  code: "TESTROOM",
+  seat: "Player1",
+  status: "active",
+  playerCount: 2,
+  seats: [
+    { seat: "Player1", occupied: true, you: true },
+    { seat: "Player2", occupied: true, you: false },
+  ],
+  session: {
+    players: ["Player1", "Player2"],
+    round: 1,
+    roundFirstLeader: "Player1",
+    phase: "bidding",
+    actor: "Player1",
+    hand: [{ suit: "H", rank: 13 }],
+    handCounts: { Player1: 1, Player2: 1 },
+    bids: [],
+    trick: null,
+    history: [],
+    roundTricks: [],
+    roundScores: { Player1: 0, Player2: 0 },
+    result: null,
+    difficulty: "expected",
+    legalBids: [0, 1],
+    yourTurn: true,
+  },
+};
+
+/** Create a room and wait until the stream is open (the waiting banner is shown). */
+async function openRoom(fake: ReturnType<typeof fakeClient>): Promise<void> {
+  render(<OnlinePage client={fake.client} />);
+  fireEvent.click(screen.getByRole("button", { name: "Create room" }));
+  await screen.findByText(/share this code/i);
+}
+
+describe("the online match view renders the server's projection and dispatches intents (TASK-038)", () => {
+  it("shows the offered legal bids and sends the chosen bid to the server", async () => {
+    const fake = fakeClient();
+    await openRoom(fake);
+
+    act(() => fake.push(BASE));
+    const group = await screen.findByRole("group", { name: "Your bid" });
+    expect(within(group).getByRole("button", { name: "Bid 0" })).toBeTruthy();
+    expect(within(group).getByRole("button", { name: "Bid 1" })).toBeTruthy();
+
+    fireEvent.click(within(group).getByRole("button", { name: "Bid 1" }));
+    await act(async () => {});
+    expect(fake.calls.bid).toEqual([1]);
+  });
+
+  it("plays a card when it is the viewer's turn and the hand is enabled", async () => {
+    const fake = fakeClient();
+    await openRoom(fake);
+
+    const playPhase: Projection = {
+      ...BASE,
+      session: { ...BASE.session!, phase: "playerTurn", legalBids: [], hand: [{ suit: "H", rank: 14 }] },
+    };
+    act(() => fake.push(playPhase));
+
+    const card = await screen.findByRole("button", { name: "A♥" });
+    expect((card as HTMLButtonElement).disabled).toBe(false);
+    fireEvent.click(card);
+    await act(async () => {});
+    expect(fake.calls.play).toEqual([{ suit: "H", rank: 14 }]);
+  });
+});

@@ -7,7 +7,7 @@
 // wins; if still tied, those players draw.
 //
 // Pure functions: inputs are never mutated, outputs are new values (DES-001).
-import { PLAYERS, RuleError, type Bid, type MatchResult, type PlayerId, type Round } from "./types";
+import { PLAYERS, RuleError, type Bid, type MatchResult, type PlayerId, type Round } from "./types.js";
 
 /**
  * Reject an alias that is not one of the table's players, at the scoring boundary

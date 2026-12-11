@@ -8,7 +8,7 @@
 // "each player chooses after seeing the cards already played"); this module compares them and
 // provides the per-trick bookkeeping that shrinks a hand by one card. The bot's own choice is
 // the bot module; scoring is the scoring module.
-import { RuleError, SUIT_RANK, cardId, type Card, type PlayerId, type TrickPlay } from "./types";
+import { RuleError, SUIT_RANK, cardId, type Card, type PlayerId, type TrickPlay } from "./types.js";
 
 /**
  * Compare two distinct cards: the higher rank wins; between equal ranks, the

@@ -12,9 +12,9 @@
 //
 // They live OUTSIDE `bidding.ts` (RVW-562) so that module stays a pure leaf that never
 // imports `MatchSession`, breaking the old `bidding.ts ↔ session.ts` type cycle.
-import type { Bid } from "./types";
-import { allBidValues, biddingOrder, equalisingBid, legalBidsFor } from "./bidding";
-import type { MatchSession } from "./session";
+import type { Bid } from "./types.js";
+import { allBidValues, biddingOrder, equalisingBid, legalBidsFor } from "./bidding.js";
+import type { MatchSession } from "./session.js";
 
 /** The round's bidding context for the human seat (RVW-501: the view reads this verbatim). */
 export interface BiddingContext {

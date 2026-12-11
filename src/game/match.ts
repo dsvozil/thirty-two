@@ -5,7 +5,7 @@
 //   - the first leader of the match is random among the seats (DEC-002 injected RNG);
 //   - the first leader of each round ROTATES around the table;
 //   - the winner of a trick leads the next one.
-import { RuleError, nextSeat, type MatchState, type PlayerId, type Rng, type Trick } from "./types";
+import { RuleError, nextSeat, type MatchState, type PlayerId, type Rng, type Trick } from "./types.js";
 
 /**
  * Choose the first leader of the match at random among the table's seats. The result is

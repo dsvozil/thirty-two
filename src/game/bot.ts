@@ -10,9 +10,9 @@
 //     **strongest card played so far**, else the lowest card;
 //   * leading (`playedCard` absent) — the lowest card whose rank strictly beats the
 //     average rank of the unseen set, else the lowest card.
-import { RuleError, type Bid, type Card, type Difficulty } from "./types";
-import { equalisingBid } from "./bidding";
-import { compareCards, lowestCardOf } from "./trick";
+import { RuleError, type Bid, type Card, type Difficulty } from "./types.js";
+import { equalisingBid } from "./bidding.js";
+import { compareCards, lowestCardOf } from "./trick.js";
 
 /**
  * The bot's view of the table (REQ-006, DEC-013): its own `hand`, the public `unseen`

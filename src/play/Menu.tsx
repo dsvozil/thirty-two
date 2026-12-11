@@ -44,6 +44,8 @@ export interface MenuProps {
   /** Which control receives focus on open: the first one, or How to play (menu↔help return). */
   readonly initialFocus?: "first" | "howToPlay";
   readonly onStart?: () => void;
+  /** Enter the separate online mode (REQ-017) — create/join a room. */
+  readonly onPlayOnline?: () => void;
   readonly onResume?: () => void;
   readonly onNewMatch?: () => void;
   /** Leaves the match and returns to the main (entry) menu — the pause overlay's exit. */
@@ -61,6 +63,7 @@ export default function Menu({
   onDifficultyChange,
   initialFocus = "first",
   onStart,
+  onPlayOnline,
   onResume,
   onNewMatch,
   onMainMenu,
@@ -182,6 +185,10 @@ export default function Menu({
             </fieldset>
             <button ref={startRef} type="button" onClick={() => onStart?.()} style={overlayButtonStyle()}>
               Start match
+            </button>
+            {/* REQ-017: a separate online mode, beside the local match (REQ-008). */}
+            <button type="button" onClick={() => onPlayOnline?.()} style={overlayButtonStyle()}>
+              Play online
             </button>
             {/* TASK-030 (moreideas #10): the menu credits the game's origin. */}
             <p style={{ color: colors.text, margin: "1rem 0 0" }}>

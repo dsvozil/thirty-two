@@ -1,9 +1,10 @@
 # The stack of this project — read this before you change the code
 
 TypeScript web app: React pages built by Vite and a Node server (Express) that serves the built
-pages (static-only — the client is a game, no API and no database; see `server/app.ts`). One
+pages AND the online-multiplayer API (the local game is client-only; the online mode adds a
+server-authoritative layer with a built-in SQLite store — see `server/app.ts` + `server/online/`). One
 container on the course server (ARM64, 512 MB). Follow this structure; do not add a framework,
-a second service or a database server.
+a second service or a database *server* (the store is the built-in `node:sqlite`).
 
 The project itself is described in `docs/project.md`: the example app of the starter (its table,
 routes, pages and tests) is only a model — replace it with the features of the project.
@@ -12,9 +13,10 @@ routes, pages and tests) is only a model — replace it with the features of the
 
 | Path | What it holds |
 |---|---|
-| `server/app.ts` | the static host (DES-011): serves `dist/client` with the SPA fallback; 404 for `/api/*` — no routes, no database |
+| `server/app.ts` | the static host (DES-011) **and the online API**: serves `dist/client` with the SPA fallback, exposes `/api/online/*` (REQ-016), and returns a JSON 404 for any other `/api/*` |
 | `server/index.ts` | starts the server; reads the setting below; dev: Vite middleware, production: `dist/client` |
-| `src/` | the React pages (a client-only game — it makes no server call) |
+| `server/online/` | the online mode: a `node:sqlite` store (`db.ts`), the authoritative room engine (`room.ts`), the SSE router (`router.ts`) |
+| `src/` | the React pages (the local game is client-only); `src/online/` is the online mode's client — the ONE module that calls the server |
 | `tests/` | Vitest: `*.test.ts` for the server/policy scans (supertest, temp `dist/client`), `*.test.tsx` for pages (jsdom) |
 | `Dockerfile` | build (tests run, then the build) and run; the course server builds it as is |
 
@@ -26,8 +28,9 @@ routes, pages and tests) is only a model — replace it with the features of the
 
 ## How to add…
 
-- **A page or a component**: in `src/`; a test in `tests/*.test.tsx` (jsdom). The app is
-  client-side only — there is no `src/api.ts` and no server route to call.
+- **A page or a component**: in `src/`; a test in `tests/*.test.tsx` (jsdom). The local match is
+  client-side only; the online mode calls the server through the single `src/online/client.ts` module
+  (the only `src/` file with `fetch`/`EventSource` — REQ-105 scoped at sprint 6).
 - **A dependency**: `npm install <name>` (runtime) or `npm install -D <name>` (build or test only);
   commit `package.json` and `package-lock.json` together. Pure JavaScript only: no native module.
 

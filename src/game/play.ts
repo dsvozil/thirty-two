@@ -19,11 +19,11 @@ import {
   type Round,
   type Trick,
   type TrickPlay,
-} from "./types";
-import { createDeck, dealRound, shuffle } from "./deck";
-import { firstLeader, nextLeader, roundFirstLeader } from "./match";
-import { lowestCardOf, removeCard, resolveTrick } from "./trick";
-import { scoreMatch } from "./scoring";
+} from "./types.js";
+import { createDeck, dealRound, shuffle } from "./deck.js";
+import { firstLeader, nextLeader, roundFirstLeader } from "./match.js";
+import { lowestCardOf, removeCard, resolveTrick } from "./trick.js";
+import { scoreMatch } from "./scoring.js";
 
 /**
  * A scripted policy: given a hand, the table context (who is leading, and the cards already
