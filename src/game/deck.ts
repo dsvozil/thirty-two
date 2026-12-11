@@ -2,6 +2,7 @@
 // TASK-025 / DEC-028). Pure functions: inputs are never mutated, outputs are new values
 // (DES-001).
 import { RANKS, RuleError, SUITS, type Card, type Deal, type PlayerId, type Rng } from "./types.js";
+import { drawIndex } from "./rng.js";
 
 /**
  * Build the 32 distinct cards of the common deck: every (suit, rank) pair, suit-major,
@@ -28,14 +29,10 @@ export function createDeck(): Card[] {
 export function shuffle(deck: readonly Card[], rng: Rng): Card[] {
   const out = deck.slice();
   for (let i = out.length - 1; i > 0; i--) {
-    const r = rng();
-    // RVW-048: guard the injected source at the boundary — an out-of-range value would index
-    // outside the array (r === 1 → i + 1) or bias the shuffle. The production RNG is in range;
-    // this makes a bad caller fail loudly instead of silently corrupting the deck.
-    if (!(r >= 0 && r < 1)) {
-      throw new RuleError(`rng must return a number in [0, 1), got ${r}`);
-    }
-    const j = Math.floor(r * (i + 1));
+    // RVW-048 / RVW-808: `drawIndex` is the shared, guarded index draw — an out-of-range value
+    // would index outside the array (r === 1 → i + 1) or bias the shuffle. The production RNG
+    // is in range; a bad caller fails loudly instead of silently corrupting the deck.
+    const j = drawIndex(rng, i + 1);
     const card = out[i];
     out[i] = out[j];
     out[j] = card;

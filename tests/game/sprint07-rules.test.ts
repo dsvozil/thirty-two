@@ -14,13 +14,16 @@ import {
   Player1,
   Player2,
   RuleError,
+  actingSide,
   biddingOrder,
+  botDecisionView,
   botStep,
   botUnseen,
   clampRounds,
   createDeck,
   createRng,
   decideBid,
+  decideCard,
   isBidding,
   legalBids,
   matchRoundCount,
@@ -220,5 +223,69 @@ describe("TASK-015 — the harder 'advanced' bot subtracts the cards already pla
     expect(expectedUnseen.length - advancedUnseen.length).toBe(playedNotHeld.length);
     const advancedIds = new Set(advancedUnseen.map(cardId));
     for (const id of playedNotHeld) expect(advancedIds.has(id)).toBe(false);
+  });
+});
+
+describe("RVW-802 — botDecisionView honours 'advanced' (the LLM path shares botUnseen)", () => {
+  it("the async path's unseen equals botUnseen for the acting bot on every play turn", () => {
+    // Before the fix, botDecisionView used a bare `unseenFor(hand)` and ignored the harder
+    // difficulty's played-card subtraction; routing it through botUnseen must make the two agree.
+    let s = startMatch(createRng(21), 2, Player1, "advanced");
+    let checked = 0;
+    while (s.phase !== "matchOver") {
+      const actor = actingSide(s);
+      if (actor === null) break;
+      if (actor === s.human) {
+        s = isBidding(s) ? placeBid(s, legalBids(s)[0]) : playerPlay(s, (s.hands[s.human] ?? [])[0]);
+        continue;
+      }
+      if (!isBidding(s)) {
+        const view = botDecisionView(s);
+        expect(view).not.toBeNull();
+        const hand = s.hands[actor] ?? [];
+        expect(new Set((view?.unseen ?? []).map(cardId)), `round ${s.round}`).toEqual(
+          new Set(botUnseen(s, hand).map(cardId)),
+        );
+        checked++;
+      }
+      s = botStep(s);
+    }
+    expect(checked).toBeGreaterThan(0); // the loop really exercised play turns
+  });
+});
+
+describe("RVW-850 — the harder bot survives an emptied unseen set", () => {
+  it("a 5-player advanced match plays to its last trick without an empty-unseen crash", () => {
+    // Before the guard, the advanced bot starved its own mean late in a full pyramid (the played
+    // set spans several reshuffled decks) and threw RuleError — stalling the match.
+    const done = driveToEnd(startMatch(createRng(1), 5, Player1, "advanced"));
+    expect(done.phase).toBe("matchOver");
+    expect(done.history).toHaveLength(12); // 5 players → 2·M = 12
+    expect(done.result).not.toBeNull();
+  });
+
+  it("botUnseen falls back to the unsharpened set when 'advanced' would empty it", () => {
+    const base = startMatch(createRng(1), 2, Player1, "advanced");
+    const hand = [card(7, "H")];
+    // A fabricated history whose single trick lays down every card but the hand — the real case
+    // late in a full advanced match, where `playedCards` eventually covers the whole deck.
+    const trick: Trick = {
+      leader: Player1,
+      plays: createDeck()
+        .filter((candidate) => cardId(candidate) !== "7H")
+        .map((candidate) => ({ player: Player1, card: candidate })),
+    };
+    const starred: MatchSession = {
+      ...base,
+      difficulty: "advanced",
+      history: [{ number: 1, tricks: [trick], bids: [], scores: {} }],
+      roundTricks: [],
+      trick: null,
+    };
+    const unseen = botUnseen(starred, hand);
+    expect(unseen.length).toBeGreaterThan(0); // not emptied
+    expect(unseen).toHaveLength(31); // the fallback: the 32 cards minus the hand
+    // a leading bot gets a defined mean and a legal card instead of a RuleError
+    expect(() => decideCard({ hand, unseen })).not.toThrow();
   });
 });

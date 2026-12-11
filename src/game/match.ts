@@ -6,6 +6,7 @@
 //   - the first leader of each round ROTATES around the table;
 //   - the winner of a trick leads the next one.
 import { RuleError, nextSeat, type MatchState, type PlayerId, type Rng, type Trick } from "./types.js";
+import { drawIndex } from "./rng.js";
 
 /**
  * Choose the first leader of the match at random among the table's seats. The result is
@@ -22,7 +23,9 @@ export function firstLeader(_state: MatchState, rng: Rng, players: readonly Play
   if (players.length === 0) {
     throw new RuleError("cannot choose a first leader of an empty table");
   }
-  return players[Math.floor(rng() * players.length)];
+  // RVW-808: the same guarded index draw as `shuffle` — a bad `rng` value (≥ 1 or < 0) would
+  // otherwise pick `undefined` off the end of the table instead of failing loudly.
+  return players[drawIndex(rng, players.length)];
 }
 
 /**

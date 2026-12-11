@@ -67,9 +67,9 @@ export function isBidding(session: MatchSession): boolean {
  * `hands` holds **every** seat's hand; a bot's hand is PRIVATE and must never reach the DOM
  * (REQ-007 AC7) — the page renders only its count.
  *
- * `actor` is the seat that must act next (`null` at match over); `deck` (the undealt cards
- * used to deal rounds 2–3) and `roundTricks` (the resolved tricks of the round in progress,
- * rolled into `history` when the round completes) are the session's internal bookkeeping.
+ * `actor` is the seat that must act next (`null` at match over); `roundTricks` (the resolved
+ * tricks of the round in progress, rolled into `history` when the round completes) is the
+ * session's internal bookkeeping.
  * `bids` are the current round's bids in bidding order (REQ-010); `roundScores` is the
  * running points total (REQ-011); `difficulty` is the bots' policy (REQ-015/TASK-015).
  *
@@ -89,7 +89,14 @@ export interface MatchSession {
   readonly phase: Phase;
   readonly history: readonly Round[];
   readonly result: MatchResult | null;
-  readonly deck: readonly Card[];
+  /**
+   * Vestigial (RVW-807): since TASK-044/TASK-045 every round is dealt from a **freshly
+   * shuffled full deck**, so the hand-off deck this field once carried is never read by the
+   * engine or the view. It is kept optional only so recorded/legacy session JSON still
+   * type-checks; new sessions omit it.
+   * @deprecated unused — do not rely on it.
+   */
+  readonly deck?: readonly Card[];
   readonly roundTricks: readonly Trick[];
   readonly bids: readonly Bid[];
   readonly roundScores: Readonly<Record<PlayerId, number>>;
@@ -148,14 +155,23 @@ export function playedCards(session: MatchSession): Card[] {
  * The unseen set the bot uses **for a given hand** in this session (REQ-006 / TASK-015): the 32
  * cards minus `hand` and — under the harder `advanced` difficulty — minus the cards already
  * played this match. The single home of the difficulty→unseen rule, shared by the bot's card
- * play (`botStep`) and its bid (`botBid`).
+ * play (`botStep`), its bid (`botBid`) and the async LLM path's card view (`botDecisionView`,
+ * RVW-802) — so `advanced` is honoured on every path, never only some of them.
  *
  * @param session the match (for the difficulty and the played cards).
  * @param hand the hand the bot is reasoning from (its own when playing, the visible hand when bidding).
  * @returns the public information the bot's decision is a function of.
  */
 export function botUnseen(session: MatchSession, hand: readonly Card[]): Card[] {
-  return unseenFor(hand, session.difficulty === "advanced" ? playedCards(session) : []);
+  const full = unseenFor(hand);
+  if (session.difficulty !== "advanced") return full;
+  const playedIds = new Set(playedCards(session).map(cardId));
+  const sharpened = full.filter((card) => !playedIds.has(cardId(card)));
+  // RVW-850: over a full pyramid the play reuses a freshly shuffled deck every round, so the
+  // match-wide played set eventually covers almost every card and the sharpened set can empty.
+  // An empty set has no mean (RVW-071) and would make a leading bot throw (REQ-006 AC5) —
+  // falling back to the unsharpened set keeps the match playable instead of crashing it.
+  return sharpened.length > 0 ? sharpened : full;
 }
 
 /**
@@ -339,7 +355,7 @@ export function startMatch(
     phase: "bidding",
     history: [],
     result: null,
-    deck: deck.slice(firstRoundCards * players.length),
+    // RVW-807: `deck` is vestigial (a fresh deck is shuffled per round) — not populated.
     roundTricks: [],
     bids: [],
     roundScores,
@@ -398,8 +414,8 @@ export function botStep(session: MatchSession): MatchSession {
     return botBid(session, actor);
   }
   const hand = session.hands[actor] ?? [];
-  // The harder bot (`advanced`) also subtracts the cards already played (TASK-015 / REQ-006).
-  const unseen = unseenFor(hand, session.difficulty === "advanced" ? playedCards(session) : []);
+  // The single home of the difficulty→unseen rule (TASK-015 / REQ-006, RVW-802).
+  const unseen = botUnseen(session, hand);
   const open = session.trick;
   // When following, the bot beats the STRONGEST card played so far (REQ-006 AC1); when it
   // leads there is no played card. `strongestPlayed` is the single home of that rule.
@@ -422,7 +438,9 @@ export function botDecisionView(session: MatchSession): BotInput | null {
   const actor = actingSide(session);
   if (actor === null || actor === session.human || isBidding(session)) return null;
   const hand = session.hands[actor] ?? [];
-  const unseen = unseenFor(hand);
+  // RVW-802: the LLM path must honour `advanced` exactly like the rule-based paths — route it
+  // through the same `botUnseen`, not a bare `unseenFor(hand)`.
+  const unseen = botUnseen(session, hand);
   const open = session.trick;
   // When following, the bot beats the STRONGEST card played so far (REQ-006 AC1); when it
   // leads there is no played card. `strongestPlayed` is the single home of that rule.
@@ -462,7 +480,8 @@ function botBid(session: MatchSession, actor: PlayerId): MatchSession {
   // (the blind round). Its card play still uses its own hand (it must play a legal card).
   const hand = visibleHandFor(session, actor);
   const isLast = isLastBidder(session, actor);
-  const unseen = unseenFor(hand, session.difficulty === "advanced" ? playedCards(session) : []);
+  // The single home of the difficulty→unseen rule (RVW-802).
+  const unseen = botUnseen(session, hand);
   const amount = decideBid({
     hand,
     unseen,
@@ -608,6 +627,6 @@ function playCard(session: MatchSession, actor: PlayerId, card: Card): MatchSess
     bids: [],
     actor: biddingOrder(nextFirstLeader, session.players)[0],
     phase: "roundOver",
-    deck: freshDeck.slice(nextCards * session.players.length),
+    // RVW-807: `deck` is vestigial — not populated.
   };
 }
