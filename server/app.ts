@@ -11,6 +11,8 @@
 // immutable, index.html is no-cache, and every response carries X-Content-Type-Options: nosniff.
 import express, { type Express, type Request } from "express";
 import path from "node:path";
+import { createOnlineRouter } from "./online/router.js";
+import type { RoomService } from "./online/room.js";
 
 /** Where `vite build` writes the SPA (see vite.config.ts → build.outDir). */
 const DEFAULT_CLIENT_DIR = "dist/client";
@@ -25,6 +27,11 @@ export interface CreateAppOptions {
    * Pass `null` in development, where Vite's middleware serves the app instead.
    */
   readonly clientDir?: string | null;
+  /**
+   * The online room service (TASK-028) to mount at `/api/online`. When omitted the app is
+   * the sprint-4 static host only (no online surface); `index.ts` injects the real service.
+   */
+  readonly online?: RoomService;
 }
 
 /** True for a GET/HEAD request that reads as an HTML navigation, not an asset fetch. */
@@ -35,10 +42,18 @@ function isHtmlNavigation(req: Request): boolean {
   return !lastSegment.includes("."); // "/rules" → navigation; "/app.js" → asset
 }
 
-export function createApp({ clientDir = DEFAULT_CLIENT_DIR }: CreateAppOptions = {}): Express {
+export function createApp({ clientDir = DEFAULT_CLIENT_DIR, online }: CreateAppOptions = {}): Express {
   const app = express();
 
-  // The removed API (REQ-105): every /api/* path is explicitly 404 — no route, no database.
+  // The online mode (TASK-028 / REQ-016): a stateful, server-authoritative surface mounted
+  // ahead of the /api 404. Absent unless a service is injected (the static host stays
+  // unchanged for the local match — REQ-105, DEC-024).
+  if (online !== undefined) {
+    app.use("/api/online", createOnlineRouter({ service: online }));
+  }
+
+  // The removed starter API (REQ-105): every other /api/* path is explicitly 404 — no route,
+  // no database for the local-only game.
   app.use("/api", (_req, res) => {
     res.status(404).json({ error: "not found" });
   });

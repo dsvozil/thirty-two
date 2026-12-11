@@ -2,15 +2,21 @@
 //   npm run dev   -> the React pages with hot reload (Vite), on http://localhost:3000
 //   npm start     -> production: the built pages from dist/client (as in the container)
 //
-// The server is static-only (DES-011 / REQ-105): createApp() serves the SPA and answers 404
-// for the removed /api/*, with no database and no JSON body parser (DEC-024).
+// The local match is a client-only game served by a static host (REQ-105 / DEC-024). Sprint 6
+// adds the ONLINE mode (TASK-028 / REQ-016 / DEC-032): a stateful, server-authoritative layer
+// under /api/online (SSE + intents), backed by the node:sqlite store (TASK-037 / DEC-033). The
+// online service is built here and injected into the app; the static path is untouched.
 import { createApp } from "./app.js";
+import { openStore } from "./online/db.js";
+import { createRoomService } from "./online/room.js";
 
 const port = Number(process.env.PORT ?? 3000);
 const production = process.env.NODE_ENV === "production";
 
+const online = createRoomService({ store: openStore() });
+
 // Production serves the built SPA; in development Vite's middleware serves the app instead.
-const app = production ? createApp() : createApp({ clientDir: null });
+const app = production ? createApp({ online }) : createApp({ clientDir: null, online });
 
 if (!production) {
   const { createServer } = await import("vite");
