@@ -79,7 +79,7 @@ function PlayedCard({
       <span
         role="img"
         aria-label={`${seat} card ${cardLabel(card)}`}
-        style={{ ...cardFace, background: colors.cardFace }}
+        style={{ ...cardFace(card.suit), background: colors.cardFace }}
       >
         {cardLabel(card)}
       </span>

@@ -152,7 +152,7 @@ gse:
   8. Given the player uses only the **keyboard**, when they navigate the hand, the bidding controls and the buttons, then every interactive control is reachable and operable — per **REQ-103**.
   9. Given a trick resolves (the last card is played), when the result is shown, then a **trick-result overlay** presents the cards played (each tinted by the player's **seat colour** — the `theme.seatColors` set, confirmed at DESIGN), **who won the trick**, and, per player, the **points this round (REQ-011 scoring) and the tricks taken**; it is dismissible and keyboard-operable (REQ-103). *(sprint 8 — TASK-053)*
   10. Given a hand **hidden from the viewer** (a non-blind round — in a blind round the opponents' hands are instead revealed face-up, REQ-020 AC1), when it is shown, then it is represented by a **compact pane** naming the seat, its card count and its tricks/bid — **no face-down card row** is rendered — and the layout stays within a phone-width viewport (REQ-018). *(sprint 8 — TASK-055)*
-- **Traces:** derives_from (TASK-005, TASK-025, TASK-007, TASK-053, TASK-055) | tested_by (TST-030..033, TST-034, TST-045, TST-072, TST-073, TST-077, TST-097, TST-098, TST-099, TST-100, TST-101) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-005, TASK-025, TASK-007, TASK-053, TASK-055) | tested_by (TST-030..033, TST-034, TST-045, TST-072, TST-073, TST-077, TST-097, TST-098, TST-099, TST-100, TST-101, TST-113) | supersedes (—) | superseded_by (—)
 
 ### REQ-008 — Start, resume and pause a match from a menu overlay
 
@@ -443,7 +443,7 @@ gse:
 - **Target:** every interactive control on **every screen (menu, help, play page — including the new bidding, history and points controls)** is keyboard-reachable and operable with a visible focus indicator; all screen text contrast ≥ 4.5:1; interactive-control boundaries/indicators ≥ 3:1; no state conveyed by colour alone.
 - **Measurement:** keyboard operability via Testing Library (jsdom, each screen); contrast via a unit test on the declared + composed colour pairs from `src/theme.ts`; focus **visibility** is a **manual browser check** (TST-039) since jsdom does not compute CSS. **No axe-core** (DEC-018).
 - **Priority:** Must
-- **Traces:** derives_from (TASK-005, TASK-020, TASK-021, TASK-026, TASK-027) | tested_by (TST-036..040, TST-053, TST-054, TST-055, TST-076) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-005, TASK-020, TASK-021, TASK-026, TASK-027) | tested_by (TST-036..040, TST-053, TST-054, TST-055, TST-076, TST-113) | supersedes (—) | superseded_by (—)
 
 ### REQ-104 — The project's static checks pass
 

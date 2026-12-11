@@ -5,6 +5,8 @@
 // The card border must clear WCAG non-text contrast (1.4.11, >= 3:1) against **both**
 // surfaces a played card touches: the page background AND the table surface (RVW-101 —
 // the mockup's #949494 was 3.03:1 on white but only 2.76:1 on the #f4f4f5 table).
+import type { Suit } from "./game";
+
 export const colors = {
   /** The page background (behind the header, hand and the bot's cards). */
   background: "#ffffff",
@@ -14,6 +16,12 @@ export const colors = {
   tableSurface: "#f4f4f5",
   /** A card's face (the human's cards and the table cards). */
   cardFace: "#ffffff",
+  /**
+   * The card face's **red** text — hearts and diamonds (TASK-061 / REQ-007). Clears 4.5:1 on
+   * the card face and on every pale seat tint (TST-038). The suit **glyph** stays the
+   * non-colour cue (REQ-103 — never colour alone).
+   */
+  cardRed: "#b3261e",
   /** A card's border — >= 3:1 on the page background AND on the table surface. */
   cardBorder: "#8a8a8a",
   /**
@@ -65,6 +73,17 @@ export const colors = {
   bidAboveSurface: "#fdeaea",
   bidAboveText: "#b3261e",
 } as const;
+
+/**
+ * The ONE suit→colour decision for a card face (TASK-061 / REQ-007): **hearts and diamonds are
+ * red** (`colors.cardRed`); **clubs and spades** keep the dark text colour (`colors.text`). Every
+ * card face — the hand, the table, the revealed blind hands and the trick-result overlay — reads
+ * its colour from here (via `cardFace`), so the mapping is never duplicated. The suit glyph is
+ * always rendered, so colour is never the only cue (REQ-103).
+ */
+export function cardColor(suit: Suit): string {
+  return suit === "H" || suit === "D" ? colors.cardRed : colors.text;
+}
 
 /** The scrim as a CSS `rgba()` colour — the declared token composited at its alpha. */
 export function scrimColor(): string {
