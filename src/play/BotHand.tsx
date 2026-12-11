@@ -31,8 +31,10 @@ export interface BotHandProps {
   readonly tricks?: number;
   /**
    * The engine's outcome for the seat (`RoundResult.outcome`): `"hit"` -> green, `"miss"` ->
-   * red, `null`/omitted -> neutral. The view reads this instead of re-deriving `tricks === bid`
-   * from REQ-011's scoring rule (RVW-924 / REQ-007 AC6).
+   * red, `null`/omitted -> neutral. TASK-068: the outcome is `null` while the round is UNSCORED
+   * (provisional), so the pane stays neutral mid-round and never paints a partial count green/red.
+   * The view reads this instead of re-deriving `tricks === bid` from REQ-011's scoring rule
+   * (RVW-924 / REQ-007 AC6).
    */
   readonly outcome?: "hit" | "miss" | null;
 }

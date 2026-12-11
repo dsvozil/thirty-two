@@ -91,8 +91,8 @@ const BASE: Projection = {
     isLastBidder: false,
     bidEqualiser: null,
     roundResults: {
-      Player1: { bid: null, tricks: 0, outcome: null },
-      Player2: { bid: null, tricks: 0, outcome: null },
+      Player1: { bid: null, tricks: 0, outcome: null, scored: false },
+      Player2: { bid: null, tricks: 0, outcome: null, scored: false },
     },
     tricksWon: { Player1: 0, Player2: 0 },
     lastResolvedTrick: null,
@@ -118,9 +118,11 @@ const OVERLAY: Projection = {
     legalBids: [],
     trick: RESOLVED_TRICK,
     roundTricks: [RESOLVED_TRICK],
+    // TASK-068: the round is mid-play (`history` empty), so the projection is UNSCORED — the
+    // server's `roundResults` returns a null outcome / `scored: false` until the round completes.
     roundResults: {
-      Player1: { bid: 1, tricks: 1, outcome: "hit" },
-      Player2: { bid: 0, tricks: 0, outcome: "hit" },
+      Player1: { bid: 1, tricks: 1, outcome: null, scored: false },
+      Player2: { bid: 0, tricks: 0, outcome: null, scored: false },
     },
     tricksWon: { Player1: 1, Player2: 0 },
     lastResolvedTrick: RESOLVED_TRICK,

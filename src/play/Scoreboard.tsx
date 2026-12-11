@@ -85,13 +85,13 @@ function cell(head: boolean, tint?: string): CSSProperties {
  * **text** ("hit" / "miss"), never by colour alone (REQ-103 SC 1.4.1). An em dash marks a seat
  * that has not bid yet.
  *
- * RVW-506/603: while the round is still in progress the outcome is **provisional**, so the
- * marker says so ("hit so far" / "miss so far"); once the round is scored it reads as final
- * ("✓ hit" / "✗ miss").
+ * TASK-068 / RVW-506/603: while the round is still in progress it is UNSCORED, so the marker is
+ * **provisional** — a neutral "in progress", never a premature "hit"/"miss" derived from the
+ * partial tricks. Only once the round is scored does it read as final ("✓ hit" / "✗ miss").
  */
-function resultMarker(outcome: "hit" | "miss" | null, roundScored: boolean): string {
-  if (outcome === null) return "—";
-  if (!roundScored) return outcome === "hit" ? "hit so far" : "miss so far";
+function resultMarker(bid: number | null, outcome: "hit" | "miss" | null, roundScored: boolean): string {
+  if (bid === null) return "—"; // no prediction yet
+  if (!roundScored) return "in progress"; // provisional — the round is not scored
   return outcome === "hit" ? "✓ hit" : "✗ miss";
 }
 
@@ -189,7 +189,7 @@ export function Scoreboard({
               <td style={cell(false, identity.color)}>{points[player] ?? 0}</td>
               <td style={cell(false, identity.color)}>{roundResult?.bid ?? "—"}</td>
               <td style={cell(false, identity.color)}>
-                {resultMarker(roundResult?.outcome ?? null, roundScored)}
+                {resultMarker(roundResult?.bid ?? null, roundResult?.outcome ?? null, roundScored)}
               </td>
               <td style={cell(false, identity.color)}>
                 {showTricks ? (roundResult?.tricks ?? 0) : null}
