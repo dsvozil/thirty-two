@@ -25,6 +25,7 @@ import {
   type Card,
   type Difficulty,
   type MatchSession,
+  type PlayerId,
 } from "../game";
 import { colors } from "../theme";
 import { BiddingStep } from "./BiddingStep";
@@ -157,6 +158,8 @@ export interface PlayPageProps {
   readonly playerCount?: number;
   /** The bots' bid policy for a default match (REQ-015). Default `"expected"`. */
   readonly difficulty?: Difficulty;
+  /** Chosen display names per seat (TASK-011 / DEC-009) — the engine aliases stay internal. */
+  readonly displayNames?: Readonly<Record<PlayerId, string>>;
   /** How long a bot "thinks" before playing (ms). Default {@link DEFAULT_BOT_MOVE_DELAY_MS}; tests pass 0. */
   readonly botMoveDelayMs?: number;
   /** Opens the pause menu — wired to the header's `Menu` control (REQ-008 AC3/RVW-150). */
@@ -179,6 +182,7 @@ export const DEFAULT_BOT_MOVE_DELAY_MS = 350;
 export default function PlayPage({
   playerCount = 2,
   difficulty = "expected",
+  displayNames,
   createSession = () => startMatch(Math.random, playerCount, Player1, difficulty),
   botMoveDelayMs = DEFAULT_BOT_MOVE_DELAY_MS,
   onOpenMenu,
@@ -324,7 +328,7 @@ export default function PlayPage({
         <BotHand
           key={seat}
           count={session.hands[seat]?.length ?? 0}
-          label={`${seatName(seat, session.human)} hand`}
+          label={`${seatName(seat, session.human, displayNames)} hand`}
         />
       ))}
 
@@ -340,7 +344,7 @@ export default function PlayPage({
           />
         ) : null
       ) : (
-        <Table plays={session.trick?.plays ?? []} players={session.players} human={session.human} />
+        <Table plays={session.trick?.plays ?? []} players={session.players} human={session.human} names={displayNames} />
       )}
 
       <PlayerHand
@@ -360,9 +364,10 @@ export default function PlayPage({
         results={results}
         tricksWon={tallies}
         roundScored={roundScored}
+        names={displayNames}
       />
 
-      <TrickHistory tricks={finishedTricks} human={session.human} />
+      <TrickHistory tricks={finishedTricks} human={session.human} names={displayNames} />
     </main>
   );
 }

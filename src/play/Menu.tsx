@@ -42,6 +42,10 @@ export interface MenuProps {
   readonly difficulty?: Difficulty;
   /** Sets the bots' bid policy before a match starts (REQ-015 AC1). */
   readonly onDifficultyChange?: (difficulty: Difficulty) => void;
+  /** The player's chosen display name (TASK-011 / DEC-009) — the engine alias stays internal. */
+  readonly displayName?: string;
+  /** Sets the player's display name before a match starts (TASK-011). */
+  readonly onDisplayNameChange?: (name: string) => void;
   /** Which control receives focus on open: the first one, or How to play (menu↔help return). */
   readonly initialFocus?: "first" | "howToPlay";
   readonly onStart?: () => void;
@@ -62,6 +66,8 @@ export default function Menu({
   onPlayerCountChange,
   difficulty = "expected",
   onDifficultyChange,
+  displayName = "",
+  onDisplayNameChange,
   initialFocus = "first",
   onStart,
   onPlayOnline,
@@ -183,6 +189,18 @@ export default function Menu({
                   </label>
                 ))}
               </div>
+            </fieldset>
+            {/* TASK-011 / DEC-009: the player's display name (the engine alias stays internal). */}
+            <fieldset style={{ border: "none", padding: 0, margin: "0 0 1rem" }}>
+              <legend style={{ color: colors.text, padding: 0 }}>Your name</legend>
+              <input
+                type="text"
+                aria-label="Your name"
+                value={displayName}
+                maxLength={20}
+                onChange={(event) => onDisplayNameChange?.(event.target.value)}
+                style={{ minHeight: 44, padding: "0.4rem 0.6rem", marginTop: "0.25rem", width: "100%" }}
+              />
             </fieldset>
             <button ref={startRef} type="button" onClick={() => onStart?.()} style={overlayButtonStyle()}>
               Start match

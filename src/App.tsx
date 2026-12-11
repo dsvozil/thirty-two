@@ -3,7 +3,7 @@
 // remounted when an overlay opens or closes, so a paused match resumes unchanged
 // (REQ-008 AC4/AC5, TST-058). No router, no new dependency.
 import { useEffect, useRef, useState } from "react";
-import type { Difficulty, MatchSession } from "./game";
+import { Player1, type Difficulty, type MatchSession } from "./game";
 import PlayPage from "./play/PlayPage";
 import Menu from "./play/Menu";
 import HelpScreen from "./play/HelpScreen";
@@ -33,6 +33,9 @@ export default function App({ createSession, botMoveDelayMs }: AppProps) {
   // count (2–5) and the bots' bidding difficulty.
   const [playerCount, setPlayerCount] = useState(2);
   const [difficulty, setDifficulty] = useState<Difficulty>("expected");
+  // TASK-011 / DEC-009: the player's display name (the engine alias stays internal). Applied
+  // to the human seat; empty falls back to "You".
+  const [displayName, setDisplayName] = useState("");
   // Bumped only on a confirmed "New match": a fresh PlayPage (and a fresh deal). It is NOT
   // touched when an overlay opens or closes — that preserves the match (TST-058).
   const [matchKey, setMatchKey] = useState(0);
@@ -108,6 +111,7 @@ export default function App({ createSession, botMoveDelayMs }: AppProps) {
             createSession={createSession}
             playerCount={playerCount}
             difficulty={difficulty}
+            displayNames={displayName.trim() !== "" ? { [Player1]: displayName.trim() } : undefined}
             botMoveDelayMs={botMoveDelayMs}
             onOpenMenu={handleOpenMenu}
             onHelp={handleHelp}
@@ -125,6 +129,8 @@ export default function App({ createSession, botMoveDelayMs }: AppProps) {
           onPlayerCountChange={setPlayerCount}
           difficulty={difficulty}
           onDifficultyChange={setDifficulty}
+          displayName={displayName}
+          onDisplayNameChange={setDisplayName}
           initialFocus={menuInitialFocus}
           onStart={handleStart}
           onPlayOnline={handlePlayOnline}

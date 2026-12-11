@@ -28,6 +28,8 @@ export interface ScoreboardProps {
   readonly tricksWon: Readonly<Record<PlayerId, number>>;
   /** True once the current round has been scored and rolled into the match history (RVW-506). */
   readonly roundScored?: boolean;
+  /** Chosen display names per seat (TASK-011) — falls back to "You"/the alias. */
+  readonly names?: Readonly<Record<PlayerId, string>>;
 }
 
 function cell(head: boolean): CSSProperties {
@@ -76,6 +78,7 @@ export function Scoreboard({
   results,
   tricksWon,
   roundScored = false,
+  names,
 }: ScoreboardProps) {
   // REQ-013 AC3: the trick tally is hidden until asked for. One disclosure governs the column
   // (RVW-403 — "per column", not per player), collapsed by default.
@@ -116,7 +119,7 @@ export function Scoreboard({
           return (
             <tr key={player}>
               <th scope="row" style={cell(true)}>
-                {seatName(player, human)}
+                {seatName(player, human, names)}
               </th>
               <td style={cell(false)}>{points[player] ?? 0}</td>
               <td style={cell(false)}>{result?.bid ?? "—"}</td>
