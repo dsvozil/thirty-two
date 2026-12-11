@@ -43,16 +43,19 @@ workflow:
     - activity: plan
       completed_at: "2026-12-11T09:28:05+00:00"
       notes: "Sprint 4 planned: TASK-023 (defect) + TASK-022 (cleanups + RVW-096) + TASK-020 (menu) + TASK-021 (help); budget 4; advisor #4 accepted (DEC-021), #3 accepted-reframed (DEC-022)"
-  active: reqs
-  pending: [design, preview, tests, produce, review, deliver]
+    - activity: reqs
+      completed_at: "2026-12-11T09:33:34+00:00"
+      notes: "REQ-008 (menu), REQ-009 (help), REQ-104 (static checks), REQ-105 (no starter API) added; REQ-103 widened to all screens; REQ-007 re-anchored; analyst 10 findings (1 HIGH) resolved"
+  active: design
+  pending: [preview, tests, produce, review, deliver]
   skipped: []
 
 coherence:
-  last_evaluated: "2026-12-11T09:28:05+00:00"
+  last_evaluated: "2026-12-11T09:33:34+00:00"
   scope_changes: []
   alerts: []
 
 risks: []
 
 created: "2026-12-11T09:28:05+00:00"
-updated: "2026-12-11T09:28:05+00:00"
+updated: "2026-12-11T09:33:34+00:00"

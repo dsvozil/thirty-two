@@ -8,7 +8,7 @@ gse:
   traces:
     derives_from: [PLN-001, PLN-002, PLN-003, PLN-004]
     decided_by: []
-  status: draft
+  status: approved
   created: "2026-12-10"
   updated: "2026-12-11"
 ---
@@ -140,15 +140,15 @@ gse:
 - **Feature:** play-page
 - **Status:** approved
 - **Since:** sprint 3
-- **Changed:** — (revised during REQS after the requirements-analyst pass — RVW-086..094)
+- **Changed:** sprint 4 — entry re-anchored: AC1 now takes the play page as given (the menu, REQ-008, owns app entry); Rationale corrected (the play page is one of the app's screens)
 - **Type:** functional
 - **Actor:** player
 - **Capability:** play a full 3-round match against the bot in the browser, on one screen
-- **Rationale:** the duel must be startable, playable and finishable in a coffee break; this is the game's only user interface
+- **Rationale:** the duel must be startable, playable and finishable in a coffee break; this is the game's core screen — one of the app's screens (the menu REQ-008 and the help screen REQ-009 sit beside it)
 - **Priority:** Must
 - **Test layer:** Vitest + **Testing Library** (jsdom) component tests — the page is rendered with a fixture deal and asserted by role/accessible name; the bot's move is pinned by the fixture. Playwright/E2E is deferred (`testing.visual.enabled: false`) and revisited when that switch is enabled.
 - **Acceptance Criteria:**
-  1. Given the page loads, when a match starts, then the player sees **their hand** as playable cards, the **bot's hand face-down** as exactly *r* face-down cards (*r* = the round number, REQ-001), and a `role="status"` line naming whose turn it is (the leader).
+  1. Given the play page is shown (after **Start match**, REQ-008), when a match starts, then the player sees **their hand** as playable cards, the **bot's hand face-down** as exactly *r* face-down cards (*r* = the round number, REQ-001), and a `role="status"` line naming whose turn it is (the leader).
      - *Example:* round 1, the player leads → status reads `You lead`; the bot shows 1 face-down card.
   2. Given the player leads, when they play a card, then it appears on the table, the **bot answers** with the card the engine's `decideCard` returns for that fixture input (the rendered bot card equals the fixture's expected card), a `role="status"` result line matching `^\d+[HDSC] beats \d+[HDSC]` (or the draw form) appears, and the scoreboard's **Tricks** cell for the winner increments by exactly 1.
      - *Example:* player hand `[7♥, 2♣]`, player leads `7♥`; the bot cannot beat 7, so it plays `3♥` → status `7♥ beats 3♥ — you take the trick`, Tricks shows You 1 / Bot 0.
@@ -165,39 +165,41 @@ gse:
 ### REQ-008 — Start a match from a main menu
 
 - **Feature:** navigation
-- **Status:** draft
+- **Status:** approved
 - **Since:** sprint 4
 - **Changed:** —
 - **Type:** functional
 - **Actor:** player
-- **Capability:** start a match or open the help screen from an entry screen
+- **Capability:** start a match or open the help screen from an entry screen, and return to it
 - **Rationale:** the app currently drops straight into a match; a menu makes the rules reachable and the app self-explanatory (the RVW-103 discoverability gap)
 - **Priority:** Should
+- **Test layer:** Vitest + **Testing Library** (jsdom) component tests — the screens are rendered with the real engine (`<App/>`), assertions query by role/accessible name. The screens live under `src/play/` (e.g. `src/play/Menu.tsx`, `src/play/HelpScreen.tsx`) so the structural policy scans (TST-034/045) cover them.
 - **Acceptance Criteria:**
-  1. Given the app loads, when the menu shows, then it offers **Start match** and **How to play**, and no match has started (REQ-007's pointer is not yet on the board).
-  2. Given the menu, when the player activates **Start match**, then the play page appears and a match begins (REQ-007).
+  1. Given the app is rendered (`<App/>`, no match in progress), when it loads, then it shows a menu with a button whose accessible name is **Start match** and a control named **How to play**, and it renders **no hand** and **no `role="status"` turn line**.
+  2. Given the menu, when the player activates **Start match**, then the play page appears and a match begins (REQ-007) — the hand and the `role="status"` turn line are rendered.
   3. Given the menu, when the player activates **How to play**, then the help screen appears (REQ-009).
-  4. Given the menu, when the player uses only the keyboard, then every control is reachable and operable.
-     - *Example:* the app opens on the menu; pressing Tab reaches both controls; Enter on **Start match** shows the play page.
+  4. Given the help screen, when the player activates **Back to menu**, then the menu appears (the menu ↔ help cycle is tested in both directions).
+  5. Given a match is in progress, when the player activates the **Menu** control on the play page, then the current match is discarded and the menu appears (play → menu is reachable).
+  6. Given any screen, when the player uses only the keyboard, then every control is reachable and operable — per **REQ-103** (contrast, focus visibility and keyboard operability across all screens).
 - **Traces:** derives_from (TASK-020) | tested_by (—) | supersedes (—) | superseded_by (—)
 
 ### REQ-009 — Learn the rules on a help screen
 
 - **Feature:** help
-- **Status:** draft
+- **Status:** approved
 - **Since:** sprint 4
 - **Changed:** —
 - **Type:** functional
 - **Actor:** player
-- **Capability:** read how to play — the suit order, the card values, the rounds, and who wins a trick or a round — with a worked example
+- **Capability:** read how to play — the suit order, the card values, the rounds, and who wins a trick or a round — with worked examples
 - **Rationale:** the suit order (♥<♦<♠<♣) is otherwise undiscoverable on screen; a first-time player cannot learn the rule set from the page (RVW-103)
 - **Priority:** Should
+- **Test layer:** Vitest + **Testing Library** (jsdom) — render `<HelpScreen/>` and assert the **rendered text** contains the strings named below (substring match on the screen's text).
 - **Acceptance Criteria:**
-  1. Given the help screen, when it renders, then it states the **suit order** (♥ &lt; ♦ &lt; ♠ &lt; ♣), the **card values** (1–8), and that a match has **3 rounds** dealing 1, 2 then 3 cards.
-  2. Given the help screen, then it explains **who takes a trick** (value first, then suit) and **who wins a round and the match** (most tricks, then most rounds; ties draw), with at least one **worked example**.
-  3. Given the help screen, when the player activates the way back, then the menu returns.
-  4. Given the help screen, when the player uses only the keyboard, then every control is reachable and operable.
-     - *Example:* the help screen lists `7♥ beats 4♣ — higher value wins` and `5♣ beats 5♥ — equal value, higher suit wins`.
+  1. Given the help screen, when it renders, then its **rendered text** contains the suit order `♥ < ♦ < ♠ < ♣`, the card values `1–8`, and a statement that a match has **3 rounds** dealing 1, 2 then 3 cards.
+  2. Given the help screen, then its rendered text explains **who takes a trick** (value first, then suit) and **who wins a round and the match** (most tricks, then most rounds; ties draw), and includes **at least two worked examples**: a trick example (`7♥ vs 4♣` → 7♥ wins; `5♥ vs 5♣` → 5♣ wins) **and** the drawn-match example (1–1 rounds / 3–3 tricks → draw, REQ-003 AC3).
+  3. Given the help screen, when the player activates a control whose accessible name is **Back to menu**, then the menu appears (REQ-008).
+  4. Given any control on the help screen, when the player uses only the keyboard, then it is reachable and operable — per **REQ-103** (contrast, focus visibility and keyboard operability across all screens).
 - **Traces:** derives_from (TASK-021) | tested_by (—) | supersedes (—) | superseded_by (—)
 
 ## Non-Functional Requirements
@@ -232,8 +234,8 @@ gse:
 
 ### REQ-103 — The app's screens are keyboard- and contrast-accessible
 
-- **Feature:** play-page
-- **Status:** draft
+- **Feature:** screens
+- **Status:** approved
 - **Since:** sprint 3
 - **Changed:** sprint 4 — scope widened from the play page to **all screens** (the menu REQ-008 and the help screen REQ-009, TASK-020/021)
 - **Type:** non-functional
@@ -243,26 +245,41 @@ gse:
 - **Metric:** keyboard operability; focus visibility; text and non-text contrast; colour-independence of state
 - **Target:** every interactive control on **every screen (menu, help, play page)** is keyboard-reachable and operable with a visible focus indicator; **all screen text** contrast ≥ 4.5:1; interactive-control boundaries/indicators ≥ 3:1; no state conveyed by colour alone.
 - **Measurement:**
-  - *keyboard operability* — Testing Library (jsdom): tab order plus `Enter`/`Space` activation assert the handler fires;
-  - *contrast* — a unit test computes each **declared** colour pair's WCAG ratio from the hex values in the page's style module **and the composed/rendered pairs** the components actually apply (the empty-table placeholder and the disabled-hand label) — so a pair below 4.5:1 cannot slip through (RVW-109). **DESIGN extracts the page's colours into a token module** (`src/theme.ts`) so this test has a single artefact to read;
-  - *focus visibility* — jsdom does not compute CSS, so focus **visibility** is a **manual browser check** (TST-039); the automated suite proves keyboard **reachability** (TST-036) only. **No axe-core** — DEC-018 declined that dependency for the zero-new-technology budget, and the browser's default focus outline stays untokenised.
+  - *keyboard operability* — Testing Library (jsdom): tab order plus `Enter`/`Space` activation assert the handler fires, **on each screen** (play page, menu, help);
+  - *contrast* — a unit test computes each **declared** colour pair's WCAG ratio from the hex values in the shared token module (`src/theme.ts`) **and the composed/rendered pairs each screen applies**. The new screens **reuse the `src/theme.ts` tokens** (and export any per-screen style helper, like `handCardStyle`/`tableFaceStyle`) so their pairs are read by the same test — a pair below 4.5:1 cannot slip through (RVW-109, RVW-136);
+  - *focus visibility* — jsdom does not compute CSS, so focus **visibility** is a **manual browser check** (TST-039), which now covers **the menu and help screens too**; the automated suite proves keyboard **reachability** only. **No axe-core** — DEC-018 declined that dependency, and the browser's default focus outline stays untokenised.
 - **Priority:** Must
-- **Traces:** derives_from (TASK-005) | tested_by (TST-036..040) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-005, TASK-020, TASK-021) | tested_by (TST-036..040) | supersedes (—) | superseded_by (—)
 
 ### REQ-104 — The project's static checks pass
 
 - **Feature:** build
-- **Status:** draft
+- **Status:** approved
 - **Since:** sprint 4
 - **Changed:** —
 - **Type:** non-functional
 - **Category:** maintainability
 - **Rationale:** the sprint-3 fix `e75929a` broke `npm run typecheck` *after* the test campaign recorded it clean; vitest does not type-check and `npm run build` compiles only the server sources, so nothing caught it before delivery (advisor ticket #4).
 - **Metric:** exit status of `npm run typecheck`, run at DELIVER
-- **Target:** `npm run typecheck` exits **0** on `main`; the DELIVER preflight runs it (the config custom_check, next to the DEC-020 reverse-trace check) so a type error cannot ship.
+- **Target:** `npm run typecheck` exits **0** on `main`; the DELIVER preflight is **extended to run it** (a new `review.custom_checks` entry, next to the DEC-020 reverse-trace check) so a type error cannot ship. The `typecheck` script is kept valid when TASK-022 removes the server project (drop the `tsc -p tsconfig.server.json` leg).
 - **Measurement:** `npm run typecheck` in the DELIVER preflight (and available ad hoc / in any future CI)
 - **Priority:** Must
 - **Traces:** derives_from (TASK-023) | tested_by (—) | supersedes (—) | superseded_by (—)
+
+### REQ-105 — The shipped artefact carries no starter API surface
+
+- **Feature:** build
+- **Status:** approved
+- **Since:** sprint 4
+- **Changed:** —
+- **Type:** non-functional
+- **Category:** security (attack surface) + maintainability
+- **Rationale:** the course starter shipped an express server with an unauthenticated `POST /api/items` write route (RVW-096, [DESIGN-SECURITY]); the game is client-only and never calls it, so it must not be shipped.
+- **Metric:** presence of the starter server in the source tree and the build
+- **Target:** a policy scan asserts that `server/`, `src/api.ts` and the `tsconfig.server.json` build step are **gone**, that `src/` contains no `fetch`/`/api/` reference, and that the `typecheck`/`build` scripts no longer compile the server — so the shipped artefact has no unauthenticated write endpoint.
+- **Measurement:** a static policy test (level: policy) + the updated `package.json` scripts (TASK-022)
+- **Priority:** Must
+- **Traces:** derives_from (TASK-022) | tested_by (—) | supersedes (—) | superseded_by (—)
 
 ## Retired Requirements
 
@@ -281,14 +298,15 @@ _None yet._
 | REQ-005 | turn-order        | sprint 1 | DES-002 | TST-012, TST-013, TST-014, TST-017 | approved | — |
 | REQ-006 | bot-opponent      | sprint 2 | DES-004 | TST-020, TST-021, TST-022, TST-023, TST-024, TST-025, TST-026, TST-027, TST-028, TST-029 | approved | — |
 | REQ-007 | play-page         | sprint 3 | DES-005, DES-007, DES-008 | TST-030..035, 034, 045 | approved | — |
-| REQ-008 | navigation        | sprint 4 |        |       | draft    | — |
-| REQ-009 | help              | sprint 4 |        |       | draft    | — |
+| REQ-008 | navigation        | sprint 4 |        |       | approved | — |
+| REQ-009 | help              | sprint 4 |        |       | approved | — |
 | REQ-101 | game-rules        | sprint 1 | DES-002 | TST-015, TST-016, TST-018 | approved | — |
 | REQ-102 | game-rules        | sprint 1 | DES-001 | TST-018 + coverage report (src/game 98.13% lines) | approved | — |
-| REQ-103 | play-page         | sprint 4 | DES-006, DES-008, DES-009 | TST-036..040 | draft    | — |
-| REQ-104 | build             | sprint 4 |        |       | draft    | — |
+| REQ-103 | screens           | sprint 4 | DES-006, DES-008, DES-009 | TST-036..040 | approved | — |
+| REQ-104 | build             | sprint 4 |        |       | approved | — |
+| REQ-105 | build             | sprint 4 |        |       | approved | — |
 
-> REQ-008/009/104 are new `draft` REQs of sprint 4 — their Design/Tests cells are filled by DESIGN and TESTS. REQ-103 was **widened** in sprint 4 (play page → all screens). REQ-102's figure was refreshed to 98.13 % (was a stale 98.48 % — RVW-121, TASK-016).
+> REQ-008/009/104/105 are new `draft` REQs of sprint 4 — their Design/Tests cells are filled by DESIGN and TESTS. REQ-103 was **widened** in sprint 4 (play page → all screens) and its slug is now `screens`; REQ-007 was re-anchored (`Changed: sprint 4`) so entry belongs to REQ-008. REQ-102's figure was refreshed to 98.13 % (was a stale 98.48 % — RVW-121, TASK-016).
 
 > REQ-007 and REQ-103 are `approved`: their **Design** and **Tests** cells are filled (DESIGN and TESTS completed in sprint 3) and each REQ's `tested_by` **and** its matrix row are synced (RVW-092 — the sprint-2 reverse-trace lesson; synced at FIX under RVW-108). REQ-102's `tested_by` coverage figure (98.48 %) is carried verbatim and is stale — tracked as TASK-016 / RVW-121 (refresh at the next `/gse:reqs`).
 
@@ -310,4 +328,10 @@ _Results of the ISO 25010-inspired quality assurance checklist (Step 7 of `/gse:
 
 _Structured entries auto-consumed by the activity-entry scan (spec P6)._
 
-_None pending. (OQ-001 resolved at PLAN; OQ-002 resolved at REQS; OQ-003 resolved at DESIGN — deferred to the TASK-009 sprint.)_
+- **OQ-004** — The carried design overview (`docs/sprints/sprint-04/design.md`) still says the app is a "single screen" (Shared State) and describes only `PlayPage` (Architecture Overview / Component Diagram); the menu (REQ-008) and help screen (REQ-009) make that stale. DESIGN must reconcile the carried overview (add the screens + the screen-switch decision) — RVW-137 `[REQ-QUALITY]`.
+  - resolves_in: DESIGN
+  - impact: architectural
+  - status: pending
+  - raised_at: INT-001 (RVW-137)
+
+_Resolved: OQ-001 (PLAN); OQ-002 (REQS); OQ-003 (DESIGN — deferred to the TASK-009 sprint)._

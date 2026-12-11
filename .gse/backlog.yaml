@@ -754,7 +754,7 @@ items:
     traces:
       implements: []
       derives_from: [RVW-120, RVW-135]
-    acceptance_criteria: "The 16 sprint-3 LOW findings are resolved or explicitly closed, and the TST-039 focus check is recorded."
+    acceptance_criteria: "The 16 sprint-3 LOW findings are resolved or explicitly closed; the starter server is removed (delete server/, src/api.ts, the tsconfig.server.json build leg and tests/api.test.ts, and drop the /api/items surface), proven by REQ-105's policy scan; and the TST-039 focus check is recorded."
     status: planned
     requires_review: false
     delivered_at: null
