@@ -256,6 +256,8 @@ _Confirmed sound: no traversal by construction (`express.static`); the client AP
 - **The overlay is a modal surface** (focus trap + Esc to close) rather than a non-modal layer — the strongest reading of REQ-103 for an overlay.
 - **express stays as the static host** (rather than a hand-written server) — the deploy contract (port 3000, `npm start`) is unchanged and no new code owns static-file serving.
 - **`server/index.ts` keeps its name** (rather than a new `serve.ts`) so the course `tsconfig.server.json` and the Dockerfile keep working.
+- **The SPA-fallback contract is specified** (from RVW-146) — an explicit `404` for every `/api/*` path, `index.html` only for HTML navigations, `Cache-Control` (hashed assets immutable, `index.html` no-cache) and `X-Content-Type-Options: nosniff`, rather than the starter's permissive fallback.
+- **The new screens reuse `src/theme.ts` tokens** (DES-012) rather than introducing a second palette, so the existing contrast test covers them.
 
 ## Open Questions
 
