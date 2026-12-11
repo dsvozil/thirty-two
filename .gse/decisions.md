@@ -866,3 +866,147 @@
 - **Traces:** derives_from [PLN-008, TASK-052, TASK-053, TASK-054, TASK-055, TASK-056, TASK-057, TASK-058]; impacts [TASK-059]; supersedes [].
 - **Status:** accepted
 - **Decided by:** user
+
+### DEC-037 — Keep the LLM provider call browser-direct (no proxy)
+
+- **Sprint:** 8
+- **Type:** architectural
+- **Tier:** Gate
+- **Date:** 2026-12-11
+- **Activity:** /gse:design
+- **Branch:** gse/sprint-08/integration
+- **Decision:** the LLM opponent keeps calling the provider **browser-direct** (`src/game/llm.ts` → `api.openai.com`); no server proxy is introduced.
+- **Context:** OQ-007 — the provider's own CORS policy may refuse a browser-origin `fetch` regardless of the CSP; a proxy would route the player's key through the project's server.
+- **Options considered:** (A) browser-direct + verify at TESTS; (B) server proxy (supersede REQ-107).
+- **Chosen:** A.
+- **Excluded alternative:** B — routing the key through the server violates REQ-107 ("never through the project's server") and re-opens the key-handling security review.
+- **Rationale:** preserves REQ-107; no new server/secret surface; the rule-based fallback keeps the game playable if CORS blocks.
+- **Consequence horizon:**
+  - **Now:** the LLM path may be inert in some browsers if the provider blocks CORS; the fallback holds.
+  - **3 months:** if empirically blocked, a proxy decision (superseding REQ-107) becomes necessary.
+  - **1 year:** the browser-direct secret pattern is either validated or replaced project-wide.
+- **Reversibility:** Medium cost.
+- **Review trigger:** OQ-009 empirical browser verification at TESTS; any provider CORS block.
+- **Traces:** derives_from [OQ-007, REQ-019, REQ-107]; impacts []; supersedes [].
+- **Status:** accepted
+- **Decided by:** user
+
+### DEC-038 — The online match store stays ephemeral (no volume); the TTL/rejoin window is the policy
+
+- **Sprint:** 8
+- **Type:** architectural
+- **Tier:** Gate
+- **Date:** 2026-12-11
+- **Activity:** /gse:design
+- **Branch:** gse/sprint-08/integration
+- **Decision:** the online match state stays in an **ephemeral** `node:sqlite` store (no persistent volume); rooms are session-scoped and the ~30-min in-process TTL / rejoin window is the intended policy.
+- **Context:** OQ-008 — the DB is ephemeral in the container (rooms vanish on redeploy); decide volume vs ephemeral and confirm the TTL.
+- **Options considered:** (A) ephemeral + confirm TTL; (B) persistent volume.
+- **Chosen:** A.
+- **Excluded alternative:** B — a persistent volume adds a storage/retention surface and a data-lifecycle question for no delivered requirement.
+- **Rationale:** matches the delivered design and the session-scoped intent; no new ops surface.
+- **Consequence horizon:**
+  - **Now:** rooms vanish on redeploy; rejoin is bounded by the TTL.
+  - **3 months:** acceptable while online play is a demo; revisit if users expect persistence.
+  - **1 year:** a persistence expectation would re-open this.
+- **Reversibility:** Low cost (add a volume later).
+- **Review trigger:** user requests persistent rooms or match history.
+- **Traces:** derives_from [OQ-008, REQ-016, REQ-106]; impacts []; supersedes [].
+- **Status:** accepted
+- **Decided by:** user
+
+### DEC-039 — The trick result is shown as an overlay, not a screen or route
+
+- **Sprint:** 8
+- **Type:** architectural
+- **Tier:** Gate
+- **Date:** 2026-12-11
+- **Activity:** /gse:design
+- **Branch:** gse/sprint-08/integration
+- **Decision:** each finished trick's result is presented as a **dismissible overlay** over the board (played cards in seat colours, the winner, per-player round points + tricks) — not a separate screen or route.
+- **Context:** REQ-007 AC9 (TASK-053) adds a trick-result presentation; the app deliberately has no router (DEC-018/DEC-023 — overlays preserve the board).
+- **Options considered:** (A) an overlay over the board; (B) a dedicated result screen/route.
+- **Chosen:** A.
+- **Excluded alternative:** B — a route would remount the board (losing the live match) and contradict the no-router overlay pattern.
+- **Rationale:** consistent with the menu/help overlay shell (DEC-023); the board is preserved; the overlay reads existing session selectors only (no rule in the view — REQ-007 AC6).
+- **Consequence horizon:**
+  - **Now:** small view-only addition; reuses the modal shell.
+  - **3 months:** the overlay pattern stays the single presentation mechanism.
+  - **1 year:** if a router is ever introduced, overlays remain the board-preserving choice.
+- **Reversibility:** Low cost.
+- **Review trigger:** a UX request for a full result screen.
+- **Traces:** derives_from [REQ-007, REQ-011, TASK-053]; impacts [DES-024]; supersedes [].
+- **Status:** accepted
+- **Decided by:** agent
+
+### DEC-040 — The online mode reuses the local view components (parity by sharing)
+
+- **Sprint:** 8
+- **Type:** architectural
+- **Tier:** Gate
+- **Date:** 2026-12-11
+- **Activity:** /gse:design
+- **Branch:** gse/sprint-08/integration
+- **Decision:** the online match view **imports the same play-page components** as the local game (trick-result overlay, bidding step, history panel, points panel); no separate "minimal" online view is maintained.
+- **Context:** REQ-016 AC6 (TASK-058) requires online view/logic parity; the sprint-6 online view was minimal (no trick history/bidding helper — the TASK-040 residue).
+- **Options considered:** (A) share the local view components online; (B) keep a separate minimal online view and add features piecemeal.
+- **Chosen:** A.
+- **Excluded alternative:** B — a second view drifts from the local one (exactly the TASK-040 residue) and doubles the UI to maintain.
+- **Rationale:** one view implementation guarantees parity structurally; parity is asserted per component.
+- **Consequence horizon:**
+  - **Now:** the online view grows to full parity; a few props (projection vs session) must be reconciled.
+  - **3 months:** UI changes propagate to both modes for free.
+  - **1 year:** the shared-view boundary is the single place to evolve the play UI.
+- **Reversibility:** Medium cost (splitting back out).
+- **Review trigger:** an online-only UI need that cannot share the local components.
+- **Traces:** derives_from [REQ-016, TASK-058, TASK-040]; impacts [DES-027]; supersedes [].
+- **Status:** accepted
+- **Decided by:** agent
+
+### DEC-041 — The online blind reveal is a scoped, server-owned projection
+
+- **Sprint:** 8
+- **Type:** architectural
+- **Tier:** Gate
+- **Date:** 2026-12-11
+- **Activity:** /gse:design (security design pass — RVW-909, HIGH)
+- **Branch:** gse/sprint-08/integration
+- **Decision:** online, a blind round is served by a **scoped, server-computed blind-reveal payload** — each client receives the other players' hands **only during the blind bidding window**; never persisted, dropped when bidding ends, never produced by the local `visibleHandFor` selector. The server owns blind-round authority online (`Projection.blindReveal`, valid only in a blind bidding window).
+- **Context:** DES-025 extends the blind reveal to the final round and DES-027 requires the online view to reuse the local components; the sprint-6 hidden-state invariant (DES-019/REQ-016 AC5) forbids sending a hand to another client, and `Projection` carries no opponent cards. Without an explicit design the reveal could be implemented as a projection collapse — a live hidden-state leak.
+- **Options considered:** (A) a scoped server-computed reveal payload; (B) serialise all hands to all clients as a side effect of the local selector.
+- **Chosen:** A.
+- **Excluded alternative:** B — a projection collapse violates the hidden-state invariant and leaks every hand outside the intended reveal window.
+- **Rationale:** keeps the reveal an explicit, scoped server decision; outside the blind bidding window no client receives another hand.
+- **Consequence horizon:**
+  - **Now:** an extra scoped projection field + a reveal-window drop.
+  - **3 months:** the hidden-state invariant stays structurally intact.
+  - **1 year:** the "reveal = scoped server payload" pattern generalises to any future visibility rule.
+- **Reversibility:** Low cost.
+- **Review trigger:** any new round-visibility rule; the security review at sprint 8 REVIEW.
+- **Traces:** derives_from [REQ-016, REQ-020, REQ-007, RVW-909]; impacts [DES-030]; supersedes [].
+- **Status:** accepted
+- **Decided by:** agent
+
+### DEC-042 — The LLM prompt carries public information only, in every round
+
+- **Sprint:** 8
+- **Type:** architectural
+- **Tier:** Gate
+- **Date:** 2026-12-11
+- **Activity:** /gse:design (security design pass — RVW-910, HIGH)
+- **Branch:** gse/sprint-08/integration
+- **Decision:** the blind-round bid policy (DES-025) applies to the **rule-based** bot only. The LLM adapter masks non-public cards in **every** round — the provider never receives another player's hand, blind round or not (REQ-019 AC4/REQ-107 unchanged). A policy test asserts no hand array reaches the LLM prompt in any round.
+- **Context:** the blind reveal extends what a bot "sees"; the LLM opponent shares the `BotInput` seam. Feeding the visible hands to an LLM-driven seat would send the human's hand to `api.openai.com` — a REQ-107-class egress exception introduced silently by a rule change.
+- **Options considered:** (A) mask the LLM prompt to public information in every round; (B) let the blind policy feed the LLM seam.
+- **Chosen:** A.
+- **Excluded alternative:** B — leaks another player's (incl. the human's) hand to a third-party provider.
+- **Rationale:** REQ-107's "public information only" is absolute; a rule extension must not create an egress exception.
+- **Consequence horizon:**
+  - **Now:** a masked prompt builder + a policy test.
+  - **3 months:** the prompt seam stays the single LLM egress point.
+  - **1 year:** the "no non-public card leaves the client" invariant holds across all rules.
+- **Reversibility:** Low cost.
+- **Review trigger:** any change to the bot/LLM input seam.
+- **Traces:** derives_from [REQ-019, REQ-107, REQ-020, RVW-910]; impacts [DES-031]; supersedes [].
+- **Status:** accepted
+- **Decided by:** agent

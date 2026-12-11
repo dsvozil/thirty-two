@@ -814,8 +814,16 @@ workflow_observations:
     timestamp: "2026-12-11T20:22:35+00:00"
     sprint: 8
     summarized: false
-last_activity: "/gse:reqs"               # e.g., /gse:produce
-last_activity_timestamp: "2026-12-11T20:22:35+00:00"            # ISO 8601 timestamp
+  - axis: quality_trends
+    moment: "activity_closure:/gse:design (sprint 8)"
+    observation: "[coach advise, low] The security design pass caught 2 HIGH findings that are NEW instances of the project's recurring 'composition' class — the extended blind reveal composed badly with the online hidden-state invariant, and a rule change silently opened an LLM egress path. Both were fixed at design (DEC-041/042), which is the cheapest slot. Positive signal: the design-time security pass is working. Trend: unchanged substrate theme, now pre-empted rather than found at REVIEW."
+    evidence: "design.md Security Notes RVW-909..913; .gse/decisions.md DEC-041/042"
+    severity: low
+    timestamp: "2026-12-11T20:29:01+00:00"
+    sprint: 8
+    summarized: false
+last_activity: "/gse:design"               # e.g., /gse:produce
+last_activity_timestamp: "2026-12-11T20:29:01+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -829,6 +837,10 @@ activity_history:
     completed_at: "2026-12-11T20:22:35+00:00"
     sprint: 8
     notes: "Sprint 8 requirements approved: 6 REQs amended (REQ-007/008/013/014/016/020) one-by-one. Analyst pass 8 findings, all resolved."
+  - activity: /gse:design
+    completed_at: "2026-12-11T20:29:01+00:00"
+    sprint: 8
+    notes: "Sprint 8 design approved: DES-024..031 + DEC-037..042; OQ-007/008 resolved; security pass 5 findings resolved."
 sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change
 task_status_snapshot:                  # map TASK-id -> status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress
   TASK-001: delivered

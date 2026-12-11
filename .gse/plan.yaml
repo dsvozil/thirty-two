@@ -34,8 +34,11 @@ workflow:
     - activity: reqs
       completed_at: "2026-12-11T20:22:35+00:00"
       notes: "Sprint 8 requirements: 6 REQs amended (REQ-007 trick overlay + blind pane; REQ-008 in-match help; REQ-013 history order; REQ-014 seat colours; REQ-016 online parity; REQ-020 blind extended to the final round) — all approved one-by-one. requirements-analyst pass: 8 findings (0 HIGH/6 MED/2 LOW), all resolved inline. No new REQ ids; nothing retired."
-  active: design
-  pending: [preview, tests, produce, review, deliver]
+    - activity: design
+      completed_at: "2026-12-11T20:29:01+00:00"
+      notes: "Sprint 8 design approved: overview reconciled; DES-024..031 (overlay, blind-view seam, seat colours, online parity, history pane, in-match help, + the 2 security-driven DES-030/031). DEC-037..042. OQ-007/008 resolved. Security pass: 2 HIGH/2 MED/1 LOW (RVW-909..913), all resolved."
+  active: preview
+  pending: [tests, produce, review, deliver]
   skipped: []
   # NOTE: COLLECT and ASSESS were not run as separate sprint-8 activities — their substance was
   # covered inline by the /gse:go moreideas capture (pool TASK-052..059) + the sprint-7 alignment

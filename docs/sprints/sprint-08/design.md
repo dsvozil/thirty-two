@@ -5,18 +5,18 @@ gse:
   branch: gse/sprint-08/integration
   carried_from: 7
   traces:
-    derives_from: [TASK-037, TASK-028, TASK-038, TASK-009, TASK-035, TASK-041, TASK-042, TASK-044, TASK-045, TASK-046]
-    implements: [REQ-016, REQ-017, REQ-106, REQ-018, REQ-019, REQ-020, REQ-107, REQ-001, REQ-002, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015, REQ-105]
+    derives_from: [TASK-052, TASK-053, TASK-054, TASK-055, TASK-056, TASK-057, TASK-058, TASK-037, TASK-028, TASK-038, TASK-009, TASK-035, TASK-041, TASK-042, TASK-044, TASK-045, TASK-046]
+    implements: [REQ-007, REQ-008, REQ-013, REQ-014, REQ-016, REQ-020, REQ-001, REQ-002, REQ-005, REQ-006, REQ-009, REQ-010, REQ-011, REQ-012, REQ-015, REQ-017, REQ-018, REQ-019, REQ-105, REQ-106, REQ-107]
     tested_by: []
-    decided_by: [DEC-034, DEC-035]
-  status: draft
+    decided_by: [DEC-036, DEC-037, DEC-038, DEC-039, DEC-040, DEC-041, DEC-042]
+  status: approved
   created: "2026-12-11"
   updated: "2026-12-11"
 ---
 
 # Design — Sprint 8
 
-> **SEEDED FILE** — written by `/gse:compound` Step 4.5 — Sprint Consolidation (Full mode) at the close of sprint 7. It holds the **six system overview sections only** (carried over sprint to sprint and updated in place, so the latest design.md is always complete), carried from `docs/sprints/sprint-07/design.md` (`carried_from: 7`). **No `DES-` decisions are carried** — they stay in the sprint where they were taken (sprint 7's are DES-021..023). The next `/gse:design` reconciles this overview to the delivered system.
+> **Reconciled at sprint 8** (`/gse:design`, 2026-12-11). The six system-overview sections below are carried from sprint 7 (`carried_from: 7`) and **updated in place** for the sprint-8 changes: a **trick-result overlay**, a **compact blind-hand pane**, **seat-colour** marking, the **blind view extended to the final round** (round 1 + the pyramid's last deal), the **history pane** order/scroll, an **in-match help control**, and **online view parity** (the online mode reuses the local view components). The sprint-8 `DES-` decisions live in `## Design Decisions` below.
 >
 > _Sprint 7 (the final sprint) delivered **v0.7.0**: the **online-multiplayer epic** (sprint 6) is unchanged, and on top of it sit the **mobile UI**, the **LLM opponent** (a client-side adapter), the **pyramid rounds** (per-round reshuffle; `1..M, M..1`), the **blind round 1**, the **online lobby** (seats + bots) and the hardening (CSP + non-root). The overview below describes the delivered system — the local game, the sprint-6 online layer, **and** the sprint-7 client LLM adapter (the architecture note the LLM adapter must appear in)._
 
@@ -30,7 +30,9 @@ The system has **two modes** sharing one pure rule core, plus a **client-side LL
 
 **The online mode (sprint 6)** — a **stateful, server-authoritative** layer `server/online/` (`db.ts`, `room.ts`, `router.ts`) holds the full `MatchSession`. The **same pure engine runs server-side, unchanged** (DEC-001): intents (`play` / `bid`) are validated against it, and its `RuleError` is the rejection boundary. The server pushes each client **only that player's projection** over **Server-Sent Events** — a player's hand is **never** serialised to the opponent's client (the hidden-state invariant, DES-019). Match state is persisted in a **`node:sqlite`** store (REQ-106), with a TTL sweep reclaiming stale rooms (the store is **ephemeral in the container** — an open item → open-questions.md OQ-008). The client side is thin: `src/online/` (`client.ts`, `protocol.ts`) POSTs intents and renders the pushed view; the menu (REQ-008) gains a separate **"Play online"** mode (REQ-017/DES-020). Since sprint 7 the lobby lets the creator pick the **seat count (2–5) and the bot count** (TASK-046).
 
-**The LLM opponent (sprint 7)** — a **client-side adapter** `src/game/llm.ts` (DES-022) sits **behind the existing bot seam**: it exposes the same card-choice signature as `decideCard`, calls the model provider **directly from the browser** with a **player-supplied key held in memory only** (never stored, logged, rendered, put in a URL, or proxied through the project's server — REQ-107), and on **any** failure (no key / network error / non-2xx / unparsable / out-of-hand) **falls back to the rule-based bot**. The outgoing prompt carries **public information only** (never the human's hand). The browser-direct call requires the served **CSP** to allow the provider origin (`connect-src … https://api.openai.com`) — and the provider's **CORS** policy is the remaining gate (open-questions.md OQ-007).
+**The LLM opponent (sprint 7)** — a **client-side adapter** `src/game/llm.ts` (DES-022) sits **behind the existing bot seam**: it exposes the same card-choice signature as `decideCard`, calls the model provider **directly from the browser** with a **player-supplied key held in memory only** (never stored, logged, rendered, put in a URL, or proxied through the project's server — REQ-107), and on **any** failure (no key / network error / non-2xx / unparsable / out-of-hand) **falls back to the rule-based bot**. The outgoing prompt carries **public information only** (never the human's hand). The browser-direct call requires the served **CSP** to allow the provider origin (`connect-src … https://api.openai.com`) — and the provider's **CORS** policy is the remaining gate (OQ-007 **resolved** at sprint 8: keep browser-direct, verify at TESTS — DEC-037).
+
+**The sprint-8 view changes (v0.8.0)** — the local play UI gains a **trick-result overlay** (played cards tinted by **seat colour**, the trick winner, and each player's round points + tricks; REQ-007 AC9), a **compact pane** for hands hidden from the viewer (REQ-007 AC10), a **scrollable newest-first history** (REQ-013 AC2), an **in-match "How to play"** control (REQ-008 AC8) and **seat-coloured points** with no "winner" column (REQ-014 AC4). The **blind rule** now covers **round 1 and the final round** of the pyramid (REQ-020), driven by a **session selector** (`isBlindRound`) so no rule lives in the view (REQ-007 AC6). The **online mode reuses the same view components** as the local game (REQ-016 AC6) — no separate minimal view.
 
 ## Component Diagram
 
@@ -98,7 +100,14 @@ decideBid(input: BidInput): number               // legal + no-total-hits; polic
 
 // --- the LLM adapter (sprint 7, REQ-019/107 — DES-022) ---
 decideCardWithLlm(input: BotInput, key: string): Promise<Card>   // browser→provider; on any failure -> decideCard(input); key memory-only
-visibleHandFor(session, player): Card[]          // round 1 -> the seat to the left's hand; rounds 2+ -> own hand (REQ-020/DES-023)
+
+// --- the blind view (sprint 8, REQ-020 — DES-025) ---
+isBlindRound(roundIndex, totalRounds): boolean   // a SESSION selector: true for round 1 AND the final round (the pyramid's last deal); the view reads it, holds no rule (REQ-007 AC6)
+visibleHandFor(session, player): Card[]          // in a blind round: ALL opponents' hands (face-up, own seat area — TASK-050); else: own hand (REQ-020)
+
+// --- the trick-result overlay data (sprint 8, REQ-007 AC9 — DES-024) ---
+// the overlay reads EXISTING selectors only (no new engine rule): the played cards (session.trick / history),
+// the trick winner, and per-player round points + tricks (scoreRound / roundResults). Seat tints come from theme.seatColors.
 
 // Errors: total over valid inputs; invalid inputs rejected at the boundary with a typed RuleError.
 ```
@@ -145,6 +154,7 @@ POST /api/online/rooms/{code}/bid      // an intent — no-total-hits enforced b
 | `Room` | `{ code; state (serialised session); updatedAt; tokenHashes }` | **sprint 6** — the server-authoritative match row; `updatedAt` drives the TTL sweep; tokens stored **hashed** (SHA-256, never plaintext — TST-084) |
 | `Projection` | `{ yourHand; table; bids; history; phase; points }` | **sprint 6** — the per-player view pushed over SSE; the opponent's cards are **never** included (DES-019) |
 | `Screen` | `'menu' \| 'help' \| null` | overlay state (DES-010) |
+| `SeatColor` | `Record<PlayerId, string>` (`theme.seatColors`) | **sprint 8** — the single seat→tint mapping; always paired with a seat **label** (REQ-103, never colour alone); read by the trick-result overlay (DES-024) and the points panel (DES-026) |
 
 ## Shared State
 
@@ -165,7 +175,78 @@ The local `match_view` sits **below** the overlay and is not remounted when the 
 - Coverage floor ≥ 60 % lines on `src/game/**` (REQ-102), `src/play/**` + `src/App.tsx` + `src/theme.ts` (RVW-114), and `server/online/**` (extended at sprint 6).
 - **The UI:** React 19 + Vite; `@testing-library/react` + jsdom. **No router** and **no new dependency** (DEC-018); the rank labels render as text in `cardFace.ts`; the **mobile layout is one CSS breakpoint** (`< 480 px`, DES-021).
 - **The online channel:** **Server-Sent Events** (express-native) for server→client pushes + plain `POST` for intents — **no new dependency** (DEC-033).
-- **The store:** **`node:sqlite`** (Node 22 built-in) — the rooms table + per-room state; **experimental**, on a floating `node:22-alpine`; the DB is **ephemeral in the container** (→ open-questions.md OQ-008).
-- **The LLM call (sprint 7):** a browser `fetch` to the provider (OpenAI-compatible), the key sent only as an `Authorization` header; **no server proxy** and **no new dependency**; the served **CSP** allows the pinned provider origin (`connect-src`). The provider's **CORS** policy is the remaining gate (open-questions.md OQ-007).
+- **The store:** **`node:sqlite`** (Node 22 built-in) — the rooms table + per-room state; **experimental**, on a floating `node:22-alpine`; the DB is **ephemeral in the container** (OQ-008 **resolved**, sprint 8: accepted ephemeral + the ~30-min TTL — DEC-038).
+- **The LLM call (sprint 7):** a browser `fetch` to the provider (OpenAI-compatible), the key sent only as an `Authorization` header; **no server proxy** and **no new dependency**; the served **CSP** allows the pinned provider origin (`connect-src`). The provider's **CORS** policy is the remaining gate (OQ-007 **resolved**, sprint 8: keep browser-direct, verify at TESTS — DEC-037).
 - **The host:** express serves `dist/client` (DES-011) **and** the online API (REQ-016); a restrictive **CSP** is set on served documents, and the container runs as a **non-root user** (sprint 7, TASK-031/032); the starter's unauthenticated `/api/*` surface remains gone (REQ-105).
 - **Accessibility:** unchanged approach — contrast via the in-repo WCAG test (declared + composed pairs), keyboard reachability via Testing Library, focus **visibility** a manual check (no axe-core — DEC-018); mobile adds a ≥ 44 px touch-target target (REQ-018).
+- **Rendering safety (sprint 8):** every player-supplied string (display name, seat label) renders as a React **text node**; no `dangerouslySetInnerHTML` (RVW-913 / REQ-103).
+
+## Design Decisions (sprint 8)
+
+### DES-024 — The trick-result overlay (REQ-007 AC9)
+
+- **Decision:** a trick's result is shown as a dismissible **overlay** over the board — not a separate screen or route (the app has no router — DEC-018/DEC-023).
+- **Interface:** the overlay reads **existing** session selectors only (the played cards, the trick winner, per-player round points + tricks); it holds **no rule logic** (REQ-007 AC6 / the "no rule logic in the view" custom-check). Seat tints come from `theme.seatColors`.
+- **Traces:** REQ-007, REQ-011; decided_by DEC-039.
+
+### DES-025 — The blind-view rule lives at the session seam (REQ-020)
+
+- **Decision:** `isBlindRound(roundIndex, totalRounds): boolean` in `src/game/session.ts` is the single source of the blind-round rule — **true for round 1 and the final round**. `visibleHandFor(session, player)` returns **all opponents' hands** in a blind round (face-up, own seat area — the TASK-050 reveal) and the player's own hand otherwise.
+- **Indexing / boundary (RVW-911):** rounds are **0-based** (`roundIndex ∈ 0..2M−1`); the final round is `roundIndex === 2M − 1` where `M = min(8, ⌊32/players⌋)` (the pyramid's last, 1-card deal). A **table-driven boundary test** at TESTS must cover the last non-blind round and the first blind final round, for 2–5 players.
+- **Reveal window (RVW-912):** the reveal applies **during bidding only**; once bidding ends the view reverts to the player's own hand for play — for **both** blind rounds. The reveal is **not** persisted past the bidding phase.
+- **Bot policy (RVW-910):** the blind-round "visible hands" feed the **rule-based** bot's bid only. The **LLM adapter's prompt is masked to public information in every round** (REQ-019 AC4/REQ-107) — see DES-031.
+- **Rationale:** keeps the rule out of the view (REQ-007 AC6) and extends DES-023 without a new engine concept.
+- **Traces:** REQ-020, REQ-007, REQ-019.
+
+### DES-026 — Seat colour is a shared theme mapping, always with a non-colour cue (REQ-014 AC4)
+
+- **Decision:** `theme.seatColors` (sprint-7 TASK-051) is the **single** seat→tint mapping; the trick-result overlay (DES-024) and the points panel both read it. Every tint is paired with the seat **label** (REQ-103 — never colour alone). The points panel drops the "winner" column and the green marker; rows sort by points; the winner is **named at match end**.
+- **Traces:** REQ-014, REQ-103.
+
+### DES-027 — The online mode reuses the local view components (REQ-016 AC6)
+
+- **Decision:** the online match view **imports the same play-page components** as the local game (overlay, bidding step, history panel, points panel); there is **no separate "minimal" online view**. Parity is asserted per component (same roles / accessible names).
+- **Traces:** REQ-016; decided_by DEC-040.
+
+### DES-028 — The history pane is view-only (REQ-013 AC2)
+
+- **Decision:** the history is rendered **newest-first** in a **scrollable pane showing ≤5 records at once**; the full match history is retained in the session; **no engine change**.
+- **Traces:** REQ-013.
+
+### DES-029 — An in-match help control (REQ-008 AC8)
+
+- **Decision:** a **"How to play"** control of the same control type/role as **"New match"**, adjacent in the same header, opens the help overlay (REQ-009).
+- **Traces:** REQ-008, REQ-009.
+
+### DES-030 — The online blind reveal is a scoped, server-owned projection (RVW-909)
+
+- **Decision:** online, a blind round is satisfied by a **server-computed blind-reveal payload**: each client receives the **other players' hands** (the reveal *is* the rule) **only during the bidding/reveal window**; the payload is **never persisted**, is **dropped when bidding ends**, and is **not** produced by serialising the local `visibleHandFor` selector. The **server owns blind-round authority** online; the `Projection` type gains an optional `blindReveal` field valid only in the blind bidding window.
+- **Rationale:** preserves the sprint-6 hidden-state invariant (DES-019/REQ-016 AC5) **structurally** — the reveal is an explicit, scoped server decision, not a projection collapse. Outside a blind bidding window no client ever receives another hand.
+- **Traces:** REQ-016, REQ-020, REQ-007; decided_by DEC-041.
+
+### DES-031 — The LLM prompt carries public information only, in every round (RVW-910)
+
+- **Decision:** the blind-round bid policy (DES-025) applies to the **rule-based** bot only. The **LLM adapter's `BotInput`/prompt builder masks non-public cards in every round** — the provider never receives another player's hand, blind round or not (REQ-019 AC4/REQ-107 unchanged). A **policy test** asserts no hand array reaches the LLM prompt in any round.
+- **Rationale:** a game-rule extension must not silently create a key/PII-egress exception; REQ-107's "public information only" is absolute.
+- **Traces:** REQ-019, REQ-107, REQ-020; decided_by DEC-042.
+
+## Security Notes (sprint 8)
+
+_Security design pass (Step 5.5, `security-auditor` sub-agent, 2026-12-11). 5 findings — **2 HIGH, 2 MEDIUM, 1 LOW**; both HIGHs and both MEDIUMs resolved in the design before Persist. (The sub-agent assigned provisional ids `RVW-901..905` that **collide** with the requirements-analyst's `[REQ-QUALITY]` findings already recorded in `reqs.md`; recorded here as **RVW-909..913**.)_
+
+| Finding | Severity | Surface | Resolution |
+|---------|----------|---------|------------|
+| RVW-909 | HIGH | Blind reveal (all opponents' hands) × the online hidden-state invariant (DES-025/DES-027 vs DES-019/REQ-016 AC5) | **DES-030 + DEC-041** — the online reveal is a scoped, server-computed payload, sent only during the blind bidding window, never persisted, never produced by the local selector. |
+| RVW-910 | HIGH | Blind-round bot policy can feed the human's hand to the LLM provider (REQ-020 AC3 vs REQ-019 AC4/REQ-107) | **DES-031 + DEC-042** — the blind-round policy applies to the rule-based bot only; the LLM prompt is masked to public information in every round; a policy test asserts it. |
+| RVW-911 | MEDIUM | `isBlindRound` final-round boundary is an off-by-one leak surface | **DES-025 amended** — 0-based indexing pinned (`roundIndex === 2M−1`), with a table-driven boundary test required at TESTS. |
+| RVW-912 | MEDIUM | Final-round reveal-window persistence into play unspecified | **DES-025 amended / DES-030** — the reveal applies during bidding only and reverts for play (both blind rounds); the online payload is dropped when bidding ends. |
+| RVW-913 | LOW | Player-supplied display names on new surfaces (overlay / seat tints / history) — encoding not stated | **Technology Choices line added** — all player-supplied strings render as React text nodes (never raw HTML); no new component uses `dangerouslySetInnerHTML`. |
+
+**Rendering-safety (RVW-913):** every player-supplied string (display names, seat labels) renders as a **text node** — React escapes by default; **no `dangerouslySetInnerHTML`** in any sprint-8 component (asserted by a check). This matters because the LLM key is in memory on the same page and the CSP allows one `connect-src` egress origin.
+
+## Inform-tier Decisions (sprint 8)
+
+- The blind-view selector is placed in `src/game/session.ts` (not a new module) — a small pure predicate beside the existing selectors.
+- Seat colours **reuse** the sprint-7 `theme.seatColors` set rather than introduce a new palette.
+- The history pane caps **visibility** at five records (not the stored history).
+- The trick-result overlay reuses the existing modal/overlay shell rather than a new component primitive.

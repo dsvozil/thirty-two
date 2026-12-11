@@ -20,18 +20,28 @@ gse:
 - **Question:** the LLM opponent (REQ-019) calls the provider **browser-direct** (`api.openai.com` from `src/game/llm.ts`). The CSP now allows the origin (`connect-src … https://api.openai.com`), but the **provider's own CORS policy** may still block a browser-origin `fetch` **regardless of the CSP**. If it does, the LLM path is inert even with a valid key (the rule-based fallback holds silently). **Verify** a real browser-direct call to the provider, or route it through a **proxy** (which re-opens the key-handling decision, REQ-107).
 - **resolves_in:** DESIGN
 - **impact:** architectural
-- **status:** pending
+- **status:** resolved
+- **resolved_at:** "2026-12-11"
+- **resolved_in:** DESIGN
+- **answer:** "Keep the call **browser-direct** (no proxy). The key stays in the browser, so REQ-107 holds. The provider-CORS risk is recorded: if `api.openai.com` refuses a browser-origin `fetch`, the LLM path is inert and the rule-based fallback (REQ-019 AC1) holds silently. Empirical verification is carried to TESTS (OQ-009). A proxy would require superseding REQ-107 and a security review — not chosen."
+- **answered_by:** user
+- **confidence:** verified
+- **traces:** [REQ-019, REQ-107, DEC-037]
 - **raised_at:** sprint 7 (release.md → Known Issues / carried to Sprint 8; the composition defect's tail)
-- **traces:** [REQ-019, REQ-107]
 
 ## OQ-008 — The online DB volume / TTL decision
 
 - **Question:** the online match state is stored in a **`node:sqlite`** store (REQ-106, `server/online/db.ts`), but the DB is **ephemeral in the container** (no volume) — rooms vanish on redeploy, and the rejoin window is bounded by an in-process TTL sweep (default 30 min). Decide: **declare a persistent volume** (rooms survive a redeploy) **or accept ephemeral** (rooms are session-scoped by design) — and confirm the TTL/rejoin window is the intended policy.
 - **resolves_in:** DESIGN
 - **impact:** architectural
-- **status:** pending
+- **status:** resolved
+- **resolved_at:** "2026-12-11"
+- **resolved_in:** DESIGN
+- **answer:** "Accept **ephemeral** — rooms are session-scoped by design; no persistent volume is declared; the ~30-min in-process TTL / rejoin window stands as the intended policy (REQ-016 AC3). No new ops/retention surface."
+- **answered_by:** user
+- **confidence:** verified
+- **traces:** [REQ-016, REQ-106, DEC-038]
 - **raised_at:** sprint 6 (TASK-040 residue) — carried through sprint 7 (release.md → Known Issues)
-- **traces:** [REQ-016, REQ-106, TASK-040]
 
 ## OQ-009 — The online live verification
 

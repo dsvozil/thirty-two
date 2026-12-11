@@ -575,8 +575,8 @@ _Results of the ISO 25010-inspired quality assurance checklist (Step 7 of `/gse:
 
 _Structured entries auto-consumed by the activity-entry scan (spec P6). Four questions are carried from the sprint-7 close — full entries in [docs/sprints/sprint-07/open-questions.md](../sprint-07/open-questions.md)._
 
-- **OQ-007** — the LLM provider CORS wall (verify the browser-direct call or proxy) — `resolves_in: DESIGN` · `impact: architectural` · `status: pending`.
-- **OQ-008** — the online DB volume / TTL decision (rooms are ephemeral in the container) — `resolves_in: DESIGN` · `impact: architectural` · `status: pending`.
+- **OQ-007** — the LLM provider CORS wall (verify the browser-direct call or proxy) — `resolves_in: DESIGN` · `impact: architectural` · `status: resolved` (2026-12-11, DESIGN: keep **browser-direct**, no proxy, REQ-107 holds; empirical verification → TESTS/OQ-009; DEC-037).
+- **OQ-008** — the online DB volume / TTL decision (rooms are ephemeral in the container) — `resolves_in: DESIGN` · `impact: architectural` · `status: resolved` (2026-12-11, DESIGN: accept **ephemeral** + confirm the ~30-min TTL/rejoin window; DEC-038).
 - **OQ-009** — the online live verification (the lobby seats/bots + a real two-human match) — `resolves_in: TESTS` · `impact: behavioral` · `status: pending`.
 - **OQ-010** — compact the backlog (TASK-018, deferred) — `resolves_in: PLAN` · `impact: cosmetic` · `status: resolved` (2026-12-11, PLAN: accepted-deferred — no compaction task scheduled; TASK-018's delivered-vs-deferred discrepancy reconciled in `docs/sprints/sprint-07/open-questions.md`).
 
