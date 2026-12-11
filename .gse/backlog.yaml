@@ -2048,3 +2048,24 @@ items:
     test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
     created: "2026-12-11"
     updated: "2026-12-11"
+
+  - id: TASK-072
+    title: "History: colour every player by their seat colour, emphasising the trick winner"
+    description: "User request: 'in history use player colour for all players especially for the player who took the trick.' The trick-history panel (src/play/TrickHistory.tsx) renders each finished trick's cards + the winner as plain text. FIX: colour every player's name/label by that player's SEAT colour — from the single seat-identity source (DES-026 / src/play/seatIdentity.ts) — and emphasise the WINNER (the seat that took the trick). The existing theme.seatColors are PALE background tints, unsuitable as text on white — add a text-safe DARKER per-seat variant (a small theme helper, e.g. seatTextColor(index), contrast >= 4.5:1, REQ-103). The colour is redundant with the name/glyph (never colour alone). PAIRS with TASK-067: the suit glyphs in these same lines (hearts/diamonds) must also be red — reconcile both in TrickHistory."
+    artefact_type: code
+    sprint: 9
+    priority: should
+    complexity: 2
+    traces:
+      implements: [REQ-013, REQ-103]
+      derives_from: [REQ-013, DES-026, TASK-057, TASK-061]
+    acceptance_criteria: "Every player in the history lines is shown in their seat colour (from the single seat-identity source); the trick winner is emphasised; the colours are text-safe (>= 4.5:1, REQ-103) and never colour alone (the name/glyph carries the meaning); hearts/diamonds glyphs in the same lines are red (TASK-067)."
+    status: planned
+    requires_review: true
+    origin: user
+    origin_ref: "user request (chat)"
+    git: {branch: gse/sprint-09/feat/history-colours, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: null}
+    github_issue: null
+    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    created: "2026-12-11"
+    updated: "2026-12-11"
