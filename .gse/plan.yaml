@@ -12,11 +12,12 @@ tasks:
   - {id: TASK-065, order: 1, complexity: 3, branch: gse/sprint-09/feat/leave-a-like}
   - {id: TASK-066, order: 2, complexity: 1, branch: gse/sprint-09/fix/how-to-play-dupe}
   - {id: TASK-067, order: 3, complexity: 2, branch: gse/sprint-09/fix/suit-colour-everywhere}
+  - {id: TASK-068, order: 4, complexity: 3, branch: gse/sprint-09/fix/round-sumup}
 
 budget:
-  total: 6
+  total: 9
   consumed: 0
-  remaining: 6
+  remaining: 9
   # Within the config budget_per_sprint (4) — the first in-budget sprint since sprint 4.
 
 workflow:

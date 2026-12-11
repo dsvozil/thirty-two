@@ -1985,3 +1985,24 @@ items:
     test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
     created: "2026-12-11"
     updated: "2026-12-11"
+
+  - id: TASK-068
+    title: "Bugfix (SEVERE): the round-points 'sumup' after a trick applies the hit bonus to a PARTIAL round"
+    description: "User bug report (severe): 'the sumup calculation after a trick is played is not correct'. ROOT CAUSE (P16 Read->Symptom->Hypothesis+Evidence, High confidence): the engine scores a round ONLY when it is complete (src/game/session.ts:621 scoreRound(bids, roundTricksWon) at round end), but src/game/session.ts roundResults() computes each seat's outcome as bid === tricks using session.roundTricks (the PARTIAL, in-progress tricks) while the round is unscored, and src/play/TrickResultOverlay.tsx:118 then calls scoreRound(bids, tricksTaken) with those partial tricks and renders '${bonus} + ${tricks} = ${score}'. So after any NON-FINAL trick, a seat whose running tricks equal its bid is shown as a HIT with the +10 bonus (e.g. '10 + 1 = 11') although the round will end as a MISS (1 point). The same partial-count error feeds the compact pane's green/red (TASK-055 / roundBonus) and the scoreboard's Result column (roundResults().outcome). FIX: (1) roundResults returns outcome=null while the round is IN PROGRESS and exposes a 'scored' flag (hit/miss only for a complete, scored round); (2) the trick-result overlay shows the 'bonus + tricks = score' equation ONLY when the round is complete, and mid-round shows the running tricks (no bonus) with a 'round in progress — points not final yet' note; (3) the compact pane and the scoreboard's Result column show a PROVISIONAL (neutral) state for an unscored round, not green/red; (4) tests: a mid-round assertion (no bonus applied) + a round-end assertion (the correct final score)."
+    artefact_type: code
+    sprint: 9
+    priority: must
+    complexity: 3
+    traces:
+      implements: [REQ-011, REQ-007]
+      derives_from: [REQ-011, RVW-953, TASK-053, TASK-055]
+    acceptance_criteria: "After a non-final trick the UI never applies the hit +10 bonus: the overlay, the compact pane and the scoreboard show a provisional/neutral state; the 'bonus + tricks = score' equation appears only when the round is complete; a round's final score equals the engine's scoreRound on the complete tricks; tests cover both a mid-round (no bonus) and a round-end (correct score) case."
+    status: planned
+    requires_review: true
+    origin: user
+    origin_ref: "user bug report (chat)"
+    git: {branch: gse/sprint-09/fix/round-sumup, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: null}
+    github_issue: null
+    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    created: "2026-12-11"
+    updated: "2026-12-11"
