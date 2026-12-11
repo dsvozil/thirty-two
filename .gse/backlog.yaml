@@ -2062,13 +2062,13 @@ items:
       derives_from: [REQ-013, DES-026, TASK-057, TASK-061]
     tests: omitted (DEC-047 — user directive)
     acceptance_criteria: "Every player in the history lines is shown in their seat colour (from the single seat-identity source); the trick winner is emphasised; the colours are text-safe (>= 4.5:1, REQ-103) and never colour alone (the name/glyph carries the meaning); hearts/diamonds glyphs in the same lines are red (TASK-067)."
-    status: in-progress
+    status: review
     requires_review: true
     origin: user
     origin_ref: "user request (chat)"
-    git: {branch: gse/sprint-09/feat/history-colours, branch_status: active, worktree: .worktrees/sprint-09-feat-history-colours, worktree_status: active, last_commit: null, uncommitted_changes: 0}
+    git: {branch: gse/sprint-09/feat/history-colours, branch_status: merged, worktree: .worktrees/sprint-09-feat-history-colours, worktree_status: active, last_commit: "c361076", uncommitted_changes: 0}
     github_issue: null
-    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    test_evidence: {status: pass, campaign_ref: TCP-032, timestamp: "2026-12-11T23:12:07+00:00", pass_rate: 100, code_coverage: 96.19, summary: "466/466 tests; typecheck/build/check-docs 0. Tests omitted per DEC-047. History seat colours (text-safe variants >=4.5:1) + winner bold; single feat commit."}
     created: "2026-12-11"
     updated: "2026-12-11"
 
