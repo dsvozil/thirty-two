@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Thirty-Two — Sprint 9 · "Leave a like" preview (v2)</title>
+<style>
+  :root{--text:#1c1c1c;--muted:#5a5a5a;--line:#d0d0d0;--red:#b3261e;--green:#1a7f37;--dark:#0f3d29}
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif;background:#eceff2;color:var(--text)}
+  header{background:var(--dark);color:#fff;padding:18px 22px}
+  header h1{margin:0;font-size:20px} header p{margin:4px 0 0;color:#c9e3d5;font-size:13px}
+  main{max-width:760px;margin:0 auto;padding:22px}
+  .screen{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:18px}
+  .appbar{display:flex;gap:8px;align-items:center;padding:10px 14px;background:var(--dark);color:#fff}
+  .appbar .spacer{flex:1}
+  button{font:inherit;cursor:pointer}
+  .btn{border:1px solid transparent;border-radius:8px;padding:8px 14px;min-height:44px}
+  .btn.primary{background:#2f9e63;color:#fff}
+  .btn.ghost{background:#fff;color:var(--dark);border-color:#cfe3d6}
+  /* RVW-106: a two-tone focus ring ≥3:1 against the white dialog AND the green buttons */
+  :focus-visible{outline:2px solid #fff;outline-offset:0;box-shadow:0 0 0 4px #0b2b1d}
+  .menu{padding:18px}
+  .menu .lead{color:var(--muted);margin:0 0 14px}
+  .field{margin:0 0 12px}
+  .field label,.field legend{display:block;font-size:.8rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+  input,select{font:inherit;min-height:44px;width:100%;padding:.5rem .75rem;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--text)}
+  .row{display:flex;gap:8px;align-items:center}
+  .err{color:var(--red);font-size:13px;margin:4px 0 0}
+  fieldset{border:none;padding:0;margin:0 0 12px}
+  .hearts label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer;text-transform:none;letter-spacing:0;font-weight:400;font-size:14px;color:var(--text)}
+  .hearts .h{color:var(--red);letter-spacing:1px}
+  .overlay{margin:18px;background:rgba(15,61,41,.9);border-radius:12px;padding:18px}
+  .dialog{background:#fff;border-radius:12px;padding:16px;max-width:520px;margin:0 auto}
+  .dialog h3{margin:0 0 4px} .dialog .sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+  .status{color:var(--green);font-size:13px;margin:10px 0 0;min-height:1.2em}
+  .likes{margin:16px 0 0;border-top:1px solid var(--line);padding-top:12px}
+  .likes h4{margin:0 0 8px;font-size:.8rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .scroll{max-height:210px;overflow-y:auto}
+  .likes ul{list-style:none;margin:0;padding:0}
+  .likes li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;padding:8px 2px;border-bottom:1px solid #eee;font-size:14px}
+  .likes .nm{font-weight:600;min-width:0;overflow-wrap:anywhere}
+  .likes .h{color:var(--red);letter-spacing:1px;white-space:nowrap}
+  .likes .dt{color:var(--muted);font-size:12px;white-space:nowrap}
+  .empty{color:var(--muted);font-style:italic;padding:10px 2px}
+  .cap{color:var(--muted);font-size:13px;margin:0 0 18px;padding:0 4px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Thirty-Two — Sprint 9 preview: "Leave a like" <span style="font-weight:400;font-size:14px;color:#c9e3d5">(v2 — UX pass applied)</span></h1>
+  <p>Runnable mockup (standalone HTML). A visual reference for PRODUCE, not production code.</p>
+</header>
+<main>
+
+  <section class="screen">
+    <div class="appbar"><strong>Thirty-Two</strong><span class="spacer"></span>
+      <button class="btn ghost">Menu</button><button class="btn ghost">How to play</button><button class="btn primary">New match</button></div>
+    <div class="menu">
+      <p class="lead">Thirty-Two — a trick-taking card game for 2 to 5 players.</p>
+      <div class="field"><label for="pc">Players</label><select id="pc"><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+      <div class="field"><label for="bd">Bidding difficulty</label><select id="bd"><option>Expected</option><option>Simple</option><option>Advanced</option></select></div>
+      <div class="row" style="margin-bottom:14px"><button class="btn primary">Start match</button><button class="btn ghost">Play online</button></div>
+      <div class="row"><button class="btn ghost" aria-haspopup="dialog">Leave a like</button><button class="btn ghost">How to play</button></div>
+    </div>
+  </section>
+  <p class="cap">1 — the entry menu gains a <b>Leave a like</b> control (REQ-021 AC1; entry menu only). It announces <code>aria-haspopup="dialog"</code> (RVW-108).</p>
+
+  <section class="screen">
+    <div class="appbar"><strong>Thirty-Two</strong><span class="spacer"></span>
+      <button class="btn ghost">Menu</button><button class="btn ghost">How to play</button><button class="btn primary">New match</button></div>
+    <div class="menu" style="min-height:120px"><p class="lead">…the menu sits behind the overlay…</p></div>
+    <div class="overlay">
+      <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="lt">
+        <h3 id="lt">Leave a like</h3>
+        <p class="sub">Say who you are and how much you like the game. Nothing is saved until you press <b>Send</b>.</p>
+
+        <div class="field">
+          <label for="ln">Name (<abbr title="required">required</abbr>)</label>
+          <input id="ln" placeholder="your name" maxlength="40" required aria-required="true" aria-invalid="true" aria-describedby="ln-err" />
+          <!-- RVW-102: per-field error, linked, red + "Error:" prefix (never colour alone), role="alert" -->
+          <p class="err" id="ln-err" role="alert">Error: the name is required (1–40 characters).</p>
+        </div>
+
+        <!-- RVW-101: an explicit rating control, no silent default, clear direction -->
+        <fieldset class="hearts">
+          <legend>How much do you like the game?</legend>
+          <label><input type="radio" name="hearts" value="1" /> <span>1 heart — liked</span></label>
+          <label><input type="radio" name="hearts" value="2" checked /> <span>2 hearts — really liked</span> <span class="h">♥♥</span></label>
+          <label><input type="radio" name="hearts" value="3" /> <span>3 hearts — loved</span> <span class="h">♥♥♥</span></label>
+        </fieldset>
+
+        <div class="row" style="justify-content:flex-end">
+          <button class="btn primary" aria-busy="false">Send</button>
+          <button class="btn ghost">Close</button>
+        </div>
+        <!-- RVW-105: Send shows a busy state while posting ("Sending…", aria-busy, disabled) -->
+        <p class="status" role="status">Saved — thanks, Alex! ♥♥</p>
+
+        <div class="likes">
+          <h4>The last 10 likes</h4>
+          <!-- RVW-104: keep ul/li semantics; the scroll region is a wrapper -->
+          <div class="scroll" role="region" aria-label="The last 10 likes, newest first" tabindex="0">
+            <ul>
+              <li><span class="nm">Alex</span><span class="h">♥♥</span><span class="dt">2026-12-11 22:40</span></li>
+              <li><span class="nm">Mia</span><span class="h">♥♥♥</span><span class="dt">2026-12-11 21:12</span></li>
+              <li><span class="nm">Sam</span><span class="h">♥</span><span class="dt">2026-12-11 19:58</span></li>
+              <li><span class="nm">Jo</span><span class="h">♥♥</span><span class="dt">2026-12-11 18:03</span></li>
+              <li><span class="nm">Kim</span><span class="h">♥♥♥</span><span class="dt">2026-12-11 15:47</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <p class="cap">2 — the overlay v2: an explicit <b>rating</b> control (no silent default, direction made clear), a <b>per-field error</b> (linked, red + "Error:", never colour alone), a <b>Send</b> busy state, and the <b>last 10</b> as a real list in a scroll region. Zero likes → <i>“No likes yet — be the first to leave one.”</i> (RVW-103). The server keeps the last <b>60</b> as JSON on the volume (DEC-045).</p>
+
+</main>
+</body>
+</html>

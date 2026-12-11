@@ -26,8 +26,14 @@ workflow:
     - activity: reqs
       completed_at: "2026-12-11T22:33:11+00:00"
       notes: "Sprint 9 requirements: REQ-021 (Leave a like) + REQ-108 (endpoint security); REQ-008/105 amended; DEC-045. Analyst 3 HIGH/5 MED resolved."
-  active: design
-  pending: [preview, tests, produce, review, deliver]
+    - activity: design
+      completed_at: "2026-12-11T22:33:11+00:00"
+      notes: "Sprint 9 design: DES-035/036 + DEC-045/046; security pass (1 HIGH + 6 MED + 3 LOW) folded in."
+    - activity: preview
+      completed_at: "2026-12-11T22:35:39+00:00"
+      notes: "Sprint 9 preview: the Leave a like mockup (entry-menu control + overlay); UX pass 6 MED/3 LOW all fixed."
+  active: tests
+  pending: [produce, review, deliver]
   skipped: []
   # FC01 opening note: COLLECT/ASSESS satisfied inline by /gse:go (this sprint's request is a user directive captured in docs/ideas.md).
 
