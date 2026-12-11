@@ -20,7 +20,6 @@ import {
   resolveTrick,
   roundFirstLeader,
   scoreMatch,
-  scoreRound,
   seats,
   shuffle,
   type PlayerId,
@@ -107,9 +106,12 @@ describe("full match integration (TST-017 / REQ-001, REQ-002, REQ-005)", () => {
       }
     }
 
-    // ---- round scoring agrees with re-derivation; the match uses the transitional tricks tally
+    // ---- the match is scored by points (REQ-011). `playMatch` is the low-level composition
+    // and does not bid, so its rounds carry no bids and score zero points; `scoreMatch` then
+    // decides on the trick tie-break — the deal→trick→leader→score path this test exercises.
     for (const round of rounds) {
-      expect(round.winner).toBe(scoreRound(round.tricks));
+      expect(round.bids).toEqual([]);
+      expect(round.scores).toEqual({});
     }
     expect(scoreMatch(rounds)).toEqual(result);
     const totalTricks = TWO.reduce((sum, player) => sum + (result.tricksWon[player] ?? 0), 0);
@@ -125,7 +127,9 @@ describe("full match integration (TST-017 / REQ-001, REQ-002, REQ-005)", () => {
   it("TST-017b the same seed replays the identical match (DEC-002 determinism)", () => {
     const a = playMatch(createRng(7), TWO);
     const b = playMatch(createRng(7), TWO);
-    expect(a.rounds.map((r) => r.winner)).toEqual(b.rounds.map((r) => r.winner));
+    expect(a.rounds.map((r) => r.tricks.map((t) => t.winner))).toEqual(
+      b.rounds.map((r) => r.tricks.map((t) => t.winner)),
+    );
     expect(a.result).toEqual(b.result);
   });
 });

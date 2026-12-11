@@ -8,12 +8,17 @@
 // (REQ-008 AC5 / TST-058).
 import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
-import { MAX_PLAYERS, MIN_PLAYERS } from "../game";
+import { MAX_PLAYERS, MIN_PLAYERS, type Difficulty } from "../game";
 import { colors } from "../theme";
 import { dialogPanelStyle, overlayButtonStyle, scrimStyle, trapTab } from "./overlay";
 
 const HEADING_ID = "menu-dialog-title";
 const PLAYER_COUNTS = [2, 3, 4, 5] as const;
+const DIFFICULTIES = ["expected", "simple"] as const;
+const DIFFICULTY_LABELS: Readonly<Record<Difficulty, string>> = {
+  expected: "Expected",
+  simple: "Simple",
+};
 
 export interface MenuProps {
   /** Whether a match is in progress (the pause menu) or not (the entry menu). */
@@ -26,6 +31,10 @@ export interface MenuProps {
   readonly playerCount?: number;
   /** Sets the player count before a match starts (REQ-008 AC1/AC2). */
   readonly onPlayerCountChange?: (playerCount: number) => void;
+  /** The chosen bidding difficulty (REQ-015) — the entry menu's selector. */
+  readonly difficulty?: Difficulty;
+  /** Sets the bots' bid policy before a match starts (REQ-015 AC1). */
+  readonly onDifficultyChange?: (difficulty: Difficulty) => void;
   /** Which control receives focus on open: the first one, or How to play (menu↔help return). */
   readonly initialFocus?: "first" | "howToPlay";
   readonly onStart?: () => void;
@@ -40,6 +49,8 @@ export default function Menu({
   turn,
   playerCount = MIN_PLAYERS,
   onPlayerCountChange,
+  difficulty = "expected",
+  onDifficultyChange,
   initialFocus = "first",
   onStart,
   onResume,
@@ -136,6 +147,24 @@ export default function Menu({
                       onChange={() => onPlayerCountChange?.(count)}
                     />
                     {count} players
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            {/* REQ-015 AC1: the entry menu picks the bots' bidding difficulty (default Expected). */}
+            <fieldset style={{ border: "none", padding: 0, margin: "0 0 1rem" }}>
+              <legend style={{ color: colors.text, padding: 0 }}>Bidding difficulty</legend>
+              <div style={{ display: "flex", gap: "0.75rem", marginTop: "0.25rem" }}>
+                {DIFFICULTIES.map((level) => (
+                  <label key={level} style={{ color: colors.text, minHeight: 44, display: "flex", gap: "0.25rem", alignItems: "center" }}>
+                    <input
+                      type="radio"
+                      name="difficulty"
+                      value={level}
+                      checked={difficulty === level}
+                      onChange={() => onDifficultyChange?.(level)}
+                    />
+                    {DIFFICULTY_LABELS[level]}
                   </label>
                 ))}
               </div>

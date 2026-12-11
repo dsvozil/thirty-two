@@ -95,11 +95,14 @@ export interface Trick {
   winner?: PlayerId;
 }
 
-/** One finished round: its number (1..3), its tricks, and who won it (or `draw`). */
+/** One finished round: its number (1..3), its tricks, its bids, and its points. */
 export interface Round {
   number: 1 | 2 | 3;
   tricks: Trick[];
-  winner: PlayerId | "draw";
+  /** This round's bids, in bidding order (REQ-010). */
+  bids: Bid[];
+  /** This round's points per seat — a hit (bid == tricks) is 10 + tricks, a miss is tricks. */
+  scores: Record<PlayerId, number>;
 }
 
 /** The state of a match in progress: the deck, the current round, the finished rounds. */
@@ -110,13 +113,33 @@ export interface MatchState {
 }
 
 /**
+ * One player's round prediction (REQ-010 / DEC-029): the number of tricks the player bid,
+ * an integer 0..r (r = the round's tricks). The bids of a round are recorded in bidding
+ * order (the leader bids last) and are public once placed.
+ */
+export interface Bid {
+  readonly player: PlayerId;
+  readonly amount: number;
+}
+
+/**
+ * How the bots pick their bids (REQ-015 / DEC-030):
+ * - `expected` — the count of the bot's cards whose rank strictly beats the unseen mean;
+ * - `simple`   — the fixed ⌊r/2⌋.
+ * The player selects it in the menu; both policies are deterministic.
+ */
+export type Difficulty = "expected" | "simple";
+
+/**
  * The full result of a match.
  *
- * **Transitional (TASK-025):** with REQ-003 retired and the points model (REQ-011) still to
- * come (TASK-007), the provisional result is the **most total tricks**; a full tie is a draw.
- * // transitional — TASK-007 (REQ-011) replaces this with the points model
+ * Sprint 5 (DEC-029 / REQ-011): scored by **points** — a player bids *b* and takes *t*
+ * tricks; a hit (*b* = *t*) scores 10 + *t*, a miss scores *t*. The match is won by the
+ * most points; among players tied on points, the most total tricks wins; if still tied,
+ * those players draw. (The transitional most-tricks result of TASK-025 is gone.)
  */
 export interface MatchResult {
+  points: Record<PlayerId, number>;
   tricksWon: Record<PlayerId, number>;
   result: PlayerId | "draw";
 }

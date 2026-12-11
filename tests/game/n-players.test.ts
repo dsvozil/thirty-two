@@ -25,8 +25,11 @@ import {
   createRng,
   dealRound,
   firstLeader,
+  isBidding,
+  legalBids,
   lowestCardOf,
   nextLeader,
+  placeBid,
   playerPlay,
   roundFirstLeader,
   seats,
@@ -177,16 +180,20 @@ describe("TST-064 — turn order rotates around N players (REQ-005)", () => {
 });
 
 describe("TST-070 — a full 5-player match runs end to end (REQ-012)", () => {
-  /** Drive a match to its end: the human plays its lowest card, every bot uses its engine policy. */
+  /** Drive a match to its end: the human bids/plays its lowest card, every bot uses the engine. */
   function driveFull(playerCount: number, seed: number): MatchSession {
     let session = startMatch(createRng(seed), playerCount, Player1);
-    for (let guard = 0; guard < 1000 && session.phase !== "matchOver"; guard++) {
+    for (let guard = 0; guard < 2000 && session.phase !== "matchOver"; guard++) {
       const actor = actingSide(session);
       if (actor === null) break;
-      session =
-        actor === session.human
+      const isHuman = actor === session.human;
+      if (isBidding(session)) {
+        session = isHuman ? placeBid(session, legalBids(session)[0]!) : botStep(session);
+      } else {
+        session = isHuman
           ? playerPlay(session, lowestCardOf(session.hands[session.human]!))
           : botStep(session);
+      }
     }
     return session;
   }
@@ -212,7 +219,7 @@ describe("TST-070 — a full 5-player match runs end to end (REQ-012)", () => {
       expect(new Set(playedBySeat[player]!).size).toBe(6);
     }
 
-    // a valid MatchResult: most total tricks decides; a full tie is a draw
+    // a valid MatchResult: the points decide the winner (REQ-011); a full tie is a draw
     const result = session.result!;
     expect(["draw", ...session.players]).toContain(result.result);
     const total = session.players.reduce((sum, p) => sum + (result.tricksWon[p] ?? 0), 0);
@@ -223,7 +230,7 @@ describe("TST-070 — a full 5-player match runs end to end (REQ-012)", () => {
     const a = driveFull(5, 42);
     const b = driveFull(5, 42);
     expect(a.result).toEqual(b.result);
-    expect(a.history.map((r) => r.winner)).toEqual(b.history.map((r) => r.winner));
+    expect(a.history.map((r) => r.scores)).toEqual(b.history.map((r) => r.scores));
   });
 
   it("TST-070 every N from 2..5 runs a full match end to end", () => {

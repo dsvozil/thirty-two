@@ -17,7 +17,6 @@ import {
   createDeck,
   resolveTrick,
   scoreMatch,
-  scoreRound,
   type Card,
   type Rank,
   type MatchSession,
@@ -90,6 +89,9 @@ const ROUND1_HUMAN_LEADS: MatchSession = {
   result: null,
   deck: deckWithout([HUMAN_CARD, BOT_CARD]),
   roundTricks: [],
+  bids: [],
+  roundScores: {},
+  difficulty: "expected",
 };
 
 /** Round 1, the bot leads 9♥; the player answers — the hand is guarded until then (AC4). */
@@ -118,6 +120,9 @@ const ROUND2_HUMAN_LEADS: MatchSession = {
   result: null,
   deck: deckWithout([card(14, "H"), card(7, "D"), card(9, "H"), card(11, "C")]),
   roundTricks: [],
+  bids: [],
+  roundScores: {},
+  difficulty: "expected",
 };
 
 /** Round 2, the bot has led 10♦; the human answers J♥, wins, and leads the next trick. */
@@ -134,6 +139,9 @@ const ROUND2_BOT_LEADS: MatchSession = {
   result: null,
   deck: deckWithout([card(11, "H"), card(8, "C"), card(9, "H"), card(10, "D")]),
   roundTricks: [],
+  bids: [],
+  roundScores: {},
+  difficulty: "expected",
 };
 
 /** A resolved two-player trick helper: the leader first, then the other seat. */
@@ -146,22 +154,39 @@ function trick(leader: PlayerId, leaderCard: Card, followerCard: Card): Trick {
   return { leader, plays, winner: resolveTrick(plays) };
 }
 
-function finishedRound(number: 1 | 2 | 3, tricks: Trick[]): Round {
-  return { number, tricks, winner: scoreRound(tricks) };
+function finishedRound(
+  number: 1 | 2 | 3,
+  tricks: Trick[],
+  scores: Record<PlayerId, number> = {},
+): Round {
+  return { number, tricks, bids: [], scores };
 }
 
-// The REQ-003 AC3 example, played with real cards: human wins round 1, round 2 drawn 1-1,
-// human loses round 3 1-2 -> tricks 3-3, result "draw" (transitional most-tricks model).
-const DRAWN_ROUND1 = finishedRound(1, [trick(Player1, card(13, "H"), card(8, "D"))]); // K♥ vs 8♦ -> P1
-const DRAWN_ROUND2 = finishedRound(2, [
-  trick(Player2, card(10, "C"), card(10, "H")), // 10♣ vs 10♥ -> P2 (suit)
-  trick(Player2, card(7, "H"), card(14, "D")), // 7♥ vs A♦ -> P1 (rank)
-]);
-const DRAWN_ROUND3 = finishedRound(3, [
-  trick(Player1, card(11, "S"), card(12, "H")), // J♠ vs Q♥ -> P2
-  trick(Player2, card(9, "S"), card(9, "D")), // 9♠ vs 9♦ -> P2 (suit)
-  trick(Player2, card(8, "H"), card(11, "D")), // 8♥ vs J♦ -> P1
-]);
+// The points model (REQ-011) replaces the round-winner display. The fixtures carry explicit
+// per-round points so the match-over summary is meaningful.
+const drawnScores: Record<PlayerId, number> = { [Player1]: 10, [Player2]: 10 };
+const humanScores: Record<PlayerId, number> = { [Player1]: 11, [Player2]: 0 };
+const botScores: Record<PlayerId, number> = { [Player1]: 0, [Player2]: 11 };
+
+// Human wins round 1, round 2 drawn 1-1, human loses round 3 1-2 -> tricks 3-3, points level.
+const DRAWN_ROUND1 = finishedRound(1, [trick(Player1, card(13, "H"), card(8, "D"))], drawnScores); // K♥ vs 8♦ -> P1
+const DRAWN_ROUND2 = finishedRound(
+  2,
+  [
+    trick(Player2, card(10, "C"), card(10, "H")), // 10♣ vs 10♥ -> P2 (suit)
+    trick(Player2, card(7, "H"), card(14, "D")), // 7♥ vs A♦ -> P1 (rank)
+  ],
+  drawnScores,
+);
+const DRAWN_ROUND3 = finishedRound(
+  3,
+  [
+    trick(Player1, card(11, "S"), card(12, "H")), // J♠ vs Q♥ -> P2
+    trick(Player2, card(9, "S"), card(9, "D")), // 9♠ vs 9♦ -> P2 (suit)
+    trick(Player2, card(8, "H"), card(11, "D")), // 8♥ vs J♦ -> P1
+  ],
+  drawnScores,
+);
 const DRAWN_HISTORY = [DRAWN_ROUND1, DRAWN_ROUND2, DRAWN_ROUND3];
 
 const DRAW_MATCH: MatchSession = {
@@ -177,6 +202,9 @@ const DRAW_MATCH: MatchSession = {
   result: scoreMatch(DRAWN_HISTORY),
   deck: [],
   roundTricks: [],
+  bids: [],
+  roundScores: {},
+  difficulty: "expected",
 };
 
 describe("REQ-007 AC1 (TST-030) — initial render: hand, face-down bot hand, whose turn", () => {
@@ -245,10 +273,10 @@ describe("REQ-007 AC5 (TST-033) — match end and New match", () => {
     const createSession = (): MatchSession => (call++ === 0 ? DRAW_MATCH : ROUND1_HUMAN_LEADS);
     render(<PlayPage createSession={createSession} botMoveDelayMs={0} />);
 
-    // the final result (the transitional total-tricks summary) is shown in the role="status" summary
+    // the final result (the points summary, REQ-011) is shown in the role="status" summary
     expect(statusRegion().textContent).toMatch(/draw/i);
-    expect(statusRegion().textContent).toMatch(/You 3/);
-    expect(statusRegion().textContent).toMatch(/Player2 3/);
+    expect(statusRegion().textContent).toMatch(/You 30/);
+    expect(statusRegion().textContent).toMatch(/Player2 30/);
 
     // New match starts a fresh match (a new deal / newly drawn leader)
     fireEvent.click(screen.getByRole("button", { name: "New match" }));
@@ -355,18 +383,26 @@ const BOT_FOLLOWS: MatchSession = {
   phase: "othersTurn",
 };
 
-// A decided match the human won by total tricks: P1 1 + 1 + 3 = 5, P2 0 + 1 + 0 = 1.
+// A decided match the human won on points: 11 each round -> P1 33, P2 0.
 const HUMAN_WINS_ROUNDS = [
-  finishedRound(1, [trick(Player1, card(13, "H"), card(8, "D"))]), // P1
-  finishedRound(2, [
-    trick(Player1, card(14, "H"), card(7, "D")), // P1
-    trick(Player2, card(12, "H"), card(11, "S")), // P2
-  ]),
-  finishedRound(3, [
-    trick(Player1, card(14, "S"), card(9, "C")), // P1
-    trick(Player1, card(13, "S"), card(8, "C")), // P1
-    trick(Player1, card(12, "S"), card(7, "C")), // P1
-  ]),
+  finishedRound(1, [trick(Player1, card(13, "H"), card(8, "D"))], humanScores), // P1
+  finishedRound(
+    2,
+    [
+      trick(Player1, card(14, "H"), card(7, "D")), // P1
+      trick(Player2, card(12, "H"), card(11, "S")), // P2
+    ],
+    humanScores,
+  ),
+  finishedRound(
+    3,
+    [
+      trick(Player1, card(14, "S"), card(9, "C")), // P1
+      trick(Player1, card(13, "S"), card(8, "C")), // P1
+      trick(Player1, card(12, "S"), card(7, "C")), // P1
+    ],
+    humanScores,
+  ),
 ];
 const HUMAN_WINS_MATCH: MatchSession = {
   players: [Player1, Player2],
@@ -381,20 +417,31 @@ const HUMAN_WINS_MATCH: MatchSession = {
   result: scoreMatch(HUMAN_WINS_ROUNDS),
   deck: [],
   roundTricks: [],
+  bids: [],
+  roundScores: {},
+  difficulty: "expected",
 };
 
-// The mirror image: the bot wins by total tricks (P2 1 + 1 + 3 = 5, P1 0 + 1 + 0 = 1).
+// The mirror image: the bot wins on points (P2 33, P1 0).
 const BOT_WINS_ROUNDS = [
-  finishedRound(1, [trick(Player2, card(13, "H"), card(8, "D"))]), // P2
-  finishedRound(2, [
-    trick(Player2, card(14, "H"), card(7, "D")), // P2
-    trick(Player1, card(12, "H"), card(11, "S")), // P1
-  ]),
-  finishedRound(3, [
-    trick(Player2, card(14, "S"), card(9, "C")), // P2
-    trick(Player2, card(13, "S"), card(8, "C")), // P2
-    trick(Player2, card(12, "S"), card(7, "C")), // P2
-  ]),
+  finishedRound(1, [trick(Player2, card(13, "H"), card(8, "D"))], botScores), // P2
+  finishedRound(
+    2,
+    [
+      trick(Player2, card(14, "H"), card(7, "D")), // P2
+      trick(Player1, card(12, "H"), card(11, "S")), // P1
+    ],
+    botScores,
+  ),
+  finishedRound(
+    3,
+    [
+      trick(Player2, card(14, "S"), card(9, "C")), // P2
+      trick(Player2, card(13, "S"), card(8, "C")), // P2
+      trick(Player2, card(12, "S"), card(7, "C")), // P2
+    ],
+    botScores,
+  ),
 ];
 const BOT_WINS_MATCH: MatchSession = {
   players: [Player1, Player2],
@@ -409,6 +456,9 @@ const BOT_WINS_MATCH: MatchSession = {
   result: scoreMatch(BOT_WINS_ROUNDS),
   deck: [],
   roundTricks: [],
+  bids: [],
+  roundScores: {},
+  difficulty: "expected",
 };
 
 describe("RVW-114 — additional observable branches", () => {
@@ -428,13 +478,13 @@ describe("RVW-114 — additional observable branches", () => {
   it('shows a decided match the human won ("You win")', () => {
     render(<PlayPage createSession={() => HUMAN_WINS_MATCH} botMoveDelayMs={0} />);
     expect(statusRegion().textContent).toMatch(/you win/i);
-    expect(statusRegion().textContent).toMatch(/You 5/);
+    expect(statusRegion().textContent).toMatch(/You 33/);
   });
 
   it('shows a decided match the bot won ("Player2 wins")', () => {
     render(<PlayPage createSession={() => BOT_WINS_MATCH} botMoveDelayMs={0} />);
     expect(statusRegion().textContent).toMatch(/Player2 wins/i);
-    expect(statusRegion().textContent).toMatch(/You 1/);
+    expect(statusRegion().textContent).toMatch(/You 0/);
   });
 
   it('names the non-lead turn texts ("Your turn" when following, "Player2\'s turn" when it follows)', () => {

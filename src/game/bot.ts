@@ -10,7 +10,8 @@
 //     **strongest card played so far**, else the lowest card;
 //   * leading (`playedCard` absent) — the lowest card whose rank strictly beats the
 //     average rank of the unseen set, else the lowest card.
-import { RuleError, type Card } from "./types";
+import { RuleError, type Bid, type Card, type Difficulty } from "./types";
+import { equalisingBid } from "./bidding";
 import { compareCards, lowestCardOf } from "./trick";
 
 /**
@@ -92,3 +93,57 @@ export function decideCard(input: BotInput): Card {
   }
   return best ?? lowest;
 }
+
+/**
+ * The bot's view when it must BID (REQ-006 AC8, REQ-015 / DEC-030): its own `hand`, the
+ * public `unseen` set, the round's tricks `r`, the `bidsSoFar` (public), the chosen
+ * `difficulty`, and whether the bot is the round's **last** bidder (`isLast`). Another
+ * player's hand is deliberately absent (REQ-006 AC3).
+ */
+export interface BidInput {
+  hand: readonly Card[];
+  unseen: readonly Card[];
+  r: number;
+  bidsSoFar: readonly Bid[];
+  difficulty: Difficulty;
+  isLast: boolean;
+}
+
+/**
+ * The bot's bid (REQ-006 AC8 / REQ-015). A pure function of `BidInput`:
+ *
+ * - **`expected`** — the count of the bot's cards whose **rank** strictly beats the mean rank
+ *   of the unseen set (the same "beats the average" signal as the leading rule, REQ-006);
+ * - **`simple`** — the fixed `⌊r/2⌋`.
+ *
+ * The raw value is clamped to `0..r`; when the bot bids **last** it moves off the value that
+ * would make the total equal `r` (deterministically: `bid−1`, or `1` when the bid is `0`).
+ *
+ * @returns a legal bid — an integer in `0..r`, honouring the no-total-hits constraint when last.
+ * @throws {RuleError} when the hand is empty (there is no bid to make), or when the `expected`
+ *   policy is asked for an empty unseen set (its mean is undefined).
+ */
+export function decideBid(input: BidInput): number {
+  const { hand, unseen, r, bidsSoFar, difficulty, isLast } = input;
+  if (hand.length === 0) {
+    throw new RuleError("cannot bid without a hand: there is no prediction to make");
+  }
+  let bid: number;
+  if (difficulty === "simple") {
+    bid = Math.floor(r / 2);
+  } else {
+    const average = meanRank(unseen);
+    bid = 0;
+    for (const card of hand) if (card.rank > average) bid++;
+  }
+  // clamp to the legal range 0..r
+  bid = Math.min(Math.max(bid, 0), r);
+  if (isLast) {
+    const banned = equalisingBid(r, bidsSoFar);
+    if (banned !== null && bid === banned) {
+      bid = bid > 0 ? bid - 1 : Math.min(1, r);
+    }
+  }
+  return bid;
+}
+

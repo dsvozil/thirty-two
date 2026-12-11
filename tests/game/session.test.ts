@@ -1,7 +1,8 @@
 // Unit tests for the interactive session (TST-041..044) — DES-005 / DEC-017, generalised to
-// 2–5 players in TASK-025 / DEC-028.
-// Source: docs/sprints/sprint-03/test-strategy.md (TST-041..044). The session is a pure,
-// framework-free state machine built on the engine; these tests drive it directly (no DOM).
+// 2–5 players in TASK-025 / DEC-028 and extended with the bidding phase + points (TASK-007 /
+// DEC-029). Source: docs/sprints/sprint-03/test-strategy.md (TST-041..044). The session is a
+// pure, framework-free state machine built on the engine; these tests drive it directly (no
+// DOM). Sprint 5: a round now OPENS in `bidding` (REQ-010) and is scored by points (REQ-011).
 import { describe, expect, it } from "vitest";
 import {
   Player1,
@@ -9,17 +10,20 @@ import {
   ROUNDS,
   RuleError,
   actingSide,
+  biddingOrder,
   botStep,
   cardId,
   createDeck,
   createRng,
+  isBidding,
   isLeading,
   lastResolvedTrick,
+  legalBids,
   lowestCardOf,
+  placeBid,
   playerPlay,
   resolveTrick,
   scoreMatch,
-  scoreRound,
   startMatch,
   tricksWon,
   type Card,
@@ -33,17 +37,20 @@ function cardNotInHand(session: MatchSession, player = session.human): Card {
   return createDeck().find((candidate) => !held.has(cardId(candidate)))!;
 }
 
-/** Act once for whichever seat is to act (the human plays its lowest card; a bot uses decideCard). */
+/** Act once for whichever seat is to act (bid or play). */
 function step(session: MatchSession): MatchSession {
   const actor = actingSide(session);
   if (actor === null) return session;
-  if (actor === session.human) {
-    return playerPlay(session, lowestCardOf(session.hands[session.human]!));
+  const isHuman = actor === session.human;
+  if (isBidding(session)) {
+    return isHuman ? placeBid(session, legalBids(session)[0]!) : botStep(session);
   }
-  return botStep(session);
+  return isHuman
+    ? playerPlay(session, lowestCardOf(session.hands[session.human]!))
+    : botStep(session);
 }
 
-/** Drive a full match to its end with a deterministic human policy. */
+/** Drive a full match to its end with a deterministic human policy (bidding + play). */
 function drive(seed: number, playerCount = 2): MatchSession {
   let session = startMatch(createRng(seed), playerCount, Player1);
   for (let guard = 0; guard < 2000 && session.phase !== "matchOver"; guard++) {
@@ -64,8 +71,8 @@ function playedBySeat(session: MatchSession): Record<PlayerId, string[]> {
   return out;
 }
 
-describe("TST-041 — startMatch deals round 1 and draws a leader (DES-005)", () => {
-  it("TST-041 deals r = 1 card to every seat, draws a leader, and sets the phase", () => {
+describe("TST-041 — startMatch deals round 1 and opens the bidding (DES-005)", () => {
+  it("TST-041 deals r = 1 card to every seat, draws a leader, and opens the bidding", () => {
     const session = startMatch(createRng(11), 2, Player1);
     expect(session.players).toEqual([Player1, Player2]);
     expect(session.round).toBe(1);
@@ -74,13 +81,14 @@ describe("TST-041 — startMatch deals round 1 and draws a leader (DES-005)", ()
     expect(session.history).toEqual([]);
     expect(session.result).toBeNull();
     expect(session.trick).toBeNull();
+    expect(session.bids).toEqual([]);
 
-    // a first leader is drawn among the seats (REQ-005 AC1) and matches the phase
+    // a first leader is drawn among the seats (REQ-005 AC1); the bidding opens with the seat
+    // to the leader's LEFT (REQ-010 AC2) — the leader bids LAST
     expect(session.players).toContain(session.roundFirstLeader);
-    expect(actingSide(session)).toBe(session.roundFirstLeader);
-    expect(session.phase).toBe(
-      session.roundFirstLeader === session.human ? "playerTurn" : "othersTurn",
-    );
+    expect(session.phase).toBe("bidding");
+    expect(actingSide(session)).toBe(biddingOrder(session.roundFirstLeader, session.players)[0]);
+    expect(session.difficulty).toBe("expected");
   });
 
   it("TST-041 builds N seats for 2–5 players (DEC-028)", () => {
@@ -107,10 +115,15 @@ describe("TST-041 — startMatch deals round 1 and draws a leader (DES-005)", ()
   });
 });
 
-describe("TST-042 — a play resolves the trick and advances the phase (DES-005)", () => {
+describe("TST-042 — the bidding completes, then a play resolves the trick (DES-005)", () => {
   it("TST-042 in a 3-player match the trick resolves after all three seats have played", () => {
     let session = startMatch(createRng(21), 3, Player1);
-    // one trick in round 1: three plays (one per seat), then the round rolls over
+    // first the bidding phase completes (one bid per seat)
+    for (let guard = 0; guard < 10 && isBidding(session); guard++) session = step(session);
+    expect(isBidding(session)).toBe(false);
+    expect(session.bids).toHaveLength(3); // every seat bid
+
+    // round 1 has one trick: three plays (one per seat), then the round rolls over
     for (let i = 0; i < 3; i++) session = step(session);
 
     const round = session.history[0]!;
@@ -119,10 +132,10 @@ describe("TST-042 — a play resolves the trick and advances the phase (DES-005)
     expect(trick.plays).toHaveLength(3);
     // the winner is what the engine's resolveTrick names (never re-derived by the session)
     expect(trick.winner).toBe(resolveTrick(trick.plays));
-    // the round rolled over to round 2 with its FIRST LEADER ready to open (REQ-005 AC2)
+    // the round rolled over to round 2, at the ROUND BOUNDARY, bidding about to begin
     expect(session.round).toBe(2);
     expect(session.phase).toBe("roundOver");
-    expect(actingSide(session)).toBe(session.roundFirstLeader);
+    expect(session.bids).toEqual([]);
     expect(session.trick).toEqual(trick); // the resolved trick stays on the table
   });
 });
@@ -132,9 +145,12 @@ describe("TST-043 — round and match roll-up (DES-005, REQ-005 AC2)", () => {
     let session = startMatch(createRng(2026), 2, Player1);
     const round1Leader = session.roundFirstLeader;
 
-    for (let guard = 0; guard < 40 && session.history.length === 0; guard++) session = step(session);
+    for (let guard = 0; guard < 200 && session.history.length === 0; guard++) session = step(session);
     expect(session.history).toHaveLength(1);
-    expect(session.history[0]!.winner).toBe(scoreRound(session.history[0]!.tricks));
+    const round1 = session.history[0]!;
+    // scores are per seat; the running points total matches (REQ-011)
+    expect(Object.keys(round1.scores).sort()).toEqual([Player1, Player2].sort());
+    expect(session.roundScores).toEqual(round1.scores);
 
     // the next round is dealt with the rotating first leader (REQ-005 AC2)
     expect(session.round).toBe(2);
@@ -164,10 +180,14 @@ describe("TST-043 — round and match roll-up (DES-005, REQ-005 AC2)", () => {
 
 describe("TST-041d — the session's pure selectors (RVW-113)", () => {
   it("isLeading is true when a new trick is being led and false while a trick is open", () => {
-    const session = startMatch(createRng(42), 2, Player1);
-    // start: no trick on the table -> the acting seat leads a new trick
+    let session = startMatch(createRng(42), 2, Player1);
+    // start: no trick on the table -> the acting seat leads a new trick (here: still bidding)
     expect(session.trick).toBeNull();
     expect(isLeading(session)).toBe(true);
+
+    // complete the bidding; the round's leader is about to open the first trick
+    for (let guard = 0; guard < 10 && isBidding(session); guard++) session = step(session);
+    expect(session.trick).toBeNull();
 
     // after the leader opens the trick it is open (winner undefined) -> not leading
     const opened = step(session);
@@ -186,8 +206,10 @@ describe("TST-041d — the session's pure selectors (RVW-113)", () => {
     expect(Object.keys(start).sort()).toEqual([Player1, Player2].sort());
     expect(start[Player1]).toBe(0);
 
-    session = step(session); // leader opens
-    session = step(session); // follower answers -> one trick resolved
+    // drive until exactly one trick has resolved (bidding + the round's single trick)
+    for (let guard = 0; guard < 50 && (tricksWon(session)[Player1]! + tricksWon(session)[Player2]!) < 1; guard++) {
+      session = step(session);
+    }
     const live = tricksWon(session);
     expect(live[Player1]! + live[Player2]!).toBe(1);
     expect(lastResolvedTrick(session)).toEqual(session.trick);
@@ -201,29 +223,42 @@ describe("TST-041d — the session's pure selectors (RVW-113)", () => {
 
 describe("TST-044 — session boundary: out-of-phase or card-not-in-hand throws (RVW-071)", () => {
   it("TST-044 throws a typed RuleError and leaves the session unchanged (fail-closed)", () => {
-    const session = startMatch(createRng(5), 2, Player1);
+    let session = startMatch(createRng(5), 2, Player1);
+    // advance to the human's (non-bidding) turn
+    for (let guard = 0; guard < 50 && (isBidding(session) || actingSide(session) !== session.human); guard++) {
+      session = step(session);
+    }
+    expect(actingSide(session)).toBe(session.human);
+    expect(isBidding(session)).toBe(false);
     const snapshot = structuredClone(session);
 
-    if (actingSide(session) === session.human) {
-      // a bot cannot act out of turn
-      expect(() => botStep(session)).toThrow(RuleError);
-      // a card not in the human's hand is rejected
-      expect(() => playerPlay(session, cardNotInHand(session))).toThrow(RuleError);
-      expect(session.trick).toBeNull(); // no trick was opened
-    } else {
-      // the human cannot act out of turn
-      expect(() => playerPlay(session, session.hands[session.human]![0]!)).toThrow(RuleError);
-    }
+    // a bot cannot act out of turn
+    expect(() => botStep(session)).toThrow(RuleError);
+    // a card not in the human's hand is rejected
+    expect(() => playerPlay(session, cardNotInHand(session))).toThrow(RuleError);
     expect(session).toEqual(snapshot);
   });
 
   it("TST-044 rejects a not-in-hand card even when it is the human's turn", () => {
     let session = startMatch(createRng(5), 2, Player1);
-    // advance to a human turn if startMatch handed the lead to a bot
-    for (let guard = 0; actingSide(session) !== session.human && guard < 10; guard++) session = step(session);
+    for (let guard = 0; guard < 50 && (isBidding(session) || actingSide(session) !== session.human); guard++) {
+      session = step(session);
+    }
     expect(actingSide(session)).toBe(session.human);
 
     expect(() => playerPlay(session, cardNotInHand(session))).toThrow(RuleError);
+  });
+
+  it("TST-044 an illegal bid (out of range) is rejected fail-closed (REQ-010 AC3)", () => {
+    const session = startMatch(createRng(5), 2, Player1);
+    // reach a bidding phase where the human must bid
+    let state = session;
+    for (let guard = 0; guard < 10 && !(isBidding(state) && actingSide(state) === state.human); guard++) {
+      state = step(state);
+    }
+    expect(isBidding(state)).toBe(true);
+    expect(() => placeBid(state, state.round + 1)).toThrow(RuleError);
+    expect(() => placeBid(state, -1)).toThrow(RuleError);
   });
 });
 
@@ -247,6 +282,9 @@ describe("RVW-127 — the out-of-phase boundary holds in both directions", () =>
     result: null,
     deck: [],
     roundTricks: [],
+    bids: [],
+    roundScores: {},
+    difficulty: "expected",
   };
 
   it("a bot cannot act on the human's turn, and the human cannot act on a bot's turn", () => {

@@ -23,7 +23,7 @@ import {
 import { createDeck, dealRound, shuffle } from "./deck";
 import { firstLeader, nextLeader, roundFirstLeader } from "./match";
 import { lowestCardOf, removeCard, resolveTrick } from "./trick";
-import { scoreMatch, scoreRound } from "./scoring";
+import { scoreMatch } from "./scoring";
 
 /**
  * A scripted policy: given a hand, the table context (who is leading, and the cards already
@@ -101,7 +101,11 @@ export function playRound(
   }
 
   return {
-    round: { number: round, tricks, winner: scoreRound(tricks) },
+    // TASK-007: a `Round` now carries its bids and points. `playMatch` is the low-level
+    // composition (REQ-001/002/005) and does not bid (bidding is the session's job), so its
+    // rounds carry no bids and score zero points — `scoreMatch` then falls back to the trick
+    // tie-break, which is exactly the deal→trick→leader behaviour this integration exercises.
+    round: { number: round, tricks, bids: [], scores: {} },
     remaining: deck.slice(round * players.length),
   };
 }

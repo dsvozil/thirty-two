@@ -1,17 +1,17 @@
-// Round and match scoring (TASK-003), generalised to 2–5 players (TASK-025 / DEC-028).
+// Round and match scoring — the POINTS model (REQ-011 / TASK-007 / DEC-029), replacing the
+// retired REQ-003 rounds→tricks scoring and the transitional TASK-025 most-tricks result.
+//
+// A player bids *b* and takes *t* tricks in a round: a **hit** (*b* = *t*) scores 10 + *t*,
+// a **miss** scores only the tricks (*t*). Points sum over the rounds. The match is won by the
+// most points; among players tied on points, the most total tricks (compared only among them)
+// wins; if still tied, those players draw.
+//
 // Pure functions: inputs are never mutated, outputs are new values (DES-001).
-//
-// A round is won by the player with the most tricks; an equal-tricks round is drawn.
-//
-// **Transitional (TASK-025):** REQ-003 (rounds → tricks → draw) is retired and the points
-// model (REQ-011) is still to come (TASK-007). The provisional match result is therefore
-// the **most total tricks**; a full tie is a draw. TASK-007 replaces this with the points
-// model (hit = 10 + tricks, tie → total tricks → draw).
-import { PLAYERS, RuleError, type MatchResult, type PlayerId, type Round, type Trick } from "./types";
+import { PLAYERS, RuleError, type Bid, type MatchResult, type PlayerId, type Round } from "./types";
 
 /**
  * Reject an alias that is not one of the table's players, at the scoring boundary
- * (RVW-030): a `Trick`/`Round` recorded for someone outside the table is a caller
+ * (RVW-030): a `Trick`/`Bid`/score recorded for someone outside the table is a caller
  * error, not a silent winner.
  * @throws {RuleError} when `alias` is not a known player alias.
  */
@@ -43,49 +43,46 @@ function leaders(tally: Record<PlayerId, number>): PlayerId[] {
 }
 
 /**
- * The live trick tally of a list of tricks, keyed by player alias — only the seats that won
- * at least one trick appear. Shared by the round and the match scoring.
+ * Score one round's points (REQ-011 AC1). For each bid, a **hit** (bid == the tricks the
+ * player took) scores 10 + tricks; otherwise the player scores only the tricks taken.
+ *
+ * @param bids this round's bids (one per seat), in bidding order.
+ * @param tricksWon the tricks each seat took this round (a seat absent from the tally took 0).
+ * @returns the points per bidding seat.
+ * @throws {RuleError} when a bid names a player outside the table.
  */
-function tallyTricks(tricks: readonly Trick[]): Record<PlayerId, number> {
-  const counts: Record<PlayerId, number> = {};
-  for (const trick of tricks) {
-    if (trick.winner === undefined) {
-      throw new RuleError("cannot score a trick that is not resolved");
-    }
-    requirePlayer(trick.winner, "cannot score a trick won outside the table");
-    counts[trick.winner] = (counts[trick.winner] ?? 0) + 1;
+export function scoreRound(
+  bids: readonly Bid[],
+  tricksWon: Readonly<Record<PlayerId, number>>,
+): Record<PlayerId, number> {
+  const points: Record<PlayerId, number> = {};
+  for (const bid of bids) {
+    requirePlayer(bid.player, "cannot score a bid by a player outside the table");
+    const taken = tricksWon[bid.player] ?? 0;
+    points[bid.player] = bid.amount === taken ? 10 + taken : taken;
   }
-  return counts;
+  return points;
 }
 
 /**
- * Score one round: the player who took the most tricks wins it; an equal-tricks round is
- * drawn and awards no point. Every trick must be resolved (`winner` set).
+ * Score a whole match (REQ-011 AC2): the winner has the most **points** summed over the
+ * rounds; among the players tied on points, the one with the most **total tricks** (summed
+ * over the rounds, compared only among those tied) wins; if still tied, they **draw**.
  *
- * @param tricks the round's recorded tricks.
- * @returns the winner's alias, or `"draw"` when the tricks are level (or none).
- * @throws {RuleError} when a trick has no recorded winner, or a winner is not a table seat.
+ * @param rounds the finished rounds of the match (each carrying its `scores` and `tricks`).
+ * @returns `{ points, tricksWon, result }` — the points, the trick tallies, and the outcome.
+ * @throws {RuleError} when a trick has no recorded winner, or a winner/score names a player
+ *   outside the table.
  */
-export function scoreRound(tricks: Trick[]): PlayerId | "draw" {
-  const counts = tallyTricks(tricks);
-  const top = leaders(counts);
-  if (top.length === 0) return "draw";
-  return top.length === 1 ? top[0]! : "draw";
-}
-
-/**
- * Score a whole match — **transitional** (TASK-025): the winner has the most **total tricks**
- * summed over the rounds; a full tie is a draw. Every trick must be resolved (`winner` set).
- *
- * // transitional — TASK-007 (REQ-011) replaces this with the points model
- *
- * @param rounds the finished rounds of the match.
- * @returns `{ tricksWon, result }` — the trick tallies and the overall outcome.
- * @throws {RuleError} when a trick has no recorded winner, or a winner is not a table seat.
- */
-export function scoreMatch(rounds: Round[]): MatchResult {
+export function scoreMatch(rounds: readonly Round[]): MatchResult {
+  const points: Record<PlayerId, number> = {};
   const tricksWon: Record<PlayerId, number> = {};
+
   for (const round of rounds) {
+    for (const [player, value] of Object.entries(round.scores)) {
+      requirePlayer(player, "cannot score points for a player outside the table");
+      points[player] = (points[player] ?? 0) + value;
+    }
     for (const trick of round.tricks) {
       if (trick.winner === undefined) {
         throw new RuleError("cannot score a match that still has an unresolved trick");
@@ -95,7 +92,17 @@ export function scoreMatch(rounds: Round[]): MatchResult {
     }
   }
 
-  const top = leaders(tricksWon);
-  const result: PlayerId | "draw" = top.length === 1 ? top[0]! : "draw";
-  return { tricksWon, result };
+  const top = leaders(points);
+  let result: PlayerId | "draw";
+  if (top.length <= 1) {
+    result = top[0] ?? "draw";
+  } else {
+    // a points tie: break it by the most total tricks, compared only among the tied players
+    const tieBreak: Record<PlayerId, number> = {};
+    for (const player of top) tieBreak[player] = tricksWon[player] ?? 0;
+    const best = leaders(tieBreak);
+    result = best.length === 1 ? best[0]! : "draw";
+  }
+
+  return { points, tricksWon, result };
 }

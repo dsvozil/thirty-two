@@ -1,20 +1,21 @@
 // Interactive match session (DES-005 / DEC-017, REQ-007) — a PURE, framework-free state
-// machine built on the engine (deck · trick · turn order · scoring) and the bot policy. It
-// has no UI, no DOM, no network and no randomness of its own: the only randomness comes from
-// the injected `Rng` (DEC-002), passed once to `startMatch`.
+// machine built on the engine (deck · trick · turn order · bidding · points) and the bot
+// policy. It has no UI, no DOM, no network and no randomness of its own: the only randomness
+// comes from the injected `Rng` (DEC-002), passed once to `startMatch`.
 //
-// Sprint 5 (TASK-025 / DEC-028): the session generalises **in place to 2–5 players**. It
-// tracks every seat, its phase machine adds `othersTurn` (any bot's turn), and the current
-// actor is the seat that must bid or play next. Bidding is NOT part of this task (TASK-007);
-// the phases are `playerTurn | othersTurn | roundOver | matchOver`.
+// Sprint 5 (TASK-007 / DEC-029 / DES-015): a **bidding phase** precedes each round. A round
+// opens in `bidding` (or at the `roundOver` boundary that hands over from the previous round):
+// every seat bids, in order from the leader's left to the leader (the leader bids LAST, and
+// may not equalise the total — REQ-010). Once every bid is in, the round's first leader plays.
+// The match is scored by **points** (a hit = 10 + tricks) — `scoredPoints` / `result`.
 //
-// The play page is a view-only layer that dispatches intents (`playerPlay` / `botStep`)
-// and swaps in the freshly returned, immutable `MatchSession` — it never re-implements a
-// rule (REQ-007 AC6; the import-graph policy test TST-034 enforces this).
+// The play page is a view-only layer that dispatches intents (`placeBid` / `playerPlay` /
+// `botStep`) and swaps in the freshly returned, immutable `MatchSession` — it never
+// re-implements a rule (REQ-007 AC6; the import-graph policy test TST-034 enforces this).
 //
-// Boundary convention (RVW-071): `playerPlay` / `botStep` throw the engine's typed
-// `RuleError` when called out of phase (not the acting seat's turn) or with a card that is
-// not in the acting hand. Every in-phase call returns a FRESH value; inputs are never mutated.
+// Boundary convention (RVW-071): `placeBid` / `playerPlay` / `botStep` throw the engine's
+// typed `RuleError` when called out of phase (not the acting seat's turn) or with an illegal
+// bid / a card that is not in the acting hand. Every in-phase call returns a FRESH value.
 import {
   MIN_PLAYERS,
   Player1,
@@ -23,7 +24,9 @@ import {
   cardId,
   nextSeat,
   seats,
+  type Bid,
   type Card,
+  type Difficulty,
   type MatchResult,
   type MatchState,
   type PlayerId,
@@ -36,19 +39,25 @@ import { createDeck, dealRound, shuffle } from "./deck";
 import { firstLeader, roundFirstLeader } from "./match";
 import { removeCard, resolveTrick, strongestPlayed } from "./trick";
 import { scoreMatch, scoreRound } from "./scoring";
-import { decideCard } from "./bot";
+import { biddingOrder, validateBid } from "./bidding";
+import { decideBid, decideCard } from "./bot";
 
 /**
  * The interactive session's phase — the single discriminator the UI renders from (DES-005):
- * - `playerTurn`  — the human must play a card (lead or answer);
- * - `othersTurn`  — a bot must play (the UI advances it after a short pause);
- * - `roundOver`   — a round just completed; the next round has been dealt and its first
- *                   leader opens it (the round boundary);
- * - `matchOver`   — all three rounds are done; the result is set.
- *
- * (Bidding — `bidding` — is TASK-007, not this task.)
+ * - `bidding`    — the round's bids are being placed (the actor is the current bidder);
+ * - `playerTurn` — the human must play a card (lead or answer);
+ * - `othersTurn` — a bot must play (the UI advances it after a short pause);
+ * - `roundOver`  — a round just completed and the next round has been dealt; its bidding is
+ *                  about to begin (the last resolved trick is still on the table until the
+ *                  first bid clears it) — the round boundary;
+ * - `matchOver`  — all three rounds are done; the result is set.
  */
-export type Phase = "playerTurn" | "othersTurn" | "roundOver" | "matchOver";
+export type Phase = "bidding" | "playerTurn" | "othersTurn" | "roundOver" | "matchOver";
+
+/** True for the phases in which bids are being placed (the round boundary and bidding). */
+export function isBidding(session: MatchSession): boolean {
+  return session.phase === "bidding" || session.phase === "roundOver";
+}
 
 /**
  * The interactive match state (DES-005). Immutable: every transition returns a new value.
@@ -58,6 +67,8 @@ export type Phase = "playerTurn" | "othersTurn" | "roundOver" | "matchOver";
  * `actor` is the seat that must act next (`null` at match over); `deck` (the undealt cards
  * used to deal rounds 2–3) and `roundTricks` (the resolved tricks of the round in progress,
  * rolled into `history` when the round completes) are the session's internal bookkeeping.
+ * `bids` are the current round's bids in bidding order (REQ-010); `roundScores` is the
+ * running points total (REQ-011); `difficulty` is the bots' bid policy (REQ-015).
  */
 export interface MatchSession {
   readonly players: readonly PlayerId[];
@@ -72,6 +83,9 @@ export interface MatchSession {
   readonly result: MatchResult | null;
   readonly deck: readonly Card[];
   readonly roundTricks: readonly Trick[];
+  readonly bids: readonly Bid[];
+  readonly roundScores: Readonly<Record<PlayerId, number>>;
+  readonly difficulty: Difficulty;
 }
 
 /** The public unseen set implied by a hand: the 32 cards minus that hand (REQ-006). */
@@ -87,8 +101,8 @@ function turnPhaseFor(actor: PlayerId, session: MatchSession): Phase {
 
 /**
  * The seat that must act in the current state (bid or play), or `null` when the match is over.
- * In `roundOver` the next round's first leader opens it. This is the pure selector the UI
- * reads instead of re-deriving the rule.
+ * At the round boundary (`roundOver`) it is the next round's first bidder. This is the pure
+ * selector the UI reads instead of re-deriving the rule.
  */
 export function actingSide(session: MatchSession): PlayerId | null {
   return session.actor;
@@ -123,6 +137,13 @@ export function tricksWon(session: MatchSession): Record<PlayerId, number> {
   return tally;
 }
 
+/** The **running points total** (REQ-011) — the points of the completed rounds, keyed by seat. */
+export function scoredPoints(session: MatchSession): Record<PlayerId, number> {
+  const points: Record<PlayerId, number> = {};
+  for (const player of session.players) points[player] = session.roundScores[player] ?? 0;
+  return points;
+}
+
 /**
  * The **last resolved trick** of the match (drives the result line), or `null` before the
  * first trick has been answered. A session selector (RVW-113) so the view never reaches into
@@ -138,23 +159,29 @@ export function lastResolvedTrick(session: MatchSession): Trick | null {
 
 /**
  * Start a fresh match of `playerCount` players: shuffle a 32-card deck, draw the match's first
- * leader at random (REQ-005 AC1), deal round 1 (`playerCount` hands of one card) and put the
- * session in the leader's turn.
+ * leader at random (REQ-005 AC1), deal round 1 (`playerCount` hands of one card) and open its
+ * **bidding** — the first bidder is the seat to the leader's left (REQ-010 AC2).
  *
  * @param rng the injected random source (shuffle + first leader) — DEC-002.
  * @param playerCount the number of players, 2..5 (default 2).
  * @param human the alias the page acts for (default `Player1`); must be a seat of the table.
- * @returns a fresh, immutable `MatchSession` for round 1.
- * @throws {RuleError} when `playerCount` is outside 2..5 or `human` is not a seat.
+ * @param difficulty the bots' bid policy (REQ-015; default `"expected"`).
+ * @returns a fresh, immutable `MatchSession` for round 1's bidding.
+ * @throws {RuleError} when `playerCount` is outside 2..5, `human` is not a seat, or the
+ *   difficulty is unknown.
  */
 export function startMatch(
   rng: Rng,
   playerCount: number = MIN_PLAYERS,
   human: PlayerId = Player1,
+  difficulty: Difficulty = "expected",
 ): MatchSession {
   const players = seats(playerCount);
   if (!players.includes(human)) {
     throw new RuleError(`human "${human}" is not a seat of the table`);
+  }
+  if (difficulty !== "expected" && difficulty !== "simple") {
+    throw new RuleError(`unknown bidding difficulty "${difficulty}"`);
   }
   const deck = shuffle(createDeck(), rng);
   const scratch: MatchState = { deck: [], round: 1, history: [] };
@@ -162,6 +189,8 @@ export function startMatch(
   const round = 1 as const;
   const leader = roundFirstLeader(round, matchFirstLeader, players);
   const deal = dealRound(deck, round, players);
+  const roundScores: Record<PlayerId, number> = {};
+  for (const player of players) roundScores[player] = 0;
   return {
     players,
     human,
@@ -169,20 +198,46 @@ export function startMatch(
     roundFirstLeader: leader,
     hands: deal,
     trick: null,
-    actor: leader,
-    phase: leader === human ? "playerTurn" : "othersTurn",
+    actor: biddingOrder(leader, players)[0]!,
+    phase: "bidding",
     history: [],
     result: null,
     deck: deck.slice(round * players.length),
     roundTricks: [],
+    bids: [],
+    roundScores,
+    difficulty,
   };
 }
 
 /**
- * The human plays `card` for the current turn (leads, or answers the open trick).
- * @throws {RuleError} when it is not the human's turn, or `card` is not in the human's hand.
+ * The human places a bid of `amount` for the current round (REQ-010). The engine validates it
+ * (`validateBid` → `RuleError` when out of range, or when the human is the last bidder and
+ * picks the equalising value — the no-total-hits constraint).
+ *
+ * @throws {RuleError} when the session is not in a bidding phase, it is not the human's turn,
+ *   or the bid is illegal.
+ */
+export function placeBid(session: MatchSession, amount: number): MatchSession {
+  if (!isBidding(session)) {
+    throw new RuleError("not a bidding phase: the session is out of phase");
+  }
+  if (actingSide(session) !== session.human) {
+    throw new RuleError("not the human player's turn to bid: the session is out of phase");
+  }
+  return applyBid(session, session.human, amount);
+}
+
+/**
+ * The human plays `card` for the current turn (leads, or answers the open trick). Play is
+ * only valid once the round's bidding is complete.
+ * @throws {RuleError} when the session is still bidding, it is not the human's turn, or
+ *   `card` is not in the human's hand.
  */
 export function playerPlay(session: MatchSession, card: Card): MatchSession {
+  if (isBidding(session)) {
+    throw new RuleError("not a play phase: the round's bidding is not finished");
+  }
   if (actingSide(session) !== session.human) {
     throw new RuleError("not the human player's turn: the session is out of phase");
   }
@@ -190,15 +245,19 @@ export function playerPlay(session: MatchSession, card: Card): MatchSession {
 }
 
 /**
- * A bot plays for the current turn, choosing through the engine's `decideCard` from public
- * information only (its hand + the unseen set, and the strongest card already played when it
- * is not leading — REQ-006 AC1).
- * @throws {RuleError} when it is not a bot's turn (or the bot has no legal move).
+ * Advance one bot by a single step: it **bids** when the round is in a bidding phase, or
+ * **plays** when the round is under way (REQ-006). The bid uses the chosen `difficulty`
+ * policy (REQ-015); the card uses `decideCard` from public information only (REQ-006 AC1).
+ *
+ * @throws {RuleError} when it is not a bot's turn, or the bot has no legal move.
  */
 export function botStep(session: MatchSession): MatchSession {
   const actor = actingSide(session);
   if (actor === null || actor === session.human) {
     throw new RuleError("not a bot's turn: the session is out of phase");
+  }
+  if (isBidding(session)) {
+    return botBid(session, actor);
   }
   const hand = session.hands[actor] ?? [];
   const unseen = unseenFor(hand);
@@ -212,6 +271,40 @@ export function botStep(session: MatchSession): MatchSession {
       ? decideCard({ hand, unseen })
       : decideCard({ hand, unseen, playedCard });
   return playCard(session, actor, card);
+}
+
+/** A bot's bid for the current round, via its difficulty policy (REQ-006 AC8 / REQ-015). */
+function botBid(session: MatchSession, actor: PlayerId): MatchSession {
+  const hand = session.hands[actor] ?? [];
+  const isLast = session.bids.length === session.players.length - 1;
+  const amount = decideBid({
+    hand,
+    unseen: unseenFor(hand),
+    r: session.round,
+    bidsSoFar: session.bids,
+    difficulty: session.difficulty,
+    isLast,
+  });
+  return applyBid(session, actor, amount);
+}
+
+/**
+ * Record one seat's bid and advance the bidding: when the last bid is in, the round's first
+ * leader takes the lead and the round is played. The table is cleared for the new round (the
+ * `roundOver` boundary trick is dropped when the first bid lands).
+ */
+function applyBid(session: MatchSession, actor: PlayerId, amount: number): MatchSession {
+  const isLast = session.bids.length === session.players.length - 1;
+  validateBid(session.round, session.bids, amount, isLast);
+  const bids = [...session.bids, { player: actor, amount }];
+  if (bids.length === session.players.length) {
+    // bidding is done: the round's first leader opens the play, on a clear table
+    const leader = session.roundFirstLeader;
+    return { ...session, bids, trick: null, actor: leader, phase: turnPhaseFor(leader, session) };
+  }
+  const order = biddingOrder(session.roundFirstLeader, session.players);
+  const next = order[bids.length]!;
+  return { ...session, bids, trick: null, actor: next, phase: "bidding" };
 }
 
 /**
@@ -269,22 +362,31 @@ function playCard(session: MatchSession, actor: PlayerId, card: Card): MatchSess
     };
   }
 
-  // the round is complete: score it and roll up
-  const round: Round = {
-    number: session.round,
-    tricks: roundTricks,
-    winner: scoreRound(roundTricks),
-  };
+  // the round is complete: score its points and roll up (REQ-011 / DEC-029)
+  const roundTricksWon: Record<PlayerId, number> = {};
+  for (const player of session.players) roundTricksWon[player] = 0;
+  for (const trick of roundTricks) {
+    if (trick.winner !== undefined) {
+      roundTricksWon[trick.winner] = (roundTricksWon[trick.winner] ?? 0) + 1;
+    }
+  }
+  const scores = scoreRound(session.bids, roundTricksWon);
+  const round: Round = { number: session.round, tricks: roundTricks, bids: [...session.bids], scores };
   const history = [...session.history, round];
+  const roundScores: Record<PlayerId, number> = { ...session.roundScores };
+  for (const [player, value] of Object.entries(scores)) {
+    roundScores[player] = (roundScores[player] ?? 0) + value;
+  }
 
   if (session.round === ROUNDS) {
-    // the last round: the match is over (transitional result — TASK-025 / REQ-011 is TASK-007)
+    // the last round: the match is over, scored by points (REQ-011)
     return {
       ...session,
       hands,
       trick: resolved,
       roundTricks: [],
       history,
+      roundScores,
       actor: null,
       phase: "matchOver",
       result: scoreMatch(history),
@@ -292,7 +394,7 @@ function playCard(session: MatchSession, actor: PlayerId, card: Card): MatchSess
   }
 
   // deal the next round; its first leader ROTATES around the table (REQ-005 AC2). The
-  // just-resolved trick stays on the table (session.trick) until the next leader plays.
+  // just-resolved trick stays on the table (session.trick) until the next round's first bid.
   const nextRound = (session.round + 1) as 1 | 2 | 3;
   const nextFirstLeader = nextSeat(session.roundFirstLeader, session.players);
   const deal = dealRound(session.deck, nextRound, session.players);
@@ -304,7 +406,9 @@ function playCard(session: MatchSession, actor: PlayerId, card: Card): MatchSess
     trick: resolved,
     roundTricks: [],
     history,
-    actor: nextFirstLeader,
+    roundScores,
+    bids: [],
+    actor: biddingOrder(nextFirstLeader, session.players)[0]!,
     phase: "roundOver",
     deck: session.deck.slice(nextRound * session.players.length),
   };

@@ -23,6 +23,9 @@ const BOT_TURN_EMPTY_HAND: MatchSession = {
   result: null,
   deck: [],
   roundTricks: [],
+  bids: [],
+  roundScores: {},
+  difficulty: "expected",
 };
 
 afterEach(cleanup);

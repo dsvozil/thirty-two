@@ -40,6 +40,9 @@ const SESSION_A: MatchSession = {
   result: null,
   deck: deckWithout([card(13, "H"), card(9, "H")]),
   roundTricks: [],
+  bids: [],
+  roundScores: {},
+  difficulty: "expected",
 };
 
 /** A distinct fresh deal: the player leads 8♣ instead of K♥ — used to see a NEW match. */

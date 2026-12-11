@@ -1,21 +1,30 @@
-// The play page container (DES-005/DES-007), generalised to 2–5 seats (TASK-025 / DEC-028).
+// The play page container (DES-005/DES-007), generalised to 2–5 seats (TASK-025 / DEC-028)
+// and extended with the bidding step + the minimal points display (TASK-007 / DEC-029).
 // It owns the interactive `MatchSession` in a single reducer and dispatches intents to the
 // pure session module — it holds view state only and never re-implements a rule (REQ-007 AC6).
 import { useEffect, useReducer, useRef, useState } from "react";
 import {
+  Player1,
   ROUNDS,
   RuleError,
   actingSide,
   botStep,
+  equalisingBid,
+  isBidding,
   isLeading,
   lastResolvedTrick,
+  legalBids,
+  placeBid,
   playerPlay,
+  scoredPoints,
   startMatch,
   tricksWon,
   type Card,
+  type Difficulty,
   type MatchSession,
 } from "../game";
 import { colors } from "../theme";
+import { BiddingStep } from "./BiddingStep";
 import { BotHand } from "./BotHand";
 import { PlayerHand } from "./PlayerHand";
 import { Scoreboard } from "./Scoreboard";
@@ -38,6 +47,7 @@ export interface PlayState {
 
 export type PlayAction =
   | { readonly type: "play"; readonly card: Card }
+  | { readonly type: "bid"; readonly amount: number }
   | { readonly type: "bot-step" }
   | { readonly type: "new-match"; readonly session: MatchSession };
 
@@ -50,6 +60,8 @@ export function playReducer(state: PlayState, action: PlayAction): PlayState {
   switch (action.type) {
     case "play":
       return applyAction(state, () => playerPlay(state.session, action.card));
+    case "bid":
+      return applyAction(state, () => placeBid(state.session, action.amount));
     case "bot-step":
       return applyAction(state, () => botStep(state.session));
     case "new-match":
@@ -70,16 +82,31 @@ function applyAction(state: PlayState, run: () => MatchSession): PlayState {
 export function turnText(session: MatchSession): string | null {
   const actor = actingSide(session);
   if (actor === null) return null;
+  if (isBidding(session)) {
+    return actor === session.human ? "Your bid" : `${seatName(actor, session.human)}'s bid`;
+  }
   const leading = isLeading(session);
   if (actor === session.human) return leading ? "You lead" : "Your turn";
   const name = seatName(actor, session.human);
   return leading ? `${name} leads` : `${name}'s turn`;
 }
 
+/** The latest bid of the round, as display text (`You bid 1` / `Player2 bids 0`) — or null. */
+export function latestBidText(session: MatchSession): string | null {
+  const last = session.bids[session.bids.length - 1];
+  if (last === undefined) return null;
+  return last.player === session.human
+    ? `You bid ${last.amount}`
+    : `${seatName(last.player, session.human)} bids ${last.amount}`;
+}
+
 /** The menu's context-line turn phrase: `your turn` / a seat's turn / a match-over note. */
 export function menuTurnText(session: MatchSession): string {
   const actor = actingSide(session);
   if (actor === null) return "the match is over";
+  if (isBidding(session)) {
+    return actor === session.human ? "your bid" : `${seatName(actor, session.human)}'s bid`;
+  }
   return actor === session.human ? "your turn" : `${seatName(actor, session.human)}'s turn`;
 }
 
@@ -96,10 +123,10 @@ export function resultText(session: MatchSession): string | null {
   return `${who} the trick with ${cardLabel(winnerPlay.card)}`;
 }
 
-/** The final match summary (match end only), e.g. `You win — tricks You 4 · Player2 2`. */
+/** The final match summary (match end only), e.g. `You win — points You 21 · Player2 22`. */
 export function summaryText(session: MatchSession): string | null {
   if (session.phase !== "matchOver" || session.result === null) return null;
-  const { result, tricksWon: finalTricks } = session.result;
+  const { result, points } = session.result;
   const outcome =
     result === "draw"
       ? "Draw"
@@ -107,9 +134,9 @@ export function summaryText(session: MatchSession): string | null {
         ? "You win"
         : `${seatName(result, session.human)} wins`;
   const tally = session.players
-    .map((player) => `${seatName(player, session.human)} ${finalTricks[player] ?? 0}`)
+    .map((player) => `${seatName(player, session.human)} ${points[player] ?? 0}`)
     .join(" · ");
-  return `${outcome} — tricks ${tally}`;
+  return `${outcome} — points ${tally}`;
 }
 
 export interface PlayPageProps {
@@ -117,6 +144,8 @@ export interface PlayPageProps {
   readonly createSession?: () => MatchSession;
   /** How many players a default match starts with (2–5). Default 2. */
   readonly playerCount?: number;
+  /** The bots' bid policy for a default match (REQ-015). Default `"expected"`. */
+  readonly difficulty?: Difficulty;
   /** How long a bot "thinks" before playing (ms). Default {@link DEFAULT_BOT_MOVE_DELAY_MS}; tests pass 0. */
   readonly botMoveDelayMs?: number;
   /** Opens the pause menu — wired to the header's `Menu` control (REQ-008 AC3/RVW-150). */
@@ -136,7 +165,8 @@ export const DEFAULT_BOT_MOVE_DELAY_MS = 350;
 
 export default function PlayPage({
   playerCount = 2,
-  createSession = () => startMatch(Math.random, playerCount),
+  difficulty = "expected",
+  createSession = () => startMatch(Math.random, playerCount, Player1, difficulty),
   botMoveDelayMs = DEFAULT_BOT_MOVE_DELAY_MS,
   onOpenMenu,
   onMatchContext,
@@ -149,8 +179,11 @@ export default function PlayPage({
   );
   const [selected, setSelected] = useState<string | null>(null);
   const { session, error } = state;
-  const humanTurn = actingSide(session) === session.human;
+  const bidding = isBidding(session);
+  const humanTurn = !bidding && actingSide(session) === session.human;
+  const humanBidding = bidding && actingSide(session) === session.human;
   const tallies = tricksWon(session);
+  const points = scoredPoints(session);
   const botSeats = session.players.filter((player) => player !== session.human);
 
   // RVW-115: the played button unmounts and the rest disable, so focus would fall back to
@@ -161,8 +194,9 @@ export default function PlayPage({
   const statusRef = useRef<HTMLDivElement>(null);
   const pendingFocus = useRef(false);
 
-  // Each bot plays on its turn, after a short pause so its turn is visible (RVW-017). While the
-  // overlay is open the page is PAUSED, so no bot advances behind the dialog.
+  // Each bot acts on its turn (bid or play), after a short pause so its turn is visible
+  // (RVW-017). While the overlay is open the page is PAUSED, so no bot advances behind the
+  // dialog.
   useEffect(() => {
     if (paused) return undefined;
     const actor = actingSide(session);
@@ -191,10 +225,21 @@ export default function PlayPage({
     dispatch({ type: "play", card });
   }
 
+  function handleBid(amount: number): void {
+    setSelected(null);
+    pendingFocus.current = true;
+    dispatch({ type: "bid", amount });
+  }
+
   function handleNewMatch(): void {
     setSelected(null);
     dispatch({ type: "new-match", session: createSession() });
   }
+
+  // The equalising value is only removed for the round's LAST bidder (REQ-010 AC3); the
+  // engine's `legalBids(session)` drops it from the offered set.
+  const humanBidsLast = bidding && session.bids.length === session.players.length - 1;
+  const equaliser = humanBidsLast ? equalisingBid(session.round, session.bids) : null;
 
   return (
     <main
@@ -233,6 +278,7 @@ export default function PlayPage({
         round={session.round}
         rounds={ROUNDS}
         turn={turnText(session)}
+        bid={latestBidText(session)}
         result={resultText(session)}
         summary={summaryText(session)}
       />
@@ -251,7 +297,19 @@ export default function PlayPage({
         />
       ))}
 
-      <Table plays={session.trick?.plays ?? []} players={session.players} human={session.human} />
+      {bidding ? (
+        humanBidding ? (
+          <BiddingStep
+            tricks={session.round}
+            legalBids={legalBids(session)}
+            isLast={humanBidsLast}
+            equaliser={equaliser}
+            onBid={handleBid}
+          />
+        ) : null
+      ) : (
+        <Table plays={session.trick?.plays ?? []} players={session.players} human={session.human} />
+      )}
 
       <PlayerHand
         sectionRef={handRef}
@@ -265,7 +323,7 @@ export default function PlayPage({
       <Scoreboard
         players={session.players}
         human={session.human}
-        rounds={session.history}
+        points={points}
         tricksWon={tallies}
       />
     </main>

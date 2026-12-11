@@ -36,6 +36,9 @@ const SESSION: MatchSession = {
   result: null,
   deck: deckWithout([card(13, "H"), card(9, "H")]),
   roundTricks: [],
+  bids: [],
+  roundScores: {},
+  difficulty: "expected",
 };
 
 afterEach(cleanup);
