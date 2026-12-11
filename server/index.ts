@@ -9,14 +9,18 @@
 import { createApp } from "./app.js";
 import { openStore } from "./online/db.js";
 import { createRoomService } from "./online/room.js";
+import { createLikesStore } from "./likes/store.js";
 
 const port = Number(process.env.PORT ?? 3000);
 const production = process.env.NODE_ENV === "production";
 
 const online = createRoomService({ store: openStore() });
+// The public guestbook (TASK-065): a JSON file on the mounted volume (LIKES_FILE; default
+// `/data/likes.json` in production). Loaded once at boot, written atomically (DES-035).
+const likes = createLikesStore();
 
 // Production serves the built SPA; in development Vite's middleware serves the app instead.
-const app = production ? createApp({ online }) : createApp({ clientDir: null, online });
+const app = production ? createApp({ online, likes }) : createApp({ clientDir: null, online, likes });
 
 if (!production) {
   const { createServer } = await import("vite");

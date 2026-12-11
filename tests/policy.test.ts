@@ -72,12 +72,14 @@ describe("TST-057 the shipped artefact carries no starter API surface (REQ-105)"
   });
 
   it("TST-057 no /api/ or fetch reference remains under src/ except the listed network modules", () => {
-    // Two deliberate, listed network modules exist so the "client-only" scan is scoped, not
-    // blind: the online client (sprint 6 / DEC-032) and the client-side LLM adapter
-    // (sprint 7 / TASK-009 / REQ-019 / DES-022). Every OTHER src/ module must stay network-free.
+    // Three deliberate, listed network modules exist so the "client-only" scan is scoped, not
+    // blind: the online client (sprint 6 / DEC-032), the client-side LLM adapter
+    // (sprint 7 / TASK-009 / REQ-019 / DES-022) and the public likes client
+    // (sprint 9 / TASK-065 / REQ-021 / REQ-108 / DEC-045). Every OTHER src/ module stays network-free.
     const NETWORK_MODULES = [
       path.join("src", "online", "client.ts"),
       path.join("src", "game", "llm.ts"),
+      path.join("src", "likes", "client.ts"),
     ];
     const violations: string[] = [];
     const networkFiles: string[] = [];

@@ -25,6 +25,7 @@
 // token bucket live here (pure HTTP concerns). No bound is silent: each answers a status.
 import express, { type NextFunction, type Request, type Response, type Router } from "express";
 import type { Card, Rank, Suit } from "../../src/game/index.js";
+import { requireSameOrigin } from "../http/origin.js";
 import {
   ROOM_CODE_PATTERN,
   RoomCapacityError,
@@ -76,30 +77,6 @@ function intentToken(req: Request): string {
   }
   const body = (req.body ?? {}) as { token?: unknown };
   return typeof body.token === "string" ? body.token : "";
-}
-
-/** True when the request's Origin is absent (non-browser/same-origin fetch) or same-origin. */
-function sameOrigin(req: Request): boolean {
-  const origin = req.get("origin");
-  if (origin === undefined || origin === "") return true;
-  const host = req.get("host");
-  if (host === undefined) return false;
-  try {
-    return new URL(origin).host === host;
-  } catch {
-    return false;
-  }
-}
-
-/**
- * TASK-040 (RVW-725 depth): the browsers' `Sec-Fetch-Site` Fetch-Metadata header, when present,
- * must be same-origin / same-site / none. A cross-site value is refused even if the `Origin`
- * header were somehow absent — a second, independent CSRF signal.
- */
-function crossSiteFetch(req: Request): boolean {
-  const site = req.get("sec-fetch-site");
-  if (site === undefined || site === "") return false;
-  return site !== "same-origin" && site !== "same-site" && site !== "none";
 }
 
 export interface OnlineRouterLimits {
@@ -178,17 +155,10 @@ export function createOnlineRouter({ service, heartbeatMs = 15_000, ...limits }:
   });
   router.use(express.json());
 
-  // Cross-origin state changes are refused (RVW-725). A browser attaches `Origin` to a
-  // cross-site POST; a same-origin fetch (or a non-browser client) sends none. TASK-040 adds a
-  // second, independent signal (`Sec-Fetch-Site`). Defence in depth only — the intents are
+  // Cross-origin state changes are refused (RVW-725, RVW-963): `requireSameOrigin` is the
+  // shared guard (Origin + Sec-Fetch-Site) in `server/http/origin.ts`, reused by the likes
+  // router so the two write surfaces cannot drift. Defence in depth here — the intents are
   // already bearer-scoped, so a cross-origin caller would need a seat token regardless.
-  const requireSameOrigin = (req: Request, res: Response, next: NextFunction): void => {
-    if (!crossSiteFetch(req) && sameOrigin(req)) {
-      next();
-      return;
-    }
-    res.status(403).json({ error: "cross-origin request refused" });
-  };
 
   // TASK-040: the intent surface (play/bid) has its own per-IP bucket, so a seat token cannot
   // be used to flood the authoritative engine — separate from the create/join bucket above.

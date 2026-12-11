@@ -32,6 +32,11 @@ export default defineConfig({
         "src/App.tsx",
         "src/theme.ts",
         "server/online/**/*.ts",
+        // TASK-065 (sprint 9): the public guestbook — the likes client + the JSON-file store and
+        // its router (REQ-021/REQ-108, DEC-045). The shared same-origin guard is exercised by the
+        // online + likes routers.
+        "src/likes/**/*.ts",
+        "server/likes/**/*.ts",
       ],
       reporter: ["text", "json-summary"],
       thresholds: { lines: 60 },

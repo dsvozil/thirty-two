@@ -7,10 +7,12 @@ import { Player1, createLlmChooser, type CardChooser, type Difficulty, type Matc
 import PlayPage from "./play/PlayPage";
 import Menu from "./play/Menu";
 import HelpScreen from "./play/HelpScreen";
+import LikesDialog from "./play/LikesDialog";
 import OnlinePage from "./online/OnlinePage";
+import { createLikesClient, type LikesClient } from "./likes/client";
 
 /** Which overlay (if any) covers the play page. `null` = gameplay, no overlay. */
-export type Screen = "menu" | "help" | "online" | null;
+export type Screen = "menu" | "help" | "online" | "likes" | null;
 
 /** The mid-match summary the menu's context line shows (round + whose turn). */
 export interface MatchContext {
@@ -27,9 +29,11 @@ export interface AppProps {
   readonly createSession?: () => MatchSession;
   /** How long the bot "thinks" (forwarded to PlayPage). */
   readonly botMoveDelayMs?: number;
+  /** The likes transport for the guestbook overlay (REQ-021) — injected in tests. */
+  readonly likesClient?: LikesClient;
 }
 
-export default function App({ createSession, botMoveDelayMs }: AppProps) {
+export default function App({ createSession, botMoveDelayMs, likesClient }: AppProps) {
   // The app OPENS on the menu, before any match exists (REQ-008 AC1).
   const [screen, setScreen] = useState<Screen>("menu");
   const [started, setStarted] = useState(false);
@@ -58,6 +62,10 @@ export default function App({ createSession, botMoveDelayMs }: AppProps) {
       llmEnabled && llmKey.trim() !== "" ? createLlmChooser({ apiKey: llmKey.trim() }) : undefined,
     [llmEnabled, llmKey],
   );
+
+  // The likes transport (REQ-021). A STABLE instance (created once) so the overlay's load effect
+  // does not re-run on every render; injectable so a test renders without a network.
+  const likes = useMemo<LikesClient>(() => likesClient ?? createLikesClient(), [likesClient]);
 
   // The control to return focus to when an overlay closes (RVW-154).
   const openerRef = useRef<HTMLElement | null>(null);
@@ -119,6 +127,11 @@ export default function App({ createSession, botMoveDelayMs }: AppProps) {
     setScreen("online");
   }
 
+  // REQ-021: open the "Leave a like" guestbook over the entry menu.
+  function handleLeaveALike(): void {
+    setScreen("likes");
+  }
+
   return (
     <>
       {started && (
@@ -159,6 +172,7 @@ export default function App({ createSession, botMoveDelayMs }: AppProps) {
           initialFocus={menuInitialFocus}
           onStart={handleStart}
           onPlayOnline={handlePlayOnline}
+          onLeaveALike={handleLeaveALike}
           onResume={handleResume}
           onNewMatch={handleNewMatch}
           onMainMenu={handleMainMenu}
@@ -170,6 +184,7 @@ export default function App({ createSession, botMoveDelayMs }: AppProps) {
         <HelpScreen onBack={handleBackToMenu} rounds={started ? context?.rounds : undefined} />
       )}
       {screen === "online" && <OnlinePage onBack={handleBackToMenu} />}
+      {screen === "likes" && <LikesDialog client={likes} onClose={handleBackToMenu} />}
     </>
   );
 }
