@@ -1702,13 +1702,13 @@ items:
       implements: [REQ-007, REQ-018]
       derives_from: [INT-001]
     acceptance_criteria: "In a blind round each hidden hand is represented by a compact pane showing the seat's name, its card count and its tricks/bid; no face-down card row is rendered; the layout stays within a phone-width viewport (REQ-018)."
-    status: in-progress
+    status: review
     requires_review: true
     origin: user
     origin_ref: docs/moreideas.md
-    git: {branch: gse/sprint-08/feat/blind-hand-pane, branch_status: active, worktree: .worktrees/sprint-08-feat-blind-hand-pane, worktree_status: active, last_commit: null, uncommitted_changes: 0}
+    git: {branch: gse/sprint-08/feat/blind-hand-pane, branch_status: merged, worktree: .worktrees/sprint-08-feat-blind-hand-pane, worktree_status: active, last_commit: "e220076", uncommitted_changes: 0}
     github_issue: null
-    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    test_evidence: {status: pass, campaign_ref: TCP-020, timestamp: "2026-12-11T21:28:39+00:00", pass_rate: 100, code_coverage: 95.86, summary: "340/340 tests pass (51 files); typecheck 0; build 0; BotHand.tsx 100%. ATDD: TST-100/101 added (RED first). Bid blue; tricks green(==bid)/red."}
     created: "2026-12-11"
     updated: "2026-12-11"
 
@@ -1723,11 +1723,11 @@ items:
       implements: [REQ-008, REQ-009]
       derives_from: [INT-001]
     acceptance_criteria: "In the in-match header, a 'How to play' control sits beside 'New match' in the same visual format; it opens the help overlay; keyboard-accessible (REQ-103)."
-    status: planned
+    status: in-progress
     requires_review: true
     origin: user
     origin_ref: docs/moreideas.md
-    git: {branch: gse/sprint-08/feat/inmatch-help, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: 0}
+    git: {branch: gse/sprint-08/feat/inmatch-help, branch_status: active, worktree: .worktrees/sprint-08-feat-inmatch-help, worktree_status: active, last_commit: null, uncommitted_changes: 0}
     github_issue: null
     test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
     created: "2026-12-11"
