@@ -32,8 +32,11 @@ workflow:
     - activity: preview
       completed_at: "2026-12-11T22:35:39+00:00"
       notes: "Sprint 9 preview: the Leave a like mockup (entry-menu control + overlay); UX pass 6 MED/3 LOW all fixed."
-  active: tests
-  pending: [produce, review, deliver]
+    - activity: tests
+      completed_at: "2026-12-11T22:35:54+00:00"
+      notes: "Sprint 9 test strategy: 11 TSTs (TST-115..125) from REQ-021/108 + DES-035/036; ATDD. Strategy review pass not auto-triggered."
+  active: produce
+  pending: [review, deliver]
   skipped: []
   # FC01 opening note: COLLECT/ASSESS satisfied inline by /gse:go (this sprint's request is a user directive captured in docs/ideas.md).
 
