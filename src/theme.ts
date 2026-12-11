@@ -41,14 +41,6 @@ export const colors = {
   dialogSurface: "#ffffff",
   /** The dialog panel / overlay control boundary — >= 3:1 on the dialog surface. */
   dialogBorder: "#8a8a8a",
-  /**
-   * The scoreboard's winner row surface (TASK-045 / REQ-014 / REQ-103). A light green so the
-   * body text keeps >= 4.5:1 on it; the winning row ALSO carries a non-colour cue
-   * ("🏆 winner"), so the result is never conveyed by colour alone (SC 1.4.1).
-   */
-  winnerSurface: "#dff3e4",
-  /** The winner row's cell boundary — >= 3:1 on both the winner surface and the page background. */
-  winnerBorder: "#237a3b",
 } as const;
 
 /** The scrim as a CSS `rgba()` colour — the declared token composited at its alpha. */
