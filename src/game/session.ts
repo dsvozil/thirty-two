@@ -137,6 +137,50 @@ export function tricksWon(session: MatchSession): Record<PlayerId, number> {
   return tally;
 }
 
+/**
+ * One seat's **current-round prediction outcome** (REQ-014 / RVW-402): the bid it placed
+ * (`null` before it has bid), the tricks it has taken in the round so far, and whether that is
+ * currently a **hit** (bid == tricks) or a **miss**. The panel reads this so it renders the
+ * `10 + tricks` outcome without re-deriving the comparison itself (REQ-007 AC6).
+ */
+export interface RoundResult {
+  readonly bid: number | null;
+  readonly tricks: number;
+  readonly outcome: "hit" | "miss" | null;
+}
+
+/**
+ * The **current round's** per-seat prediction outcome (REQ-014). The "current round" is the
+ * round in progress; once it has been scored and rolled into `history` (the match's last round)
+ * the round's own bids and tricks are read instead. A pure selector — the view derives no rule.
+ */
+export function roundResults(session: MatchSession): Record<PlayerId, RoundResult> {
+  const scored = session.history.find((round) => round.number === session.round);
+  const bids = scored?.bids ?? session.bids;
+  const tricks = scored?.tricks ?? session.roundTricks;
+  const bidBySeat: Record<PlayerId, number | null> = {};
+  const takenBySeat: Record<PlayerId, number> = {};
+  for (const player of session.players) {
+    bidBySeat[player] = null;
+    takenBySeat[player] = 0;
+  }
+  for (const bid of bids) bidBySeat[bid.player] = bid.amount;
+  for (const trick of tricks) {
+    if (trick.winner !== undefined) takenBySeat[trick.winner] = (takenBySeat[trick.winner] ?? 0) + 1;
+  }
+  const results: Record<PlayerId, RoundResult> = {};
+  for (const player of session.players) {
+    const bid = bidBySeat[player] ?? null;
+    const taken = takenBySeat[player] ?? 0;
+    results[player] = {
+      bid,
+      tricks: taken,
+      outcome: bid === null ? null : bid === taken ? "hit" : "miss",
+    };
+  }
+  return results;
+}
+
 /** The **running points total** (REQ-011) — the points of the completed rounds, keyed by seat. */
 export function scoredPoints(session: MatchSession): Record<PlayerId, number> {
   const points: Record<PlayerId, number> = {};

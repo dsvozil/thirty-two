@@ -1,16 +1,18 @@
-// The scoreboard: a real <table> with an accessible name and one row per seat (DEC-028 /
-// REQ-012). The human seat is labelled "You", every bot seat by its alias (RVW-408).
+// The scoreboard — the **points panel** (REQ-014 / DES-017 / RVW-402): a real <table> with an
+// accessible name and one row per seat (DEC-028 / REQ-012). The human seat is labelled "You",
+// every bot seat by its alias (RVW-408).
 //
-// Sprint 5 (TASK-007 / REQ-011): the round-winner columns (R1..R3) are gone — the points
-// model replaces the round winners. This is the **minimal** points display of TASK-007; the
-// full points panel (predicted tricks, the hit/miss result) is TASK-027 (REQ-014). Values come
-// from the engine's points and trick tallies — the page holds no scoring logic.
+// The columns are aligned one value per column: **Player · Points** (the running total,
+// REQ-011) **· Bid** (the current round's predicted tricks, REQ-010) **· Result** (a non-colour
+// **hit / miss** marker for the round, so the `10 + tricks` rule is legible without arithmetic,
+// RVW-402) **· Tricks** (on demand). The round-winner display (the retired REQ-003) is gone
+// (REQ-014 AC2). Every value comes from the engine's selectors — the panel holds no rule logic.
 //
 // TASK-026 (REQ-013 AC3 / RVW-403): the **Tricks** column is shown ON DEMAND behind a labelled
 // disclosure ("Tricks ▾" / "Tricks ▴") with `aria-expanded` and a stable accessible name — NOT
-// a bare "+" — collapsed by default. The Points column is unchanged.
+// a bare "+" — collapsed by default.
 import { useState, type CSSProperties } from "react";
-import type { PlayerId } from "../game";
+import type { PlayerId, RoundResult } from "../game";
 import { colors } from "../theme";
 import { seatName } from "./labels";
 
@@ -20,6 +22,8 @@ export interface ScoreboardProps {
   readonly human: PlayerId;
   /** The running points per seat (the session's `scoredPoints` selector) — REQ-011. */
   readonly points: Readonly<Record<PlayerId, number>>;
+  /** The current round's bid + hit/miss outcome per seat (`roundResults`) — REQ-014. */
+  readonly results: Readonly<Record<PlayerId, RoundResult>>;
   /** The live trick tally per seat (the session's `tricksWon` selector). */
   readonly tricksWon: Readonly<Record<PlayerId, number>>;
 }
@@ -31,6 +35,17 @@ function cell(head: boolean): CSSProperties {
     textAlign: head ? "center" : "left",
     color: colors.text,
   };
+}
+
+/**
+ * The non-colour round-result marker (REQ-014 AC2 / RVW-402): the meaning is carried by the
+ * **text** ("hit" / "miss"), never by colour alone (REQ-103 SC 1.4.1). An em dash marks a seat
+ * that has not bid yet.
+ */
+function resultMarker(outcome: "hit" | "miss" | null): string {
+  if (outcome === "hit") return "✓ hit";
+  if (outcome === "miss") return "✗ miss";
+  return "—";
 }
 
 /** The Tricks disclosure control (REQ-013 AC3 / RVW-409): a >= 44x44px labelled target. */
@@ -48,7 +63,7 @@ const disclosureStyle: CSSProperties = {
   borderRadius: 8,
 };
 
-export function Scoreboard({ players, human, points, tricksWon }: ScoreboardProps) {
+export function Scoreboard({ players, human, points, results, tricksWon }: ScoreboardProps) {
   // REQ-013 AC3: the trick tally is hidden until asked for. One disclosure governs the column
   // (RVW-403 — "per column", not per player), collapsed by default.
   const [showTricks, setShowTricks] = useState(false);
@@ -64,6 +79,12 @@ export function Scoreboard({ players, human, points, tricksWon }: ScoreboardProp
             Points
           </th>
           <th scope="col" style={cell(true)}>
+            Bid
+          </th>
+          <th scope="col" style={cell(true)}>
+            Result
+          </th>
+          <th scope="col" style={cell(true)}>
             <button
               type="button"
               aria-expanded={showTricks}
@@ -77,15 +98,20 @@ export function Scoreboard({ players, human, points, tricksWon }: ScoreboardProp
         </tr>
       </thead>
       <tbody>
-        {players.map((player) => (
-          <tr key={player}>
-            <th scope="row" style={cell(true)}>
-              {seatName(player, human)}
-            </th>
-            <td style={cell(false)}>{points[player] ?? 0}</td>
-            <td style={cell(false)}>{showTricks ? (tricksWon[player] ?? 0) : null}</td>
-          </tr>
-        ))}
+        {players.map((player) => {
+          const result = results[player];
+          return (
+            <tr key={player}>
+              <th scope="row" style={cell(true)}>
+                {seatName(player, human)}
+              </th>
+              <td style={cell(false)}>{points[player] ?? 0}</td>
+              <td style={cell(false)}>{result?.bid ?? "—"}</td>
+              <td style={cell(false)}>{resultMarker(result?.outcome ?? null)}</td>
+              <td style={cell(false)}>{showTricks ? (tricksWon[player] ?? 0) : null}</td>
+            </tr>
+          );
+        })}
       </tbody>
     </table>
   );
