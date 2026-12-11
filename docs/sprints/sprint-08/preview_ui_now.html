@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Thirty-Two — UI now (Sprint 8)</title>
+<style>
+  :root{
+    --felt1:#257a54; --felt2:#1f6f4a; --text:#1c1c1c; --muted:#5a5a5a;
+    --card:#ffffff; --border:#d0d0d0;
+    --seat1:#e8f0fe; --seat2:#fdeaea; --seat3:#e7f7ec; --seat4:#fdf3dc; --seat5:#f3e9fb;
+    --win:#256329; --winbg:#e2f3e3; --blue:#1a5fb4; --red:#b3261e; --green:#1a7f37;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif;background:#eceff2;color:var(--text)}
+  .screen{max-width:1080px;margin:16px auto;background:#fff;border:1px solid #d7dbdf;border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+  .appbar{display:flex;gap:8px;align-items:center;padding:10px 14px;background:#0f3d29;color:#fff}
+  .appbar .title{font-weight:700}
+  .appbar .meta{color:#c9e3d5;font-size:13px}
+  .appbar .spacer{flex:1}
+  button{font:inherit;cursor:pointer}
+  .btn{border:1px solid transparent;border-radius:8px;padding:8px 14px;min-height:44px}
+  .btn.primary{background:#2f9e63;color:#fff}
+  .btn.ghost{background:#fff;color:#0f3d29;border-color:#cfe3d6}
+  :focus-visible{outline:3px solid #ffb300;outline-offset:2px}
+  .wrap{display:grid;grid-template-columns:1fr 300px;gap:16px;padding:16px}
+  .board{background:linear-gradient(#1f6f4a,#1b5f40);border-radius:12px;padding:14px;color:#fff;min-height:520px;display:flex;flex-direction:column;gap:12px}
+  .roundline{display:flex;align-items:center;gap:10px;font-size:13px;color:#eaf6ef}
+  .badge{display:inline-block;min-width:28px;text-align:center;font-weight:700;border-radius:6px;padding:2px 9px;font-variant-numeric:tabular-nums}
+  .badge.below{background:#e8f0fe;color:var(--blue);border:1px solid #9dc0ef}
+  .badge.over{background:#fdeaea;color:var(--red);border:1px solid #efb0ad}
+  .opponents{display:flex;gap:10px;flex-wrap:wrap}
+  .pane{background:#fff;border:1px dashed #9bc4ab;border-radius:9px;padding:8px 12px;color:#1c1c1c;min-width:150px;flex:1}
+  .pane .nm{font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px}
+  .pane .ln{font-size:12px;color:var(--muted);margin-top:3px}
+  .pane .bid{color:var(--blue);font-weight:700}
+  .pane .hit{color:var(--green);font-weight:700}
+  .pane .miss{color:var(--red);font-weight:700}
+  .tablearea{flex:1;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;background:rgba(0,0,0,.10);border-radius:10px;padding:14px}
+  .slot{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px;border-radius:9px;min-width:80px}
+  .slot .who{font-size:11px;color:#eaf6ef}
+  .card{width:56px;height:80px;background:var(--card);border:1px solid var(--border);border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;color:#111;box-shadow:0 1px 2px rgba(0,0,0,.18);padding:0}
+  .empty{width:56px;height:80px;border:1px dashed rgba(255,255,255,.5);border-radius:7px}
+  .myhand{display:flex;gap:8px;flex-wrap:wrap;padding:10px;background:rgba(255,255,255,.10);border-radius:10px;justify-content:center}
+  .sidebar{display:flex;flex-direction:column;gap:14px}
+  .panel{background:#fff;border:1px solid #e2e2e2;border-radius:10px;overflow:hidden}
+  .panel h3{margin:0;padding:9px 12px;font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);background:#eef1f4;border-bottom:1px solid #e2e2e2}
+  table{border-collapse:collapse;width:100%;font-size:12.5px}
+  th,td{padding:7px 10px;border-bottom:1px solid #eee;text-align:left}
+  th{color:var(--muted);font-weight:600;font-size:11px}
+  tr:last-child td{border-bottom:none}
+  tr.row td:first-child{border-left:6px solid #ccc}
+  .r1 td:first-child{border-left-color:var(--seat1)} .r2 td:first-child{border-left-color:#e79b9b}
+  .r3 td:first-child{border-left-color:#7fcf9a} .r4 td:first-child{border-left-color:#e6c069}
+  .swatch{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid #888;vertical-align:-1px;margin-right:6px}
+  .tag-id{font-weight:700}
+  .pname{color:var(--muted);font-size:11.5px}
+  .history{height:172px;overflow-y:auto}
+  .history .item{padding:8px 10px;border-bottom:1px solid #eee;font-size:12.5px;height:34px}
+  .history .item:first-child{background:#f7faf7}
+  .hint{padding:7px 12px;font-size:11.5px;color:var(--muted);border-top:1px solid #eee}
+  .winner-final{color:var(--win);background:var(--winbg);font-weight:600;padding:8px 12px;font-size:12.5px;border-top:1px solid #e2e2e2}
+  .mid-note{padding:8px 12px;font-size:11.5px;color:var(--muted);border-top:1px solid #eee}
+  /* overlay */
+  .overlaywrap{position:relative}
+  .scrim{position:absolute;inset:0;background:rgba(0,0,0,.55);border-radius:12px;display:flex;align-items:center;justify-content:center;padding:20px}
+  .dialog{background:#fff;color:var(--text);border-radius:12px;padding:16px;max-width:600px;width:100%}
+  .dialog h4{margin:0 0 4px;font-size:16px}
+  .dialog .sub{color:var(--muted);font-size:12.5px;margin:0 0 12px}
+  .chip{display:inline-block;background:var(--winbg);color:var(--win);border:1px solid #bfe0c1;border-radius:20px;padding:2px 10px;font-size:12px;font-weight:700;margin-left:8px;vertical-align:2px}
+  .trickrow{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  .tcard{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;border-radius:8px;min-width:78px}
+  .tcard .who{font-size:11.5px;color:var(--muted)}
+  .actions{display:flex;justify-content:flex-end;margin-top:14px}
+  .cap{max-width:1080px;margin:6px auto 26px;font-size:12.5px;color:var(--muted);padding:0 6px}
+  @media (max-width:760px){ .wrap{grid-template-columns:1fr} }
+  @media (max-width:480px){
+    .appbar{flex-wrap:wrap}
+    .pname{display:none}
+    .tablearea{gap:8px;padding:10px}
+    .card{width:46px;height:66px;font-size:15px}
+    .empty{width:46px;height:66px}
+    .hide-phone{display:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ A. IN-MATCH LAYOUT ============ -->
+<div class="screen">
+  <div class="appbar">
+    <span class="title">Thirty-Two</span>
+    <span class="meta hide-phone">· Round 4 of 16 · trick 2/4</span>
+    <span class="meta" style="display:none" aria-hidden="true">· R4/16 · t2/4</span>
+    <span class="spacer"></span>
+    <button class="btn ghost">Menu</button>
+    <button class="btn ghost">How to play</button>
+    <button class="btn primary">New match</button>
+  </div>
+
+  <div class="wrap">
+    <div class="board">
+      <div class="roundline">
+        Round 4 · 6 cards each · bidding
+        &nbsp; <span class="badge below">+2</span> <span>total bids 4 of 6</span>
+      </div>
+
+      <div class="opponents">
+        <div class="pane"><div class="nm"><span class="swatch" style="background:var(--seat2)"></span>(P2) <span class="pname">Anna</span></div>
+          <div class="ln">5 cards · <span class="bid">bid 2</span> · <span class="hit">2 tricks</span></div></div>
+        <div class="pane"><div class="nm"><span class="swatch" style="background:var(--seat3)"></span>(P3) <span class="pname">Bot-3</span></div>
+          <div class="ln">5 cards · <span class="bid">bid 0</span> · <span class="miss">2 tricks</span></div></div>
+        <div class="pane"><div class="nm"><span class="swatch" style="background:var(--seat4)"></span>(P4) <span class="pname">Bot-4</span></div>
+          <div class="ln">5 cards · <span class="bid">bid 1</span> · <span class="miss">0 tricks</span></div></div>
+      </div>
+
+      <div class="tablearea">
+        <div class="slot" style="background:var(--seat1)"><button class="card" disabled aria-label="Your card King of hearts">K♥</button><span class="who" style="color:#5a5a5a">You</span></div>
+        <div class="slot" style="background:var(--seat2)"><button class="card" disabled aria-label="Anna's card Ace of diamonds">A♦</button><span class="who" style="color:#5a5a5a">Anna</span></div>
+        <div class="slot" style="background:var(--seat3)"><span class="empty"></span><span class="who">Bot-3</span></div>
+        <div class="slot" style="background:var(--seat4)"><span class="empty"></span><span class="who">Bot-4</span></div>
+      </div>
+
+      <div class="myhand">
+        <button class="card" aria-label="Play Queen of hearts">Q♥</button>
+        <button class="card" aria-label="Play 9 of spades">9♠</button>
+        <button class="card" aria-label="Play 8 of clubs">8♣</button>
+        <button class="card" aria-label="Play 7 of diamonds">7♦</button>
+      </div>
+    </div>
+
+    <div class="sidebar">
+      <div class="panel">
+        <h3>Points</h3>
+        <table>
+          <tr><th>Seat</th><th>Pts</th><th>Bid</th><th>Res</th></tr>
+          <tr class="row r2"><td><span class="swatch" style="background:var(--seat2)"></span><span class="tag-id">(P2)</span><span class="pname"> Anna</span></td><td>24</td><td>2</td><td>miss</td></tr>
+          <tr class="row r1"><td><span class="swatch" style="background:var(--seat1)"></span><span class="tag-id">(P1)</span><span class="pname"> You</span></td><td>18</td><td>3</td><td>hit</td></tr>
+          <tr class="row r3"><td><span class="swatch" style="background:var(--seat3)"></span><span class="tag-id">(P3)</span><span class="pname"> Bot-3</span></td><td>11</td><td>1</td><td>miss</td></tr>
+          <tr class="row r4"><td><span class="swatch" style="background:var(--seat4)"></span><span class="tag-id">(P4)</span><span class="pname"> Bot-4</span></td><td>7</td><td>0</td><td>miss</td></tr>
+        </table>
+        <div class="mid-note">No winner cue — rows sorted by points.</div>
+      </div>
+
+      <div class="panel">
+        <h3>History <span style="font-weight:400;text-transform:none;letter-spacing:0">(newest first)</span></h3>
+        <div class="history" tabindex="0" role="region" aria-label="Trick history, newest first, scrollable">
+          <div class="item"><b>R5·T2</b> — Anna A♦ · You K♥ · Bot-3 9♣ · Bot-4 7♠ → <b>Anna</b></div>
+          <div class="item"><b>R5·T1</b> — You Q♥ · Anna 8♦ · Bot-3 7♣ · Bot-4 J♠ → <b>You</b></div>
+          <div class="item"><b>R4·T4</b> — Anna K♠ · You K♥ · Bot-3 10♣ · Bot-4 9♦ → <b>Anna</b></div>
+          <div class="item"><b>R4·T3</b> — Bot-3 J♦ · You 9♥ · Anna 7♠ · Bot-4 8♣ → <b>Bot-3</b></div>
+          <div class="item"><b>R4·T2</b> — Anna A♠ · You Q♦ · Bot-3 8♥ · Bot-4 7♦ → <b>Anna</b></div>
+        </div>
+        <div class="hint">Scroll for older tricks ▾ · full history retained</div>
+      </div>
+    </div>
+  </div>
+</div>
+<p class="cap">A — the in-match layout (bidding phase). Header: Menu · How to play · New match. Left: the board (opponents' panes with coloured bid/tricks, the table, your hand). Right: seat-coloured points + the newest-first history. The bid-vs-max badge (<span class="badge below">+2</span>) sits on the round line.</p>
+
+<!-- ============ B. TRICK-RESULT OVERLAY OPEN ============ -->
+<div class="screen overlaywrap">
+  <div class="appbar">
+    <span class="title">Thirty-Two</span>
+    <span class="meta hide-phone">· Round 4 of 16 · trick 2/4</span>
+    <span class="spacer"></span>
+    <button class="btn ghost">Menu</button>
+    <button class="btn ghost">How to play</button>
+    <button class="btn primary">New match</button>
+  </div>
+  <div class="wrap">
+    <div class="board" aria-hidden="true">
+      <div class="roundline">Round 4 · 6 cards each · trick resolved</div>
+      <div class="opponents">
+        <div class="pane"><div class="nm"><span class="swatch" style="background:var(--seat2)"></span>(P2) <span class="pname">Anna</span></div><div class="ln">4 cards · <span class="bid">bid 2</span> · <span class="hit">2 tricks</span></div></div>
+        <div class="pane"><div class="nm"><span class="swatch" style="background:var(--seat3)"></span>(P3) <span class="pname">Bot-3</span></div><div class="ln">4 cards · <span class="bid">bid 0</span> · <span class="miss">0 tricks</span></div></div>
+        <div class="pane"><div class="nm"><span class="swatch" style="background:var(--seat4)"></span>(P4) <span class="pname">Bot-4</span></div><div class="ln">4 cards · <span class="bid">bid 1</span> · <span class="miss">1 trick</span></div></div>
+      </div>
+      <div class="tablearea"><span style="color:#eaf6ef">The board is preserved behind the dialog…</span></div>
+    </div>
+    <div class="sidebar"></div>
+  </div>
+
+  <div class="scrim">
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="ovt">
+      <h4 id="ovt">Trick won by Anna <span class="chip">Winner: Anna</span></h4>
+      <p class="sub">Trick 2 of round 4 · cards played</p>
+      <div class="trickrow">
+        <div class="tcard" style="background:var(--seat1)"><button class="card" disabled aria-label="Your card King of hearts">K♥</button><span class="who">You</span></div>
+        <div class="tcard" style="background:var(--seat2)"><button class="card" disabled aria-label="Anna's card Ace of diamonds">A♦</button><span class="who">Anna</span></div>
+        <div class="tcard" style="background:var(--seat3)"><button class="card" disabled aria-label="Bot-3's card 9 of clubs">9♣</button><span class="who">Bot-3</span></div>
+        <div class="tcard" style="background:var(--seat4)"><button class="card" disabled aria-label="Bot-4's card 7 of spades">7♠</button><span class="who">Bot-4</span></div>
+      </div>
+      <table>
+        <tr><th>Seat</th><th>Round points (bonus + tricks = score)</th><th>Tricks this round</th></tr>
+        <tr class="row r2"><td><span class="swatch" style="background:var(--seat2)"></span><span class="tag-id">(P2)</span><span class="pname"> Anna</span></td><td>10 + 2 = 12</td><td>2</td></tr>
+        <tr class="row r1"><td><span class="swatch" style="background:var(--seat1)"></span><span class="tag-id">(P1)</span><span class="pname"> You</span></td><td>0 + 1 = 1</td><td>1</td></tr>
+        <tr class="row r3"><td><span class="swatch" style="background:var(--seat3)"></span><span class="tag-id">(P3)</span><span class="pname"> Bot-3</span></td><td>0 + 0 = 0</td><td>0</td></tr>
+        <tr class="row r4"><td><span class="swatch" style="background:var(--seat4)"></span><span class="tag-id">(P4)</span><span class="pname"> Bot-4</span></td><td>0 + 1 = 1</td><td>1</td></tr>
+      </table>
+      <div class="actions"><button class="btn" style="border-color:#d0d0d0">Continue</button></div>
+      <p class="sub" style="margin:10px 0 0">Dismiss with any click / tap, Continue, or Esc. Focus moves in on open and is restored on dismiss.</p>
+    </div>
+  </div>
+</div>
+<p class="cap">B — the trick-result overlay open over the preserved board. Round points always show the equation <b>bonus + tricks = score</b> (a hit: 10 + 2 = 12; a miss: 0 + 1 = 1).</p>
+
+<!-- ============ C. BLIND ROUND (round 1 / final) ============ -->
+<div class="screen">
+  <div class="appbar">
+    <span class="title">Thirty-Two</span>
+    <span class="meta hide-phone">· Round 1 of 16 · blind bidding</span>
+    <span class="spacer"></span>
+    <button class="btn ghost">Menu</button>
+    <button class="btn ghost">How to play</button>
+    <button class="btn primary">New match</button>
+  </div>
+  <div class="wrap">
+    <div class="board">
+      <div class="roundline">Blind round — you see everyone's hand, not your own · bidding only</div>
+      <div class="opponents" style="flex-direction:column;gap:8px">
+        <div class="pane" style="background:var(--seat2);border-style:solid">
+          <div class="nm"><span class="swatch" style="background:var(--seat2)"></span>(P2) <span class="pname">Anna</span> · <span style="color:var(--muted);font-weight:400;font-size:12px">revealed</span></div>
+          <div class="myhand" style="background:transparent;justify-content:flex-start;padding:6px 0 0">
+            <button class="card" disabled aria-label="Anna Ace of spades">A♠</button><button class="card" disabled aria-label="Anna 9 of hearts">9♥</button><button class="card" disabled aria-label="Anna 8 of diamonds">8♦</button><button class="card" disabled aria-label="Anna 7 of clubs">7♣</button><button class="card" disabled aria-label="Anna Queen of hearts">Q♥</button>
+          </div>
+        </div>
+        <div class="pane" style="background:var(--seat3);border-style:solid">
+          <div class="nm"><span class="swatch" style="background:var(--seat3)"></span>(P3) <span class="pname">Bot-3</span> · <span style="color:var(--muted);font-weight:400;font-size:12px">revealed</span></div>
+          <div class="myhand" style="background:transparent;justify-content:flex-start;padding:6px 0 0">
+            <button class="card" disabled aria-label="Bot-3 King of diamonds">K♦</button><button class="card" disabled aria-label="Bot-3 10 of spades">10♠</button><button class="card" disabled aria-label="Bot-3 8 of clubs">8♣</button><button class="card" disabled aria-label="Bot-3 7 of hearts">7♥</button><button class="card" disabled aria-label="Bot-3 Jack of diamonds">J♦</button>
+          </div>
+        </div>
+        <div class="pane" style="background:var(--seat4);border-style:solid">
+          <div class="nm"><span class="swatch" style="background:var(--seat4)"></span>(P4) <span class="pname">Bot-4</span> · <span style="color:var(--muted);font-weight:400;font-size:12px">revealed</span></div>
+          <div class="myhand" style="background:transparent;justify-content:flex-start;padding:6px 0 0">
+            <button class="card" disabled aria-label="Bot-4 10 of clubs">10♣</button><button class="card" disabled aria-label="Bot-4 Queen of spades">Q♠</button><button class="card" disabled aria-label="Bot-4 9 of diamonds">9♦</button><button class="card" disabled aria-label="Bot-4 8 of hearts">8♥</button><button class="card" disabled aria-label="Bot-4 7 of diamonds">7♦</button>
+          </div>
+        </div>
+      </div>
+      <div class="myhand" style="background:rgba(255,255,255,.18);color:#eaf6ef">
+        Your hand — hidden this round. Bid from the opponents' hands.
+      </div>
+    </div>
+    <div class="sidebar"></div>
+  </div>
+</div>
+<p class="cap">C — a blind round (round 1 and the final round): every opponent's hand is face-up in its own seat during bidding; your own hand is a note. The reveal reverts to your own hand for play.</p>
+
+</body>
+</html>

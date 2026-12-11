@@ -16,11 +16,12 @@ tasks:
   - {id: TASK-056, order: 5, complexity: 1, branch: gse/sprint-08/feat/inmatch-help}
   - {id: TASK-057, order: 6, complexity: 1, branch: gse/sprint-08/feat/history-pane}
   - {id: TASK-058, order: 7, complexity: 3, branch: gse/sprint-08/feat/online-parity}
+  - {id: TASK-060, order: 8, complexity: 1, branch: gse/sprint-08/feat/bid-indicator}
 
 budget:
-  total: 11
+  total: 12
   consumed: 0
-  remaining: 11
+  remaining: 12
   # NOTE: total (11) EXCEEDS config budget_per_sprint (4) — the user's "take everything
   # else" at the sprint-8 PLAN Gate (accepted over-budget; TASK-059 demo design skipped).
   # Precedent: DEC-034 (sprint 7, 37 vs 4). A DEC records this acceptance at the approval Gate.
@@ -37,8 +38,11 @@ workflow:
     - activity: design
       completed_at: "2026-12-11T20:29:01+00:00"
       notes: "Sprint 8 design approved: overview reconciled; DES-024..031 (overlay, blind-view seam, seat colours, online parity, history pane, in-match help, + the 2 security-driven DES-030/031). DEC-037..042. OQ-007/008 resolved. Security pass: 2 HIGH/2 MED/1 LOW (RVW-909..913), all resolved."
-  active: preview
-  pending: [tests, produce, review, deliver]
+    - activity: preview
+      completed_at: "2026-12-11T20:57:46+00:00"
+      notes: "Sprint 8 preview approved (runnable HTML mockup). 5 sections; UX pass 3 HIGH/4 MED/3 LOW all fixed. User reviewed point-by-point: 7 modifications (M1..M7) incl. the restored Menu header button, the bonus+tricks=score equation, click-anywhere dismiss, coloured bid/tricks, (Pn) phone identity + the seat-identity invariant, and the NEW bid-vs-max indicator (TASK-060, +1 pt -> budget 12)."
+  active: tests
+  pending: [produce, review, deliver]
   skipped: []
   # NOTE: COLLECT and ASSESS were not run as separate sprint-8 activities — their substance was
   # covered inline by the /gse:go moreideas capture (pool TASK-052..059) + the sprint-7 alignment
@@ -51,6 +55,10 @@ coherence:
       trigger: sprint-open
       description: "Sprint 8 opened with 7 tasks (TASK-052..058) = 11 pts vs budget 4 (over-budget, user-accepted). TASK-059 (demo design, priority) deferred to the pool per the user. FC01 opening note: COLLECT/ASSESS satisfied inline (moreideas capture + alignment + coach); no separate artefacts."
       budget_impact: "+7 pts over the 4-point budget"
+    - timestamp: "2026-12-11T20:52:04+00:00"
+      trigger: tactical-replan
+      description: "TASK-060 added during the sprint-8 PREVIEW review (user request): a bid-vs-max +/- indicator (blue '+' below the round's cards, red '-' above), explained in the help. +1 pt (budget 11 -> 12). Adds REQ-010 AC4 + REQ-009 AC6."
+      budget_impact: "+1 pt"
   alerts: [budget_pressure]
 
 risks:

@@ -201,7 +201,8 @@ The local `match_view` sits **below** the overlay and is not remounted when the 
 ### DES-026 — Seat colour is a shared theme mapping, always with a non-colour cue (REQ-014 AC4)
 
 - **Decision:** `theme.seatColors` (sprint-7 TASK-051) is the **single** seat→tint mapping; the trick-result overlay (DES-024) and the points panel both read it. Every tint is paired with the seat **label** (REQ-103 — never colour alone). The points panel drops the "winner" column and the green marker; rows sort by points; the winner is **named at match end**.
-- **Traces:** REQ-014, REQ-103.
+- **Seat identity is single-sourced — permanent invariant (user directive, sprint 8, "mark this down for ever").** The seat **colour** and the seat **identifier** (the player name, or the compact **`(P1)`–`(P5)`** tag used on phone) are both derived from the **same seat index** — they cannot diverge by construction. A **test** (TESTS, sprint 8) asserts, for every seat index 1–5, that the rendered colour and the rendered tag/name come from that one mapping (no hard-coded colour↔name pair anywhere). The points panel optimises for phone width with a **colour swatch + `(Pn)` tag** (the name shrinks/hides at ≤ 480 px). Recorded here so it survives all future sprints.
+- **Traces:** REQ-014, REQ-103, REQ-018.
 
 ### DES-027 — The online mode reuses the local view components (REQ-016 AC6)
 

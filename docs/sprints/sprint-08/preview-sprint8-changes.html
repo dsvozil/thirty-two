@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sprint 8 — Preview modifications (neutral record)</title>
+<style>
+  :root{--text:#1c1c1c;--muted:#5a5a5a;--line:#e2e2e2;--blue:#1a5fb4;--red:#b3261e;--green:#1a7f37}
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.55 system-ui,Segoe UI,Roboto,sans-serif;background:#f4f5f7;color:var(--text)}
+  header{background:#0f3d29;color:#fff;padding:20px 22px}
+  header h1{margin:0;font-size:20px}
+  header p{margin:6px 0 0;color:#c9e3d5;font-size:13px;max-width:900px}
+  main{max-width:1000px;margin:0 auto;padding:20px}
+  .intro{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px;font-size:14px}
+  .intro b{color:#0f3d29}
+  table{border-collapse:collapse;width:100%;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  th,td{padding:11px 13px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:13.5px}
+  th{background:#eef1f4;color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+  tr:last-child td{border-bottom:none}
+  .id{font-weight:700;white-space:nowrap}
+  .pt{color:var(--muted);white-space:nowrap}
+  .traces{font:12px ui-monospace,monospace;color:var(--muted);white-space:nowrap}
+  .pill{display:inline-block;border-radius:20px;padding:1px 8px;font-size:11px;font-weight:700;border:1px solid}
+  .pill.changed{color:#8a5a00;background:#fdf3dc;border-color:#e8cf9a}
+  .pill.kept{color:var(--green);background:#e7f7ec;border-color:#bfe0c1}
+  .pill.new{color:var(--blue);background:#e8f0fe;border-color:#9dc0ef}
+  .swatch{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid #888;vertical-align:-1px}
+  .b-blue{color:var(--blue);font-weight:700}
+  .b-green{color:var(--green);font-weight:700}
+  .b-red{color:var(--red);font-weight:700}
+  .badge{display:inline-block;min-width:26px;text-align:center;font-weight:700;border-radius:6px;padding:1px 8px}
+  .badge.below{background:#e8f0fe;color:var(--blue);border:1px solid #9dc0ef}
+  .badge.over{background:#fdeaea;color:var(--red);border:1px solid #efb0ad}
+  h2{font-size:15px;margin:22px 0 8px}
+  .note{color:var(--muted);font-size:12.5px;margin:8px 0 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>Sprint 8 — Preview modifications</h1>
+  <p>A neutral record of every change made by the user during the point-by-point review of the Sprint 8 UI preview. No judgement; each row lists the point, the modification, where it applies, and its traceability. The interactive mockup itself is <code>preview-sprint8.html</code>.</p>
+</header>
+<main>
+
+  <div class="intro">
+    <b>Scope.</b> The review covered 10 points. <b>6 modifications</b> were requested (M1–M6, including one brand-new feature and one permanent invariant); the remaining points were <span class="pill kept">kept as shown</span>: Point 4 (blind reveal layout), Point 5 (own-hand note), Point 9 (history pane) and Point 10 (phone layout).
+  </div>
+
+  <h2>Requested modifications</h2>
+  <table>
+    <thead>
+      <tr><th>#</th><th>Point</th><th>Modification</th><th>Applies to</th><th>Traces</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="id">M1</td>
+        <td class="pt">1 — Header</td>
+        <td>The in-match header shows <b>three</b> controls in <b>one row</b>: <b>Menu</b>, <b>How to play</b>, <b>New match</b> (previously two controls; the <b>Menu</b> control is restored).</td>
+        <td>Header (§1, §4)</td>
+        <td class="traces">REQ-008 AC8</td>
+      </tr>
+      <tr>
+        <td class="id">M2</td>
+        <td class="pt">2 — Overlay content</td>
+        <td>The round-points column <b>always shows the equation</b> <code>bonus + tricks = score</code> — a hit reads <code>10 + 2 = 12</code>, a miss reads <code>0 + 1 = 1</code>.</td>
+        <td>Trick-result overlay (§1)</td>
+        <td class="traces">REQ-007 AC9</td>
+      </tr>
+      <tr>
+        <td class="id">M3</td>
+        <td class="pt">3 — Overlay dismissal</td>
+        <td>The trick-result overlay is dismissed by <b>any click / tap anywhere</b> (in addition to the Continue control and <code>Esc</code>).</td>
+        <td>Trick-result overlay (§1)</td>
+        <td class="traces">REQ-007 AC9</td>
+      </tr>
+      <tr>
+        <td class="id">M4</td>
+        <td class="pt">6 — Compact pane</td>
+        <td>In the compact hidden-hand pane, the <b>bid</b> value is <span class="b-blue">blue</span>; the <b>tricks</b> value is <span class="b-green">green when it equals the bid</span>, <span class="b-red">red otherwise</span>.</td>
+        <td>Compact pane (§2, §4)</td>
+        <td class="traces">REQ-007 AC10</td>
+      </tr>
+      <tr>
+        <td class="id">M5</td>
+        <td class="pt">7 — Points identity</td>
+        <td>Each points row shows a <b>colour swatch + a <code>(P1)</code>–<code>(P4)</code> tag</b> (<span class="swatch" style="background:#e8f0fe"></span> <span class="swatch" style="background:#fdeaea"></span> <span class="swatch" style="background:#e7f7ec"></span> <span class="swatch" style="background:#fdf3dc"></span>); the player name is shown small and is <b>hidden at ≤480 px</b>.</td>
+        <td>Points panel (§3, §4)</td>
+        <td class="traces">REQ-014 AC4, REQ-103</td>
+      </tr>
+      <tr>
+        <td class="id">M6</td>
+        <td class="pt">7 — Invariant</td>
+        <td>The seat <b>colour</b> and the seat <b>tag/name</b> are derived from <b>one seat index</b>, so they can never diverge. Recorded as a <b>permanent invariant</b> plus a <b>required test</b> (every seat).</td>
+        <td>Design (DES-026)</td>
+        <td class="traces">DES-026 · REQ-103</td>
+      </tr>
+      <tr>
+        <td class="id">M7</td>
+        <td class="pt">8 — New feature</td>
+        <td>A <b>bid-vs-max indicator</b>: a <span class="badge below">+</span> badge (<span class="b-blue">blue</span>) when the total bids are <b>below</b> the round's cards; a <span class="badge over">−</span> badge (<span class="b-red">red</span>) when <b>above</b>; the equal case is unreachable (no-total-hits). The <b>sign</b> is the non-colour cue. Explained in the <b>help</b>.</td>
+        <td>Bidding step (§5, new)</td>
+        <td class="traces">REQ-010 AC7 · REQ-009 AC6 · TASK-060</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Points kept as shown (no change)</h2>
+  <table>
+    <thead>
+      <tr><th>Point</th><th>Kept</th><th>Traces</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="pt">4 — Blind reveal (all opponents' hands, stacked per seat)</td><td><span class="pill kept">kept</span></td><td class="traces">REQ-020</td></tr>
+      <tr><td class="pt">5 — Own hand hidden in a blind round (a note stands in)</td><td><span class="pill kept">kept</span></td><td class="traces">REQ-020</td></tr>
+      <tr><td class="pt">9 — History pane (newest-first, 5 records, scrollable)</td><td><span class="pill kept">kept</span></td><td class="traces">REQ-013 AC2</td></tr>
+      <tr><td class="pt">10 — Phone layout (≤480 px, stacking, ≥44 px, no horizontal scroll)</td><td><span class="pill kept">kept</span></td><td class="traces">REQ-018</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Consequential updates (recorded)</h2>
+  <table>
+    <thead>
+      <tr><th>Update</th><th>Where</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><span class="pill new">new</span> <b>TASK-060</b> — "Bid-vs-max indicator" (1 pt) pulled into sprint 8</td><td>.gse/backlog.yaml · .gse/plan.yaml (budget 11 → 12)</td></tr>
+      <tr><td><span class="pill changed">amended</span> <b>REQ-010 AC7</b> (the indicator) and <b>REQ-009 AC6</b> (the help explains it)</td><td>docs/sprints/sprint-08/reqs.md</td></tr>
+      <tr><td><span class="pill changed">amended</span> <b>DES-026</b> — the single-sourced seat-identity invariant</td><td>docs/sprints/sprint-08/design.md</td></tr>
+    </tbody>
+  </table>
+
+  <p class="note">This file is a record only. It is not an interactive mockup — see <code>preview-sprint8.html</code> for the live preview.</p>
+
+</main>
+</body>
+</html>

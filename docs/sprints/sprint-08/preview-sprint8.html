@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Thirty-Two — Sprint 8 UI Preview (v2)</title>
+<style>
+  :root{
+    --bg:#1f6f4a; --felt:#257a54; --text:#1c1c1c; --muted:#5a5a5a;
+    --card:#ffffff; --border:#d0d0d0;
+    --seat1:#e8f0fe; --seat2:#fdeaea; --seat3:#e7f7ec; --seat4:#fdf3dc; --seat5:#f3e9fb;
+    --win:#256329; --winbg:#e2f3e3;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif;background:#f4f5f7;color:var(--text)}
+  header{background:#0f3d29;color:#fff;padding:18px 22px}
+  header h1{margin:0;font-size:20px}
+  header p{margin:4px 0 0;color:#c9e3d5;font-size:13px}
+  main{max-width:980px;margin:0 auto;padding:20px}
+  section{background:#fff;border:1px solid #e2e2e2;border-radius:10px;margin:18px 0;overflow:hidden}
+  section > h2{margin:0;padding:12px 16px;font-size:15px;background:#eef1f4;border-bottom:1px solid #e2e2e2}
+  section > h2 small{color:var(--muted);font-weight:400}
+  .body{padding:16px}
+  .note{color:var(--muted);font-size:13px;margin:0 0 12px}
+  .appbar{display:flex;gap:8px;align-items:center;padding:10px 12px;background:#0f3d29;color:#fff;border-radius:8px}
+  .appbar .spacer{flex:1}
+  button{font:inherit;cursor:pointer}
+  .btn{border:1px solid transparent;border-radius:8px;padding:8px 14px;min-height:44px}
+  .btn.primary{background:#2f9e63;color:#fff}
+  .btn.ghost{background:#ffffff;color:#0f3d29;border-color:#cfe3d6}
+  .btn.light{background:#fff;color:#1c1c1c;border-color:var(--border)}
+  /* RVW-002: explicit high-contrast focus ring on every interactive control */
+  :focus-visible{outline:3px solid #ffb300;outline-offset:2px}
+  .felt{background:linear-gradient(#257a54,#1f6f4a);border-radius:10px;padding:16px;color:#fff}
+  .hand{display:flex;gap:6px;flex-wrap:wrap;padding:8px;border-radius:8px;background:rgba(255,255,255,.08)}
+  /* RVW-002: cards are playable buttons with roles/labels, not bare divs */
+  .card{width:58px;height:82px;background:var(--card);border:1px solid var(--border);border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;color:#111;box-shadow:0 1px 2px rgba(0,0,0,.15);padding:0}
+  .card:disabled{cursor:default}
+  .card.back{background:repeating-linear-gradient(45deg,#2b5ea8,#2b5ea8 6px,#244f8e 6px,#244f8e 12px);color:transparent;border-color:#1e4278}
+  .seat{padding:8px 10px;border-radius:8px;margin:6px 0}
+  .seat h4{margin:0 0 6px;font-size:13px;color:var(--text);display:flex;gap:8px;align-items:center}
+  .seat .tag{font-size:11px;padding:1px 6px;border-radius:10px;background:#fff;border:1px solid var(--border);color:var(--muted)}
+  .s1{background:var(--seat1)} .s2{background:var(--seat2)} .s3{background:var(--seat3)} .s4{background:var(--seat4)} .s5{background:var(--seat5)}
+  .blindpanes{display:flex;gap:8px;flex-wrap:wrap}
+  .blindpane{background:#fff;border:1px dashed #9bc4ab;border-radius:8px;padding:10px 12px;min-width:150px;color:#1c1c1c}
+  .blindpane b{display:block;font-size:13px}
+  .blindpane span{font-size:12px;color:var(--muted)}
+  .blindpane .bid{color:#1a5fb4;font-weight:700}
+  .blindpane .hit{color:#1a7f37;font-weight:700}
+  .blindpane .miss{color:#b3261e;font-weight:700}
+  .swatch{display:inline-block;width:13px;height:13px;border-radius:3px;border:1px solid #888;vertical-align:-2px;margin-right:6px}
+  .tag-id{font-weight:700}
+  .pname{color:var(--muted);font-size:12px}
+  .badge{display:inline-block;min-width:28px;text-align:center;font-weight:700;border-radius:6px;padding:2px 9px;font-variant-numeric:tabular-nums}
+  .badge.below{background:#e8f0fe;color:#1a5fb4;border:1px solid #9dc0ef}
+  .badge.over{background:#fdeaea;color:#b3261e;border:1px solid #efb0ad}
+  table{border-collapse:collapse;width:100%;font-size:13px}
+  th,td{padding:8px 10px;border-bottom:1px solid #e6e6e6;text-align:left}
+  th{color:var(--muted);font-weight:600}
+  tr.seatrow td:first-child{border-left:6px solid #ccc}
+  .r1 td:first-child{border-left-color:var(--seat1)} .r2 td:first-child{border-left-color:#e79b9b}
+  .r3 td:first-child{border-left-color:#7fcf9a} .r4 td:first-child{border-left-color:#e6c069}
+  .r5 td:first-child{border-left-color:#b79ad6}
+  .winner-note{font-size:13px;color:var(--muted);background:#f6f6f6;border:1px solid #e2e2e2;border-radius:8px;padding:8px 10px;margin-top:10px}
+  .winner-final{color:var(--win);background:var(--winbg);border-color:#bfe0c1;font-weight:600}
+  .overlay{background:rgba(0,0,0,.55);border-radius:10px;padding:18px}
+  .overlay .panel{background:#fff;color:var(--text);border-radius:10px;padding:16px;max-width:600px;margin:0 auto}
+  .overlay h3{margin:0 0 4px;font-size:16px}
+  .overlay .sub{color:var(--muted);font-size:13px;margin:0 0 12px}
+  .trickrow{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  .trickcard{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;border-radius:8px;min-width:78px}
+  .trickcard .who{font-size:12px;color:var(--muted)}
+  .winner-chip{display:inline-block;background:var(--winbg);color:var(--win);border:1px solid #bfe0c1;border-radius:20px;padding:2px 10px;font-size:12px;font-weight:700}
+  .overlay-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+  .history{height:175px;overflow-y:auto;border:1px solid #e2e2e2;border-radius:8px}
+  .history .item{padding:8px 10px;border-bottom:1px solid #eee;font-size:13px;height:35px}
+  .history .item:first-child{background:#f7faf7}
+  .history-hint{font-size:12px;color:var(--muted);margin:6px 0 0}
+  .muted{color:var(--muted)}
+  .mobile{max-width:360px;margin:0 auto;border:1px solid var(--border);border-radius:12px;padding:10px;background:#fff;overflow:hidden}
+  .kbd{font:12px ui-monospace,monospace;background:#eee;border:1px solid #ccc;border-radius:4px;padding:1px 5px}
+  /* RVW-003: single column below 480px — points + history stack, no horizontal scroll */
+  @media (max-width:480px){
+    .cols{grid-template-columns:1fr !important}
+    .appbar{flex-wrap:wrap}
+    table{font-size:12px}
+    th,td{padding:6px 6px}
+    .pname{display:none}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Thirty-Two — Sprint 8 UI preview <span style="font-weight:400;font-size:14px;color:#c9e3d5">(v2 — UX pass applied)</span></h1>
+  <p>Runnable mockup (standalone HTML, no build). A visual reference for PRODUCE, not production code. Try Tab/arrow navigation and resize below 480&nbsp;px.</p>
+</header>
+<main>
+
+  <!-- ============ 1. IN-MATCH HEADER + TRICK-RESULT OVERLAY ============ -->
+  <section>
+    <h2>1 — In-match header + trick-result overlay <small>· TASK-053, TASK-056 · REQ-007 AC9, REQ-008 AC8</small></h2>
+    <div class="body">
+      <p class="note">Header controls: <b>Menu</b> · <b>How to play</b> · <b>New match</b> — all three in one row (wrapping on phone). When a trick finishes, a dismissible <b>dialog</b> shows the played cards tinted by seat, the trick winner, and each player's round points + tricks. 4-player table shown throughout this preview.</p>
+      <div class="appbar">
+        <strong>Thirty-Two</strong> <span style="color:#c9e3d5">· Round 4 of 16 · trick 2/4</span>
+        <span class="spacer"></span>
+        <button class="btn ghost">Menu</button>
+        <button class="btn ghost">How to play</button>
+        <button class="btn primary">New match</button>
+      </div>
+      <div class="overlay" style="margin-top:14px">
+        <div class="panel" role="dialog" aria-modal="true" aria-labelledby="ov-title">
+          <h3 id="ov-title">Trick won by Anna <span class="winner-chip" style="margin-left:8px">Winner: Anna</span></h3>
+          <p class="sub">Trick 2 of round 4 · cards played</p>
+          <div class="trickrow">
+            <div class="trickcard s1"><button class="card" disabled aria-label="Your card King of hearts">K♥</button><span class="who">You</span></div>
+            <div class="trickcard s2"><button class="card" disabled aria-label="Anna's card Ace of diamonds">A♦</button><span class="who">Anna</span></div>
+            <div class="trickcard s3"><button class="card" disabled aria-label="Bot-3's card 9 of clubs">9♣</button><span class="who">Bot-3</span></div>
+            <div class="trickcard s4"><button class="card" disabled aria-label="Bot-4's card 7 of spades">7♠</button><span class="who">Bot-4</span></div>
+          </div>
+          <table>
+            <tr><th>Seat</th><th>Round points (bonus + tricks = score)</th><th>Tricks this round</th></tr>
+            <tr class="seatrow r2"><td>Anna</td><td>10 + 2 = 12</td><td>2</td></tr>
+            <tr class="seatrow r1"><td>You</td><td>0 + 1 = 1</td><td>1</td></tr>
+            <tr class="seatrow r3"><td>Bot-3</td><td>0 + 0 = 0</td><td>0</td></tr>
+            <tr class="seatrow r4"><td>Bot-4</td><td>0 + 1 = 1</td><td>1</td></tr>
+          </table>
+          <div class="overlay-actions">
+            <button class="btn light">Continue</button>
+          </div>
+          <p class="note" style="margin:10px 0 0">Focus moves into the dialog on open and is restored on dismiss. Dismiss with <b>any click / tap</b>, the <b>Continue</b> button, or <span class="kbd">Esc</span>; the board is preserved (overlay, no route).</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2. BLIND ROUND ============ -->
+  <section>
+    <h2>2 — Blind round (round 1 / final round) <small>· TASK-052, TASK-055 · REQ-020, REQ-007 AC10</small></h2>
+    <div class="body">
+      <p class="note"><b>During bidding only:</b> you see <b>every</b> opponent's hand face-up (each in its own seat, tinted), and <b>your own hand is hidden</b>. In the <b>other</b> rounds, opponents' hands are the compact pane instead (no face-down card row).</p>
+      <div class="felt">
+        <div class="seat s2"><h4>Anna <span class="tag">revealed</span></h4>
+          <div class="hand" style="background:rgba(0,0,0,.04)"><button class="card back" disabled aria-label="Anna's card, face up in the reveal">?</button></div>
+          <div class="hand" style="background:transparent;margin-top:4px">
+            <button class="card" disabled aria-label="Anna Ace of spades">A♠</button><button class="card" disabled aria-label="Anna 9 of hearts">9♥</button><button class="card" disabled aria-label="Anna 8 of diamonds">8♦</button><button class="card" disabled aria-label="Anna 7 of clubs">7♣</button><button class="card" disabled aria-label="Anna Queen of hearts">Q♥</button></div>
+        </div>
+        <div class="seat s3"><h4>Bot-3 <span class="tag">revealed</span></h4>
+          <div class="hand" style="background:rgba(0,0,0,.04)">
+            <button class="card" disabled aria-label="Bot-3 King of diamonds">K♦</button><button class="card" disabled aria-label="Bot-3 10 of spades">10♠</button><button class="card" disabled aria-label="Bot-3 8 of clubs">8♣</button><button class="card" disabled aria-label="Bot-3 7 of hearts">7♥</button><button class="card" disabled aria-label="Bot-3 Jack of diamonds">J♦</button></div>
+        </div>
+        <div class="seat s4"><h4>Bot-4 <span class="tag">revealed</span></h4>
+          <div class="hand" style="background:rgba(0,0,0,.04)">
+            <button class="card" disabled aria-label="Bot-4 10 of clubs">10♣</button><button class="card" disabled aria-label="Bot-4 Queen of spades">Q♠</button><button class="card" disabled aria-label="Bot-4 9 of diamonds">9♦</button><button class="card" disabled aria-label="Bot-4 8 of hearts">8♥</button><button class="card" disabled aria-label="Bot-4 7 of diamonds">7♦</button></div>
+        </div>
+        <div class="seat s1" style="background:rgba(255,255,255,.18)">
+          <h4 style="color:#fff">Your hand <span class="tag">hidden this round</span></h4>
+          <p style="margin:0;color:#eaf6ef;font-size:13px">You can't see your own cards before bidding — bid from the opponents' hands.</p>
+        </div>
+      </div>
+      <p class="note" style="margin-top:12px"><b>Other rounds (compact pane, no face-down row):</b></p>
+      <div class="felt">
+        <div class="blindpanes">
+          <div class="blindpane s2"><b>Anna</b><span>5 cards · <span class="bid">bid 2</span> · <span class="hit">2 tricks</span></span></div>
+          <div class="blindpane s3"><b>Bot-3</b><span>5 cards · <span class="bid">bid 0</span> · <span class="miss">2 tricks</span></span></div>
+          <div class="blindpane s4"><b>Bot-4</b><span>5 cards · <span class="bid">bid 1</span> · <span class="miss">0 tricks</span></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3. SEAT-COLOURED POINTS + HISTORY ============ -->
+  <section>
+    <h2>3 — Points panel + history pane <small>· TASK-054, TASK-057 · REQ-014 AC4, REQ-013 AC2</small></h2>
+    <div class="body">
+      <p class="note">Points rows are marked by <b>seat colour with a name label</b> (never colour alone). No "winner" column; rows sort by points; the winner is <b>named only at match end</b>. History is <b>newest-first</b>, scrollable, showing <b>exactly 5 records</b> at a time.</p>
+      <div class="cols" style="display:grid;grid-template-columns:1.3fr 1fr;gap:16px">
+        <div>
+          <h4 style="margin:0 0 6px">Points</h4>
+          <table>
+            <tr><th>Seat</th><th>Points</th><th>Bid</th><th>Result</th><th>Tricks</th></tr>
+            <tr class="seatrow r2"><td><span class="swatch s2"></span><span class="tag-id">(P2)</span> <span class="pname">Anna</span></td><td>24</td><td>2</td><td>miss</td><td>1</td></tr>
+            <tr class="seatrow r1"><td><span class="swatch s1"></span><span class="tag-id">(P1)</span> <span class="pname">You</span></td><td>18</td><td>3</td><td>hit</td><td>3</td></tr>
+            <tr class="seatrow r3"><td><span class="swatch s3"></span><span class="tag-id">(P3)</span> <span class="pname">Bot-3</span></td><td>11</td><td>1</td><td>miss</td><td>0</td></tr>
+            <tr class="seatrow r4"><td><span class="swatch s4"></span><span class="tag-id">(P4)</span> <span class="pname">Bot-4</span></td><td>7</td><td>0</td><td>miss</td><td>2</td></tr>
+          </table>
+          <p class="winner-note">Mid-match: no winner cue — rows sorted by points.</p>
+          <p class="winner-note winner-final">Match over — Winner: Anna (24 points).</p>
+        </div>
+        <div>
+          <h4 style="margin:0 0 6px">History <span class="muted" style="font-weight:400">(newest first)</span></h4>
+          <div class="history" tabindex="0" role="region" aria-label="Trick history, newest first, scrollable">
+            <div class="item"><b>R5 · T2</b> — Anna A♦ · You K♥ · Bot-3 9♣ · Bot-4 7♠ → <b>Anna</b></div>
+            <div class="item"><b>R5 · T1</b> — You Q♥ · Anna 8♦ · Bot-3 7♣ · Bot-4 J♠ → <b>You</b></div>
+            <div class="item"><b>R4 · T4</b> — Anna K♠ · You K♥ · Bot-3 10♣ · Bot-4 9♦ → <b>Anna</b></div>
+            <div class="item"><b>R4 · T3</b> — Bot-3 J♦ · You 9♥ · Anna 7♠ · Bot-4 8♣ → <b>Bot-3</b></div>
+            <div class="item"><b>R4 · T2</b> — Anna A♠ · You Q♦ · Bot-3 8♥ · Bot-4 7♦ → <b>Anna</b></div>
+          </div>
+          <p class="history-hint">Scroll for older tricks ▾ · full history retained</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 4. PHONE LAYOUT ============ -->
+  <section>
+    <h2>4 — Phone layout (≤480 px) <small>· REQ-018 · no horizontal scroll</small></h2>
+    <div class="body">
+      <p class="note">At phone width the points/history grid <b>stacks to one column</b> and the table compacts — the whole flow stays usable with no horizontal scroll.</p>
+      <div class="mobile">
+        <div class="appbar">
+          <strong>Round 4/16 · trick 2/4</strong>
+          <span class="spacer"></span>
+          <button class="btn ghost">Menu</button>
+          <button class="btn ghost">How to play</button>
+          <button class="btn primary">New match</button>
+        </div>
+        <div class="blindpanes" style="margin-top:8px">
+          <div class="blindpane s2" style="min-width:0;flex:1"><b>Anna</b><span>5 cards · <span class="bid">bid 2</span> · <span class="hit">2 tricks</span></span></div>
+          <div class="blindpane s3" style="min-width:0;flex:1"><b>Bot-3</b><span>5 cards · <span class="bid">bid 0</span> · <span class="miss">2 tricks</span></span></div>
+          <div class="blindpane s4" style="min-width:0;flex:1"><b>Bot-4</b><span>5 cards · <span class="bid">bid 1</span> · <span class="miss">0 tricks</span></span></div>
+        </div>
+        <div class="felt" style="margin-top:8px">
+          <div class="trickrow">
+            <div class="trickcard s1"><button class="card" style="width:46px;height:64px" disabled aria-label="Your card King of hearts">K♥</button><span class="who">You</span></div>
+            <div class="trickcard s2"><button class="card" style="width:46px;height:64px" disabled aria-label="Anna's card Ace of diamonds">A♦</button><span class="who">Anna</span></div>
+          </div>
+        </div>
+        <div class="cols" style="display:grid;grid-template-columns:1.3fr 1fr;gap:10px;margin-top:10px">
+          <table>
+            <tr><th>Seat</th><th>Pts</th><th>Bid</th></tr>
+            <tr class="seatrow r2"><td><span class="swatch s2"></span><span class="tag-id">(P2)</span><span class="pname"> Anna</span></td><td>24</td><td>2</td></tr>
+            <tr class="seatrow r1"><td><span class="swatch s1"></span><span class="tag-id">(P1)</span><span class="pname"> You</span></td><td>18</td><td>3</td></tr>
+            <tr class="seatrow r3"><td><span class="swatch s3"></span><span class="tag-id">(P3)</span><span class="pname"> Bot-3</span></td><td>11</td><td>1</td></tr>
+            <tr class="seatrow r4"><td><span class="swatch s4"></span><span class="tag-id">(P4)</span><span class="pname"> Bot-4</span></td><td>7</td><td>0</td></tr>
+          </table>
+          <div class="history" tabindex="0" role="region" aria-label="Trick history, newest first, scrollable" style="height:150px">
+            <div class="item"><b>R5·T2</b> → Anna</div>
+            <div class="item"><b>R5·T1</b> → You</div>
+            <div class="item"><b>R4·T4</b> → Anna</div>
+            <div class="item"><b>R4·T3</b> → Bot-3</div>
+            <div class="item"><b>R4·T2</b> → Anna</div>
+          </div>
+        </div>
+        <p class="note">Your hand is below — tap or Tab to a card and press Enter to play. Targets ≥44 px.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 5. BIDDING + BID-VS-MAX INDICATOR (NEW TASK-060) ============ -->
+  <section>
+    <h2>5 — Bidding step + bid-vs-max indicator <small>· TASK-060 (new) · REQ-010, REQ-009</small></h2>
+    <div class="body">
+      <p class="note">While players bid, a small badge shows the running <b>total of the bids vs the round's cards</b> <i>r</i> (the max tricks). The no-total-hits rule forbids the total <em>equalling</em> <i>r</i>, so the badge is always <b>below</b> or <b>above</b>: <b>blue “+”</b> when below (the gap = <i>r</i> − total), <b>red “−”</b> when above (the gap = total − <i>r</i>). The <b>sign</b> is the non-colour cue (REQ-103). The help screen explains the badge.</p>
+      <div class="felt">
+        <p style="margin:0 0 10px;color:#eaf6ef">Example A — bids total <b>4</b> of <b>6</b> cards</p>
+        <p style="margin:0"><span class="badge below">+2</span> <span style="color:#eaf6ef">below — 2 tricks still unclaimed</span></p>
+      </div>
+      <div class="felt" style="margin-top:10px">
+        <p style="margin:0 0 10px;color:#eaf6ef">Example B — bids total <b>7</b> of <b>6</b> cards</p>
+        <p style="margin:0"><span class="badge over">-1</span> <span style="color:#eaf6ef">above — 1 trick over-claimed</span></p>
+      </div>
+      <p class="note" style="margin-top:12px"><b>Help (REQ-009) gains a line:</b> “A blue <b>+</b> shows the table has bid <em>fewer</em> tricks than the round offers; a red <b>−</b> shows it has bid <em>more</em>. The total never equals the round's tricks.”</p>
+    </div>
+  </section>
+
+</main>
+</body>
+</html>

@@ -1795,3 +1795,24 @@ items:
     test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
     created: "2026-12-11"
     updated: "2026-12-11"
+
+  - id: TASK-060
+    title: "Bid-vs-max indicator: a coloured +/- badge for the total bids vs the round's cards"
+    description: "User request at the sprint-8 preview review: while bidding, show a small coloured badge giving the total of the bids relative to the round's cards r (the max tricks). Blue '+' when the total is BELOW r (the gap = r - total); red '-' when ABOVE r (the gap = total - r); the total can never equal r (the no-total-hits rule, REQ-010 AC3). The sign (+)/(-) is the non-colour cue (REQ-103). The help screen (REQ-009) explains the badge. Adds REQ-010 AC4 + REQ-009 AC6."
+    artefact_type: code
+    sprint: 8
+    priority: should
+    complexity: 1
+    traces:
+      implements: [REQ-010, REQ-009]
+      derives_from: [REQ-010]
+    acceptance_criteria: "While bidding, a badge shows the total bids vs r: blue '+' (gap) when below, red '-' (gap) when above; the equal case is unreachable (no-total-hits); the sign is the non-colour cue (REQ-103); the help screen explains it (REQ-009)."
+    status: planned
+    requires_review: true
+    origin: user
+    origin_ref: "user request (sprint-8 preview review)"
+    git: {branch: gse/sprint-08/feat/bid-indicator, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    created: "2026-12-11"
+    updated: "2026-12-11"

@@ -822,8 +822,16 @@ workflow_observations:
     timestamp: "2026-12-11T20:29:01+00:00"
     sprint: 8
     summarized: false
-last_activity: "/gse:design"               # e.g., /gse:produce
-last_activity_timestamp: "2026-12-11T20:29:01+00:00"            # ISO 8601 timestamp
+  - axis: process_deviation
+    moment: "activity_closure:/gse:preview (sprint 8)"
+    observation: "[coach advise, info] Scope changed at PREVIEW: the user added a new feature during the preview review (TASK-060, bid-vs-max indicator, +1 pt -> budget 11->12, tactical replan) and requested a permanent seat-identity invariant (DES-026). The review was conducted point-by-point (7 modifications M1-M7) — the user shaped the UI before PRODUCE. Note: this is the 2nd sprint running where a preview/UX pass changed scope (cf. sprint 5 TASK-029)."
+    evidence: "coach advise; .gse/plan.yaml scope_changes; TASK-060; DES-026"
+    severity: info
+    timestamp: "2026-12-11T20:57:46+00:00"
+    sprint: 8
+    summarized: false
+last_activity: "/gse:preview"               # e.g., /gse:produce
+last_activity_timestamp: "2026-12-11T20:57:46+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -841,6 +849,10 @@ activity_history:
     completed_at: "2026-12-11T20:29:01+00:00"
     sprint: 8
     notes: "Sprint 8 design approved: DES-024..031 + DEC-037..042; OQ-007/008 resolved; security pass 5 findings resolved."
+  - activity: /gse:preview
+    completed_at: "2026-12-11T20:57:46+00:00"
+    sprint: 8
+    notes: "Sprint 8 preview approved (runnable HTML). User reviewed point-by-point; 7 modifications (M1..M7); new TASK-060 (bid-vs-max indicator) added."
 sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change
 task_status_snapshot:                  # map TASK-id -> status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress
   TASK-001: delivered

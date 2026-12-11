@@ -182,7 +182,7 @@ gse:
 - **Feature:** help
 - **Status:** approved
 - **Since:** sprint 4
-- **Changed:** sprint 5 — covers the common deck (ranks 7–A), 2–5 players, round prediction and the points model (the old round-winner wording is replaced)
+- **Changed:** sprint 8 — also explains the **bid-vs-max indicator** (REQ-010 AC7). *(Prior: sprint 5 — covers the common deck (ranks 7–A), 2–5 players, round prediction and the points model; the old round-winner wording is replaced.)*
 - **Type:** functional
 - **Actor:** player
 - **Capability:** read how to play — the cards, the players, the rounds, who wins a trick, how prediction and points work — with worked examples
@@ -195,14 +195,15 @@ gse:
   3. Given the help screen, then its rendered text explains **round prediction and points**: bidding before each round, the no-total-hits rule, and the scoring (a hit = 10 + tricks, a miss = tricks; the match is won by points).
   4. Given the help screen, when the player activates a control whose accessible name is **Back to menu**, then the menu appears (REQ-008).
   5. Given any control on the help screen, when the player uses only the keyboard, then it is reachable and operable — per **REQ-103**.
-- **Traces:** derives_from (TASK-021, TASK-007, TASK-025, TASK-029) | tested_by (TST-052, TST-053, TST-075, TST-078) | supersedes (—) | superseded_by (—)
+  6. Given the help screen, then its rendered text explains the **bid-vs-max indicator** (REQ-010 AC7): a blue **+** means the table has bid **fewer** tricks than the round offers, a red **−** means **more**; the total never equals the round's tricks. *(sprint 8 — TASK-060)*
+- **Traces:** derives_from (TASK-021, TASK-007, TASK-025, TASK-029, TASK-060) | tested_by (TST-052, TST-053, TST-075, TST-078) | supersedes (—) | superseded_by (—)
 
 ### REQ-010 — Predict the round's tricks (bidding)
 
 - **Feature:** prediction
 - **Status:** approved
 - **Since:** sprint 5
-- **Changed:** —
+- **Changed:** sprint 8 — adds the **bid-vs-max indicator** (AC7), a blue/red +/- badge for the total bids vs *r*. *(Prior: unchanged since sprint 5.)*
 - **Type:** functional
 - **Actor:** player
 - **Capability:** before each round, bid how many tricks I will take, seeing my own hand, under the no-total-hits constraint
@@ -215,7 +216,8 @@ gse:
   4. Given all bids are placed, then the round is played and each player's trick count is compared with their bid (REQ-011).
   5. Given a bot, then it bids a legal value (REQ-006 AC8); the bid policy is fixed in DESIGN.
   6. Given the boundary *r* = 1 (round 1), when the first bidder bids 0 then the leader (the last bidder) is forced to bid 0, and when the first bidder bids 1 the leader is forced to bid 1 — the constraint always leaves at least one legal value for the last bidder.
-- **Traces:** derives_from (TASK-007) | tested_by (TST-065, TST-066) | supersedes (—) | superseded_by (—)
+  7. Given the bidding in progress, then a **bid-vs-max indicator** shows the total of the bids against *r*: a **blue “+”** badge with the gap when the total is **below** *r*, a **red “−”** badge with the gap when **above** *r* (the equal case is unreachable — AC3); the **sign** is the non-colour cue (REQ-103). *(sprint 8 — TASK-060)*
+- **Traces:** derives_from (TASK-007, TASK-060) | tested_by (TST-065, TST-066) | supersedes (—) | superseded_by (—)
 
 ### REQ-011 — Score the match by prediction points
 
