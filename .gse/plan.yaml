@@ -19,12 +19,13 @@ tasks:
   - {id: TASK-073, order: 7, complexity: 1, branch: gse/sprint-09/feat/points-leaderboard}
   - {id: TASK-074, order: 10, complexity: 2, branch: gse/sprint-09/test/online-parity-verify}
   - {id: TASK-076, order: 11, complexity: 2, branch: gse/sprint-09/feat/pane-every-round}
+  - {id: TASK-077, order: 12, complexity: 1, branch: gse/sprint-09/feat/bidvsmax-while-playing}
   - {id: TASK-075, order: 8, complexity: 1, branch: gse/sprint-09/feat/human-hand-pane}
 
 budget:
-  total: 19
+  total: 20
   consumed: 0
-  remaining: 19
+  remaining: 20
   # Within the config budget_per_sprint (4) — the first in-budget sprint since sprint 4.
 
 workflow:
