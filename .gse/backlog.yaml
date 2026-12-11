@@ -752,10 +752,10 @@ items:
     priority: could
     complexity: 1
     traces:
-      implements: []
-      derives_from: [RVW-120, RVW-135]
+      implements: [REQ-105]
+      derives_from: [RVW-120, RVW-135, RVW-096]
     acceptance_criteria: "The 16 sprint-3 LOW findings are resolved or explicitly closed; the starter API is stripped (delete server/db.ts and src/api.ts, remove the /api/* routes so server/app.ts is static-only), proven by REQ-105's policy scan; and the TST-039 focus check is recorded."
-    status: planned
+    status: in-progress
     requires_review: false
     delivered_at: null
     completed_at: null
@@ -763,9 +763,9 @@ items:
     origin_ref: docs/sprints/sprint-03/review.md
     git:
       branch: gse/sprint-04/feat/cleanups
-      branch_status: planned
-      worktree: null
-      worktree_status: null
+      branch_status: active
+      worktree: .worktrees/sprint-04-feat-cleanups
+      worktree_status: active
       last_commit: null
       uncommitted_changes: 0
     github_issue: null
