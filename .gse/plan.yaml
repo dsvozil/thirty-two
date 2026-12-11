@@ -14,11 +14,12 @@ tasks:
   - {id: TASK-067, order: 3, complexity: 2, branch: gse/sprint-09/fix/suit-colour-everywhere}
   - {id: TASK-068, order: 4, complexity: 3, branch: gse/sprint-09/fix/round-sumup}
   - {id: TASK-069, order: 5, complexity: 1, branch: gse/sprint-09/feat/sumup-bid-colours}
+  - {id: TASK-071, order: 6, complexity: 1, branch: gse/sprint-09/feat/lean-status}
 
 budget:
-  total: 10
+  total: 11
   consumed: 0
-  remaining: 10
+  remaining: 11
   # Within the config budget_per_sprint (4) — the first in-budget sprint since sprint 4.
 
 workflow:

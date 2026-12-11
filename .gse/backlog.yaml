@@ -1997,11 +1997,11 @@ items:
       implements: [REQ-011, REQ-007]
       derives_from: [REQ-011, RVW-953, TASK-053, TASK-055]
     acceptance_criteria: "After a non-final trick the UI never applies the hit +10 bonus: the overlay, the compact pane and the scoreboard show a provisional/neutral state; the 'bonus + tricks = score' equation appears only when the round is complete; a round's final score equals the engine's scoreRound on the complete tricks; tests cover both a mid-round (no bonus) and a round-end (correct score) case."
-    status: planned
+    status: in-progress
     requires_review: true
     origin: user
     origin_ref: "user bug report (chat)"
-    git: {branch: gse/sprint-09/fix/round-sumup, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: null}
+    git: {branch: gse/sprint-09/fix/round-sumup, branch_status: active, worktree: .worktrees/sprint-09-fix-round-sumup, worktree_status: active, last_commit: null, uncommitted_changes: 0}
     github_issue: null
     test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
     created: "2026-12-11"
@@ -2023,6 +2023,27 @@ items:
     origin: user
     origin_ref: "user request (chat)"
     git: {branch: gse/sprint-09/feat/sumup-bid-colours, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: null}
+    github_issue: null
+    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-071
+    title: "Lean match UI: drop the redundant turn / bid / trick-result lines below 'Round N of M'"
+    description: "User request: 'do not show redundant info in UI below round x, i.e. your turn/bid and player won... I want a nice and lean match UI.' The play page's StatusRegion (src/play/StatusRegion.tsx) renders, below the visible 'Round N of M': the turn line ('your turn' / 'Player2 leads'), the bid line, and the trick-result line ('You take the trick with A-hearts'). All three are now redundant (the header carries the round+trick, the bidding step shows the bids, and the trick-result overlay shows the winner + points). FIX: keep 'Round N of M' and the match-end summary VISIBLE; make the turn/bid/result lines VISUALLY HIDDEN (sr-only, the standard clip pattern) so the role=status live region still announces them for screen readers (REQ-103) — removing them from the DOM entirely would regress the a11y announcements. Verify the existing tests (which query the text) still pass against the sr-only nodes; adjust only if needed."
+    artefact_type: code
+    sprint: 9
+    priority: should
+    complexity: 1
+    traces:
+      implements: [REQ-007, REQ-103]
+      derives_from: [REQ-007, DES-008]
+    acceptance_criteria: "The visible match UI shows 'Round N of M' (and the match-end summary) but NOT the turn, bid or trick-result lines; those three remain in the DOM as visually-hidden (sr-only) live-region content so REQ-103 announcements are preserved; no other UI regresses."
+    status: planned
+    requires_review: true
+    origin: user
+    origin_ref: "user request (chat)"
+    git: {branch: gse/sprint-09/feat/lean-status, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: null}
     github_issue: null
     test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
     created: "2026-12-11"
