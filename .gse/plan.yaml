@@ -10,11 +10,12 @@ goal: "Sprint 9 — a 'Leave a like' guestbook: a menu control that opens a mask
 
 tasks:
   - {id: TASK-065, order: 1, complexity: 3, branch: gse/sprint-09/feat/leave-a-like}
+  - {id: TASK-066, order: 2, complexity: 1, branch: gse/sprint-09/fix/how-to-play-dupe}
 
 budget:
-  total: 3
+  total: 4
   consumed: 0
-  remaining: 3
+  remaining: 4
   # Within the config budget_per_sprint (4) — the first in-budget sprint since sprint 4.
 
 workflow:
