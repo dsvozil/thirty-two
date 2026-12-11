@@ -9,14 +9,21 @@
 // ALWAYS shows the equation `bonus + tricks = score` (a hit -> `10 + t = 10 + t`; a miss ->
 // `0 + t = t`), read from the engine's scored value, never re-derived here.
 import type { CSSProperties } from "react";
-import { scoreRound, type PlayerId, type RoundResult, type Trick } from "../game";
+import { roundBonus, scoreRound, type PlayerId, type RoundResult, type Trick } from "../game";
 import { colors } from "../theme";
 import { cardFace } from "./cardFace";
 import { cardLabel, seatName } from "./labels";
 import ModalDialog from "./ModalDialog";
 import { overlayButtonStyle } from "./overlay";
+import { SeatChip } from "./SeatChip";
 
 const HEADING_ID = "trick-result-title";
+
+/**
+ * The result panel is wider than the menu/help panels: it carries 4–5 played cards and a
+ * 3-column equation table (RVW-938 — the approved mockup's ~600px).
+ */
+const RESULT_PANEL_MAX_WIDTH = 600;
 
 export interface TrickResultOverlayProps {
   /** The just-resolved trick (its plays, in turn order, and its winner). */
@@ -103,7 +110,8 @@ export default function TrickResultOverlay({
 
   // The round's points are the ENGINE's (`scoreRound`) — the view derives no rule (REQ-007 AC6).
   // The per-seat bid/tricks come from the session's `roundResults` selector; `scoreRound` turns
-  // them into the round score, and the bonus is the difference the equation exposes.
+  // them into the round score, and `roundBonus` (the engine's hit/miss rule, RVW-953) yields the
+  // added bonus, so the `bonus + tricks = score` equation is not re-derived here.
   const bids = players.map((player) => ({ player, amount: results[player]?.bid ?? 0 }));
   const tricksTaken: Record<PlayerId, number> = {};
   for (const player of players) tricksTaken[player] = results[player]?.tricks ?? 0;
@@ -116,6 +124,7 @@ export default function TrickResultOverlay({
       onEscape={onDismiss}
       onScrimClick={onDismiss}
       lead={`Trick ${trickNumber} of round ${round} · cards played`}
+      maxWidth={RESULT_PANEL_MAX_WIDTH}
     >
       {/* (a) the cards played, each tinted by its seat colour, in TURN ORDER (the trick's plays). */}
       <div
@@ -163,24 +172,19 @@ export default function TrickResultOverlay({
           {players.map((player) => {
             const tricks = tricksTaken[player] ?? 0;
             const score = scores[player] ?? 0;
-            const bonus = score - tricks;
+            // The engine's hit/miss bonus (RVW-953) — not re-derived from the score difference.
+            const bonus = roundBonus(results[player]?.bid ?? null, tricks);
             return (
               <tr key={player}>
                 <th scope="row" style={cellStyle}>
-                  <span
-                    aria-hidden="true"
-                    style={{
-                      display: "inline-block",
-                      width: 12,
-                      height: 12,
-                      borderRadius: 3,
-                      border: `1px solid ${colors.cardBorder}`,
-                      background: tintFor(player),
-                      marginRight: 6,
-                      verticalAlign: "-1px",
-                    }}
+                  {/* DES-026 / RVW-944: the shared seat chip (swatch + name from ONE index),
+                      replacing the overlay's hand-rolled, mapping-bypassing swatch. */}
+                  <SeatChip
+                    index={players.indexOf(player)}
+                    player={player}
+                    human={human}
+                    names={names}
                   />
-                  {seatName(player, human, names)}
                 </th>
                 <td style={cellStyle}>{`${bonus} + ${tricks} = ${score}`}</td>
                 <td style={cellStyle}>{tricks}</td>

@@ -192,6 +192,12 @@ body {
     font-size: 0.85rem;
   }
 
+  /* RVW-939 (REQ-018 AC3): at phone width the seat NAME is hidden — the `(Pn)` tag and the
+     seat tint still identify the row, so the widest column cannot force an inner scroll. */
+  .pname {
+    display: none;
+  }
+
   .overlay-scrim {
     padding: 0.5rem;
   }

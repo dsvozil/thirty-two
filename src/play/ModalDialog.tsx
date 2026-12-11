@@ -37,6 +37,8 @@ export interface ModalDialogProps {
   readonly initialFocusRef?: RefObject<HTMLElement | null>;
   /** A lead paragraph shown under the heading (a short "what is this" line). */
   readonly lead?: ReactNode;
+  /** The panel's max width in px (default 360). The trick-result overlay passes ~600 (RVW-938). */
+  readonly maxWidth?: number;
   readonly children: ReactNode;
 }
 
@@ -47,6 +49,7 @@ export default function ModalDialog({
   onScrimClick,
   initialFocusRef,
   lead,
+  maxWidth,
   children,
 }: ModalDialogProps) {
   const scrimRef = useRef<HTMLDivElement>(null);
@@ -81,7 +84,7 @@ export default function ModalDialog({
         aria-labelledby={headingId}
         tabIndex={-1}
         className="overlay-panel"
-        style={dialogPanelStyle()}
+        style={dialogPanelStyle(maxWidth)}
       >
         <h2 id={headingId} style={{ marginTop: 0, marginBottom: lead === undefined ? "1rem" : "0.35rem" }}>
           {title}

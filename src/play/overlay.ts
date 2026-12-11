@@ -28,11 +28,14 @@ export function scrimStyle(): CSSProperties {
  * (the text on its surface and the panel boundary), not only the isolated hex tokens.
  * The panel's padding/border-radius live in `.overlay-panel` (src/style.css) so the phone
  * breakpoint can tighten them (DES-021 / REQ-018).
+ *
+ * `maxWidth` defaults to 360 (the menu/help panels). The trick-result overlay — 4–5 cards plus
+ * a 3-column equation table — passes a wider cap (~600) so it is not cramped (RVW-938).
  */
-export function dialogPanelStyle(): CSSProperties {
+export function dialogPanelStyle(maxWidth: number = 360): CSSProperties {
   return {
     width: "100%",
-    maxWidth: 360,
+    maxWidth,
     // RVW-157: cap the height and scroll so a control can never scroll out of reach.
     maxHeight: "85vh",
     overflowY: "auto",

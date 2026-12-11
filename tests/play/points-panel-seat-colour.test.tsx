@@ -134,6 +134,12 @@ describe("REQ-014 AC4 (TST-104) — the points panel marks players by seat colou
       // a NON-COLOUR cue: the compact (Pn) tag AND the seat name (REQ-103 — never colour alone)
       expect(head.textContent).toContain(`(P${index + 1})`);
       expect(head.textContent).toContain(seat);
+      // RVW-940: the seat SWATCH is present in the row header (the same element the overlay uses)
+      const swatch = head.querySelector<HTMLElement>(".seat-swatch");
+      expect(swatch).not.toBeNull();
+      expect(swatch!.style.background).toBe(toRgb(seatColor(index)));
+      // RVW-939: the name is wrapped in `.pname` so the phone breakpoint can hide it
+      expect(head.querySelector(".pname")?.textContent).toBe(seat);
     }
   });
 
