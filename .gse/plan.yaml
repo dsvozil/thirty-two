@@ -1,120 +1,66 @@
 # GSE-One Sprint Plan
 # Created by /gse:plan --strategic. Maintained by orchestrator throughout sprint.
-# Target: .gse/plan.yaml
-# This is the AUTHORITATIVE schema — plan.md and spec reference this template.
 
 version: 1
-id: "PLN-005"                             # PLN-NNN — artefact ID for traceability
-sprint: 5                                 # Sprint number (integer, 1+)
-mode: full                                # full | lightweight (micro has no plan.yaml)
-status: completed                         # active | completed | abandoned — delivered 2026-12-11 (v0.5.0)
-goal: "Rules revision & table UX — a real playing deck (7→A), up to five players, round prediction with a points model, and a clearer table (trick history + a points panel)."
+id: "PLN-006"
+sprint: 6
+mode: full
+status: active
+goal: "Online multiplayer — a second human plays over the network, selectable from the menu as a separate 'Play online' mode, backed by a persistent store."
 
 tasks:
-  - id: TASK-019
+  - id: TASK-037
     order: 1
     complexity: 3
-    branch: gse/sprint-05/feat/common-deck
-  - id: TASK-025
+    branch: gse/sprint-06/feat/database
+  - id: TASK-028
     order: 2
     complexity: 3
-    branch: gse/sprint-05/feat/five-players
-  - id: TASK-007
+    branch: gse/sprint-06/feat/online-multiplayer
+  - id: TASK-038
     order: 3
-    complexity: 3
-    branch: gse/sprint-05/feat/round-prediction
-  - id: TASK-026
-    order: 4
     complexity: 1
-    branch: gse/sprint-05/feat/trick-history
-  - id: TASK-027
-    order: 5
-    complexity: 1
-    branch: gse/sprint-05/feat/points-panel
-  - id: TASK-029
-    order: 6
-    complexity: 1
-    branch: gse/sprint-05/feat/help-refresh
-  - id: TASK-030
-    order: 7
-    complexity: 1
-    branch: gse/sprint-05/feat/menu-credit
+    branch: gse/sprint-06/feat/online-menu
 
 budget:
-  total: 13                               # TASK-019 (3) + TASK-025 (3) + TASK-007 (3) + TASK-026 (1) + TASK-027 (1) + TASK-029 (1) + TASK-030 (1)
-  consumed: 13                            # all seven tasks delivered
-  remaining: 0                            # total - consumed
-  # NOTE: total (13) EXCEEDS config.yaml complexity.budget_per_sprint (4) — an explicit Hard-guardrail
-  # override accepted by the user (DEC-026), extended by TASK-029 (RVW-400) and TASK-030 (user; RVW-627).
-  # Velocity reference: sprints 1–4 each planned/delivered 4/4.
+  total: 7
+  consumed: 0
+  remaining: 7
+  # NOTE: total (7) EXCEEDS config budget_per_sprint (4) — an explicit over-budget
+  # accepted by the user at sprint open (DEC-031). The epic reverses INT-001.
 
 workflow:
   expected: [collect, assess, plan, reqs, design, preview, tests, produce, review, deliver]
   completed:
     - activity: collect
-      completed_at: "2026-12-11T10:46:00+00:00"
-      notes: "LC01 sprint-5 opening inventory (run inline): input was the user's docs/plan_sprint5.md + docs/moreideas.md; 4 new ideas captured as TASK-025..028; no external sources"
+      completed_at: "2026-12-11T15:02:00+00:00"
+      notes: "Sprint 6 opening inventory: the seeded docs/sprints/sprint-06/ (carried reqs/design/strategy); the pool (18 tasks); the multiplayer epic requested by the user"
     - activity: assess
-      completed_at: "2026-12-11T10:47:00+00:00"
-      notes: "Gap analysis (run inline: pool review + the coach's sprint-promotion pass): the 4th reverse-trace recurrence (TASK-024, must) + the sprint-4 quality regression (health 7.8); 15 pool items; 3 coach advises (workflow_health HIGH, quality_trends HIGH, sprint_velocity MEDIUM)"
+      completed_at: "2026-12-11T15:02:30+00:00"
+      notes: "Gap: the epic reverses INT-001 (client-only) — needs a server + DB + protocol + a trust model + a security review; a menu mode entry"
     - activity: plan
-      completed_at: "2026-12-11T10:48:05+00:00"
-      notes: "Sprint 5 planned (PLN-005): TASK-019 + TASK-025 + TASK-007 + TASK-026 + TASK-027 (11 pts) — over-budget accepted (DEC-026); TASK-028 parked; advisor #4 closed (TASK-023 delivered)"
-    - activity: reqs
-      completed_at: "2026-12-11T11:05:00+00:00"
-      notes: "Sprint 5 requirements approved: the deck relabel (7–A), 2–5 players, round prediction + points (REQ-010/011, REQ-003 retired), and the history/points panels (REQ-013/014); 5 new + 7 modified + 1 retired; the analyst pass (RVW-300..313) resolved inline; RVW-159 reverse traces closed; OQ-005/OQ-006 for DESIGN"
-    - activity: design
-      completed_at: "2026-12-11T11:25:00+00:00"
-      notes: "Sprint 5 design approved: DEC-027 (rank 7..14), DEC-028 (N-player engine in place), DEC-029 (bidding + points scoring), DEC-030 (two bid policies + a difficulty setting → REQ-015); DES-013..017; OQ-005/006 resolved; carried overview reconciled; security pass = no new surface"
-    - activity: preview
-      completed_at: "2026-12-11T11:45:00+00:00"
-      notes: "Sprint 5 preview approved (static wireframes): the menu selectors, the bidding step, the N-player table, the cleared table + history + points panel. UX pass 1 HIGH/6 MED/3 LOW — the HIGH (RVW-400: the bid rule undiscoverable + REQ-009's help refresh had no implementing task) fixed in the preview and scoped as TASK-029 (+1 pt → budget 12). The grid was updated for the pass."
-    - activity: tests
-      completed_at: "2026-12-11T12:00:00+00:00"
-      notes: "Sprint 5 test strategy approved: 17 TSTs (TST-061..077) — the rank deck, N-player deal/trick/rotation, bidding order + no-total-hits (incl. r=1), points scoring, the bot card+bid, and the menu/bidding/table/points/help UI; REQ-003's tests retired (TST-009/010/011/017), TST-050/051 superseded by TST-075; both review passes skipped (no trigger)"
-    - activity: produce
-      completed_at: "2026-12-11T13:35:00+00:00"
-      notes: "All seven sprint-5 tasks produced ATDD and merged into integration: TASK-019 (rank deck 7..14), TASK-025 (N-player engine 2–5), TASK-007 (prediction + points), TASK-026 (history panel), TASK-029 (help refresh), TASK-030 (menu credit), TASK-027 (points panel); 181 tests, typecheck 0, build 0; TCP-009..015; budget 13/13"
-    - activity: review
-      completed_at: "2026-12-11T13:45:00+00:00"
-      notes: "Sprint 5 review: 2 HIGH, 11 MEDIUM, ~22 LOW via 7 isolated perspectives + the devil's advocate; all 7 TASKs -> fixing"
-    - activity: fix
-      completed_at: "2026-12-11T14:05:00+00:00"
-      notes: "Sprint 5 fixes: the HIGHs + MEDIUMs resolved (code + docs); 194 tests, typecheck 0, build 0; TST headings normalized; all 7 TASKs -> done; residual audit -> TASK-033"
-    - activity: deliver
-      completed_at: "2026-12-11T14:20:00+00:00"
-      notes: "Sprint 5 delivered as v0.5.0 (merge dbdfd33); TASK-019/025/007/026/027/029/030 -> delivered; branches + worktrees cleaned (backup tags); plan completed"
-  active: null
-  pending: []
+      completed_at: "2026-12-11T15:03:00+00:00"
+      notes: "Sprint 6 planned (PLN-006): TASK-037 (DB) + TASK-028 (online) + TASK-038 (menu Play-online) = 7 pts — over-budget accepted (DEC-031)"
+  active: reqs
+  pending: [design, preview, tests, produce, review, deliver]
   skipped: []
 
 coherence:
-  last_evaluated: "2026-12-11T11:25:00+00:00"
+  last_evaluated: "2026-12-11T15:03:00+00:00"
   scope_changes:
-    - timestamp: "2026-12-11T10:48:05+00:00"
+    - timestamp: "2026-12-11T15:03:00+00:00"
       trigger: sprint-open
-      description: "Sprint 5 opened with an over-budget scope: 11 pts vs config budget_per_sprint 4 — accepted by the user (DEC-026). Five tasks: the common deck (TASK-019), up to five players (TASK-025), round prediction (TASK-007), trick history (TASK-026), the points panel (TASK-027). TASK-028 (online multiplayer) parked in the pool."
-      budget_impact: "+7 pts over the 4-point budget"
-    - timestamp: "2026-12-11T11:25:00+00:00"
-      trigger: design
-      description: "DESIGN resolved OQ-005/OQ-006 and added one small feature: the bot bids via TWO deterministic policies (expected-tricks / simple), player-selectable through a new **bidding-difficulty** setting — a lightweight REQ amendment, **REQ-015** (DEC-030). The deck model is a numeric rank 7..14 (DEC-027); the engine generalises in place to 2–5 players (DEC-028); a bidding phase + points scoring replace the old round scoring (DEC-029)."
-      budget_impact: "+0 (REQ-015 folds into TASK-007)"
-    - timestamp: "2026-12-11T12:40:00+00:00"
-      trigger: tactical-replan
-      description: "TASK-030 (the menu credit line, moreideas #10) pulled from the pool into Sprint 5 at the user's request; TASK-024 and the older maintenance (TASK-012/013/016/018) remain in the pool."
-      budget_impact: "+1 pt (total 13)"
+      description: "Sprint 6 = the online-multiplayer epic: TASK-037 (database/persistence) + TASK-028 (online multiplayer) + TASK-038 (a menu 'Play online' mode). 7 pts vs budget 4 — over-budget accepted (DEC-031); the epic reverses INT-001 and needs a dedicated security review."
+      budget_impact: "+3 pts over the 4-point budget"
   alerts: [budget_pressure]
 
 risks:
-  - description: "Over-budget (11 vs 4) — the sprint contains a ~9-point engine rewrite (TASK-019 deck + TASK-025 N-player + TASK-007 prediction); the riskiest deliverable lands first."
+  - description: "The epic reverses INT-001 (client-only, no persistence) and DEC-024 (static-only host) — a stateful server + DB reappear; a dedicated security review is mandatory."
     likelihood: high
-    mitigation: "Tasks ordered so the rules core precedes the UI; a tactical replan can defer lower-priority items; partial delivery to Sprint 6 is the fallback."
-  - description: "TASK-025 (up to five players) is an architectural change (the engine is hard two-player: Deal/Trick/resolveTrick/turn order) and needs its own REQS + DESIGN before code."
+    mitigation: "REQS revises INT-001 with a superseding intent/REQ; DESIGN fixes the trust model; the security pass runs before PRODUCE."
+  - description: "The epic is genuinely 2–3 sprints of work (server + DB + transport + session + lobby + UI)."
     likelihood: high
-    mitigation: "DESIGN must cover the N-player engine before PRODUCE; TASK-019 precedes it so the deck model is settled first."
-  - description: "TASK-007 (prediction) rewrites the scoring model (REQ-003) and TASK-027 depends on it; a REQ supersession is required."
-    likelihood: medium
-    mitigation: "Sequence TASK-007 before TASK-026/027; supersede REQ-003 with a replacement carrying the 10 + tricks points model."
+    mitigation: "Partial delivery is expected; the foundations (DB + server skeleton + the menu mode) land first; the live online match may carry to Sprint 7."
 
-created: "2026-12-11T10:48:05+00:00"
-updated: "2026-12-11T12:40:00+00:00"
+created: "2026-12-11T15:03:00+00:00"
+updated: "2026-12-11T15:03:00+00:00"

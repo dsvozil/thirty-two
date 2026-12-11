@@ -923,22 +923,22 @@ items:
     title: "Online multiplayer"
     description: "Idea #9 in docs/moreideas.md: play against another human over the network. NOTE: this breaks the project's client-only constraint (INT-001: no server, no persistence) and the deliberate static-host decision (DEC-024) — it needs a real server, sessions, and a dedicated security review. A large, cross-cutting epic; scope it in its own sprint."
     artefact_type: code
-    sprint: null
+    sprint: 6
     priority: could
     complexity: 3
     traces:
       implements: []
       derives_from: [INT-001]
     acceptance_criteria: "Two players on different browsers can complete a match on the same server; a dedicated security review covers the session/identity model."
-    status: open
+    status: planned
     requires_review: true
     delivered_at: null
     completed_at: null
     origin: user
     origin_ref: docs/moreideas.md
     git:
-      branch: null
-      branch_status: null
+      branch: gse/sprint-06/feat/online-multiplayer
+      branch_status: planned
       worktree: null
       worktree_status: null
       last_commit: null
@@ -1273,22 +1273,22 @@ items:
     title: "Introduce a database (persistence)"
     description: "User request: 'use a database'. The intended data is settled at REQS/DESIGN — candidates: player accounts, match history/scores, and per-session state for online play (TASK-028). WARNING: this CONTRADICTS the project's client-only intent INT-001 ('no server, no persistence') and DEC-024 (express as a static-only host) — it needs an intent revision + a REQ change, and (for online play) a dedicated security review. A stateful DB re-opens the server/ops surface deliberately removed in sprint 4 (REQ-105)."
     artefact_type: code
-    sprint: null
+    sprint: 6
     priority: could
     complexity: 3
     traces:
       implements: []
       derives_from: [INT-001, TASK-028]
     acceptance_criteria: "A database backs the project's persistent state; the exact schema/data and the engine↔store split are settled at REQS/DESIGN; INT-001's client-only constraint is formally revised (a superseding intent/REQ); a security review covers the new server + DB surface."
-    status: open
+    status: planned
     requires_review: true
     delivered_at: null
     completed_at: null
     origin: user
     origin_ref: "user request (chat)"
     git:
-      branch: null
-      branch_status: null
+      branch: gse/sprint-06/feat/database
+      branch_status: planned
       worktree: null
       worktree_status: null
       last_commit: null
@@ -1308,22 +1308,22 @@ items:
     title: "Menu: a 'Play online' mode, selectable as a separate feature"
     description: "The multiplayer epic's entry point (user request): the main menu offers a separate 'Play online' mode (a distinct, selectable feature alongside the local match), with the lobby/join affordance. UI + wiring only — the online mechanics live in TASK-028. Modifies REQ-008 (the menu) with a mode selector."
     artefact_type: code
-    sprint: null
+    sprint: 6
     priority: should
     complexity: 1
     traces:
       implements: [REQ-008]
       derives_from: [TASK-028]
     acceptance_criteria: "The menu offers 'Play online' as a separate, keyboard-accessible mode; selecting it enters the online flow (lobby/join per TASK-028); the local-match mode is unaffected (REQ-103)."
-    status: open
+    status: planned
     requires_review: true
     delivered_at: null
     completed_at: null
     origin: user
     origin_ref: "user request (chat)"
     git:
-      branch: null
-      branch_status: null
+      branch: gse/sprint-06/feat/online-menu
+      branch_status: planned
       worktree: null
       worktree_status: null
       last_commit: null

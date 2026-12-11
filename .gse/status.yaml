@@ -3,8 +3,8 @@
 # Schema aligned with current spec (see VERSION file at repository root)
 
 gse_version: "0.93.7"                  # filled by /gse:hug from VERSION registry at project init
-current_sprint: 5                      # promoted by /gse:plan --strategic on 2026-12-11
-current_phase: LC03                    # LC00 | LC01 | LC02 | LC03 — sprint 5 delivered (v0.5.0)
+current_sprint: 6                      # promoted by /gse:plan --strategic on 2026-12-11
+current_phase: LC01                    # LC00 | LC01 | LC02 | LC03 — sprint 5 delivered (v0.5.0)
 
 # Session pause state (set by /gse:pause, cleared by /gse:resume)
 session_paused: false                  # true between /gse:pause and /gse:resume
@@ -646,65 +646,25 @@ workflow_observations:
     sprint: 5
     summarized: false
 
-last_activity: "/gse:integrate"               # e.g., /gse:produce
-last_activity_timestamp: "2026-12-11T14:40:00+00:00"            # ISO 8601 timestamp
+last_activity: "/gse:plan"               # e.g., /gse:produce
+last_activity_timestamp: "2026-12-11T15:03:00+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
 # Scoped to the current sprint — reset when `/gse:plan --strategic` creates a new sprint.
-activity_history:                   # sprint-5 activities (reset at promotion; sprint-4 archived in sprint-04/plan-summary.md)
+activity_history:
   - activity: /gse:collect
-    completed_at: "2026-12-11T10:46:00+00:00"
-    sprint: 5
-    notes: "[Inform] COLLECT ran inline at the sprint-5 opening — input was the user's docs/plan_sprint5.md + docs/moreideas.md (4 new ideas captured as TASK-025..028); no external sources."
+    completed_at: "2026-12-11T15:02:00+00:00"
+    sprint: 6
+    notes: "Sprint 6 opening inventory (inline)"
   - activity: /gse:assess
-    completed_at: "2026-12-11T10:47:00+00:00"
-    sprint: 5
-    notes: "[Inform] ASSESS ran inline (pool review + the coach's sprint-promotion pass): the 4th reverse-trace recurrence (TASK-024, must) and the sprint-4 quality regression stand out; the user scoped sprint 5 to the rules revision + table UX."
+    completed_at: "2026-12-11T15:02:30+00:00"
+    sprint: 6
+    notes: "Gap: the epic reverses INT-001; needs a server + DB + trust model + security review"
   - activity: /gse:plan
-    completed_at: "2026-12-11T10:48:05+00:00"
-    sprint: 5
-    notes: "Sprint 5 opened (PLN-005): TASK-019 (deck) + TASK-025 (5 players) + TASK-007 (prediction) + TASK-026 (history) + TASK-027 (points); 11 pts vs budget 4 — over-budget ACCEPTED (DEC-026); TASK-028 parked; advisor #4 closed (TASK-023 delivered)."
-  - activity: /gse:reqs
-    completed_at: "2026-12-11T11:05:00+00:00"
-    sprint: 5
-    notes: "Sprint 5 requirements approved: deck relabel 7–A, 2–5 players, prediction + points (REQ-010/011; REQ-003 retired), history/points panels (REQ-013/014); 5 new/7 modified/1 retired; analyst pass RVW-300..313 resolved inline; RVW-159 reverse traces closed; OQ-005/006 for DESIGN."
-  - activity: /gse:design
-    completed_at: "2026-12-11T11:25:00+00:00"
-    sprint: 5
-    notes: "Sprint 5 design approved: DEC-027 (rank 7..14), DEC-028 (N-player engine), DEC-029 (bidding + points), DEC-030 (bid policies + difficulty → REQ-015); DES-013..017; OQ-005/006 resolved; security = no new surface."
-  - activity: /gse:preview
-    completed_at: "2026-12-11T11:45:00+00:00"
-    sprint: 5
-    notes: "Sprint 5 preview approved (static wireframes); UX pass 1 HIGH/6 MED/3 LOW; the HIGH (RVW-400) → TASK-029 (help refresh, budget 12) + a discoverable bid constraint; MEDIUMs fixed in the wireframe; LOWs → UX Notes."
-  - activity: /gse:tests
-    completed_at: "2026-12-11T12:00:00+00:00"
-    sprint: 5
-    notes: "Sprint 5 test strategy approved: 17 TSTs (TST-061..077); REQ-003 tests retired; both review passes skipped; ATDD during PRODUCE."
-  - activity: /gse:produce
-    completed_at: "2026-12-11T13:35:00+00:00"
-    sprint: 5
-    notes: "All seven tasks produced ATDD and merged into integration (TASK-019/025/007/026/027/029/030); 181 tests, typecheck 0, build 0; TCP-009..015; budget 13/13."
-  - activity: /gse:review
-    completed_at: "2026-12-11T13:45:00+00:00"
-    sprint: 5
-    notes: "Sprint 5 review: 2 HIGH/11 MEDIUM/~22 LOW via 7 isolated perspectives + devil's advocate; both HIGHs converge (the 5th reverse-trace recurrence; 4 declared-but-missing tests); all 7 tasks -> fixing."
-  - activity: /gse:fix
-    completed_at: "2026-12-11T14:05:00+00:00"
-    sprint: 5
-    notes: "Sprint 5 fixes: the HIGHs + MEDIUMs resolved (code + docs); 194 tests, typecheck 0, build 0; the TST-heading format normalized; residual audit -> TASK-033; all 7 tasks -> done."
-  - activity: /gse:deliver
-    completed_at: "2026-12-11T14:20:00+00:00"
-    sprint: 5
-    notes: "Sprint 5 delivered as v0.5.0 (merge dbdfd33, --no-ff); TASK-019/025/007/026/027/029/030 -> delivered; branches + worktrees cleaned (backup tags); plan completed."
-  - activity: /gse:compound
-    completed_at: "2026-12-11T14:35:00+00:00"
-    sprint: 5
-    notes: "Capitalization: compound.md + methodology-feedback.md + alignment.md; sprint-06 seeded (carried reqs/design/strategy); 1 new LRN (LRN-006)."
-  - activity: /gse:integrate
-    completed_at: "2026-12-11T14:40:00+00:00"
-    sprint: 5
-    notes: "Routed: 4 config review.custom_checks; TASK-033/034 to the pool; LRN-006; methodology feedback local-only. LC03 closed; sprint-06 awaits /gse:go."
+    completed_at: "2026-12-11T15:03:00+00:00"
+    sprint: 6
+    notes: "Sprint 6 planned (PLN-006): TASK-037 + TASK-028 + TASK-038 = 7 pts (over-budget, DEC-031)"
 sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change
 task_status_snapshot:                  # map TASK-id -> status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress
   TASK-001: delivered
