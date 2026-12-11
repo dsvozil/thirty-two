@@ -60,6 +60,10 @@ const CORE_SOURCES: readonly string[] = [
   "scoring.ts",
   "match.ts",
   "play.ts",
+  // RVW-565: the bidding rule is a core leaf (it imports only ./types since RVW-562), so the
+  // engine↛bot seam scan covers it too. `session.ts` stays excluded — it is the composition
+  // layer that legitimately wires the bot in.
+  "bidding.ts",
   "types.ts",
   "rng.ts",
 ];

@@ -1,16 +1,16 @@
-// Full-match composition (TST-017 / REQ-001, REQ-002, REQ-003, REQ-005).
+// Full-match composition (TST-017 / REQ-001, REQ-002, REQ-005), generalised to 2–5 players
+// (TASK-025 / DEC-028).
 //
-// The rules engine is a set of small pure helpers (deck · trick · turn order ·
-// scoring). This module wires them into a *whole match* so the composition itself is
-// exercised: deal a round, play its tricks in turn order, resolve each one with the
-// real `resolveTrick`, hand the lead to the trick's winner, then score the round and
-// the match. It stays framework-free and pure (DEC-001 / DES-001) — the only
-// randomness comes from the injected `Rng` (DEC-002).
+// The rules engine is a set of small pure helpers (deck · trick · turn order · scoring). This
+// module wires them into a *whole match* so the composition itself is exercised: deal a round
+// to every seat, play its tricks in turn order, resolve each one with the real `resolveTrick`,
+// hand the lead to the trick's winner, then score the round and the match. It stays
+// framework-free and pure (DEC-001 / DES-001) — the only randomness comes from the injected
+// `Rng` (DEC-002).
 import {
-  Player1,
-  Player2,
   ROUNDS,
-  otherPlayer,
+  nextSeat,
+  seats,
   type Card,
   type MatchResult,
   type MatchState,
@@ -18,26 +18,27 @@ import {
   type Rng,
   type Round,
   type Trick,
+  type TrickPlay,
 } from "./types";
 import { createDeck, dealRound, shuffle } from "./deck";
 import { firstLeader, nextLeader, roundFirstLeader } from "./match";
 import { lowestCardOf, removeCard, resolveTrick } from "./trick";
-import { scoreMatch, scoreRound } from "./scoring";
+import { scoreMatch } from "./scoring";
 
 /**
- * A scripted policy: given a hand, and (when following a trick) the leader's already
- * played card, choose the card to play. Both sides use a policy, so the sequential
- * choice of REQ-002 AC3 ("the opponent sees the leader's card and then plays") is
- * modelled explicitly. Policies must return a card of the hand they are given.
+ * A scripted policy: given a hand, the table context (who is leading, and the cards already
+ * laid down in turn order) choose the card to play. Every seat uses a policy, so the
+ * sequential choice of REQ-002 AC4 ("each player chooses with the cards already played known")
+ * is modelled explicitly. A policy must return a card of the hand it is given.
  */
 export type ChooseCard = (
   hand: readonly Card[],
-  context: { player: PlayerId; leader: PlayerId; leaderCard: Card | null },
+  context: { player: PlayerId; leader: PlayerId; playedCards: readonly Card[] },
 ) => Card;
 
 /**
- * The default scripted policy: play the lowest card (lower value, then lower suit
- * rank). Deterministic, and independent of the leader's card — a valid baseline.
+ * The default scripted policy: play the lowest card (lower rank, then lower suit rank).
+ * Deterministic, and independent of the cards already played — a valid baseline.
  * @throws {RuleError} when the hand is empty (no card to play).
  */
 export const lowestCard: ChooseCard = (hand) => lowestCardOf(hand);
@@ -48,14 +49,27 @@ export interface RoundPlay {
   remaining: Card[];
 }
 
+/** The seats of a trick in turn order: the leader first, then around the table. */
+function turnOrder(leader: PlayerId, players: readonly PlayerId[]): PlayerId[] {
+  const order: PlayerId[] = [];
+  let seat = leader;
+  for (let step = 0; step < players.length; step++) {
+    order.push(seat);
+    seat = nextSeat(seat, players);
+  }
+  return order;
+}
+
 /**
- * Play one round end-to-end: deal `round` cards to each side, then play `round`
- * tricks. The first trick is led by `roundFirstLeader(round, matchFirstLeader)`; each
- * further trick is led by the previous trick's winner (REQ-005 AC3).
+ * Play one round end-to-end: deal `round` cards to each seat, then play `round` tricks. The
+ * first trick is led by `roundFirstLeader(round, matchFirstLeader, players)`; each further
+ * trick is led by the previous trick's winner (REQ-005 AC3). Within a trick every seat plays
+ * once, in turn order, after seeing the cards already laid down (DEC-028).
  *
  * @param deck the current deck order (not modified).
  * @param round the round number, 1..3.
  * @param matchFirstLeader the alias chosen for the match's first trick.
+ * @param players the table's seats, in seat order (2–5).
  * @param policy the scripted card-choosing policy (defaults to {@link lowestCard}).
  * @returns the scored `Round` and the cards that remain in the deck.
  */
@@ -63,33 +77,41 @@ export function playRound(
   deck: readonly Card[],
   round: Round["number"],
   matchFirstLeader: PlayerId,
+  players: readonly PlayerId[],
   policy: ChooseCard = lowestCard,
 ): RoundPlay {
-  const deal = dealRound(deck, round);
-  const hands: Record<PlayerId, Card[]> = {
-    [Player1]: [...deal.Player1],
-    [Player2]: [...deal.Player2],
-  };
+  const deal = dealRound(deck, round, players);
+  const hands: Record<PlayerId, Card[]> = {};
+  for (const player of players) hands[player] = [...(deal[player] ?? [])];
 
-  let leader = roundFirstLeader(round, matchFirstLeader);
+  let leader = roundFirstLeader(round, matchFirstLeader, players);
   const tricks: Trick[] = [];
   for (let played = 0; played < round; played++) {
-    const leaderCard = policy(hands[leader], { player: leader, leader, leaderCard: null });
-    const follower = otherPlayer(leader);
-    // the follower chooses after seeing the leader's card (REQ-002 AC3)
-    const followerCard = policy(hands[follower], { player: follower, leader, leaderCard });
-    hands[leader] = removeCard(hands[leader], leaderCard);
-    hands[follower] = removeCard(hands[follower], followerCard);
-    const winner = resolveTrick(leader, leaderCard, followerCard);
-    const trick: Trick = { leader, leaderCard, followerCard, winner };
+    const plays: TrickPlay[] = [];
+    for (const player of turnOrder(leader, players)) {
+      const playedCards = plays.map((play) => play.card);
+      const card = policy(hands[player]!, { player, leader, playedCards });
+      plays.push({ player, card });
+      hands[player] = removeCard(hands[player]!, card);
+    }
+    const winner = resolveTrick(plays);
+    const trick: Trick = { leader, plays, winner };
     tricks.push(trick);
     leader = nextLeader(trick); // REQ-005 AC3: the winner leads the next trick
   }
 
-  return { round: { number: round, tricks, winner: scoreRound(tricks) }, remaining: deal.remaining };
+  return {
+    // TASK-007: a `Round` now carries its bids and points. `playRound` is the low-level
+    // composition (REQ-001/002/005) and does NOT bid (bidding is the session's job), so its
+    // rounds carry no bids and score no points. `scoreMatch` ranks every seat that appears
+    // (a seat with no point entry counts as 0 — RVW-503), so with no points at all the
+    // outcome falls to the trick tie-break — the deal→trick→leader behaviour this exercises.
+    round: { number: round, tricks, bids: [], scores: {} },
+    remaining: deck.slice(round * players.length),
+  };
 }
 
-/** The outcome of a full match: the tallies, the finished rounds, and the end state. */
+/** The outcome of a full match: the result, the finished rounds, and the end state. */
 export interface MatchOutcome {
   result: MatchResult;
   rounds: Round[];
@@ -97,23 +119,35 @@ export interface MatchOutcome {
 }
 
 /**
- * Play a whole three-round match through the real engine. Shuffles a fresh 32-card
- * deck, picks the match's first leader at random, plays each round with {@link playRound},
- * and scores the match.
+ * Play a whole three-round match through the real engine. Shuffles a fresh 32-card deck,
+ * picks the match's first leader at random, plays each round with {@link playRound}, and
+ * scores the match.
+ *
+ * **Honest contract (RVW-500):** this low-level composition does **not bid** — no round gets
+ * a prediction — so every round's `scores` is empty, `result.points` is `{}`, and the
+ * `result` is decided by the **trick tie-break** among the seats that appear (each at 0
+ * points), not by a prediction-points match. Use it for the deal→trick→leader→score
+ * integration (TST-017); for a points-scored match drive the session (`startMatch` →
+ * `placeBid`/`playerPlay`/`botStep`).
  *
  * @param rng the injected random source (shuffle + first leader) — DEC-002.
+ * @param players the table's seats, in seat order (2–5; default a two-player duel).
  * @param policy the scripted card-choosing policy (defaults to {@link lowestCard}).
  * @returns the `MatchResult`, the three finished rounds, and the final `MatchState`.
  */
-export function playMatch(rng: Rng, policy: ChooseCard = lowestCard): MatchOutcome {
+export function playMatch(
+  rng: Rng,
+  players: readonly PlayerId[] = seats(2),
+  policy: ChooseCard = lowestCard,
+): MatchOutcome {
   const deck = shuffle(createDeck(), rng);
   const scratch: MatchState = { deck: [], round: 1, history: [] };
-  const matchFirstLeader = firstLeader(scratch, rng);
+  const matchFirstLeader = firstLeader(scratch, rng, players);
 
   let remaining = deck;
   const rounds: Round[] = [];
   for (let round = 1; round <= ROUNDS; round++) {
-    const played = playRound(remaining, round as Round["number"], matchFirstLeader, policy);
+    const played = playRound(remaining, round as Round["number"], matchFirstLeader, players, policy);
     rounds.push(played.round);
     remaining = played.remaining;
   }

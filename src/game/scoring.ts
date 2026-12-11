@@ -1,30 +1,36 @@
-// Round and match scoring (REQ-003 / TASK-003). Pure functions: inputs are never
-// mutated, outputs are new values (DES-001). A round is won by the player with the
-// most tricks; an equal-tricks round is drawn. A match is won by the player with the
-// most rounds; ties break on the most tricks; a full tie is a draw.
-import { DUEL, Player1, Player2, RuleError, type MatchResult, type PlayerId, type Round, type Trick } from "./types";
+// Round and match scoring — the POINTS model (REQ-011 / TASK-007 / DEC-029), replacing the
+// retired REQ-003 rounds→tricks scoring and the transitional TASK-025 most-tricks result.
+//
+// A player bids *b* and takes *t* tricks in a round: a **hit** (*b* = *t*) scores 10 + *t*,
+// a **miss** scores only the tricks (*t*). Points sum over the rounds. The match is won by the
+// most points; among players tied on points, the most total tricks (compared only among them)
+// wins; if still tied, those players draw.
+//
+// Pure functions: inputs are never mutated, outputs are new values (DES-001).
+import { PLAYERS, RuleError, type Bid, type MatchResult, type PlayerId, type Round } from "./types";
 
 /**
- * Reject an alias that is not one of the duel's players, at the scoring boundary
- * (RVW-030): a `Trick`/`Round` recorded for someone outside the duel is a caller
+ * Reject an alias that is not one of the table's players, at the scoring boundary
+ * (RVW-030): a `Trick`/`Bid`/score recorded for someone outside the table is a caller
  * error, not a silent winner.
- * @throws {RuleError} when `alias` is not one of the two known aliases.
+ * @throws {RuleError} when `alias` is not a known player alias.
  */
 function requirePlayer(alias: PlayerId, context: string): PlayerId {
-  if (!DUEL.includes(alias)) {
+  if (!PLAYERS.includes(alias)) {
     throw new RuleError(`unknown player alias "${alias}": ${context}`);
   }
   return alias;
 }
 
 /**
- * The players holding the maximum value in `tally`, or an empty list when the
- * tally is empty. Used to detect a tie for the top spot.
+ * The players holding the maximum value in `tally`, among `players` (RVW-503). Every seat is
+ * considered, so a seat with **no entry** in the tally is ranked as 0 instead of being
+ * silently dropped from the tie detection.
  */
-function leaders(tally: Record<PlayerId, number>): PlayerId[] {
+function leaders(tally: Record<PlayerId, number>, players: readonly PlayerId[]): PlayerId[] {
   let best = -Infinity;
   const top: PlayerId[] = [];
-  for (const player of new Set([...DUEL, ...Object.keys(tally)])) {
+  for (const player of players) {
     const value = tally[player] ?? 0;
     if (value > best) {
       best = value;
@@ -38,65 +44,80 @@ function leaders(tally: Record<PlayerId, number>): PlayerId[] {
 }
 
 /**
- * Score one round: the player who took the most tricks wins it; an equal-tricks
- * round is drawn and awards no point. Every trick must be resolved (`winner` set).
+ * Score one round's points (REQ-011 AC1). For each bid, a **hit** (bid == the tricks the
+ * player took) scores 10 + tricks; otherwise the player scores only the tricks taken.
  *
- * @param tricks the round's recorded tricks.
- * @returns the winner's alias, or `"draw"` when the tricks are level (or none).
- * @throws {RuleError} when a trick has no recorded winner.
+ * @param bids this round's bids (one per seat), in bidding order.
+ * @param tricksWon the tricks each seat took this round (a seat absent from the tally took 0).
+ * @returns the points per bidding seat.
+ * @throws {RuleError} when a bid names a player outside the table.
  */
-export function scoreRound(tricks: Trick[]): PlayerId | "draw" {
-  const counts: Record<PlayerId, number> = {};
-  let resolved = 0;
-  for (const trick of tricks) {
-    if (trick.winner === undefined) {
-      throw new RuleError("cannot score a round that still has an unresolved trick");
-    }
-    requirePlayer(trick.winner, "cannot score a round won outside the duel");
-    counts[trick.winner] = (counts[trick.winner] ?? 0) + 1;
-    resolved++;
+export function scoreRound(
+  bids: readonly Bid[],
+  tricksWon: Readonly<Record<PlayerId, number>>,
+): Record<PlayerId, number> {
+  const points: Record<PlayerId, number> = {};
+  for (const bid of bids) {
+    requirePlayer(bid.player, "cannot score a bid by a player outside the table");
+    const taken = tricksWon[bid.player] ?? 0;
+    points[bid.player] = bid.amount === taken ? 10 + taken : taken;
   }
-  if (resolved === 0) return "draw";
-  const top = leaders(counts);
-  return top.length === 1 ? top[0]! : "draw";
+  return points;
 }
 
 /**
- * Score a whole match: the winner has the most rounds; if rounds are level, the
- * most tricks; if both are level, the match is a draw. Drawn rounds award no round
- * point but their tricks still count towards the trick tally. Every trick must be
- * resolved (`winner` set).
+ * Score a whole match (REQ-011 AC2): the winner has the most **points** summed over the
+ * rounds; among the players tied on points, the one with the most **total tricks** (summed
+ * over the rounds, compared only among those tied) wins; if still tied, they **draw**.
  *
- * @param rounds the finished rounds of the match.
- * @returns `{ roundsWon, tricksWon, result }` — the tallies and the overall outcome.
- * @throws {RuleError} when a trick has no recorded winner.
+ * @param rounds the finished rounds of the match (each carrying its `scores` and `tricks`).
+ * @returns `{ points, tricksWon, result }` — the points, the trick tallies, and the outcome.
+ * @throws {RuleError} when a trick has no recorded winner, or a winner/score names a player
+ *   outside the table.
  */
-export function scoreMatch(rounds: Round[]): MatchResult {
-  const roundsWon: Record<PlayerId, number> = { [Player1]: 0, [Player2]: 0 };
-  const tricksWon: Record<PlayerId, number> = { [Player1]: 0, [Player2]: 0 };
+export function scoreMatch(rounds: readonly Round[]): MatchResult {
+  const points: Record<PlayerId, number> = {};
+  const tricksWon: Record<PlayerId, number> = {};
+  // The seats that appear anywhere in the match — every bid and every trick winner (RVW-503).
+  // A seat with no point entry is still ranked (as 0) rather than dropped from the tie
+  // detection; in a real match every seat bids, so this is the whole table.
+  const present: PlayerId[] = [];
+  const seen = new Set<PlayerId>();
+  const note = (player: PlayerId): void => {
+    if (!seen.has(player)) {
+      seen.add(player);
+      present.push(player);
+    }
+  };
 
   for (const round of rounds) {
-    if (round.winner !== "draw") {
-      requirePlayer(round.winner, "cannot score a match with a round won outside the duel");
-      roundsWon[round.winner] = (roundsWon[round.winner] ?? 0) + 1;
+    for (const [player, value] of Object.entries(round.scores)) {
+      requirePlayer(player, "cannot score points for a player outside the table");
+      note(player);
+      points[player] = (points[player] ?? 0) + value;
     }
+    for (const bid of round.bids) note(bid.player);
     for (const trick of round.tricks) {
       if (trick.winner === undefined) {
         throw new RuleError("cannot score a match that still has an unresolved trick");
       }
-      requirePlayer(trick.winner, "cannot score a match with a trick won outside the duel");
+      requirePlayer(trick.winner, "cannot score a match with a trick won outside the table");
+      note(trick.winner);
       tricksWon[trick.winner] = (tricksWon[trick.winner] ?? 0) + 1;
     }
   }
 
-  const roundsTop = leaders(roundsWon);
+  const top = leaders(points, present);
   let result: PlayerId | "draw";
-  if (roundsTop.length === 1) {
-    result = roundsTop[0]!;
+  if (top.length <= 1) {
+    result = top[0] ?? "draw";
   } else {
-    const tricksTop = leaders(tricksWon);
-    result = tricksTop.length === 1 ? tricksTop[0]! : "draw";
+    // a points tie: break it by the most total tricks, compared only among the tied players
+    const tieBreak: Record<PlayerId, number> = {};
+    for (const player of top) tieBreak[player] = tricksWon[player] ?? 0;
+    const best = leaders(tieBreak, top);
+    result = best.length === 1 ? best[0]! : "draw";
   }
 
-  return { roundsWon, tricksWon, result };
+  return { points, tricksWon, result };
 }

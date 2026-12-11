@@ -11,6 +11,8 @@ export interface StatusRegionProps {
   readonly rounds: number;
   /** Whose turn it is (null once the match is over). */
   readonly turn: string | null;
+  /** The latest bid announced this round (null before the first bid — REQ-010 AC1). */
+  readonly bid?: string | null;
   /** The last resolved trick's result line (null before the first trick). */
   readonly result: string | null;
   /** The final match summary (only at match end). */
@@ -21,7 +23,15 @@ export interface StatusRegionProps {
 
 const line: CSSProperties = { margin: "0.25rem 0" };
 
-export function StatusRegion({ round, rounds, turn, result, summary, regionRef }: StatusRegionProps) {
+export function StatusRegion({
+  round,
+  rounds,
+  turn,
+  bid = null,
+  result,
+  summary,
+  regionRef,
+}: StatusRegionProps) {
   return (
     <div
       ref={regionRef}
@@ -35,6 +45,7 @@ export function StatusRegion({ round, rounds, turn, result, summary, regionRef }
       <p style={line}>{`Round ${round} of ${rounds}`}</p>
       {summary !== null && <p style={line}>{summary}</p>}
       {turn !== null && <p style={line}>{turn}</p>}
+      {bid !== null && <p style={line}>{bid}</p>}
       {result !== null && <p style={line}>{result}</p>}
     </div>
   );

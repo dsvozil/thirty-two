@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-// Regression tests for the modal focus behaviour of TASK-020 (DES-010 / RVW-148/154):
-// the Tab trap keeps focus inside the dialog, and Esc is a no-op on the on-load menu
-// (there is no match to return to). Complements the acceptance tests in menu.test.tsx.
+// Regression tests for the modal focus behaviour of TASK-020 (DES-010 / RVW-148/154),
+// updated for the N-seat session (TASK-025 / DEC-028): the Tab trap keeps focus inside the
+// dialog, and Esc is a no-op on the on-load menu (there is no match to return to).
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import App from "../../src/App";
@@ -11,12 +11,12 @@ import {
   cardId,
   createDeck,
   type Card,
-  type CardValue,
+  type Rank,
   type MatchSession,
   type Suit,
 } from "../../src/game";
 
-const card = (value: CardValue, suit: Suit): Card => ({ value, suit });
+const card = (rank: Rank, suit: Suit): Card => ({ rank, suit });
 
 function deckWithout(cards: readonly Card[]): Card[] {
   const used = new Set(cards.map(cardId));
@@ -24,17 +24,21 @@ function deckWithout(cards: readonly Card[]): Card[] {
 }
 
 const SESSION: MatchSession = {
+  players: [Player1, Player2],
   human: Player1,
-  bot: Player2,
   round: 1,
   roundFirstLeader: Player1,
-  hands: { [Player1]: [card(7, "H")], [Player2]: [card(3, "H")] },
+  hands: { [Player1]: [card(13, "H")], [Player2]: [card(9, "H")] }, // K♥, 9♥
   trick: null,
+  actor: Player1,
   phase: "playerTurn",
   history: [],
   result: null,
-  deck: deckWithout([card(7, "H"), card(3, "H")]),
+  deck: deckWithout([card(13, "H"), card(9, "H")]),
   roundTricks: [],
+  bids: [],
+  roundScores: {},
+  difficulty: "expected",
 };
 
 afterEach(cleanup);

@@ -7,6 +7,8 @@ export * from "./deck";
 export * from "./trick";
 export * from "./scoring";
 export * from "./match";
+export * from "./bidding";
+export * from "./selectors";
 export * from "./play";
 export * from "./bot";
 export * from "./session";

@@ -3,7 +3,7 @@
 // remounted when an overlay opens or closes, so a paused match resumes unchanged
 // (REQ-008 AC4/AC5, TST-058). No router, no new dependency.
 import { useEffect, useRef, useState } from "react";
-import type { MatchSession } from "./game";
+import type { Difficulty, MatchSession } from "./game";
 import PlayPage from "./play/PlayPage";
 import Menu from "./play/Menu";
 import HelpScreen from "./play/HelpScreen";
@@ -28,6 +28,10 @@ export default function App({ createSession, botMoveDelayMs }: AppProps) {
   // The app OPENS on the menu, before any match exists (REQ-008 AC1).
   const [screen, setScreen] = useState<Screen>("menu");
   const [started, setStarted] = useState(false);
+  // The match settings chosen in the menu (REQ-008 AC1 / REQ-012 / REQ-015): the player
+  // count (2–5) and the bots' bidding difficulty.
+  const [playerCount, setPlayerCount] = useState(2);
+  const [difficulty, setDifficulty] = useState<Difficulty>("expected");
   // Bumped only on a confirmed "New match": a fresh PlayPage (and a fresh deal). It is NOT
   // touched when an overlay opens or closes — that preserves the match (TST-058).
   const [matchKey, setMatchKey] = useState(0);
@@ -87,8 +91,11 @@ export default function App({ createSession, botMoveDelayMs }: AppProps) {
           <PlayPage
             key={matchKey}
             createSession={createSession}
+            playerCount={playerCount}
+            difficulty={difficulty}
             botMoveDelayMs={botMoveDelayMs}
             onOpenMenu={handleOpenMenu}
+            onHelp={handleHelp}
             onMatchContext={setContext}
             paused={screen !== null}
           />
@@ -99,6 +106,10 @@ export default function App({ createSession, botMoveDelayMs }: AppProps) {
           inMatch={started}
           round={context?.round}
           turn={context?.turn}
+          playerCount={playerCount}
+          onPlayerCountChange={setPlayerCount}
+          difficulty={difficulty}
+          onDifficultyChange={setDifficulty}
           initialFocus={menuInitialFocus}
           onStart={handleStart}
           onResume={handleResume}

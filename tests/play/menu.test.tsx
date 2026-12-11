@@ -1,13 +1,9 @@
 // @vitest-environment jsdom
 // Acceptance tests for TASK-020 / REQ-008 (menu overlay) + REQ-103 (accessibility) and
-// REQ-009 AC3 (Back to menu). Derived from REQ-008 AC1..AC7, REQ-009 AC3, REQ-103, DES-010
-// (the overlay over a preserved board) and the TST-046..049, 053, 054, 058 definitions in
-// docs/sprints/sprint-04/test-strategy.md.
-//
-// These are written BEFORE the overlay exists (atdd, Step 3.1): they render the real <App/>
-// over deterministic fixture sessions and assert by role / accessible name. The match state
-// is pinned by the injected `createSession` (and its call count, which is how TST-058 proves
-// PlayPage is not remounted when the overlay opens and closes).
+// REQ-009 AC3 (Back to menu), updated for the N-seat session (TASK-025 / DEC-028) and the
+// new player-count selector (REQ-008 AC1 / REQ-012).
+// Derived from REQ-008 AC1..AC7, REQ-009 AC3, REQ-103, DES-010 and the TST-046..049, 053,
+// 054, 058 definitions in docs/sprints/sprint-04/test-strategy.md.
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import App from "../../src/App";
@@ -17,12 +13,12 @@ import {
   cardId,
   createDeck,
   type Card,
-  type CardValue,
+  type Rank,
   type MatchSession,
   type Suit,
 } from "../../src/game";
 
-const card = (value: CardValue, suit: Suit): Card => ({ value, suit });
+const card = (rank: Rank, suit: Suit): Card => ({ rank, suit });
 
 /** The 32 cards minus the given cards — a valid remaining deck for later rounds. */
 function deckWithout(cards: readonly Card[]): Card[] {
@@ -30,26 +26,30 @@ function deckWithout(cards: readonly Card[]): Card[] {
   return createDeck().filter((c) => !used.has(cardId(c)));
 }
 
-/** Round 1, the player leads a single 7♥ while the bot holds 3♥ (human's turn). */
+/** Round 1, the player leads a single K♥ while the bot holds 9♥ (human's turn). */
 const SESSION_A: MatchSession = {
+  players: [Player1, Player2],
   human: Player1,
-  bot: Player2,
   round: 1,
   roundFirstLeader: Player1,
-  hands: { [Player1]: [card(7, "H")], [Player2]: [card(3, "H")] },
+  hands: { [Player1]: [card(13, "H")], [Player2]: [card(9, "H")] },
   trick: null,
+  actor: Player1,
   phase: "playerTurn",
   history: [],
   result: null,
-  deck: deckWithout([card(7, "H"), card(3, "H")]),
+  deck: deckWithout([card(13, "H"), card(9, "H")]),
   roundTricks: [],
+  bids: [],
+  roundScores: {},
+  difficulty: "expected",
 };
 
-/** A distinct fresh deal: the player leads 2♣ instead of 7♥ — used to see a NEW match. */
+/** A distinct fresh deal: the player leads 8♣ instead of K♥ — used to see a NEW match. */
 const SESSION_B: MatchSession = {
   ...SESSION_A,
-  hands: { [Player1]: [card(2, "C")], [Player2]: [card(3, "H")] },
-  deck: deckWithout([card(2, "C"), card(3, "H")]),
+  hands: { [Player1]: [card(8, "C")], [Player2]: [card(9, "H")] },
+  deck: deckWithout([card(8, "C"), card(9, "H")]),
 };
 
 /** The status region's rendered text (the turn / result line). */
@@ -65,21 +65,42 @@ function startMatch(): void {
 afterEach(cleanup);
 
 describe("REQ-008 AC1/AC2 (TST-046) — the app opens on the menu; Start match begins a match", () => {
-  it("TST-046 opens on the menu with Start match + How to play, no hand and no turn line; Start match begins", () => {
+  it("TST-046 opens on the menu with a player-count selector, Start match + How to play, no hand and no turn line", () => {
     render(<App createSession={() => SESSION_A} botMoveDelayMs={0} />);
 
     // the menu is the entry screen (AC1)
     expect(screen.getByRole("button", { name: "Start match" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "How to play" })).toBeTruthy();
+    // the player-count selector offers 2–5 and defaults to 2 (AC1)
+    const group = screen.getByRole("group", { name: "Players" });
+    for (const count of [2, 3, 4, 5]) {
+      expect(within(group).getByRole("radio", { name: `${count} players` })).toBeTruthy();
+    }
+    expect((within(group).getByRole("radio", { name: "2 players" }) as HTMLInputElement).checked).toBe(true);
     // no match yet: no hand and no role="status" turn line
     expect(screen.queryByRole("status")).toBeNull();
-    expect(screen.queryByRole("button", { name: "7♥" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "K♥" })).toBeNull();
 
     // Start match renders the play page and begins a match (AC2)
     startMatch();
     expect(statusText()).toMatch(/you lead/i);
-    expect(screen.getByRole("button", { name: "7♥" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "K♥" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Start match" })).toBeNull();
+  });
+
+  it("TST-046 the player-count selector starts a match with that many seats (REQ-012)", () => {
+    // no injected session: the real startMatch uses the chosen player count
+    render(<App botMoveDelayMs={100000} />);
+
+    const group = screen.getByRole("group", { name: "Players" });
+    fireEvent.click(within(group).getByRole("radio", { name: "4 players" }));
+    startMatch();
+
+    // 4 seats: the human's hand plus three bot hands, each one face-down card in round 1
+    expect(screen.getAllByLabelText("face-down card")).toHaveLength(3);
+    const scoreboard = screen.getByRole("table", { name: /score/i });
+    expect(within(scoreboard).getAllByRole("rowheader")).toHaveLength(4);
+    expect(within(scoreboard).getByRole("rowheader", { name: "Player4" })).toBeTruthy();
   });
 });
 
@@ -102,7 +123,7 @@ describe("REQ-008 AC3/AC4 (TST-047) — the Menu opener + Resume preserve a live
     fireEvent.click(within(dialog).getByRole("button", { name: "Resume" }));
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(statusText()).toBe(before);
-    expect(screen.getByRole("button", { name: "7♥" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "K♥" })).toBeTruthy();
 
     // Esc on the pause menu also closes it (AC4)
     fireEvent.click(screen.getByRole("button", { name: "Menu" }));
@@ -126,7 +147,7 @@ describe("REQ-008 AC6 (TST-048) — New match over a live match requires confirm
 
     // a confirmation is required — nothing has been discarded yet
     expect(calls).toBe(1);
-    expect(document.body.textContent).toContain("7♥"); // the paused match is untouched
+    expect(document.body.textContent).toContain("K♥"); // the paused match is untouched
     const confirm = screen.getByRole("button", { name: "Start new match" });
 
     // once confirmed, a FRESH match begins (a new deal)
@@ -134,8 +155,8 @@ describe("REQ-008 AC6 (TST-048) — New match over a live match requires confirm
     expect(calls).toBe(2);
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(statusText()).toMatch(/you lead/i);
-    expect(screen.getByRole("button", { name: "2♣" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "7♥" })).toBeNull();
+    expect(screen.getByRole("button", { name: "8♣" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "K♥" })).toBeNull();
   });
 });
 
@@ -234,6 +255,16 @@ describe("DES-010 / DEC-023 (TST-058) — the overlay does not remount the board
     // a remount would call createSession again — it was never called a second time
     expect(calls).toBe(1);
     // and the match is still the same deal
-    expect(screen.getByRole("button", { name: "7♥" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "K♥" })).toBeTruthy();
+  });
+});
+
+describe("REQ-008 (TST-078) — the menu credits the game's origin", () => {
+  it("TST-078 the entry menu shows the credit line naming its inspiration", () => {
+    render(<App createSession={() => SESSION_A} botMoveDelayMs={0} />);
+
+    const dialog = screen.getByRole("dialog", { name: "Menu" });
+    // the credit line (TASK-030, moreideas #10): the game and its inspiration
+    expect(dialog.textContent).toContain("inspired by Neanderthaler, dsvozil");
   });
 });

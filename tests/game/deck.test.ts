@@ -1,11 +1,15 @@
-// Acceptance tests for TASK-001 / REQ-001 (deck, shuffle, dealing).
+// Acceptance tests for TASK-001 / REQ-001 (deck, shuffle, dealing), generalised to the
+// N-player per-seat deal in TASK-025 / DEC-028.
 // These are derived from REQ-001's Given/When/Then acceptance criteria and the
 // TST-001/002/004/015 definitions in docs/sprints/sprint-01/test-strategy.md.
 import { describe, expect, it } from "vitest";
 import {
+  Player1,
+  Player2,
   createDeck,
   createRng,
   dealRound,
+  seats,
   shuffle,
   cardId,
   DECK_SIZE,
@@ -13,14 +17,17 @@ import {
   type Card,
 } from "../../src/game";
 
+const TWO = seats(2);
+
 describe("deck, shuffle and dealing (REQ-001)", () => {
-  it("TST-001 dealRound deals r cards to each player (REQ-001 AC1)", () => {
+  it("TST-001 dealRound deals r cards to each seat (REQ-001 AC1)", () => {
     const deck = createDeck();
     for (const r of [1, 2, 3] as const) {
-      const deal = dealRound(deck, r);
-      expect(deal.Player1).toHaveLength(r);
-      expect(deal.Player2).toHaveLength(r);
-      expect(deal.remaining).toHaveLength(DECK_SIZE - 2 * r);
+      const deal = dealRound(deck, r, TWO);
+      expect(deal[Player1]).toHaveLength(r);
+      expect(deal[Player2]).toHaveLength(r);
+      // the caller advances the deck by r cards per seat
+      expect(deck.slice(r * TWO.length)).toHaveLength(DECK_SIZE - 2 * r);
     }
   });
 
@@ -28,25 +35,25 @@ describe("deck, shuffle and dealing (REQ-001)", () => {
     let remaining = shuffle(createDeck(), createRng(42));
     const dealt: Card[] = [];
     for (const r of [1, 2, 3] as const) {
-      const deal = dealRound(remaining, r);
-      dealt.push(...deal.Player1, ...deal.Player2);
-      remaining = deal.remaining;
+      const deal = dealRound(remaining, r, TWO);
+      dealt.push(...deal[Player1]!, ...deal[Player2]!);
+      remaining = remaining.slice(r * TWO.length);
     }
     expect(dealt).toHaveLength(12);
     expect(new Set(dealt.map(cardId)).size).toBe(12);
   });
 
-  it("TST-004 over 1000 matches every hand size is (r, r) and no card id repeats (REQ-001 AC4)", () => {
+  it("TST-004 over 1000 matches every hand size is r and no card id repeats (REQ-001 AC4)", () => {
     const rng = createRng(123456789);
     for (let match = 0; match < 1000; match++) {
       let remaining = shuffle(createDeck(), rng);
       const dealtIds: string[] = [];
       for (const r of [1, 2, 3] as const) {
-        const deal = dealRound(remaining, r);
-        expect(deal.Player1).toHaveLength(r);
-        expect(deal.Player2).toHaveLength(r);
-        dealtIds.push(...deal.Player1.map(cardId), ...deal.Player2.map(cardId));
-        remaining = deal.remaining;
+        const deal = dealRound(remaining, r, TWO);
+        expect(deal[Player1]).toHaveLength(r);
+        expect(deal[Player2]).toHaveLength(r);
+        dealtIds.push(...deal[Player1]!.map(cardId), ...deal[Player2]!.map(cardId));
+        remaining = remaining.slice(r * TWO.length);
       }
       expect(dealtIds).toHaveLength(12);
       expect(new Set(dealtIds).size).toBe(12);
@@ -68,7 +75,7 @@ describe("deck, shuffle and dealing (REQ-001)", () => {
     // goodness-of-fit test (df = 31). Out of 32 positions the uniform shuffle sits near df
     // (measured ≈ 28–30); a modulo-biased shuffle collapses the distribution and explodes
     // the statistic (measured ≈ 1.3e5), so the ceiling below is generous yet discriminating.
-    const TRACKED = ["1H", "8C", "5S"] as const;
+    const TRACKED = ["7H", "AC", "KS"] as const; // valid common-deck ids (ranks 7..A)
     const trials = 32000;
     const buckets = new Map<string, number[]>(TRACKED.map((id) => [id, new Array(DECK_SIZE).fill(0)]));
     for (let t = 0; t < trials; t++) {
@@ -98,7 +105,7 @@ describe("deck, shuffle and dealing (REQ-001)", () => {
     // returns promptly instead of hanging or blocking.
     const deck = shuffle(createDeck(), createRng(99));
     const start = performance.now();
-    dealRound(deck, 3);
+    dealRound(deck, 3, seats(5));
     const elapsed = performance.now() - start;
     expect(elapsed).toBeLessThan(100);
   });
@@ -109,13 +116,19 @@ describe("dealRound boundary errors (RVW-030)", () => {
   it("dealRound rejects a round outside the integer range 1..3 (RVW-030)", () => {
     const deck = createDeck();
     for (const bad of [0, 4, 3.5, -1, Number.NaN]) {
-      expect(() => dealRound(deck, bad), `round=${bad}`).toThrow(RuleError);
+      expect(() => dealRound(deck, bad, TWO), `round=${bad}`).toThrow(RuleError);
     }
   });
 
   it("dealRound rejects an exhausted deck (RVW-030)", () => {
     // round 3 needs 6 cards; five are not enough
-    expect(() => dealRound(createDeck().slice(0, 5), 3)).toThrow(RuleError);
-    expect(() => dealRound([], 1)).toThrow(RuleError);
+    expect(() => dealRound(createDeck().slice(0, 5), 3, TWO)).toThrow(RuleError);
+    expect(() => dealRound([], 1, TWO)).toThrow(RuleError);
+  });
+
+  it("dealRound rejects an empty or duplicated table (DEC-028)", () => {
+    const deck = createDeck();
+    expect(() => dealRound(deck, 1, [])).toThrow(RuleError);
+    expect(() => dealRound(deck, 1, [Player1, Player1])).toThrow(RuleError);
   });
 });

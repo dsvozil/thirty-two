@@ -1,68 +1,108 @@
 // Core domain types for the rules engine (framework-free — DEC-001 / DES-001).
 // The module is pure TypeScript: no React, no DOM, no network, no storage.
+//
+// Sprint 5 (DEC-028 / DES-014): the engine generalises **in place** to 2–5 players. The
+// player aliases stay role-agnostic (`Player1`…`Player5`), a deal becomes a per-seat map,
+// and a trick records the played cards in turn order.
 
 /** The four suits. Rank order is H < D < S < C (see SUIT_RANK). */
 export type Suit = "H" | "D" | "S" | "C";
 
-/** A card value, 1..8. */
-export type CardValue = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+/**
+ * A card rank on the common 32-card deck (DEC-027 / DES-013): a numeric rank 7..14 where
+ * 10=10, J=11, Q=12, K=13, A=14. It replaces the old abstract value 1..8. The comparison
+ * rule is unchanged — rank first, then suit rank (DES-003) — and the arithmetic (the bot's
+ * mean) stays numeric.
+ */
+export type Rank = 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14;
 
-/** A card is compared by value first, then by suit rank (DES-003). */
+/** A card is compared by rank first, then by suit rank (DES-003 / DEC-027). */
 export interface Card {
   readonly suit: Suit;
-  readonly value: CardValue;
+  readonly rank: Rank;
 }
 
 /**
- * A player is identified by a stable **alias** (DEC-008, DEC-009). Keeping the alias a
- * plain string — rather than a closed union — is what leaves the rules engine open to
- * more players later (`Player3`…`PlayerN`) without changing the trick-resolution
- * signatures.
+ * A player is identified by a stable **alias** (DEC-008, DEC-009). The alias is a plain
+ * string so the rules engine generalises to 2–5 players (DEC-028) without changing the
+ * trick-resolution signatures; the closed set of aliases is the table below.
  */
 export type PlayerId = string;
 
 /**
- * The player aliases of the duel (DEC-009): role-agnostic — an alias says nothing about
- * bot vs human. A later feature maps chosen display names onto these stable aliases; the
- * alias stays the internal identity. Pass these constants, not bare literals.
+ * The player aliases of a match (DEC-009 / DEC-028): role-agnostic — an alias says nothing
+ * about bot vs human. A match uses the first N of these, in seat order. Pass these constants,
+ * not bare literals.
  */
 export const Player1: PlayerId = "Player1";
 export const Player2: PlayerId = "Player2";
+export const Player3: PlayerId = "Player3";
+export const Player4: PlayerId = "Player4";
+export const Player5: PlayerId = "Player5";
 
 /**
- * The two sides of the duel, in a fixed order (DEC-009). This is the **single source of
- * truth** for the players of the game: `match.ts` and `scoring.ts` import it rather than
- * each re-declaring the pair, and {@link otherPlayer} walks it (RVW-028).
+ * Every seat of a table, in fixed seat order (DEC-028). This is the **single source of
+ * truth** for the players of the game: the engine and the scoring import it rather than
+ * each re-declaring a list, and {@link seats} slices it to a match's player count.
  */
-export const DUEL: readonly PlayerId[] = [Player1, Player2];
+export const PLAYERS: readonly PlayerId[] = [Player1, Player2, Player3, Player4, Player5];
+
+/** A match may have 2 to 5 players (REQ-012). */
+export const MIN_PLAYERS = 2;
+export const MAX_PLAYERS = 5;
+
+/**
+ * The seats of a match of `playerCount` players, in seat order (`Player1`…`PlayerN`).
+ *
+ * @param playerCount the number of players, an integer in {@link MIN_PLAYERS}..{@link MAX_PLAYERS}.
+ * @returns a fresh array of the match's player aliases.
+ * @throws {RuleError} when `playerCount` is not an integer in 2..5.
+ */
+export function seats(playerCount: number): PlayerId[] {
+  if (!Number.isInteger(playerCount) || playerCount < MIN_PLAYERS || playerCount > MAX_PLAYERS) {
+    throw new RuleError(
+      `player count must be an integer in ${MIN_PLAYERS}..${MAX_PLAYERS}, got ${playerCount}`,
+    );
+  }
+  return PLAYERS.slice(0, playerCount);
+}
 
 /** An injected random source returning a number in [0, 1) (DES-002). */
 export type Rng = () => number;
 
-/** One round's hands, keyed by player alias, plus the cards left in the deck. */
-export interface Deal {
-  Player1: Card[];
-  Player2: Card[];
-  remaining: Card[];
+/**
+ * One round's hands: a **per-seat map** (DEC-028), keyed by player alias. The cards left in
+ * the deck are not part of the deal — a caller advances the deck by `round * playerCount`
+ * cards (each seat receives exactly `round` cards).
+ */
+export type Deal = Record<PlayerId, readonly Card[]>;
+
+/** One card played to a trick, and who played it (in turn order — DEC-028). */
+export interface TrickPlay {
+  readonly player: PlayerId;
+  readonly card: Card;
 }
 
 /**
- * One trick, played sequentially: the leader plays `leaderCard`, the opponent
- * answers with `followerCard` after seeing it, and `winner` records who took it
- * (set once the trick is resolved). `winner` is absent while the trick is open.
+ * One trick, played sequentially in turn order (DEC-028): `plays` records each player's card
+ * as it is laid down after seeing the cards already played, and `winner` records who took it
+ * (set once the trick is resolved, i.e. after every player has played). `winner` is absent
+ * while the trick is open.
  */
 export interface Trick {
   leader: PlayerId;
-  leaderCard: Card;
-  followerCard?: Card;
+  plays: TrickPlay[];
   winner?: PlayerId;
 }
 
-/** One finished round: its number (1..3), its tricks, and who won it (or `draw`). */
+/** One finished round: its number (1..3), its tricks, its bids, and its points. */
 export interface Round {
   number: 1 | 2 | 3;
   tricks: Trick[];
-  winner: PlayerId | "draw";
+  /** This round's bids, in bidding order (REQ-010). */
+  bids: Bid[];
+  /** This round's points per seat — a hit (bid == tricks) is 10 + tricks, a miss is tricks. */
+  scores: Record<PlayerId, number>;
 }
 
 /** The state of a match in progress: the deck, the current round, the finished rounds. */
@@ -72,28 +112,79 @@ export interface MatchState {
   history: Round[];
 }
 
-/** The full result of a match: rounds won, tricks won, and the overall outcome. */
+/**
+ * One player's round prediction (REQ-010 / DEC-029): the number of tricks the player bid,
+ * an integer 0..r (r = the round's tricks). The bids of a round are recorded in bidding
+ * order (the leader bids last) and are public once placed.
+ */
+export interface Bid {
+  readonly player: PlayerId;
+  readonly amount: number;
+}
+
+/**
+ * How the bots pick their bids (REQ-015 / DEC-030):
+ * - `expected` — the count of the bot's cards whose rank strictly beats the unseen mean;
+ * - `simple`   — the fixed ⌊r/2⌋.
+ * The player selects it in the menu; both policies are deterministic.
+ */
+export type Difficulty = "expected" | "simple";
+
+/**
+ * The full result of a match.
+ *
+ * Sprint 5 (DEC-029 / REQ-011): scored by **points** — a player bids *b* and takes *t*
+ * tricks; a hit (*b* = *t*) scores 10 + *t*, a miss scores *t*. The match is won by the
+ * most points; among players tied on points, the most total tricks wins; if still tied,
+ * those players draw. (The transitional most-tricks result of TASK-025 is gone.)
+ */
 export interface MatchResult {
-  roundsWon: Record<PlayerId, number>;
+  points: Record<PlayerId, number>;
   tricksWon: Record<PlayerId, number>;
   result: PlayerId | "draw";
 }
 
 export const SUITS: readonly Suit[] = ["H", "D", "S", "C"];
-export const VALUES: readonly CardValue[] = [1, 2, 3, 4, 5, 6, 7, 8];
+
+/** The eight ranks of the common deck, low to high (DEC-027). */
+export const RANKS: readonly Rank[] = [7, 8, 9, 10, 11, 12, 13, 14];
 
 /** Suit rank: hearts 1 < diamonds 2 < spades 3 < clubs 4 (DES-003). */
 export const SUIT_RANK: Readonly<Record<Suit, number>> = { H: 1, D: 2, S: 3, C: 4 };
 
-/** 32 distinct cards = 4 suits × 8 values. */
-export const DECK_SIZE = SUITS.length * VALUES.length;
+/** 32 distinct cards = 4 suits × 8 ranks. */
+export const DECK_SIZE = SUITS.length * RANKS.length;
 
 /** A match is three rounds (round r deals r cards to each player). */
 export const ROUNDS = 3;
 
-/** The unique id of a card, e.g. `"7H"` (value then suit, DEC-003). */
+/** The display label of each rank (DEC-027 / DES-013). */
+const RANK_LABELS: Readonly<Record<Rank, string>> = {
+  7: "7",
+  8: "8",
+  9: "9",
+  10: "10",
+  11: "J",
+  12: "Q",
+  13: "K",
+  14: "A",
+};
+
+/**
+ * The display label of a rank — `"7"`, `"8"`, `"9"`, `"10"`, `"J"`, `"Q"`, `"K"`, `"A"`
+ * (DEC-027). The function is the single home of the rank→label mapping, so card ids and
+ * the card faces agree. The rendering is text only — no card asset or font (DEC-018/027).
+ *
+ * @param rank a rank of the common deck (7..14).
+ * @returns the rank's display label.
+ */
+export function rankLabel(rank: Rank): string {
+  return RANK_LABELS[rank];
+}
+
+/** The unique id of a card, e.g. `"7H"` (rank label then suit, DEC-003 / DEC-027). */
 export function cardId(card: Card): string {
-  return `${card.value}${card.suit}`;
+  return `${rankLabel(card.rank)}${card.suit}`;
 }
 
 /**
@@ -108,18 +199,21 @@ export class RuleError extends Error {
 }
 
 /**
- * The other side of the duel: the follower of a trick, the non-leading player of
- * round 2, etc. The duel has exactly two sides today (DEC-009 keeps the aliases open
- * to `PlayerN`); an unknown alias is a caller error.
+ * The seat after `player` around the table (DEC-028) — the follower of a trick, the next
+ * round's leader, etc. Wraps from the last seat back to the first.
  *
- * @param alias a known player alias.
- * @returns the other player's alias (`Player2` when given `Player1`, and vice versa).
- * @throws {RuleError} when `alias` is not one of the two known aliases.
+ * @param player a seat of the table.
+ * @param players the table's seats, in seat order.
+ * @returns the next seat, wrapping around.
+ * @throws {RuleError} when `players` is empty or `player` is not a seat of the table.
  */
-export function otherPlayer(alias: PlayerId): PlayerId {
-  const index = DUEL.indexOf(alias);
-  if (index === -1) {
-    throw new RuleError(`unknown player alias "${alias}": the duel has two sides today`);
+export function nextSeat(player: PlayerId, players: readonly PlayerId[]): PlayerId {
+  if (players.length === 0) {
+    throw new RuleError("cannot take the next seat of an empty table");
   }
-  return DUEL[(index + 1) % DUEL.length]!;
+  const index = players.indexOf(player);
+  if (index === -1) {
+    throw new RuleError(`unknown player alias "${player}": not a seat of the table`);
+  }
+  return players[(index + 1) % players.length]!;
 }

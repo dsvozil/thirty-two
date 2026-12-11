@@ -1,15 +1,30 @@
 // The menu overlay (REQ-008, DES-010): a modal dialog shown over the play page. On load it
-// offers Start match + How to play; mid-match it is the PAUSE menu — a context line, Resume
-// (keeps the match), a confirmed New match (discards it knowingly) and How to play.
+// offers a player-count selector (2–5, default 2 — REQ-008 AC1) plus Start match + How to
+// play; mid-match it is the PAUSE menu — a context line, Resume (keeps the match), a confirmed
+// New match (discards it knowingly) and How to play.
 //
 // It is view-only chrome: it holds no match state — App owns the overlay state and the
-// match lives one level below, unchanged while the menu is open (REQ-008 AC5 / TST-058).
+// match settings, and the match lives one level below, unchanged while the menu is open
+// (REQ-008 AC5 / TST-058).
 import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
+import { MAX_PLAYERS, MIN_PLAYERS, type Difficulty } from "../game";
 import { colors } from "../theme";
 import { dialogPanelStyle, overlayButtonStyle, scrimStyle, trapTab } from "./overlay";
 
 const HEADING_ID = "menu-dialog-title";
+// The player-count options derive from the engine's bounds (RVW-505) — no hard-coded list,
+// and no dead `disabled` clause.
+const PLAYER_COUNTS: readonly number[] = Array.from(
+  { length: MAX_PLAYERS - MIN_PLAYERS + 1 },
+  (_, index) => MIN_PLAYERS + index,
+);
+const DIFFICULTIES = ["expected", "simple"] as const;
+// RVW-602/508: each option carries its concrete consequence — what the bots' bidding does.
+const DIFFICULTY_LABELS: Readonly<Record<Difficulty, string>> = {
+  expected: "Expected — the bot bids to its tricks",
+  simple: "Simple — the bot bids a fixed amount",
+};
 
 export interface MenuProps {
   /** Whether a match is in progress (the pause menu) or not (the entry menu). */
@@ -18,6 +33,14 @@ export interface MenuProps {
   readonly round?: number;
   /** Whose turn it is (mid-match) for the context line. */
   readonly turn?: string;
+  /** The chosen player count for the next match (2–5) — the entry menu's selector (REQ-008). */
+  readonly playerCount?: number;
+  /** Sets the player count before a match starts (REQ-008 AC1/AC2). */
+  readonly onPlayerCountChange?: (playerCount: number) => void;
+  /** The chosen bidding difficulty (REQ-015) — the entry menu's selector. */
+  readonly difficulty?: Difficulty;
+  /** Sets the bots' bid policy before a match starts (REQ-015 AC1). */
+  readonly onDifficultyChange?: (difficulty: Difficulty) => void;
   /** Which control receives focus on open: the first one, or How to play (menu↔help return). */
   readonly initialFocus?: "first" | "howToPlay";
   readonly onStart?: () => void;
@@ -30,6 +53,10 @@ export default function Menu({
   inMatch = false,
   round,
   turn,
+  playerCount = MIN_PLAYERS,
+  onPlayerCountChange,
+  difficulty = "expected",
+  onDifficultyChange,
   initialFocus = "first",
   onStart,
   onResume,
@@ -110,11 +137,51 @@ export default function Menu({
             </div>
           </>
         ) : (
-          <div style={{ display: "grid", gap: "0.5rem", marginTop: "1rem" }}>
+          <>
+            {/* REQ-008 AC1: the entry menu picks the player count (2–5, default 2). */}
+            <fieldset style={{ border: "none", padding: 0, margin: "0 0 1rem" }}>
+              <legend style={{ color: colors.text, padding: 0 }}>Players</legend>
+              <div style={{ display: "flex", gap: "0.75rem", marginTop: "0.25rem" }}>
+                {PLAYER_COUNTS.map((count) => (
+                  <label key={count} style={{ color: colors.text, minHeight: 44, display: "flex", gap: "0.25rem", alignItems: "center" }}>
+                    <input
+                      type="radio"
+                      name="players"
+                      value={count}
+                      checked={playerCount === count}
+                      onChange={() => onPlayerCountChange?.(count)}
+                    />
+                    {count} players
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            {/* REQ-015 AC1: the entry menu picks the bots' bidding difficulty (default Expected). */}
+            <fieldset style={{ border: "none", padding: 0, margin: "0 0 1rem" }}>
+              <legend style={{ color: colors.text, padding: 0 }}>Bidding difficulty</legend>
+              <div style={{ display: "flex", gap: "0.75rem", marginTop: "0.25rem" }}>
+                {DIFFICULTIES.map((level) => (
+                  <label key={level} style={{ color: colors.text, minHeight: 44, display: "flex", gap: "0.25rem", alignItems: "center" }}>
+                    <input
+                      type="radio"
+                      name="difficulty"
+                      value={level}
+                      checked={difficulty === level}
+                      onChange={() => onDifficultyChange?.(level)}
+                    />
+                    {DIFFICULTY_LABELS[level]}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
             <button ref={startRef} type="button" onClick={() => onStart?.()} style={overlayButtonStyle()}>
               Start match
             </button>
-          </div>
+            {/* TASK-030 (moreideas #10): the menu credits the game's origin. */}
+            <p style={{ color: colors.text, margin: "1rem 0 0" }}>
+              Thirty-Two — a card game inspired by Neanderthaler, dsvozil
+            </p>
+          </>
         )}
         <div style={{ display: "grid", gap: "0.5rem", marginTop: "0.5rem" }}>
           <button
