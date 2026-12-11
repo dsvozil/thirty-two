@@ -298,8 +298,8 @@ describe("TST-081 a disconnect holds and a reconnect resumes the state (REQ-016 
   });
 });
 
-describe("TST-082 the opponent's hand never crosses the wire (REQ-016 AC5)", () => {
-  it("TST-082 player X's payload carries X's hand and never Y's hand (nor the token hashes)", async () => {
+describe("TST-082 the opponent's hand never crosses the wire outside the scoped blind reveal (REQ-016 AC5)", () => {
+  it("TST-082 player X's payload carries X's hand; Y's hand only under the scoped blindReveal (never the token hashes)", async () => {
     const app = createApp({ clientDir: null, online: service });
     const created = await createRoom(app);
     const joined = await request(app).post(`/api/online/rooms/${created.body.code}/join`).send({});
@@ -315,12 +315,24 @@ describe("TST-082 the opponent's hand never crosses the wire (REQ-016 AC5)", () 
 
     // the viewer sees EXACTLY their own hand
     expect(view.session!.hand.map(cardKey).sort()).toEqual(p1Hand.map(cardKey).sort());
-    // the opponent's hand is present only as a COUNT
+    // the opponent's hand is present only as a COUNT in the default projection
     expect(view.session!.handCounts.Player2).toBe(p2Hand.length);
-    // no opponent card object appears anywhere in the payload
-    const cardsInPayload = collectCards(view).map(cardKey);
+
+    // DES-030 / DEC-041 (REQ-016 AC5, REQ-020): round 1 is a BLIND round, so its bidding window
+    // legitimately reveals the OPPONENTS' hands — but ONLY under the scoped, never-persisted
+    // `blindReveal` field the server computes for the window. Outside that scoped field, no
+    // opponent card object may appear anywhere in the payload.
+    const { blindReveal, ...sessionOutsideReveal } = view.session!;
+    expect(blindReveal, "round 1 is a blind bidding window — the scoped reveal is expected").toBeDefined();
+    expect(Object.keys(blindReveal!)).toEqual(["Player2"]);
+    expect(blindReveal!.Player2!.map(cardKey).sort()).toEqual(p2Hand.map(cardKey).sort());
+    expect(blindReveal!.Player1).toBeUndefined(); // the viewer's own hand is never duplicated
+
+    const outsideReveal = collectCards(sessionOutsideReveal).map(cardKey);
     for (const card of p2Hand) {
-      expect(cardsInPayload, `opponent card ${cardKey(card)} leaked`).not.toContain(cardKey(card));
+      expect(outsideReveal, `opponent card ${cardKey(card)} leaked outside blindReveal`).not.toContain(
+        cardKey(card),
+      );
     }
     // and no bearer token hash is ever serialised
     const raw = JSON.stringify(view);

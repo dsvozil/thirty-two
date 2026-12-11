@@ -10,7 +10,17 @@
 //
 // The game import is explicit (`.js`) so this module also type-checks under the server's
 // NodeNext program (tsconfig.server.json), not only the client's bundler program.
-import type { Bid, Card, Difficulty, MatchResult, Phase, PlayerId, Round, Trick } from "../game/index.js";
+import type {
+  Bid,
+  Card,
+  Difficulty,
+  MatchResult,
+  Phase,
+  PlayerId,
+  Round,
+  RoundResult,
+  Trick,
+} from "../game/index.js";
 
 /** One seat's public row: taken, and whether it is the viewer. */
 export interface SeatView {
@@ -37,6 +47,27 @@ export interface SessionView {
   readonly difficulty: Difficulty;
   readonly legalBids: number[];
   readonly yourTurn: boolean;
+  /** The round's tricks available (r) — the top of the 0..r bid range (REQ-010). */
+  readonly roundSize: number;
+  /** The match's round count (the pyramid length) — display only (REQ-007). */
+  readonly rounds: number;
+  /** Whether the viewer is the round's LAST bidder (REQ-010 AC2). */
+  readonly isLastBidder: boolean;
+  /** The equalising value removed when the viewer bids last (`null` otherwise, REQ-010 AC3). */
+  readonly bidEqualiser: number | null;
+  /** The current round's per-seat prediction outcome (`roundResults`) — REQ-014. */
+  readonly roundResults: Readonly<Record<PlayerId, RoundResult>>;
+  /** The live trick tally per seat (`tricksWon`) — orders the points panel (TASK-045). */
+  readonly tricksWon: Readonly<Record<PlayerId, number>>;
+  /** The last resolved trick (`lastResolvedTrick`) — drives the trick-result overlay (TASK-053). */
+  readonly lastResolvedTrick: Trick | null;
+  /**
+   * DES-030 (REQ-016 AC5 / REQ-020): the SCOPED blind reveal — the OTHER players' hands, present
+   * ONLY during a blind round's bidding window and **never persisted**. It is a server-computed
+   * decision (not a projection collapse); the field is ABSENT outside the window, so no hand ever
+   * crosses the wire outside a blind bidding window.
+   */
+  readonly blindReveal?: Readonly<Record<PlayerId, readonly Card[]>>;
 }
 
 /** The whole payload of one `state` SSE frame. */
