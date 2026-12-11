@@ -662,8 +662,16 @@ workflow_observations:
     timestamp: "2026-12-11T17:30:00+00:00"
     sprint: 7
     summarized: false
-last_activity: "/gse:deliver"               # e.g., /gse:produce
-last_activity_timestamp: "2026-12-11T17:30:00+00:00"            # ISO 8601 timestamp
+  - axis: workflow_health
+    moment: "activity_closure:/gse:integrate (sprint 7 - the project closes)"
+    observation: "INTEGRATE closed the project lifecycle. 3 config review.custom_checks (cross-feature composition; verify the SERVED build; run the checker) + LRN-009 (verify the integration + the served build). Sprint-08 seeded + open-questions.md (OQ-007 the LLM CORS, OQ-008 the DB volume/TTL, OQ-009 the online live verification, OQ-010 TASK-018). Project: 7 sprints, 45 tasks all delivered, v0.7.0 live, 302/302, health 8.6. The recurring failure across all 7 sprints was NEVER code quality - always the measurement substrate."
+    evidence: "docs/learning/LRN-009-verify-the-integration.md; docs/sprints/sprint-07/open-questions.md; tag v0.7.0"
+    severity: medium
+    timestamp: "2026-12-11T17:45:00+00:00"
+    sprint: 7
+    summarized: false
+last_activity: "/gse:integrate"               # e.g., /gse:produce
+last_activity_timestamp: "2026-12-11T17:45:00+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
