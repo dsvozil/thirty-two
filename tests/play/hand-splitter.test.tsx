@@ -97,7 +97,7 @@ describe("TST-114 the splitter marks the cards that beat the current trick (REQ-
 
   it("TST-114 keeps every card playable — the splitter is advisory only", () => {
     const hand = renderHand(DEAL, card(11, "H"));
-    const buttons = within(hand).getAllByRole("button");
+    const buttons = within(hand).getAllByRole<HTMLButtonElement>("button");
     expect(buttons.map((b) => b.textContent)).toEqual(["A♣", "K♥", "10♠", "7♦"]);
     expect(buttons.every((b) => !b.disabled)).toBe(true);
     // the separator is not a focusable control (keyboard order unaffected)

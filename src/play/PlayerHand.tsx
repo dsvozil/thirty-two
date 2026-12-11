@@ -8,8 +8,15 @@
 //
 // The focus ring (the browser's default outline) and the selection cue (an inset
 // box-shadow) coexist and are distinguished by SHAPE, not colour (RVW-105).
-import type { CSSProperties, Ref } from "react";
-import { cardId, type Card, type Suit } from "../game";
+//
+// TASK-062 (REQ-002 / REQ-007 AC6): the hand is drawn SORTED BY VALUE descending (rank, then
+// suit) — the strongest card at the left — and, when the human is ANSWERING an open trick, a
+// vertical SPLITTER separates the cards that BEAT the trick's best card (left) from those that
+// do not (right). The order and the predicate come from `src/game/` (`sortByValueDescending`,
+// `beatsCurrentTrick`) — the view re-implements no rule. The splitter is ADVISORY (every card
+// stays playable — no follow-suit rule) and is hidden when the human leads or no card beats.
+import { Fragment, type CSSProperties, type Ref } from "react";
+import { beatsCurrentTrick, cardId, sortByValueDescending, type Card, type Suit } from "../game";
 import { colors } from "../theme";
 import { cardFace } from "./cardFace";
 import { cardLabel } from "./labels";
@@ -28,6 +35,11 @@ export interface PlayerHandProps {
   readonly label?: string;
   /** The human seat's light background tint (TASK-051) — colours the hand area and its cards. */
   readonly tint?: string;
+  /**
+   * The strongest card of the open trick the human is answering, or `null`/omitted when the
+   * human **leads** (TASK-062). It drives the advisory splitter only — every card stays playable.
+   */
+  readonly currentBest?: Card | null;
 }
 
 const base = (suit: Suit): CSSProperties => ({
@@ -58,6 +70,15 @@ export function handCardStyle(
   };
 }
 
+/** The advisory splitter's inline shape (TASK-062): a thin vertical rule spanning the cards. */
+const splitterStyle: CSSProperties = {
+  alignSelf: "stretch",
+  width: 2,
+  minHeight: 92,
+  borderRadius: 1,
+  background: colors.cardBorder,
+};
+
 export function PlayerHand({
   cards,
   interactive,
@@ -67,30 +88,61 @@ export function PlayerHand({
   sectionRef,
   label = "Your hand",
   tint,
+  currentBest = null,
 }: PlayerHandProps) {
+  // Sorted by value (strongest first) so the "beats the trick" cards form a contiguous prefix
+  // (TASK-062). `sortByValueDescending` / `beatsCurrentTrick` are the engine's rules — the view
+  // only lays them out (REQ-007 AC6).
+  const ordered = sortByValueDescending(cards);
+  const beating =
+    currentBest === null ? 0 : ordered.filter((card) => beatsCurrentTrick(card, currentBest)).length;
+  // The splitter is HIDDEN when the human leads (no current trick) or when NO card beats.
+  const split = currentBest !== null && beating > 0 ? beating : null;
+
   return (
     <section
       ref={sectionRef}
       className="player-hand"
       aria-label={label}
-      style={tint ? { background: tint } : undefined}
+      // Left-aligned so the split position is stable (TASK-062), and the seat tint when given.
+      style={{ justifyContent: "flex-start", ...(tint ? { background: tint } : {}) }}
     >
-      {cards.map((card) => {
+      {ordered.map((card, index) => {
         const id = cardId(card);
         const selected = selectedId === id;
         return (
-          <button
-            key={id}
-            type="button"
-            disabled={!interactive}
-            aria-pressed={selected}
-            onClick={() => (selected ? onPlay(card) : onSelect(id))}
-            style={handCardStyle(interactive, selected, tint, card.suit)}
-          >
-            {cardLabel(card)}
-          </button>
+          <Fragment key={id}>
+            {split !== null && index === split && (
+              <span
+                role="separator"
+                aria-orientation="vertical"
+                aria-label="Cards that beat the current trick"
+                className="hand-split"
+                style={splitterStyle}
+              />
+            )}
+            <button
+              type="button"
+              disabled={!interactive}
+              aria-pressed={selected}
+              onClick={() => (selected ? onPlay(card) : onSelect(id))}
+              style={handCardStyle(interactive, selected, tint, card.suit)}
+            >
+              {cardLabel(card)}
+            </button>
+          </Fragment>
         );
       })}
+      {/* every card beats the current best — the split sits at the right edge */}
+      {split !== null && split === ordered.length && (
+        <span
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Cards that beat the current trick"
+          className="hand-split"
+          style={splitterStyle}
+        />
+      )}
     </section>
   );
 }

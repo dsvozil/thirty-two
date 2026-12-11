@@ -236,6 +236,18 @@ export function isLeading(session: MatchSession): boolean {
 }
 
 /**
+ * The strongest card of the **open trick the acting seat is answering**, or `null` when there is
+ * no open trick (a new trick is being led) or the trick is already resolved. The single home of
+ * "the card to beat" — the play page reads it and hands it to the hand's advisory splitter
+ * instead of re-deriving the strongest play itself (REQ-007 AC6 / TASK-062).
+ */
+export function currentTrickBest(session: MatchSession): Card | null {
+  const open = session.trick;
+  if (open === null || open.winner !== undefined) return null;
+  return strongestPlayed(open.plays);
+}
+
+/**
  * The **live trick tally** — the completed rounds plus the round in progress (RVW-113),
  * keyed by player alias (every seat is present, zero when it has won nothing). It is derived
  * from the session, not recomputed by the view, so REQ-007 AC6 ("the page holds view state
