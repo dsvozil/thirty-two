@@ -154,7 +154,15 @@ export default function PlayPage({
 
   return (
     <main
-      style={{ maxWidth: 720, margin: "2rem auto", fontFamily: "system-ui, sans-serif", color: colors.text }}
+      style={{
+        minHeight: "100vh",
+        maxWidth: 720,
+        margin: "0 auto",
+        padding: "2rem 1rem",
+        fontFamily: "system-ui, sans-serif",
+        color: colors.text,
+        background: colors.background,
+      }}
     >
       <header style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
         <h1 style={{ margin: 0 }}>Thirty-Two</h1>

@@ -31,5 +31,3 @@ export const colors = {
   botPatternLight: "#c9c9cf",
   botPatternDark: "#8f8f96",
 } as const;
-
-export type ThemeColors = typeof colors;

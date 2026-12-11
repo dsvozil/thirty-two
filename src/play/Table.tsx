@@ -3,6 +3,7 @@
 import type { CSSProperties } from "react";
 import type { Card } from "../game";
 import { colors } from "../theme";
+import { cardFace } from "./cardFace";
 import { cardLabel } from "./labels";
 
 export interface TableProps {
@@ -12,21 +13,11 @@ export interface TableProps {
   readonly followerCard: Card | null;
 }
 
-const cardFace: CSSProperties = {
-  width: 64,
-  height: 92,
-  display: "grid",
-  placeItems: "center",
-  fontSize: "1.4rem",
-  borderRadius: 8,
-  border: `1px solid ${colors.cardBorder}`,
-  background: colors.cardFace,
-  color: colors.text,
-};
+const face: CSSProperties = { ...cardFace, background: colors.cardFace };
 
 // The empty slot's `—` is real text, so it keeps `colors.text` (>= 4.5:1). Using the
 // border token for it dropped the placeholder to ~3.45:1 (RVW-109).
-const empty: CSSProperties = { ...cardFace, color: colors.text };
+const empty: CSSProperties = { ...face, color: colors.text };
 
 /**
  * The rendered style of one table card slot. Exported so the contrast test (TST-038) can
@@ -34,7 +25,7 @@ const empty: CSSProperties = { ...cardFace, color: colors.text };
  * the isolated hex tokens (RVW-109).
  */
 export function tableFaceStyle(isEmpty: boolean): CSSProperties {
-  return isEmpty ? empty : cardFace;
+  return isEmpty ? empty : face;
 }
 
 export function Table({ leaderCard, followerCard }: TableProps) {
