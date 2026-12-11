@@ -477,9 +477,17 @@ workflow_observations:
     timestamp: "2026-12-11T09:51:12+00:00"
     sprint: 4
     summarized: false
+  - axis: workflow_health
+    moment: "activity_closure:/gse:tests (sprint 4)"
+    observation: "Sprint 4 test strategy approved: 15 TSTs (TST-046..060) covering the overlay flow (incl. the RVW-149 pause/resume), the help content, the modal accessibility (the inert background), the typecheck gate (REQ-104) and the API-surface scan (REQ-105), plus a server test replacing the deleted tests/api.test.ts. The Playwright trigger ('the UI has grown') arrived but was declined again — the overlay adds no routing, so jsdom covers it (recorded honestly in the strategy)."
+    evidence: "docs/sprints/sprint-04/test-strategy.md"
+    severity: info
+    timestamp: "2026-12-11T09:55:18+00:00"
+    sprint: 4
+    summarized: false
 
-last_activity: "/gse:preview"               # e.g., /gse:produce
-last_activity_timestamp: "2026-12-11T09:51:12+00:00"            # ISO 8601 timestamp
+last_activity: "/gse:tests"               # e.g., /gse:produce
+last_activity_timestamp: "2026-12-11T09:55:18+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -509,6 +517,10 @@ activity_history:                   # sprint-4 activities (reset at promotion; s
     completed_at: "2026-12-11T09:51:12+00:00"
     sprint: 4
     notes: "Static wireframe of the menu + help overlay approved; UX pass 1 HIGH/6 MED/3 LOW — the HIGH mid-match flow (RVW-149/150) fixed in the design (Resume + confirmed New match + a Menu opener); 3 MEDIUMs + 3 LOWs carried as a PRODUCE/TESTS checklist."
+  - activity: /gse:tests
+    completed_at: "2026-12-11T09:55:18+00:00"
+    sprint: 4
+    notes: "Test strategy approved: 15 TSTs (TST-046..060) — the overlay flow, the help content, the modal accessibility, the typecheck gate (REQ-104) and the API-surface scan (REQ-105), plus a server test; review passes skipped (no trigger)."
 sessions_without_progress: 1           # incremented each /gse:go or /gse:resume with no TASK status change
 task_status_snapshot:                  # map TASK-id → status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress
   TASK-001: delivered

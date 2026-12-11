@@ -52,16 +52,19 @@ workflow:
     - activity: preview
       completed_at: "2026-12-11T09:51:12+00:00"
       notes: "Static wireframe of the menu + help overlay approved; UX pass 1 HIGH/6 MED/3 LOW — the HIGH mid-match flow (RVW-149/150) fixed in the design, 3 MEDIUMs + 3 LOWs carried as PRODUCE/TESTS checklist"
-  active: tests
-  pending: [produce, review, deliver]
+    - activity: tests
+      completed_at: "2026-12-11T09:55:18+00:00"
+      notes: "15 TSTs (TST-046..060) defined: the overlay flow, the help content, the modal accessibility, typecheck (REQ-104) and the API-surface scan (REQ-105) + a server test; review passes skipped (no trigger)"
+  active: produce
+  pending: [review, deliver]
   skipped: []
 
 coherence:
-  last_evaluated: "2026-12-11T09:51:12+00:00"
+  last_evaluated: "2026-12-11T09:55:18+00:00"
   scope_changes: []
   alerts: []
 
 risks: []
 
 created: "2026-12-11T09:28:05+00:00"
-updated: "2026-12-11T09:51:12+00:00"
+updated: "2026-12-11T09:55:18+00:00"
