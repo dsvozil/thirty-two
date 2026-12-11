@@ -32,6 +32,37 @@ export function compareCards(a: Card, b: Card): 1 | -1 {
 }
 
 /**
+ * True when `card` **beats** `currentBest` under the engine's order (`compareCards`): higher
+ * rank first, then higher suit rank (REQ-002). The **single home** of "does this card beat the
+ * card on the table" — the play page reads it for the hand's advisory splitter and re-implements
+ * no rule (REQ-007 AC6 / TASK-062).
+ *
+ * A card never beats itself: `compareCards` treats the identical pair as a caller error, so it
+ * is reported as `false` here rather than thrown — the splitter predicate must be total.
+ *
+ * @param card the candidate card (from a hand).
+ * @param currentBest the strongest card played to the open trick.
+ * @returns true when `card` is strictly stronger than `currentBest`.
+ */
+export function beatsCurrentTrick(card: Card, currentBest: Card): boolean {
+  if (cardId(card) === cardId(currentBest)) return false;
+  return compareCards(card, currentBest) === 1;
+}
+
+/**
+ * A hand ordered by value, **highest first** (rank, then suit — `compareCards`), returned as a
+ * new array (pure; the input is never mutated). The human's hand is drawn in this order so the
+ * strongest cards sit at the left (TASK-062 / REQ-007 AC6) and the "beats the trick" prefix the
+ * view splits off stays contiguous. The order is itself a rule, so it lives here, not in the view.
+ *
+ * @param hand the hand to order (not modified, may be a readonly view).
+ * @returns a new hand, strongest first.
+ */
+export function sortByValueDescending(hand: readonly Card[]): Card[] {
+  return [...hand].sort((a, b) => (cardId(a) === cardId(b) ? 0 : compareCards(b, a)));
+}
+
+/**
  * Resolve a trick: the single highest card (rank first, then suit rank) takes it and its
  * owner is returned (REQ-002 AC3 / DEC-028). `plays` holds one card per player, in turn
  * order — the order the cards were laid down, each after seeing the ones before it.

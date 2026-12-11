@@ -12,6 +12,7 @@ import {
   bidVsMax,
   botDecisionView,
   botStep,
+  currentTrickBest,
   isBidding,
   isBlindRound,
   isLeading,
@@ -559,6 +560,10 @@ export default function PlayPage({
           interactive={humanTurn}
           selectedId={selected}
           tint={tintFor(session.human)}
+          // TASK-062 (REQ-007 AC6 / REQ-002): only while the human is ANSWERING — the selector
+          // returns the open trick's best card (null when leading), so the splitter is the engine's
+          // rule, not the view's.
+          currentBest={humanTurn ? currentTrickBest(session) : null}
           onSelect={setSelected}
           onPlay={handlePlay}
         />
