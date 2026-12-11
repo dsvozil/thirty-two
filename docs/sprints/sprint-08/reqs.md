@@ -67,7 +67,7 @@ gse:
   3. Given a trick whose played cards number 2–5 (one per player), when it resolves, then the single highest card by (rank, then suit) takes the trick.
   4. Given a trick, when a player chooses, then its card is chosen **with the cards already played known**, and afterwards every player's hand has shrunk by exactly one card.
   5. Given any two distinct cards, when compared, then exactly one is stronger — a comparison is never a tie.
-- **Traces:** derives_from (TASK-002, TASK-019, TASK-025) | tested_by (TST-005, TST-006, TST-007, TST-008, TST-016, TST-017, TST-063) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-002, TASK-019, TASK-025) | tested_by (TST-005, TST-006, TST-007, TST-008, TST-016, TST-017, TST-063, TST-114) | supersedes (—) | superseded_by (—)
 
 ### REQ-004 — Per-sprint feature document
 
@@ -152,7 +152,7 @@ gse:
   8. Given the player uses only the **keyboard**, when they navigate the hand, the bidding controls and the buttons, then every interactive control is reachable and operable — per **REQ-103**.
   9. Given a trick resolves (the last card is played), when the result is shown, then a **trick-result overlay** presents the cards played (each tinted by the player's **seat colour** — the `theme.seatColors` set, confirmed at DESIGN), **who won the trick**, and, per player, the **points this round (REQ-011 scoring) and the tricks taken**; it is dismissible and keyboard-operable (REQ-103). *(sprint 8 — TASK-053)*
   10. Given a hand **hidden from the viewer** (a non-blind round — in a blind round the opponents' hands are instead revealed face-up, REQ-020 AC1), when it is shown, then it is represented by a **compact pane** naming the seat, its card count and its tricks/bid — **no face-down card row** is rendered — and the layout stays within a phone-width viewport (REQ-018). *(sprint 8 — TASK-055)*
-- **Traces:** derives_from (TASK-005, TASK-025, TASK-007, TASK-053, TASK-055) | tested_by (TST-030..033, TST-034, TST-045, TST-072, TST-073, TST-077, TST-097, TST-098, TST-099, TST-100, TST-101, TST-113) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-005, TASK-025, TASK-007, TASK-053, TASK-055) | tested_by (TST-030..033, TST-034, TST-045, TST-072, TST-073, TST-077, TST-097, TST-098, TST-099, TST-100, TST-101, TST-113, TST-114) | supersedes (—) | superseded_by (—)
 
 ### REQ-008 — Start, resume and pause a match from a menu overlay
 
