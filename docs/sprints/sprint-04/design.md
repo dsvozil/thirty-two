@@ -228,8 +228,8 @@ _Sprint 4 decisions (DES-010..DES-012). Earlier sprints' DES- stay in their own 
 
 ### DES-011 — The starter API is stripped; express stays as the static host (DEC-024)
 
-- **Decision:** delete `server/db.ts` and `src/api.ts`; remove the `/api/*` routes so `server/app.ts` is **static-only** (no routes, no database); `server/index.ts` keeps serving `dist/client` with the SPA fallback on `PORT` (default 3000). **express stays** as the static file server and the only runtime dependency. `npm start`, the course Dockerfile and the deploy contract are unchanged.
-- **Rationale:** the smallest change that removes the unauthenticated write surface (RVW-096/REQ-105) — `express.static` + its SPA fallback are already path-safe and battle-tested, the deploy is untouched (zero deploy risk), and no new code owns static-file serving.
+- **Decision:** delete `server/db.ts`, `src/api.ts` and `tests/api.test.ts`; remove the `/api/*` routes **and their follow-throughs** (`openDb(...)` in `server/index.ts`, `express.json()` and the db import in `server/app.ts`) so `server/app.ts` is **static-only**; `server/index.ts` keeps serving `dist/client` with a **specified SPA fallback** — an explicit **404 for every `/api/*` path**, `index.html` **only for HTML navigations** (never for asset-looking requests), and `Cache-Control` (hashed assets immutable; `index.html` no-cache) plus **`X-Content-Type-Options: nosniff`** via `express.static(…, { setHeaders })` (RVW-146/147). **express stays** as the static file server and the only runtime dependency; `npm start`, the Dockerfile and the deploy contract are unchanged.
+- **Rationale:** the smallest change that removes the unauthenticated write surface (RVW-096/REQ-105) — `express.static` + its SPA fallback are already path-safe, the deploy is untouched (zero deploy risk), and no new code owns static-file serving.
 - **Traces:** implements REQ-105; decided_by DEC-024; impacts TASK-022, TASK-006. **Gate-tier.**
 
 ### DES-012 — The new screens live under `src/play/` and reuse the declared tokens
@@ -240,9 +240,15 @@ _Sprint 4 decisions (DES-010..DES-012). Earlier sprints' DES- stay in their own 
 
 ## Security Notes
 
-_Design-layer security review (Step 5.5 — security-auditor)._
+_Design-layer security review (Step 5.5 — security-auditor, 2026-12-11; **re-scoped to approach B**)._
 
-_(Filled after the security design pass.)_
+**Verdict: no HIGH, no MEDIUM.** Under B, `express.static` owns static-file safety (traversal, dotfiles, directory listing, per-file MIME), so the earlier hand-written-server objections were **withdrawn**; the deploy contract is untouched and the client API removal is complete. Three **LOW** hardening items are recorded for PRODUCE/REVIEW.
+
+- **RVW-146 (LOW) — SPA fallback semantics.** With the `/api/*` routes gone, the `req.path.startsWith("/api/")` guard is dead code; unspecified, an unknown `/api/*` path or a missing asset would answer **index.html with 200** (`text/html`) — a soft-404 / MIME mismatch that muddies REQ-105's "no API surface". **Action (now in DES-011):** explicitly **404 every `/api/*`** so the removed API is provably gone; fall back to `index.html` **only for HTML navigations** (never for asset-looking requests); set `Cache-Control` (hashed assets immutable, `index.html` no-cache) and **`X-Content-Type-Options: nosniff`** via `express.static(…, { setHeaders })`. One design sentence + a small test.
+- **RVW-147 (LOW) — API-removal completeness.** The removal set must include the follow-throughs, or the **build-stage test** breaks: `tests/api.test.ts` imports the deleted `../server/db`, and the Dockerfile runs `npm run test:run` **before** the build → the image build would fail. Also `server/index.ts` must stop calling `openDb(...)`, `server/app.ts` must drop `express.json()`/the db import, and the `DB_FILE`/`DATA_DIR` Dockerfile bits, the `data/` mount and the now-unused `supertest` dev-deps become vestigial. **Action:** the full removal set is named in DES-011/DEC-024; REQ-105's policy scan asserts no `/api/` or `fetch` under `src/`, no express **routes**, and no reference to `server/db`.
+- **RVW-148 (LOW) — modal containment.** DES-010's focus trap covers Tab, but the background `PlayPage` stays pointer-reachable and visible to a screen reader. **Action:** at PRODUCE, mark the background **`inert`** (or `aria-hidden` + blocked pointer events) while `screen !== null`, and add a background-inert assertion to the REQ-103 keyboard test. (Independent of the A→B change.)
+
+_Confirmed sound: no traversal by construction (`express.static`); the client API removal is complete in `src/`; the overlay adds no data-exposure path (the bot's hand stays count-only in the DOM — REQ-007 AC6); supply chain unchanged (express is pre-existing; DEC-018 holds); deploy integrity holds (`START_CMD`, port 3000, the `/` health check untouched)._
 
 ## Inform-tier Decisions
 

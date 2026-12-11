@@ -261,7 +261,7 @@ gse:
 - **Category:** maintainability
 - **Rationale:** the sprint-3 fix `e75929a` broke `npm run typecheck` *after* the test campaign recorded it clean; vitest does not type-check and `npm run build` compiles only the server sources, so nothing caught it before delivery (advisor ticket #4).
 - **Metric:** exit status of `npm run typecheck`, run at DELIVER
-- **Target:** `npm run typecheck` exits **0** on `main`; the DELIVER preflight is **extended to run it** (a new `review.custom_checks` entry, next to the DEC-020 reverse-trace check) so a type error cannot ship. The `typecheck` script is kept valid when TASK-022 removes the server project (drop the `tsc -p tsconfig.server.json` leg).
+- **Target:** `npm run typecheck` exits **0** on `main`; the DELIVER preflight is **extended to run it** (a new `review.custom_checks` entry, next to the DEC-020 reverse-trace check) so a type error cannot ship. The server project stays (approach B), so the `tsc -p tsconfig.server.json` leg is **kept**.
 - **Measurement:** `npm run typecheck` in the DELIVER preflight (and available ad hoc / in any future CI)
 - **Priority:** Must
 - **Traces:** derives_from (TASK-023) | tested_by (—) | supersedes (—) | superseded_by (—)
