@@ -1798,7 +1798,7 @@ items:
 
   - id: TASK-060
     title: "Bid-vs-max indicator: a coloured +/- badge for the total bids vs the round's cards"
-    description: "User request at the sprint-8 preview review: while bidding, show a small coloured badge giving the total of the bids relative to the round's cards r (the max tricks). Blue '+' when the total is BELOW r (the gap = r - total); red '-' when ABOVE r (the gap = total - r); the total can never equal r (the no-total-hits rule, REQ-010 AC3). The sign (+)/(-) is the non-colour cue (REQ-103). The help screen (REQ-009) explains the badge. Adds REQ-010 AC4 + REQ-009 AC6."
+    description: "User request at the sprint-8 preview review: while bidding, show a small coloured badge giving the total of the bids relative to the round's cards r (the max tricks). Blue '+' when the total is BELOW r (the gap = r - total); red '-' when ABOVE r (the gap = total - r); the total can never equal r (the no-total-hits rule, REQ-010 AC3). The sign (+)/(-) is the non-colour cue (REQ-103). The help screen (REQ-009) explains the badge. Adds REQ-010 AC7 + REQ-009 AC6."
     artefact_type: code
     sprint: 8
     priority: should

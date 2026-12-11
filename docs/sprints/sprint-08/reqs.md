@@ -216,7 +216,7 @@ gse:
   4. Given all bids are placed, then the round is played and each player's trick count is compared with their bid (REQ-011).
   5. Given a bot, then it bids a legal value (REQ-006 AC8); the bid policy is fixed in DESIGN.
   6. Given the boundary *r* = 1 (round 1), when the first bidder bids 0 then the leader (the last bidder) is forced to bid 0, and when the first bidder bids 1 the leader is forced to bid 1 — the constraint always leaves at least one legal value for the last bidder.
-  7. Given the bidding in progress, then a **bid-vs-max indicator** shows the total of the bids against *r*: a **blue “+”** badge with the gap when the total is **below** *r*, a **red “−”** badge with the gap when **above** *r* (the equal case is unreachable — AC3); the **sign** is the non-colour cue (REQ-103). *(sprint 8 — TASK-060)*
+  7. Given the bidding in progress, then a **bid-vs-max indicator** shows the total of the bids against *r*: a **blue “+”** badge with the gap when the total is **below** *r*, a **red “−”** badge with the gap when **above** *r*; while bids are still being placed the running total may **equal** *r* (a neutral **“=”** badge), but once all bids are in the total can never equal *r* (AC3). The **sign** is the non-colour cue (REQ-103). *(sprint 8 — TASK-060)*
 - **Traces:** derives_from (TASK-007, TASK-060) | tested_by (TST-065, TST-066, TST-111) | supersedes (—) | superseded_by (—)
 
 ### REQ-011 — Score the match by prediction points
@@ -325,7 +325,7 @@ gse:
   2. Given an online match, when a player plays or bids, then the other player sees the move within a short, bounded time (relayed by the server).
   3. Given a player disconnects, then the match state is **held** for a bounded window so the player can rejoin (the exact policy is settled at DESIGN).
   4. Given an online match ends, then the result is shown to both players.
-  5. Given the online mode, then a player's hand is **never** sent to the opponent's client — the **server is authoritative** over the hidden state (DESIGN; the security review covers this).
+  5. Given the online mode, then a player's hand is **never** sent to an opponent's client **outside a blind-round bidding window** — the single exception is the scoped, never-persisted `blindReveal` sent only during a blind bidding window (DES-030 / DEC-041); the **server is authoritative** over the hidden state (the security review covers this).
   6. Given an online match, when it renders, then it uses the **same view components as the local single-human game** — the trick-result overlay (REQ-007 AC9), the bidding step, the history panel (REQ-013) and the points panel (REQ-014) — with **no reduced "minimal" online view**; parity is asserted per component (the same roles / accessible names as the local tests), not merely "similar". *(sprint 8 — TASK-058; reconciles the TASK-040 residue. A live-browser verification remains OQ-009, resolves_in TESTS.)*
 - **Traces:** derives_from (TASK-028, TASK-058) | tested_by (TST-079, TST-080, TST-081, TST-082, TST-085, TST-096, TST-106, TST-112) | supersedes (—) | superseded_by (—)
 
@@ -395,7 +395,7 @@ gse:
 - **Acceptance Criteria:**
   1. Given **round 1 or the final round** of a match, when a player bids, then they see **all opponents' hands** face-up (each rendered in its own seat area — the sprint-7 TASK-050 reveal) and **not** their own.
   2. Given the **other rounds**, when a player bids, then they see **their own** hand (unchanged).
-  3. Given the bot in a blind round, then it bids using the visible (opponent) hands — the blind-round bid policy is settled at DESIGN.
+  3. Given the bot in a blind round, then it bids using the **visible hand it is dealt** — the delivered policy (DES-025) is the seat's **left neighbour's** hand (`visibleHandFor`). The human sees **all** opponents' hands (AC1); the rule-based bot reads that single hand. Pinned here so code and requirement agree; the LLM adapter's prompt stays public-info-only (DES-031). *(sprint 8 — TASK-052)*
   4. Given the **"last possible round"**, it is the **final deal of the pyramid** (round 2·M — the pyramid's last, 1-card deal, which mirrors round 1), **not** the pyramid peak (round M). *(sprint 8 — settles the TASK-052 ambiguity.)*
 - **Traces:** derives_from (TASK-035, TASK-050, TASK-052) | tested_by (TST-091, TST-107, TST-108, TST-109, TST-112) | supersedes (—) | superseded_by (—)
 
@@ -528,47 +528,47 @@ _REQs that no longer apply. Kept here (never deleted) so their ids stay reserved
 | Req ID  | Feature           | Since    | Design | Tests | Status | Superseded by |
 |---------|-------------------|----------|--------|-------|--------|---------------|
 | REQ-001 | game-setup        | sprint 1 | DES-001, DES-002 | TST-001..004, 015, 017, 061, 062 | approved | — |
-| REQ-002 | trick-resolution  | sprint 1 | DES-003 | TST-005..008, 016, 017, 063 | approved | — |
+| REQ-002 | trick-resolution  | sprint 1 | DES-003 | TST-005..008, 016, 017, 063, **114** | approved | — |
 | REQ-003 | scoring           | sprint 1 | DES-003 | (retired) | **retired** | REQ-011 |
 | REQ-004 | documentation     | sprint 1 | —      | TST-019 | approved | — |
 | REQ-005 | turn-order        | sprint 1 | DES-002 | TST-012, TST-013, TST-014, TST-017, TST-064 | approved | — |
 | REQ-006 | bot-opponent      | sprint 2 | DES-004 | TST-020..029, TST-068, TST-069 | approved | — |
-| REQ-007 | play-page         | sprint 3 | DES-005, DES-007, DES-008 | TST-030..035, 045, 072, 073, 077 | approved | — |
-| REQ-008 | navigation        | sprint 4 | DES-010, DES-012 | TST-046, TST-047, TST-048, TST-049, TST-053, TST-058, TST-071, TST-078 | approved | — |
-| REQ-009 | help              | sprint 4 | DES-010, DES-012 | TST-052, TST-053, TST-075, TST-078 | approved | — |
-| REQ-010 | prediction        | sprint 5 | DES-015 | TST-065, TST-066 | approved | — |
+| REQ-007 | play-page         | sprint 3 | DES-005, DES-007, DES-008, **DES-024, DES-025, DES-026, DES-029** | TST-030..035, 045, 072, 073, 077, **097..101, 113, 114** | approved | — |
+| REQ-008 | navigation        | sprint 4 | DES-010, DES-012, **DES-029** | TST-046, TST-047, TST-048, TST-049, TST-053, TST-058, TST-071, TST-078, **102** | approved | — |
+| REQ-009 | help              | sprint 4 | DES-010, DES-012, **DES-026** | TST-052, TST-053, TST-075, TST-078, **110** | approved | — |
+| REQ-010 | prediction        | sprint 5 | DES-015, **DES-026** | TST-065, TST-066, **111** | approved | — |
 | REQ-011 | scoring           | sprint 5 | DES-015 | TST-067 | approved | — |
 | REQ-012 | multi-player      | sprint 5 | DES-014 | TST-070 | approved | — |
-| REQ-013 | table             | sprint 5 | DES-017 | TST-073 | approved | — |
-| REQ-014 | scoreboard        | sprint 5 | DES-017 | TST-074 | approved | — |
+| REQ-013 | table             | sprint 5 | DES-017, **DES-028** | TST-073, **103** | approved | — |
+| REQ-014 | scoreboard        | sprint 5 | DES-017, **DES-026** | TST-074, **104, 105** | approved | — |
 | REQ-015 | prediction        | sprint 5 | DES-016 | TST-069, TST-071 | approved | — |
-| REQ-016 | online-play       | sprint 6 | DES-018, DES-019 | TST-079, TST-080, TST-081, TST-082, TST-085, TST-096 | approved | — |
+| REQ-016 | online-play       | sprint 6 | DES-018, DES-019, **DES-027, DES-030** | TST-079..082, 085, 096, **106, 112** | approved | — |
 | REQ-017 | online-menu       | sprint 6 | DES-020 | TST-083 | approved | — |
 | REQ-101 | game-rules        | sprint 1 | DES-002 | TST-015, TST-016, TST-018 | approved | — |
 | REQ-102 | game-rules        | sprint 1 | DES-001 | TST-001..018, TST-065, TST-066, TST-067, TST-070 + coverage report | approved | — |
-| REQ-103 | screens           | sprint 3 | DES-006, DES-008, DES-009, DES-010, DES-012 | TST-036..040, TST-053, TST-054, TST-055, TST-076 | approved | — |
+| REQ-103 | screens           | sprint 3 | DES-006, DES-008, DES-009, DES-010, DES-012, **DES-026** | TST-036..040, 053, 054, 055, 076, **105, 113** | approved | — |
 | REQ-104 | build             | sprint 4 | —      | TST-056 | approved | — |
 | REQ-105 | build             | sprint 4 | DES-011, DES-018 | TST-057, TST-060 | approved | — |
 | REQ-106 | persistence       | sprint 6 | DES-018 | TST-081, TST-084, TST-087 | approved | — |
 | REQ-018 | mobile-ui         | sprint 7 | DES-021 | TST-088 | approved | — |
 | REQ-019 | llm-opponent      | sprint 7 | DES-022 | TST-090 | approved | — |
-| REQ-020 | blind-round       | sprint 7 | DES-023 | TST-091 | approved | — |
+| REQ-020 | blind-round       | sprint 7 | DES-023, **DES-025** | TST-091, **107, 108, 109** | approved | — |
 | REQ-107 | llm-opponent      | sprint 7 | DES-022 | TST-089 | approved | — |
 
-> **Sprint-8 amendments (reverse-trace).** REQ-007, REQ-008, REQ-009, REQ-010, REQ-013, REQ-014, REQ-016 and REQ-020 changed this sprint (`**Changed:** sprint 8`); their `tested_by` bullets now list their sprint-8 TSTs (**TST-097..112**), so the deterministic reverse-trace check is clean. Sprint-8 task→REQ map: TASK-052→REQ-020; TASK-053/055→REQ-007; TASK-056→REQ-008; TASK-057→REQ-013; TASK-054→REQ-014; TASK-058→REQ-016.
+> **Sprint-8 amendments (reverse-trace).** REQ-002 (TST-114), REQ-007, REQ-008, REQ-009, REQ-010, REQ-013, REQ-014, REQ-016, REQ-020 and REQ-103 changed this sprint (`**Changed:** sprint 8`) and their `tested_by` bullets now carry the new TSTs (TST-097..114); the Traceability Matrix rows above are also updated. Sprint-8 task→REQ map: TASK-052→REQ-020; TASK-053/055→REQ-007; TASK-056→REQ-008; TASK-057→REQ-013; TASK-054→REQ-014; TASK-058→REQ-016; TASK-060→REQ-010/REQ-009; TASK-061→REQ-007/REQ-103; TASK-062→REQ-007/REQ-002.
 
 > **Carry-over note (reverse-trace, synced across sprint 7).** The sprint-6 REQs **REQ-016, REQ-017 and REQ-106** now carry their `tested_by` bullets and matrix rows, and the **sprint-7 REQs (REQ-018/019/020/107)** carry theirs (TST-088..091). The reverse-trace class nevertheless recurred a **7th** time this sprint — the sync did not at first reach the carried file (RVW-842/846) — and the deterministic check remains **blind to a changed/added REQ's own `tested_by` bullet** (the **TASK-034** case). It is carried faithfully so the next `/gse:reqs` reconciles it. **REQ-003 is retired** (superseded by REQ-011). **Residual audit (TASK-033):** REQ-102 (a meta-NFR) has no single `**Validates:**` TST at the REQ level — its substantive coverage is the coverage floor plus the sprint-7 policy TST-093/094; TST-009/010/011 still point at the retired REQ-003.
 
 ## Quality Coverage Matrix
 
-_Results of the ISO 25010-inspired quality assurance checklist (Step 7 of `/gse:reqs`) — **refreshed at sprint 8**. The sprint-8 changes (trick-result overlay, seat-coloured points, compact blind pane, scrollable history, in-match help control, last-round blind, online parity) are usability/accessibility/reliability refinements under the existing dimensions; no new quality dimension was introduced. No HIGH gap was raised._
+_Results of the ISO 25010-inspired quality assurance checklist (Step 7 of `/gse:reqs`) — **refreshed at sprint 8 (and corrected at FIX: the online view is now at parity; the scoped blind reveal named)**. The sprint-8 changes (trick-result overlay, seat-coloured points, compact blind pane, scrollable history, in-match help control, last-round blind, online parity) are usability/accessibility/reliability refinements under the existing dimensions; no new quality dimension was introduced. No HIGH gap was raised._
 
 | Quality Dimension | Covered? | Requirements | Gaps / Deferred |
 |-------------------|----------|--------------|-----------------|
 | Performance       | ✓ partial | REQ-101, REQ-006 | load/stress conditions N/A for a local rules engine; 10 000 bot decisions < 1 s; the online relay bound is measured by TST-080 |
-| Security          | ✓ partial | REQ-016, REQ-105, REQ-106 | sprint 6 reverses the client-only posture: the hidden-state invariant holds (the per-player projection), SQL is parameterised, tokens are hashed; **residual hardening** (rate-limit/CSRF depth, single-process fan-out) → TASK-040; the LLM key (a later sprint) stays in-browser (OQ-003) |
+| Security          | ✓ partial | REQ-016, REQ-105, REQ-106, REQ-107 | the hidden-state invariant holds **outside a blind bidding window**; the blind reveal is the one scoped, never-persisted exception (DES-030/DEC-041); SQL is parameterised, tokens hashed; the LLM key stays in-browser (REQ-107 shipped in sprint 7); **residual** read-path rate-limit → TASK-040 lineage |
 | Reliability       | ✓ partial | REQ-106 | the online match state survives a reload within the hold window (a TTL sweep, TST-087); the DB is **ephemeral in the container** (no volume) → TASK-040 |
-| Usability         | ✓        | REQ-007, REQ-008, REQ-009, REQ-013, REQ-014, REQ-017, REQ-103 | the play page (bidding + history + points) + the menu (player count, bidding difficulty, **Play online**) + help; the **online view is minimal** (no trick-history/bidding helper) → TASK-040 |
+| Usability         | ✓        | REQ-007, REQ-008, REQ-009, REQ-013, REQ-014, REQ-017, REQ-103 | the play page (bidding + history + points + overlay) + the menu + help; **the online view is at parity with the local game** (REQ-016 AC6 / TASK-058, closing the TASK-040 residue) |
 | Maintainability   | ✓        | REQ-102, REQ-104, REQ-004 | coverage floor defined; static checks gated at DELIVER; docs via REQ-004; the online layer imports the engine (no rule re-implementation, TST-085) |
 | Accessibility     | ✓        | REQ-103      | WCAG 2.1 AA across **all screens**; focus visibility is a manual browser check (no axe-core — DEC-018) |
 | Compatibility     | ✓        | REQ-101      | target browsers: the course stack (Chromium/Firefox/WebKit); no responsive target yet |
