@@ -19,7 +19,15 @@
 // and the bonus/equation above stays gated to a COMPLETE round (TASK-068) — the green never implies
 // the final +10 mid-round.
 import type { CSSProperties } from "react";
-import { roundBonus, scoreRound, type PlayerId, type RoundResult, type Trick } from "../game";
+import {
+  roundBonus,
+  scoreRound,
+  trickStatus,
+  type PlayerId,
+  type RoundResult,
+  type Trick,
+  type TrickStatus,
+} from "../game";
 import { colors } from "../theme";
 import { cardFace } from "./cardFace";
 import { cardLabel, seatName } from "./labels";
@@ -65,22 +73,10 @@ const cellStyle: CSSProperties = {
 
 /**
  * The live per-seat state (TASK-069 / REQ-007 AC10): how the running tricks compare with the bid.
- * `null` before the seat has bid. The engine's own final hit/miss (`RoundResult.outcome`) stays
- * provisional (`null`) mid-round (TASK-068) — this LIVE view state is deliberately separate and
- * never carries the bonus.
+ * RVW-1011: the comparison itself is the engine's `trickStatus` (no longer re-derived here). The
+ * engine's own final hit/miss (`RoundResult.outcome`) stays provisional (`null`) mid-round
+ * (TASK-068) — this LIVE view state is deliberately separate and never carries the bonus.
  */
-type TrickStatus = "achieved" | "on track" | "over" | "under";
-
-/** The live achieved/over/under state — green when `tricks === bid`, red when over or under. */
-function trickStatus(
-  bid: number | null,
-  tricks: number,
-  roundComplete: boolean,
-): TrickStatus | null {
-  if (bid === null) return null;
-  if (tricks === bid) return roundComplete ? "achieved" : "on track";
-  return tricks > bid ? "over" : "under";
-}
 
 /** The status colour: GREEN on an equal (achieved / on track) count, RED when over or under. */
 function statusColor(status: TrickStatus | null): string {

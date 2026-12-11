@@ -65,6 +65,47 @@ export function roundBonus(bidAmount: number | null, tricks: number): number {
 }
 
 /**
+ * The **live** per-seat status of a round (REQ-007 AC10 / TASK-069 / RVW-1011): how the tricks
+ * taken so far compare with the seat's bid. `null` before the seat has bid. On an equal count
+ * the status is `"achieved"` once the round is COMPLETE and `"on track"` while it is still in
+ * progress — the green never implies the final +10 bonus (TASK-068). `"over"`/`"under"` mean
+ * strictly more/fewer tricks than the bid. The SINGLE home of this comparison, so the trick-result
+ * overlay renders it instead of re-deriving `tricks === bid` in the view (REQ-007 AC6).
+ */
+export type TrickStatus = "achieved" | "on track" | "over" | "under";
+
+export function trickStatus(
+  bid: number | null,
+  tricks: number,
+  roundComplete: boolean,
+): TrickStatus | null {
+  if (bid === null) return null;
+  if (tricks === bid) return roundComplete ? "achieved" : "on track";
+  return tricks > bid ? "over" : "under";
+}
+
+/**
+ * The seats in **"winner-first" display order** (REQ-011 AC2 / REQ-014 AC4 / RVW-1012): by points
+ * descending, ties broken by the total tricks taken — the SAME tie-break `scoreMatch` applies to
+ * decide a points tie — then the given (seat) order. It orders values the engine already produced
+ * (a DISPLAY ordering); it derives no new rule. The single home of the leaderboard's order, so the
+ * view consumes it instead of duplicating the comparator (REQ-007 AC6).
+ */
+export function orderedSeats(
+  players: readonly PlayerId[],
+  points: Readonly<Record<PlayerId, number>>,
+  tricksWon: Readonly<Record<PlayerId, number>>,
+): PlayerId[] {
+  return [...players].sort((a, b) => {
+    const byPoints = (points[b] ?? 0) - (points[a] ?? 0);
+    if (byPoints !== 0) return byPoints;
+    const byTricks = (tricksWon[b] ?? 0) - (tricksWon[a] ?? 0);
+    if (byTricks !== 0) return byTricks;
+    return players.indexOf(a) - players.indexOf(b);
+  });
+}
+
+/**
  * Score one round's points (REQ-011 AC1). For each bid, a **hit** (bid == the tricks the
  * player took) scores 10 + tricks; otherwise the player scores only the tricks taken. The
  * hit/miss distinction is the single {@link roundBonus} rule, so it is never duplicated.
