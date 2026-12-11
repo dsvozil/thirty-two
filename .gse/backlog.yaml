@@ -2018,13 +2018,13 @@ items:
       implements: [REQ-007, REQ-011, REQ-103]
       derives_from: [REQ-007, TASK-053, TASK-055, TASK-068]
     acceptance_criteria: "The trick-result overlay shows a Bid column (the bid value in blue); each row shows the live achieved/over/under state in green (achieved) or red (over/under) with a text cue (never colour alone, REQ-103); the hit bonus / final points are still only shown when the round is complete (TASK-068); a test asserts the bid colour + the status colour mapping."
-    status: in-progress
+    status: review
     requires_review: true
     origin: user
     origin_ref: "user request (chat)"
-    git: {branch: gse/sprint-09/feat/sumup-bid-colours, branch_status: active, worktree: .worktrees/sprint-09-feat-sumup-bid-colours, worktree_status: active, last_commit: null, uncommitted_changes: 0}
+    git: {branch: gse/sprint-09/feat/sumup-bid-colours, branch_status: merged, worktree: .worktrees/sprint-09-feat-sumup-bid-colours, worktree_status: active, last_commit: "c4357d7", uncommitted_changes: 0}
     github_issue: null
-    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    test_evidence: {status: pass, campaign_ref: TCP-029, timestamp: "2026-12-11T22:57:19+00:00", pass_rate: 100, code_coverage: 96.16, summary: "452/452 tests pass (68 files); typecheck/build/check-docs 0. ATDD: sumup Bid column (blue) + live achieved/over-under status (green/red); bonus still gated to a completed round."}
     created: "2026-12-11"
     updated: "2026-12-11"
 
