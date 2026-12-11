@@ -7,12 +7,12 @@
 //     tricks available). Every other bidder has no such restriction; every bid is an integer
 //     in 0..r.
 //
-// The engine's `legalBids` has two forms (an overload): `legalBids(r, bidsSoFar)` is the
-// **last bidder's** legal set (used by the rule itself), and `legalBids(session)` is the
-// session selector the view reads — the human's legal values (the full range unless the human
-// is the round's last bidder). The view therefore never re-derives the rule (REQ-007 AC6).
+// RVW-562: this module is a **pure leaf** — it depends only on `./types`, never on the
+// session. The session-scoped selectors the view reads (`legalBids(session)`,
+// `biddingContext(session)`) live in `./selectors`, so the type-level cycle
+// `bidding.ts ↔ session.ts` is broken. `legalBidsFor(r, bidsSoFar)` below is the pure rule
+// form (the **last bidder's** legal set); `selectors` composes the session form from it.
 import { RuleError, nextSeat, type Bid, type PlayerId } from "./types";
-import type { MatchSession } from "./session";
 
 /** The bids placed so far, as their amounts — the tally the no-total-hits rule reads. */
 function sumAmounts(bidsSoFar: readonly Bid[]): number {
@@ -21,8 +21,8 @@ function sumAmounts(bidsSoFar: readonly Bid[]): number {
   return sum;
 }
 
-/** Every integer bid value in `0..r`, low to high. */
-function allBidValues(r: number): number[] {
+/** Every integer bid value in `0..r`, low to high (exported for the selectors' full range). */
+export function allBidValues(r: number): number[] {
   const values: number[] = [];
   for (let value = 0; value <= r; value++) values.push(value);
   return values;
@@ -60,34 +60,13 @@ export function equalisingBid(r: number, bidsSoFar: readonly Bid[]): number | nu
   return target >= 0 && target <= r ? target : null;
 }
 
-/** The last bidder's legal set: `0..r` minus the equalising value (REQ-010 AC3). */
-function legalBidsFor(r: number, bidsSoFar: readonly Bid[]): number[] {
+/** The **last bidder's** legal set: `0..r` minus the equalising value (REQ-010 AC3). */
+export function legalBidsFor(r: number, bidsSoFar: readonly Bid[]): number[] {
   if (!Number.isInteger(r) || r < 0) {
     throw new RuleError(`the tricks available must be a non-negative integer, got ${r}`);
   }
   const banned = equalisingBid(r, bidsSoFar);
   return allBidValues(r).filter((value) => value !== banned);
-}
-
-/** The human's legal bid values this round (the session selector the view reads). */
-function legalBidsForSession(session: MatchSession): number[] {
-  const isLast = session.bids.length === session.players.length - 1;
-  return isLast ? legalBidsFor(session.round, session.bids) : allBidValues(session.round);
-}
-
-/**
- * The legal bid values. Two forms (REQ-010 AC3 / REQ-007 AC6):
- *
- * - `legalBids(r, bidsSoFar)` — the **last bidder's** set: `0..r` minus the value that would
- *   make the total equal `r`;
- * - `legalBids(session)` — the human's values for the session's current round: the full
- *   `0..r` unless the human is the round's last bidder, in which case the equalising value is
- *   removed. The view calls this and never offers the equalising value itself.
- */
-export function legalBids(session: MatchSession): number[];
-export function legalBids(r: number, bidsSoFar: readonly Bid[]): number[];
-export function legalBids(a: MatchSession | number, bidsSoFar?: readonly Bid[]): number[] {
-  return typeof a === "number" ? legalBidsFor(a, bidsSoFar ?? []) : legalBidsForSession(a);
 }
 
 /**

@@ -317,10 +317,20 @@ export function botStep(session: MatchSession): MatchSession {
   return playCard(session, actor, card);
 }
 
+/**
+ * True when `actor` is the round's LAST bidder (RVW-504). Derived from the **bidding order**
+ * — `biddingOrder` always ends with the round's leader — never from `bids.length`, which is
+ * only correct while `actor` is still pending.
+ */
+function isLastBidder(session: MatchSession, actor: PlayerId): boolean {
+  const order = biddingOrder(session.roundFirstLeader, session.players);
+  return order[order.length - 1] === actor;
+}
+
 /** A bot's bid for the current round, via its difficulty policy (REQ-006 AC8 / REQ-015). */
 function botBid(session: MatchSession, actor: PlayerId): MatchSession {
   const hand = session.hands[actor] ?? [];
-  const isLast = session.bids.length === session.players.length - 1;
+  const isLast = isLastBidder(session, actor);
   const amount = decideBid({
     hand,
     unseen: unseenFor(hand),
@@ -338,7 +348,7 @@ function botBid(session: MatchSession, actor: PlayerId): MatchSession {
  * `roundOver` boundary trick is dropped when the first bid lands).
  */
 function applyBid(session: MatchSession, actor: PlayerId, amount: number): MatchSession {
-  const isLast = session.bids.length === session.players.length - 1;
+  const isLast = isLastBidder(session, actor);
   validateBid(session.round, session.bids, amount, isLast);
   const bids = [...session.bids, { player: actor, amount }];
   if (bids.length === session.players.length) {

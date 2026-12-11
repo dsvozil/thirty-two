@@ -26,6 +26,7 @@ import {
   playMatch,
   seats,
   shuffle,
+  strongestPlayed,
   type Bid,
   type BidInput,
   type BotInput,
@@ -34,6 +35,7 @@ import {
   type ChooseCard,
   type PlayerId,
   type Suit,
+  type TrickPlay,
 } from "../../src/game";
 
 const card = (rank: Rank, suit: Suit): Card => ({ rank, suit });
@@ -344,5 +346,66 @@ describe("TST-069 — the bot's bid follows the selected policy and the constrai
 
   it("TST-069 an empty hand raises the engine's RuleError (no bid to make)", () => {
     expect(() => decideBid(input({ hand: [], r: 1 }))).toThrow(RuleError);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// TST-068 — the bot's card choice generalises to the STRONGEST card played (REQ-006 AC1/AC2,
+// DEC-028). The "playing second" rule was previously only pinned against a single played card
+// (TST-020/021); with 2–5 players the reference is the strongest of the cards laid down so far
+// (`strongestPlayed`), so both the helper and `decideCard` over 2–5 plays are asserted here.
+// ---------------------------------------------------------------------------
+describe("TST-068 — the bot's card choice generalises to the strongest card played (REQ-006 AC1/AC2)", () => {
+  const play = (player: PlayerId, card: Card): TrickPlay => ({ player, card });
+
+  it("TST-068 strongestPlayed returns the strongest of 2–5 played cards (rank, then suit)", () => {
+    // 2 plays: the higher rank wins
+    expect(
+      strongestPlayed([play(Player1, card(9, "H")), play(Player2, card(12, "D"))]),
+    ).toEqual(card(12, "D"));
+    // 3 plays: a middling card between two lower ones is the strongest
+    expect(
+      strongestPlayed([play(Player1, card(7, "C")), play(Player2, card(12, "D")), play(Player1, card(10, "S"))]),
+    ).toEqual(card(12, "D"));
+    // 4 plays: the strongest need not be the last laid down
+    expect(
+      strongestPlayed([
+        play(Player1, card(9, "H")),
+        play(Player2, card(11, "S")),
+        play(Player1, card(8, "C")),
+        play(Player2, card(10, "D")),
+      ]),
+    ).toEqual(card(11, "S"));
+    // 5 plays: equal rank -> the higher suit rank wins (♥ < ♦ < ♠ < ♣)
+    expect(
+      strongestPlayed([
+        play(Player1, card(14, "H")),
+        play(Player2, card(9, "C")),
+        play(Player1, card(14, "D")),
+        play(Player2, card(8, "S")),
+        play(Player1, card(14, "C")),
+      ]),
+    ).toEqual(card(14, "C"));
+  });
+
+  it("TST-068 with ≥2 cards already played the bot beats the strongest, else plays its lowest", () => {
+    const hand = [card(14, "S"), card(12, "H"), card(8, "D")]; // A♠, Q♥, 8♦
+    const unseen = unseenFor(hand);
+
+    // two cards played (9♥ then J♥): the strongest is J♥ -> the lowest card that beats it is Q♥
+    const twoPlayed = [play(Player2, card(9, "H")), play(Player1, card(11, "H"))];
+    expect(decideCard({ hand, unseen, playedCard: strongestPlayed(twoPlayed) })).toEqual(card(12, "H"));
+
+    // three cards played, the strongest K♥ -> only A♠ beats it (Q♥ does not)
+    const threePlayed = [
+      play(Player2, card(9, "H")),
+      play(Player2, card(13, "H")),
+      play(Player1, card(10, "D")),
+    ];
+    expect(decideCard({ hand, unseen, playedCard: strongestPlayed(threePlayed) })).toEqual(card(14, "S"));
+
+    // the strongest card played is A♣ -> nothing can beat it, so the bot plays its lowest (8♦)
+    const strongPlayed = [play(Player2, card(14, "C")), play(Player1, card(12, "D"))];
+    expect(decideCard({ hand, unseen, playedCard: strongestPlayed(strongPlayed) })).toEqual(card(8, "D"));
   });
 });

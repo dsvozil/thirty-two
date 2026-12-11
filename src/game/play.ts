@@ -101,10 +101,11 @@ export function playRound(
   }
 
   return {
-    // TASK-007: a `Round` now carries its bids and points. `playMatch` is the low-level
-    // composition (REQ-001/002/005) and does not bid (bidding is the session's job), so its
-    // rounds carry no bids and score zero points — `scoreMatch` then falls back to the trick
-    // tie-break, which is exactly the deal→trick→leader behaviour this integration exercises.
+    // TASK-007: a `Round` now carries its bids and points. `playRound` is the low-level
+    // composition (REQ-001/002/005) and does NOT bid (bidding is the session's job), so its
+    // rounds carry no bids and score no points. `scoreMatch` ranks every seat that appears
+    // (a seat with no point entry counts as 0 — RVW-503), so with no points at all the
+    // outcome falls to the trick tie-break — the deal→trick→leader behaviour this exercises.
     round: { number: round, tricks, bids: [], scores: {} },
     remaining: deck.slice(round * players.length),
   };
@@ -121,6 +122,13 @@ export interface MatchOutcome {
  * Play a whole three-round match through the real engine. Shuffles a fresh 32-card deck,
  * picks the match's first leader at random, plays each round with {@link playRound}, and
  * scores the match.
+ *
+ * **Honest contract (RVW-500):** this low-level composition does **not bid** — no round gets
+ * a prediction — so every round's `scores` is empty, `result.points` is `{}`, and the
+ * `result` is decided by the **trick tie-break** among the seats that appear (each at 0
+ * points), not by a prediction-points match. Use it for the deal→trick→leader→score
+ * integration (TST-017); for a points-scored match drive the session (`startMatch` →
+ * `placeBid`/`playerPlay`/`botStep`).
  *
  * @param rng the injected random source (shuffle + first leader) — DEC-002.
  * @param players the table's seats, in seat order (2–5; default a two-player duel).
