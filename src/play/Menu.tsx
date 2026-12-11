@@ -7,6 +7,10 @@
 // layout (sectioned choices, a lead line, a styled credit line) — the accessible names the
 // tests rely on are unchanged.
 //
+// TASK-047: the player-count and bidding-difficulty choices are compact <select> dropdowns,
+// not radio rows. The wrapped radio rows grew the panel past its `max-height: 85vh` fold on
+// short/phone screens, pushing the choices below a scrollbar; a select keeps them visible.
+//
 // It is view-only chrome: it holds no match state — App owns the overlay state and the
 // match settings, and the match lives one level below, unchanged while the menu is open
 // (REQ-008 AC5 / TST-058).
@@ -65,6 +69,9 @@ const textInputStyle: CSSProperties = {
   background: colors.dialogSurface,
   color: colors.text,
 };
+// TASK-047: a compact dropdown for the player count / bidding difficulty — the full-width
+// input style plus a pointer cursor. Keeps the >= 44px touch target (REQ-018 AC2).
+const selectStyle: CSSProperties = { ...textInputStyle, cursor: "pointer" };
 const hintStyle: CSSProperties = {
   color: colors.text,
   fontSize: "0.75rem",
@@ -214,41 +221,38 @@ export default function Menu({
         )
       ) : (
         <>
-          {/* REQ-008 AC1: the entry menu picks the player count (2–5, default 2). */}
+          {/* REQ-008 AC1: the entry menu picks the player count (2–5, default 2). TASK-047 renders
+              it as a compact dropdown so the choice never sinks below the panel's scroll fold. */}
           <fieldset style={fieldsetStyle}>
             <legend style={legendStyle}>Players</legend>
-            <div className="choice-row">
+            <select
+              aria-label="Players"
+              value={playerCount}
+              onChange={(event) => onPlayerCountChange?.(Number(event.target.value))}
+              style={selectStyle}
+            >
               {PLAYER_COUNTS.map((count) => (
-                <label key={count} style={optionStyle}>
-                  <input
-                    type="radio"
-                    name="players"
-                    value={count}
-                    checked={playerCount === count}
-                    onChange={() => onPlayerCountChange?.(count)}
-                  />
+                <option key={count} value={count}>
                   {count} players
-                </label>
+                </option>
               ))}
-            </div>
+            </select>
           </fieldset>
           {/* REQ-015 AC1: the entry menu picks the bots' bidding difficulty (default Expected). */}
           <fieldset style={fieldsetStyle}>
             <legend style={legendStyle}>Bidding difficulty</legend>
-            <div className="choice-row">
+            <select
+              aria-label="Bidding difficulty"
+              value={difficulty}
+              onChange={(event) => onDifficultyChange?.(event.target.value as Difficulty)}
+              style={selectStyle}
+            >
               {DIFFICULTIES.map((level) => (
-                <label key={level} style={optionStyle}>
-                  <input
-                    type="radio"
-                    name="difficulty"
-                    value={level}
-                    checked={difficulty === level}
-                    onChange={() => onDifficultyChange?.(level)}
-                  />
+                <option key={level} value={level}>
                   {DIFFICULTY_LABELS[level]}
-                </label>
+                </option>
               ))}
-            </div>
+            </select>
           </fieldset>
           {/* TASK-009 / REQ-019: optionally drive the opponent with an LLM. The key is held in
               memory only and sent browser→provider directly — never saved, never proxied (REQ-107). */}

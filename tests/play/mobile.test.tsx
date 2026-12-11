@@ -153,15 +153,20 @@ describe("TST-088 the rendered play page uses the responsive structure (REQ-018)
 });
 
 describe("TST-088 the overlays are responsive too (REQ-018 AC3)", () => {
-  it("TST-088 the menu and help panels carry the overlay classes and wrap their choices", () => {
+  it("TST-088 the menu and help panels carry the overlay classes and keep their choices compact", () => {
     const { container } = render(<App botMoveDelayMs={100000} />);
 
     const menu = screen.getByRole("dialog", { name: "Menu" });
     expect(menu.className).toContain("overlay-panel");
     expect(container.querySelector(".overlay-scrim")).not.toBeNull();
-    // the player-count + difficulty rows wrap at phone width
-    const playersGroup = within(menu).getByRole("group", { name: "Players" });
-    expect(playersGroup.querySelector(".choice-row")).not.toBeNull();
+    // TASK-047: the player-count + difficulty choices are compact dropdowns (they fit the panel,
+    // so they never sink below the scroll fold on a phone).
+    const playersSelect = within(menu).getByRole("combobox", { name: "Players" }) as HTMLSelectElement;
+    const difficultySelect = within(menu).getByRole("combobox", {
+      name: "Bidding difficulty",
+    }) as HTMLSelectElement;
+    expect(playersSelect.tagName).toBe("SELECT");
+    expect(difficultySelect.tagName).toBe("SELECT");
 
     fireEvent.click(within(menu).getByRole("button", { name: "How to play" }));
     const help = screen.getByRole("dialog", { name: "How to play" });

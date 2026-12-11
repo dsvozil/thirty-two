@@ -22,32 +22,34 @@ afterEach(() => {
 });
 
 describe("TST-071 — the menu picks the bidding difficulty (REQ-015 AC1/AC2)", () => {
-  it("TST-071 offers a bidding-difficulty group (default Expected, offers Simple) with consequence hints", () => {
+  it("TST-071 offers a bidding-difficulty dropdown (default Expected, offers Simple) with consequence hints", () => {
     render(<App />);
 
     const group = screen.getByRole("group", { name: /bidding difficulty/i });
-    const expected = within(group).getByRole("radio", { name: /Expected/ }) as HTMLInputElement;
-    const simple = within(group).getByRole("radio", { name: /Simple/ }) as HTMLInputElement;
+    const select = within(group).getByRole("combobox", { name: "Bidding difficulty" }) as HTMLSelectElement;
 
-    // default Expected (DES-016 Inform-tier decision); Simple is offered too
-    expect(expected.checked).toBe(true);
-    expect(simple.checked).toBe(false);
+    // default Expected (DES-016 Inform-tier decision); Simple is offered too (TASK-047: a dropdown)
+    expect(select.value).toBe("expected");
+    const expected = within(select).getByRole("option", { name: /Expected/ });
+    const simple = within(select).getByRole("option", { name: /Simple/ });
 
     // RVW-602/508: each option states its concrete consequence
-    expect(expected.closest("label")?.textContent).toMatch(/bids to its tricks/i);
-    expect(simple.closest("label")?.textContent).toMatch(/fixed amount/i);
+    expect(expected.textContent).toMatch(/bids to its tricks/i);
+    expect(simple.textContent).toMatch(/fixed amount/i);
   });
 
   it("TST-071 the chosen player count + difficulty reach startMatch (the bots bid with the chosen policy)", () => {
     render(<App />);
 
-    fireEvent.click(within(screen.getByRole("group", { name: "Players" })).getByRole("radio", {
-      name: "4 players",
-    }));
-    fireEvent.click(
-      within(screen.getByRole("group", { name: /bidding difficulty/i })).getByRole("radio", {
-        name: /Simple/,
+    fireEvent.change(
+      within(screen.getByRole("group", { name: "Players" })).getByRole("combobox", { name: "Players" }),
+      { target: { value: "4" } },
+    );
+    fireEvent.change(
+      within(screen.getByRole("group", { name: /bidding difficulty/i })).getByRole("combobox", {
+        name: "Bidding difficulty",
       }),
+      { target: { value: "simple" } },
     );
     fireEvent.click(screen.getByRole("button", { name: "Start match" }));
 

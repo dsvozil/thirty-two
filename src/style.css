@@ -125,14 +125,6 @@ body {
   border-radius: 12px;
 }
 
-/* A row of mutually-exclusive choices (player count, difficulty, opponent) wraps. */
-.choice-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: 0.25rem;
-}
-
 .overlay-actions {
   display: grid;
   gap: 0.5rem;
@@ -187,9 +179,5 @@ body {
   .overlay-panel {
     max-width: 100%;
     padding: 1rem;
-  }
-
-  .choice-row {
-    gap: 0.5rem;
   }
 }

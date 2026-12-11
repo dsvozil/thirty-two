@@ -71,12 +71,13 @@ describe("REQ-008 AC1/AC2 (TST-046) — the app opens on the menu; Start match b
     // the menu is the entry screen (AC1)
     expect(screen.getByRole("button", { name: "Start match" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "How to play" })).toBeTruthy();
-    // the player-count selector offers 2–5 and defaults to 2 (AC1)
+    // the player-count selector offers 2–5 and defaults to 2 (AC1) — a compact dropdown (TASK-047)
     const group = screen.getByRole("group", { name: "Players" });
+    const select = within(group).getByRole("combobox", { name: "Players" }) as HTMLSelectElement;
     for (const count of [2, 3, 4, 5]) {
-      expect(within(group).getByRole("radio", { name: `${count} players` })).toBeTruthy();
+      expect(within(select).getByRole("option", { name: `${count} players` })).toBeTruthy();
     }
-    expect((within(group).getByRole("radio", { name: "2 players" }) as HTMLInputElement).checked).toBe(true);
+    expect(select.value).toBe("2");
     // no match yet: no hand and no role="status" turn line
     expect(screen.queryByRole("status")).toBeNull();
     expect(screen.queryByRole("button", { name: "K♥" })).toBeNull();
@@ -93,7 +94,9 @@ describe("REQ-008 AC1/AC2 (TST-046) — the app opens on the menu; Start match b
     render(<App botMoveDelayMs={100000} />);
 
     const group = screen.getByRole("group", { name: "Players" });
-    fireEvent.click(within(group).getByRole("radio", { name: "4 players" }));
+    fireEvent.change(within(group).getByRole("combobox", { name: "Players" }), {
+      target: { value: "4" },
+    });
     startMatch();
 
     // 4 seats: the human's hand plus three bot hands, each one face-down card in round 1
