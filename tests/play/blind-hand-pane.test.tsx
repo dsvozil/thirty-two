@@ -11,9 +11,9 @@
 //   pane showing the seat name, its card count, its bid and its tricks — and **no face-down card
 //   element** is present. (In a blind round the opponents are revealed face-up instead — that is
 //   TASK-052's behaviour and is asserted elsewhere.)
-// TST-101 — a hidden-hand pane with `bid = 2`: the bid value is **blue**; the tricks value is
-//   **green** when it equals the bid and **red** otherwise (the numeric values stay the
-//   non-colour cue, REQ-103).
+// TST-101 — a hidden-hand pane with `bid = 2`: the bid value is **blue**; on an UNSCORED round the
+//   tricks value is **neutral** (TASK-068: the green/red hit/miss colour applies only once the
+//   round is complete — the numeric values stay the non-colour cue, REQ-103).
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import PlayPage from "../../src/play/PlayPage";
@@ -43,7 +43,8 @@ function deckWithout(cards: readonly Card[]): Card[] {
 
 // Three seats, round 3 of 5 — a NON-blind round (only round 1 and the final round are blind). The
 // round is mid-play (two tricks resolved, both taken by Player2), so the opponents' panes carry a
-// **hit** (Player2: bid 2, 2 tricks) and a **miss** (Player3: bid 1, 0 tricks).
+// running **bid == tricks** (Player2: bid 2, 2 tricks) and **bid > tricks** (Player3: bid 1, 0
+// tricks) — but the round is UNSCORED (TASK-068), so both panes stay NEUTRAL, not green/red.
 const ROUND3: MatchSession = {
   players: [Player1, Player2, Player3],
   human: Player1,
@@ -147,18 +148,23 @@ describe("REQ-007 AC10 (TST-100) — a hand hidden from the viewer is a compact 
   });
 });
 
-describe("REQ-007 AC10 (TST-101) — bid blue, tricks green (== bid) / red (otherwise)", () => {
+describe("REQ-007 AC10 (TST-101) — bid blue, tricks neutral while the round is unscored", () => {
   it("TST-101 the bid value is blue", () => {
     render(<PlayPage createSession={() => ROUND3} botMoveDelayMs={100000} />);
     expect(bidValue("Player2").style.color).toBe(toRgb(colors.bid));
     expect(bidValue("Player3").style.color).toBe(toRgb(colors.bid));
   });
 
-  it("TST-101 tricks are green when they equal the bid and red otherwise", () => {
+  it("TST-101 keeps the tricks neutral on an unscored round — no premature green/red (TASK-068)", () => {
+    // TASK-068 (before: this test asserted "Player2 bid 2, took 2 → a hit → green" and "Player3
+    // bid 1, took 0 → a miss → red" MID-ROUND — the defect: the colour came from the PARTIAL tricks.
+    // After: an unscored round is neutral; the green/red mapping is asserted with explicit outcomes
+    // in tests/play/bot-hand.test.tsx.)
     render(<PlayPage createSession={() => ROUND3} botMoveDelayMs={100000} />);
-    // Player2 bid 2, took 2 → a hit → green
-    expect(tricksValue("Player2").style.color).toBe(toRgb(colors.trickHit));
-    // Player3 bid 1, took 0 → a miss → red
-    expect(tricksValue("Player3").style.color).toBe(toRgb(colors.trickMiss));
+    // Player2 bid 2 / took 2 (running) and Player3 bid 1 / took 0 (running) → both NEUTRAL mid-round
+    expect(tricksValue("Player2").style.color).toBe(toRgb(colors.text));
+    expect(tricksValue("Player2").style.color).not.toBe(toRgb(colors.trickHit));
+    expect(tricksValue("Player3").style.color).toBe(toRgb(colors.text));
+    expect(tricksValue("Player3").style.color).not.toBe(toRgb(colors.trickMiss));
   });
 });

@@ -88,8 +88,8 @@ const BASE: Projection = {
     isLastBidder: false,
     bidEqualiser: null,
     roundResults: {
-      Player1: { bid: null, tricks: 0, outcome: null },
-      Player2: { bid: null, tricks: 0, outcome: null },
+      Player1: { bid: null, tricks: 0, outcome: null, scored: false },
+      Player2: { bid: null, tricks: 0, outcome: null, scored: false },
     },
     tricksWon: { Player1: 0, Player2: 0 },
     lastResolvedTrick: null,

@@ -179,10 +179,13 @@ describe("REQ-014 / REQ-013 AC3 (TST-074) — the points panel", () => {
     expect(seatCell("You", /bid/i)).toBe("1");
     expect(seatCell("Player2", /bid/i)).toBe("1");
 
-    // a non-colour result marker: the human's bid 1 == 1 trick taken -> a HIT (text, not colour)
-    expect(seatCell("You", /result/i)).toMatch(/hit/i);
-    // Player2's bid 1 != 0 tricks taken -> a MISS (text, not colour)
-    expect(seatCell("Player2", /result/i)).toMatch(/miss/i);
+    // TASK-068 (before: the mid-round Result marker read "hit"/"miss" from the PARTIAL tricks —
+    // the defect: a seat whose running tricks equalled its bid looked like a finished hit. After:
+    // an unscored round shows a PROVISIONAL, neutral marker — never "hit"/"miss".)
+    expect(seatCell("You", /result/i)).toMatch(/in progress/i);
+    expect(seatCell("You", /result/i)).not.toMatch(/hit|miss/i);
+    expect(seatCell("Player2", /result/i)).toMatch(/in progress/i);
+    expect(seatCell("Player2", /result/i)).not.toMatch(/hit|miss/i);
 
     // the round-winner display is removed (REQ-011 retired it; REQ-014 AC2)
     expect(headers().some((head) => /round/i.test(head))).toBe(false);
@@ -209,17 +212,20 @@ describe("REQ-014 / REQ-013 AC3 (TST-074) — the points panel", () => {
     expect(seatCell("Player2", /tricks/i)).toBe("0");
   });
 
-  it("TST-074 (RVW-506/603) the Result marker is provisional mid-round and final once the round is scored", () => {
-    // mid-round: the outcome can still change, so the marker says so ("hit so far")
+  it("TST-074 (RVW-506/603, TASK-068) the Result marker is provisional (neutral) mid-round and final once the round is scored", () => {
+    // TASK-068 (before: mid-round the marker said "hit so far"/"miss so far" — still a premature
+    // hit/miss from the partial tricks. After: an unscored round shows a neutral provisional state.)
     const { unmount } = render(<PlayPage createSession={() => MID_ROUND_SESSION} botMoveDelayMs={100000} />);
-    expect(seatCell("You", /result/i)).toMatch(/so far/i);
+    const midRound = seatCell("You", /result/i);
+    expect(midRound).toMatch(/in progress/i);
+    expect(midRound).not.toMatch(/hit|miss|so far/i);
     unmount();
 
     // the round is scored (match over): the marker reads as final
     render(<PlayPage createSession={() => MATCH_OVER_SESSION} botMoveDelayMs={100000} />);
     const you = seatCell("You", /result/i);
     expect(you).toMatch(/hit/i);
-    expect(you).not.toMatch(/so far/i);
+    expect(you).not.toMatch(/in progress|so far/i);
   });
 });
 
