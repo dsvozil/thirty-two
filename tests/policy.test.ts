@@ -121,3 +121,23 @@ describe("TST-057 the shipped artefact carries no starter API surface (REQ-105)"
     expect(violations, `dangling database references:\n${violations.join("\n")}`).toEqual([]);
   });
 });
+
+// RVW-803 — the deterministic docs checker must actually run against the REAL repo tree, not
+// only against a seeded throwaway fixture (tests/tools/check-docs.test.ts proves it reads data;
+// this proves the shipped tree is clean, so a genuine heading/reverse-trace drift fails the
+// suite and the `npm run check-docs` script is wired).
+describe("RVW-803 the docs checker runs over the real repo tree", () => {
+  it("the `check-docs` npm script exists and the real tree reports no findings", async () => {
+    const pkg = JSON.parse(readFileSync(path.join(ROOT, "package.json"), "utf8")) as {
+      scripts?: Record<string, string>;
+    };
+    expect(pkg.scripts?.["check-docs"]).toBe("node tools/check-docs.mjs");
+
+    const url = new URL("../tools/check-docs.mjs", import.meta.url).href;
+    const { runChecks } = (await import(/* @vite-ignore */ url)) as {
+      runChecks(root: string): unknown[];
+    };
+    const findings = runChecks(ROOT);
+    expect(findings, `check-docs findings on the real tree:\n${JSON.stringify(findings, null, 2)}`).toEqual([]);
+  });
+});

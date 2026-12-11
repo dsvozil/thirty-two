@@ -13,6 +13,12 @@ export default defineConfig({
   },
   test: {
     include: ["tests/**/*.test.{ts,tsx}"],
+    // RVW-804/840: the default 5 s per-test budget is too tight for the heavier jsdom /
+    // server cases when the suite runs under parallel load — they intermittently timed out.
+    // A generous ceiling keeps `npm run test:run` deterministically green without hiding a
+    // real hang (a genuine deadlock still fails, just later).
+    testTimeout: 15000,
+    hookTimeout: 15000,
     coverage: {
       provider: "v8",
       // REQ-102: the floor applies to the rules module (src/game/).
