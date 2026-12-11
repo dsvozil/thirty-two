@@ -11,7 +11,18 @@ export function cardLabel(card: Card): string {
   return `${rankLabel(card.rank)}${SUIT_SYMBOL[card.suit]}`;
 }
 
-/** A seat's display name: the human is `"You"`, every bot seat is its alias (`Player2`…). */
-export function seatName(player: PlayerId, human: PlayerId): string {
+/**
+ * A seat's display name (REQ-005 / DEC-009 / TASK-011): a chosen display name when one is set
+ * (`names[player]`, the human's own name), otherwise the human is `"You"` and every other seat
+ * its engine alias (`Player2`…). The engine alias stays internal to the rules — names are a
+ * view-only layer on top (DEC-009), so this helper is the only place the mapping happens.
+ */
+export function seatName(
+  player: PlayerId,
+  human: PlayerId,
+  names?: Readonly<Record<PlayerId, string>>,
+): string {
+  const chosen = names?.[player];
+  if (chosen !== undefined && chosen.trim() !== "") return chosen;
   return player === human ? "You" : player;
 }

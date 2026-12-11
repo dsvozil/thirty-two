@@ -66,6 +66,13 @@ describe("turn order (REQ-005)", () => {
     expect(leaders.size).toBe(2);
   });
 
+  it("TST-012b firstLeader guards an out-of-range rng like shuffle (RVW-808 shared drawIndex)", () => {
+    // A value outside [0, 1) would index `undefined` off the table; the shared guarded draw
+    // fails loudly instead (the same boundary `shuffle` enforces — RVW-048).
+    expect(() => firstLeader(freshState(), () => 1, TWO)).toThrow(RuleError);
+    expect(() => firstLeader(freshState(), () => -0.5, TWO)).toThrow(RuleError);
+  });
+
   it("TST-013 the first leader ROTATES each round — two players alternate (REQ-005 AC2)", () => {
     expect(roundFirstLeader(1, Player1, TWO)).toBe(Player1);
     expect(roundFirstLeader(2, Player1, TWO)).toBe(Player2);

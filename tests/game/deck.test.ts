@@ -113,11 +113,16 @@ describe("deck, shuffle and dealing (REQ-001)", () => {
 
 // Negative paths for the typed deal boundary (RVW-030).
 describe("dealRound boundary errors (RVW-030)", () => {
-  it("dealRound rejects a round outside the integer range 1..3 (RVW-030)", () => {
+  it("dealRound rejects a round that is not a positive integer (RVW-030 / TASK-008)", () => {
     const deck = createDeck();
-    for (const bad of [0, 4, 3.5, -1, Number.NaN]) {
+    for (const bad of [0, 3.5, -1, Number.NaN]) {
       expect(() => dealRound(deck, bad, TWO), `round=${bad}`).toThrow(RuleError);
     }
+    // TASK-008: the round count is configurable, so a round beyond 3 is valid while the deck
+    // can supply it (the old fixed `1..3` bound is gone; the deck length is the real bound).
+    const deal = dealRound(deck, 4, TWO);
+    expect(deal[Player1]).toHaveLength(4);
+    expect(deal[Player2]).toHaveLength(4);
   });
 
   it("dealRound rejects an exhausted deck (RVW-030)", () => {

@@ -18,6 +18,9 @@ function fakeClient(): {
 } {
   const calls = { play: [] as unknown[], bid: [] as unknown[] };
   let sink: ((projection: Projection) => void) | null = null;
+  // TASK-040: under parallel load the SSE effect may not have subscribed yet when a frame is
+  // pushed. Buffer the latest frame and deliver it on subscribe, so the test is not racy.
+  let pending: Projection | null = null;
   const client: OnlineClient = {
     async createRoom() {
       return { code: "TESTROOM", token: "tok", seat: "Player1", playerCount: 2 };
@@ -33,12 +36,24 @@ function fakeClient(): {
     },
     openEvents(_code, _token, handlers) {
       sink = handlers.onState;
+      if (pending !== null) {
+        const frame = pending;
+        pending = null;
+        sink(frame);
+      }
       return () => {
         sink = null;
       };
     },
   };
-  return { client, calls, push: (projection) => sink?.(projection) };
+  return {
+    client,
+    calls,
+    push: (projection) => {
+      if (sink !== null) sink(projection);
+      else pending = projection;
+    },
+  };
 }
 
 const BASE: Projection = {
@@ -75,7 +90,7 @@ const BASE: Projection = {
 async function openRoom(fake: ReturnType<typeof fakeClient>): Promise<void> {
   render(<OnlinePage client={fake.client} />);
   fireEvent.click(screen.getByRole("button", { name: "Create room" }));
-  await screen.findByText(/share this code/i);
+  await screen.findByText(/share this code/i, undefined, { timeout: 5000 });
 }
 
 describe("the online match view renders the server's projection and dispatches intents (TASK-038)", () => {
@@ -84,7 +99,7 @@ describe("the online match view renders the server's projection and dispatches i
     await openRoom(fake);
 
     act(() => fake.push(BASE));
-    const group = await screen.findByRole("group", { name: "Your bid" });
+    const group = await screen.findByRole("group", { name: "Your bid" }, { timeout: 5000 });
     expect(within(group).getByRole("button", { name: "Bid 0" })).toBeTruthy();
     expect(within(group).getByRole("button", { name: "Bid 1" })).toBeTruthy();
 
@@ -103,7 +118,7 @@ describe("the online match view renders the server's projection and dispatches i
     };
     act(() => fake.push(playPhase));
 
-    const card = await screen.findByRole("button", { name: "A♥" });
+    const card = await screen.findByRole("button", { name: "A♥" }, { timeout: 5000 });
     expect((card as HTMLButtonElement).disabled).toBe(false);
     fireEvent.click(card);
     await act(async () => {});

@@ -14,7 +14,7 @@
 // imports `MatchSession`, breaking the old `bidding.ts ↔ session.ts` type cycle.
 import type { Bid } from "./types.js";
 import { allBidValues, biddingOrder, equalisingBid, legalBidsFor } from "./bidding.js";
-import type { MatchSession } from "./session.js";
+import { roundSize, type MatchSession } from "./session.js";
 
 /** The round's bidding context for the human seat (RVW-501: the view reads this verbatim). */
 export interface BiddingContext {
@@ -35,7 +35,7 @@ export interface BiddingContext {
 export function biddingContext(session: MatchSession): BiddingContext {
   const order = biddingOrder(session.roundFirstLeader, session.players);
   const isLast = order[order.length - 1] === session.human;
-  return { isLast, equaliser: isLast ? equalisingBid(session.round, session.bids) : null };
+  return { isLast, equaliser: isLast ? equalisingBid(roundSize(session), session.bids) : null };
 }
 
 /**
@@ -51,5 +51,6 @@ export function legalBids(session: MatchSession): number[];
 export function legalBids(r: number, bidsSoFar: readonly Bid[]): number[];
 export function legalBids(a: MatchSession | number, bidsSoFar?: readonly Bid[]): number[] {
   if (typeof a === "number") return legalBidsFor(a, bidsSoFar ?? []);
-  return biddingContext(a).isLast ? legalBidsFor(a.round, a.bids) : allBidValues(a.round);
+  const r = roundSize(a);
+  return biddingContext(a).isLast ? legalBidsFor(r, a.bids) : allBidValues(r);
 }

@@ -17,6 +17,54 @@ import type { RoomService } from "./online/room.js";
 /** Where `vite build` writes the SPA (see vite.config.ts → build.outDir). */
 const DEFAULT_CLIENT_DIR = "dist/client";
 
+/**
+ * The default LLM provider origin (REQ-019 / DES-022): the client-side adapter calls the
+ * provider **browser-direct**, so the served CSP must permit that egress. Mirrors
+ * `DEFAULT_LLM_ENDPOINT` (`src/game/llm.ts`), whose origin is this.
+ */
+const DEFAULT_LLM_ORIGIN = "https://api.openai.com";
+
+/**
+ * The provider origin the browser may reach (RVW-800/820). Env-overridable via `LLM_ENDPOINT`
+ * (any absolute URL — only its origin is kept); an absent or unparsable value falls back to
+ * {@link DEFAULT_LLM_ORIGIN}. Without this, `connect-src 'self'` silently blocks the
+ * browser-direct LLM call in production and the feature degrades to the rule-based bot.
+ */
+export function llmProviderOrigin(env: NodeJS.ProcessEnv = process.env): string {
+  const raw = (env.LLM_ENDPOINT ?? "").trim();
+  if (raw === "") return DEFAULT_LLM_ORIGIN;
+  try {
+    return new URL(raw).origin;
+  } catch {
+    return DEFAULT_LLM_ORIGIN;
+  }
+}
+
+/**
+ * A restrictive Content-Security-Policy (TASK-031 / RVW-520, extended by RVW-800/820). The app
+ * is same-origin: the SPA is served from `dist/client`, assets are same-origin, and the online
+ * mode talks to its own origin. `connect-src` additionally allows **exactly** the configured
+ * LLM provider's origin (never `*`) so the browser-direct call of REQ-019 is not blocked.
+ * Inline STYLES are allowed because React sets `style` attributes throughout the UI; scripts
+ * are NOT (the Vite bundle is an external module — the modulepreload polyfill is disabled in
+ * vite.config so no inline script is emitted). `object-src`/`base-uri`/`frame-ancestors` are
+ * locked down.
+ */
+export function contentSecurityPolicy(env: NodeJS.ProcessEnv = process.env): string {
+  return [
+    "default-src 'self'",
+    "script-src 'self'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data:",
+    "font-src 'self'",
+    `connect-src 'self' ${llmProviderOrigin(env)}`,
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+  ].join("; ");
+}
+
 /** Vite content-hashes emitted assets (`app-9f8c1a2b.js`) → safe to cache forever. */
 const HASHED_ASSET = /-[A-Za-z0-9_-]{8,}\.[a-z0-9]+$/;
 const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365;
@@ -46,12 +94,15 @@ function isHtmlNavigation(req: Request): boolean {
 
 export function createApp({ clientDir = DEFAULT_CLIENT_DIR, online, onlineLimits }: CreateAppOptions = {}): Express {
   const app = express();
+  // Computed per app so the LLM provider origin reflects the current environment (RVW-800/820).
+  const csp = contentSecurityPolicy();
 
   // Baseline security headers on every response (RVW-723): no framework banner, no MIME
-  // sniffing, no framing, no referrer. The online router layers `Cache-Control: no-store` on
-  // top for its private projections.
+  // sniffing, no framing, no referrer, and a restrictive CSP (TASK-031). The online router
+  // layers `Cache-Control: no-store` on top for its private projections.
   app.disable("x-powered-by");
   app.use((_req: Request, res: Response, next: NextFunction) => {
+    res.setHeader("Content-Security-Policy", csp);
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("X-Frame-Options", "DENY");
     res.setHeader("Referrer-Policy", "no-referrer");
@@ -79,6 +130,9 @@ export function createApp({ clientDir = DEFAULT_CLIENT_DIR, online, onlineLimits
   app.use(
     express.static(root, {
       setHeaders(res, filePath) {
+        // CSP on every static response too (TASK-031) — the header is also set globally above,
+        // but the static host is the primary HTML/JS surface, so it is set here explicitly.
+        res.setHeader("Content-Security-Policy", csp);
         res.setHeader("X-Content-Type-Options", "nosniff");
         if (filePath.endsWith("index.html")) {
           res.setHeader("Cache-Control", "no-cache");

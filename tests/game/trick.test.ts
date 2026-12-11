@@ -24,12 +24,10 @@ import {
   resolveTrick,
   type Card,
   type PlayerId,
-  type Rank,
-  type Suit,
   type TrickPlay,
 } from "../../src/game";
+import { card } from "./fixtures";
 
-const card = (rank: Rank, suit: Suit): Card => ({ rank, suit });
 
 /** A trick of plays laid down in turn order by `plays` (one card per seat). */
 function trick(...plays: { player: PlayerId; card: Card }[]): TrickPlay[] {

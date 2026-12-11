@@ -19,6 +19,8 @@
 //   ONLINE_MAX_SSE_PER_ROOM     max live SSE streams per room (default 8)   → /events → 503
 //   ONLINE_RATE_CAPACITY        POST /rooms + /join token bucket (default 60)
 //   ONLINE_RATE_REFILL_PER_SEC  bucket refill rate (default 1/s)            → exceeded → 429
+//   ONLINE_INTENT_RATE_CAPACITY       POST /play + /bid token bucket (default 600; TASK-040)
+//   ONLINE_INTENT_RATE_REFILL_PER_SEC intent-bucket refill rate (default 10/s; TASK-040)
 // The room cap is enforced in the service (it owns the store); the SSE cap and the per-IP
 // token bucket live here (pure HTTP concerns). No bound is silent: each answers a status.
 import express, { type NextFunction, type Request, type Response, type Router } from "express";
@@ -40,6 +42,10 @@ export const DEFAULT_MAX_SSE_PER_ROOM = 8;
 export const DEFAULT_RATE_CAPACITY = 60;
 /** Default token-bucket refill, tokens per second, per client IP. */
 export const DEFAULT_RATE_REFILL_PER_SEC = 1;
+/** Default intent (play/bid) token-bucket capacity, per client IP (TASK-040) — generous for play. */
+export const DEFAULT_INTENT_RATE_CAPACITY = 600;
+/** Default intent-bucket refill, tokens per second (TASK-040). */
+export const DEFAULT_INTENT_RATE_REFILL_PER_SEC = 10;
 
 /** Read a positive number from the environment, falling back when unset or malformed. */
 function envNumber(raw: string | undefined, fallback: number): number {
@@ -85,11 +91,24 @@ function sameOrigin(req: Request): boolean {
   }
 }
 
+/**
+ * TASK-040 (RVW-725 depth): the browsers' `Sec-Fetch-Site` Fetch-Metadata header, when present,
+ * must be same-origin / same-site / none. A cross-site value is refused even if the `Origin`
+ * header were somehow absent — a second, independent CSRF signal.
+ */
+function crossSiteFetch(req: Request): boolean {
+  const site = req.get("sec-fetch-site");
+  if (site === undefined || site === "") return false;
+  return site !== "same-origin" && site !== "same-site" && site !== "none";
+}
+
 export interface OnlineRouterLimits {
   /** Live SSE streams allowed per room; defaults to ONLINE_MAX_SSE_PER_ROOM or 8. */
   readonly maxSsePerRoom?: number;
   /** The POST /rooms + /join per-IP token bucket. */
   readonly rateLimit?: { readonly capacity: number; readonly refillPerSecond: number };
+  /** The POST /play + /bid per-IP token bucket (TASK-040) — defaults to 600 / 10 per second. */
+  readonly intentRateLimit?: { readonly capacity: number; readonly refillPerSecond: number };
 }
 
 export interface OnlineRouterOptions extends OnlineRouterLimits {
@@ -102,8 +121,15 @@ export interface OnlineRouterOptions extends OnlineRouterLimits {
 /** A per-IP token bucket for the create/join surface (RVW-703) — tiny, in-process, bounded. */
 function createRateLimiter(capacity: number, refillPerSecond: number): (key: string) => boolean {
   const buckets = new Map<string, { tokens: number; updatedMs: number }>();
+  // TASK-040: bound the map so a flood of distinct keys cannot grow it without limit.
+  const MAX_BUCKETS = 10_000;
   return (key) => {
     const nowMs = Date.now();
+    if (buckets.size >= MAX_BUCKETS && !buckets.has(key)) {
+      // evict the oldest half by last-touch — old keys are the least likely to be re-used
+      const oldest = [...buckets.entries()].sort((a, b) => a[1].updatedMs - b[1].updatedMs);
+      for (let i = 0; i < Math.ceil(oldest.length / 2); i++) buckets.delete(oldest[i][0]);
+    }
     const bucket = buckets.get(key) ?? { tokens: capacity, updatedMs: nowMs };
     const elapsedSeconds = Math.max(0, nowMs - bucket.updatedMs) / 1000;
     bucket.tokens = Math.min(capacity, bucket.tokens + elapsedSeconds * refillPerSecond);
@@ -128,6 +154,13 @@ export function createOnlineRouter({ service, heartbeatMs = 15_000, ...limits }:
     limits.rateLimit?.refillPerSecond ??
     envNumber(process.env.ONLINE_RATE_REFILL_PER_SEC, DEFAULT_RATE_REFILL_PER_SEC);
   const rateAllow = createRateLimiter(rateCapacity, rateRefill);
+  const intentCapacity =
+    limits.intentRateLimit?.capacity ??
+    envNumber(process.env.ONLINE_INTENT_RATE_CAPACITY, DEFAULT_INTENT_RATE_CAPACITY);
+  const intentRefill =
+    limits.intentRateLimit?.refillPerSecond ??
+    envNumber(process.env.ONLINE_INTENT_RATE_REFILL_PER_SEC, DEFAULT_INTENT_RATE_REFILL_PER_SEC);
+  const intentAllow = createRateLimiter(intentCapacity, intentRefill);
   /** Live SSE stream count per room (RVW-722). */
   const sseCount = new Map<string, number>();
 
@@ -146,15 +179,25 @@ export function createOnlineRouter({ service, heartbeatMs = 15_000, ...limits }:
   router.use(express.json());
 
   // Cross-origin state changes are refused (RVW-725). A browser attaches `Origin` to a
-  // cross-site POST; a same-origin fetch (or a non-browser client) sends none. Defence in
-  // depth only — the intents are already bearer-scoped, so a cross-origin caller would need a
-  // seat token regardless.
+  // cross-site POST; a same-origin fetch (or a non-browser client) sends none. TASK-040 adds a
+  // second, independent signal (`Sec-Fetch-Site`). Defence in depth only — the intents are
+  // already bearer-scoped, so a cross-origin caller would need a seat token regardless.
   const requireSameOrigin = (req: Request, res: Response, next: NextFunction): void => {
-    if (sameOrigin(req)) {
+    if (!crossSiteFetch(req) && sameOrigin(req)) {
       next();
       return;
     }
     res.status(403).json({ error: "cross-origin request refused" });
+  };
+
+  // TASK-040: the intent surface (play/bid) has its own per-IP bucket, so a seat token cannot
+  // be used to flood the authoritative engine — separate from the create/join bucket above.
+  const requireIntentRate = (req: Request, res: Response, next: NextFunction): void => {
+    if (intentAllow(req.ip ?? "unknown")) {
+      next();
+      return;
+    }
+    res.status(429).json({ error: "too many moves — slow down" });
   };
 
   router.post("/rooms", requireSameOrigin, (req, res) => {
@@ -261,7 +304,7 @@ export function createOnlineRouter({ service, heartbeatMs = 15_000, ...limits }:
     });
   });
 
-  router.post("/rooms/:code/play", requireSameOrigin, (req, res) => {
+  router.post("/rooms/:code/play", requireSameOrigin, requireIntentRate, (req, res) => {
     const code = normalizeRoomCode(req.params.code);
     const body = (req.body ?? {}) as { card?: unknown };
     const token = intentToken(req);
@@ -277,7 +320,7 @@ export function createOnlineRouter({ service, heartbeatMs = 15_000, ...limits }:
     respondIntent(service.play(code, token, card), res);
   });
 
-  router.post("/rooms/:code/bid", requireSameOrigin, (req, res) => {
+  router.post("/rooms/:code/bid", requireSameOrigin, requireIntentRate, (req, res) => {
     const code = normalizeRoomCode(req.params.code);
     const body = (req.body ?? {}) as { amount?: unknown };
     const token = intentToken(req);

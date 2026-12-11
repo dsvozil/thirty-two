@@ -61,8 +61,9 @@ describe("TST-076 — the bidding step is accessible (REQ-103, RVW-401/406)", ()
     const region = startBidding();
     // focus lands inside the stepped region (RVW-502) — never left on <body>
     expect(region.contains(document.activeElement)).toBe(true);
-    // the step is named by purpose and the human's hand stays visible at full contrast
-    expect(screen.getByRole("button", { name: "K♥" })).toBeTruthy();
+    // TASK-035 (REQ-020): round 1 is the blind round — the visible hand is the LEFT
+    // neighbour's (Player2's 9♥), shown at full contrast.
+    expect(screen.getByRole("button", { name: "9♥" })).toBeTruthy();
   });
 
   it("TST-076 Tab is trapped inside the step (last <-> first wrap)", () => {

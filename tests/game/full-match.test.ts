@@ -43,7 +43,7 @@ function playedIds(rounds: readonly Round[], player: PlayerId): string[] {
 describe("full match integration (TST-017 / REQ-001, REQ-002, REQ-005)", () => {
   it("TST-017 plays a whole 3-round match through the real engine (deal → trick → leader → score)", () => {
     const seed = 2026;
-    const { result, rounds, state } = playMatch(createRng(seed), TWO);
+    const { result, rounds, state } = playMatch(createRng(seed), TWO, undefined, 3);
 
     // ---- REQ-001 AC1/AC2: three rounds, round r has r tricks, each seat plays r cards
     expect(rounds).toHaveLength(ROUNDS);
@@ -61,24 +61,24 @@ describe("full match integration (TST-017 / REQ-001, REQ-002, REQ-005)", () => {
     expect(playedIds(rounds, Player1)).toHaveLength(6);
     expect(playedIds(rounds, Player2)).toHaveLength(6);
 
-    // every card played across the match is distinct (12 of the 32)
-    const played = allTricks.flatMap((t) => t.plays.map((p) => p.card));
-    expect(played).toHaveLength(12);
-    expect(new Set(played.map(cardId)).size).toBe(12);
-    expect(new Set(playedIds(rounds, Player1)).size).toBe(6);
-    expect(new Set(playedIds(rounds, Player2)).size).toBe(6);
-
-    // each dealt hand matched its round size, and the deck shrank round after round
-    let remaining = shuffle(createDeck(), createRng(seed));
+    // TASK-044: every round is dealt from a freshly shuffled full deck, so a card MAY recur
+    // across rounds — the invariant is PER-ROUND distinctness (r·seats distinct cards).
+    const perRound = (round: Round): string[] =>
+      round.tricks.flatMap((t) => t.plays.map((p) => cardId(p.card)));
     for (const round of rounds) {
-      const deal = dealRound(remaining, round.number, TWO);
+      const ids = perRound(round);
+      expect(ids).toHaveLength(round.number * TWO.length);
+      expect(new Set(ids).size, `round ${round.number} deal is distinct`).toBe(round.number * TWO.length);
+    }
+
+    // each dealt hand matched its round size; the last round's deck is a fresh deck minus its deal
+    for (const round of rounds) {
+      const deal = dealRound(createDeck(), round.number, TWO);
       expect(deal[Player1]).toHaveLength(round.number);
       expect(deal[Player2]).toHaveLength(round.number);
-      remaining = remaining.slice(round.number * TWO.length);
     }
-    expect(state.deck).toHaveLength(
-      rounds.reduce((left, round) => left - TWO.length * round.number, DECK_SIZE),
-    );
+    const lastRound = rounds[rounds.length - 1]!;
+    expect(state.deck).toHaveLength(DECK_SIZE - TWO.length * lastRound.number);
 
     // ---- REQ-002: every trick is resolved to exactly one winner, by the strongest card
     for (const trick of allTricks) {
@@ -133,8 +133,8 @@ describe("full match integration (TST-017 / REQ-001, REQ-002, REQ-005)", () => {
   });
 
   it("TST-017b the same seed replays the identical match (DEC-002 determinism)", () => {
-    const a = playMatch(createRng(7), TWO);
-    const b = playMatch(createRng(7), TWO);
+    const a = playMatch(createRng(7), TWO, undefined, 3);
+    const b = playMatch(createRng(7), TWO, undefined, 3);
     expect(a.rounds.map((r) => r.tricks.map((t) => t.winner))).toEqual(
       b.rounds.map((r) => r.tricks.map((t) => t.winner)),
     );

@@ -15,6 +15,8 @@ export interface TableProps {
   readonly players: readonly PlayerId[];
   /** The human seat (labelled "You" on the table). */
   readonly human: PlayerId;
+  /** Chosen display names per seat (TASK-011) — falls back to "You"/the alias. */
+  readonly names?: Readonly<Record<PlayerId, string>>;
 }
 
 const face: CSSProperties = { ...cardFace, background: colors.cardFace };
@@ -32,7 +34,7 @@ export function tableFaceStyle(isEmpty: boolean): CSSProperties {
   return isEmpty ? empty : face;
 }
 
-export function Table({ plays, players, human }: TableProps) {
+export function Table({ plays, players, human, names }: TableProps) {
   const slots: { player: PlayerId | null; card: Card | null }[] = plays.map((play) => ({
     player: play.player,
     card: play.card,
@@ -40,25 +42,11 @@ export function Table({ plays, players, human }: TableProps) {
   for (let i = plays.length; i < players.length; i++) slots.push({ player: null, card: null });
 
   return (
-    <section
-      aria-label="Table"
-      style={{
-        display: "flex",
-        gap: "1rem",
-        flexWrap: "wrap",
-        justifyContent: "center",
-        alignItems: "flex-end",
-        minHeight: 120,
-        background: colors.tableSurface,
-        borderRadius: 12,
-        margin: "1rem 0",
-        padding: "0.5rem",
-      }}
-    >
+    <section aria-label="Table" className="game-table" style={{ background: colors.tableSurface }}>
       {slots.map((slot, index) => (
         <div key={slot.player ?? `empty-${index}`} style={{ textAlign: "center" }}>
           <div style={{ color: colors.text, fontSize: "0.8rem", minHeight: "1rem" }}>
-            {slot.player === null ? "\u00a0" : seatName(slot.player, human)}
+            {slot.player === null ? "\u00a0" : seatName(slot.player, human, names)}
           </div>
           <span
             style={tableFaceStyle(slot.card === null)}

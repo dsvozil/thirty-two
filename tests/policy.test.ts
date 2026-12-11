@@ -71,23 +71,26 @@ describe("TST-057 the shipped artefact carries no starter API surface (REQ-105)"
     }
   });
 
-  it("TST-057 no /api/ or fetch reference remains under src/ except the online client (the local game never calls an API)", () => {
-    // Sprint 6 (DEC-032) deliberately adds ONE network module — the online client — so the
-    // "client-only" scan is scoped to it: every OTHER src/ module must stay network-free, and
-    // `src/online/client.ts` is the single, listed exception (the local match is unchanged).
-    const NETWORK_MODULE = path.join("src", "online", "client.ts");
+  it("TST-057 no /api/ or fetch reference remains under src/ except the listed network modules", () => {
+    // Two deliberate, listed network modules exist so the "client-only" scan is scoped, not
+    // blind: the online client (sprint 6 / DEC-032) and the client-side LLM adapter
+    // (sprint 7 / TASK-009 / REQ-019 / DES-022). Every OTHER src/ module must stay network-free.
+    const NETWORK_MODULES = [
+      path.join("src", "online", "client.ts"),
+      path.join("src", "game", "llm.ts"),
+    ];
     const violations: string[] = [];
     const networkFiles: string[] = [];
     for (const { file, text } of sourcesUnder(path.join(ROOT, "src"))) {
       if (!/\/api\//.test(text) && !/\b(?:fetch|EventSource)\b/.test(text)) continue;
       networkFiles.push(file);
-      if (file !== NETWORK_MODULE) {
-        violations.push(`${file}: references /api/ or a network primitive (only the online client may)`);
+      if (!NETWORK_MODULES.includes(file)) {
+        violations.push(`${file}: references /api/ or a network primitive (only a listed network module may)`);
       }
     }
-    expect(violations, `API surface leaked outside the online client:\n${violations.join("\n")}`).toEqual([]);
-    // not vacuously clean: the online client IS the network module
-    expect(networkFiles).toContain(NETWORK_MODULE);
+    expect(violations, `API surface leaked outside the listed network modules:\n${violations.join("\n")}`).toEqual([]);
+    // not vacuously clean: both listed network modules are the ones the scan found
+    for (const module of NETWORK_MODULES) expect(networkFiles).toContain(module);
   });
 
   it("TST-057 server/app.ts declares no HTTP route and no JSON body parser (static host only)", () => {
@@ -116,5 +119,25 @@ describe("TST-057 the shipped artefact carries no starter API surface (REQ-105)"
       }
     }
     expect(violations, `dangling database references:\n${violations.join("\n")}`).toEqual([]);
+  });
+});
+
+// RVW-803 — the deterministic docs checker must actually run against the REAL repo tree, not
+// only against a seeded throwaway fixture (tests/tools/check-docs.test.ts proves it reads data;
+// this proves the shipped tree is clean, so a genuine heading/reverse-trace drift fails the
+// suite and the `npm run check-docs` script is wired).
+describe("RVW-803 the docs checker runs over the real repo tree", () => {
+  it("the `check-docs` npm script exists and the real tree reports no findings", async () => {
+    const pkg = JSON.parse(readFileSync(path.join(ROOT, "package.json"), "utf8")) as {
+      scripts?: Record<string, string>;
+    };
+    expect(pkg.scripts?.["check-docs"]).toBe("node tools/check-docs.mjs");
+
+    const url = new URL("../tools/check-docs.mjs", import.meta.url).href;
+    const { runChecks } = (await import(/* @vite-ignore */ url)) as {
+      runChecks(root: string): unknown[];
+    };
+    const findings = runChecks(ROOT);
+    expect(findings, `check-docs findings on the real tree:\n${JSON.stringify(findings, null, 2)}`).toEqual([]);
   });
 });

@@ -91,6 +91,7 @@ const ROUND1_HUMAN_LEADS: MatchSession = {
   roundTricks: [],
   bids: [],
   roundScores: {},
+  rounds: 3,
   difficulty: "expected",
 };
 
@@ -122,6 +123,7 @@ const ROUND2_HUMAN_LEADS: MatchSession = {
   roundTricks: [],
   bids: [],
   roundScores: {},
+  rounds: 3,
   difficulty: "expected",
 };
 
@@ -141,6 +143,7 @@ const ROUND2_BOT_LEADS: MatchSession = {
   roundTricks: [],
   bids: [],
   roundScores: {},
+  rounds: 3,
   difficulty: "expected",
 };
 
@@ -204,6 +207,7 @@ const DRAW_MATCH: MatchSession = {
   roundTricks: [],
   bids: [],
   roundScores: {},
+  rounds: 3,
   difficulty: "expected",
 };
 
@@ -280,8 +284,14 @@ describe("REQ-007 AC5 (TST-033) — match end and New match", () => {
     expect(statusRegion().textContent).toMatch(/You 30/);
     expect(statusRegion().textContent).toMatch(/Player2 30/);
 
-    // New match starts a fresh match (a new deal / newly drawn leader)
+    // RVW-162: the header's New match asks first — the live match is not discarded silently
     fireEvent.click(screen.getByRole("button", { name: "New match" }));
+    expect(call).toBe(1); // no fresh session created yet
+    expect(screen.getByRole("alertdialog", { name: "Confirm new match" })).toBeTruthy();
+
+    // once confirmed, a fresh match starts (a new deal / newly drawn leader)
+    fireEvent.click(screen.getByRole("button", { name: "Start new match" }));
+    expect(call).toBe(2);
     expect(statusRegion().textContent).toMatch(/you lead/i);
     expect(screen.getByRole("button", { name: "K♥" })).toBeTruthy();
   });
@@ -421,6 +431,7 @@ const HUMAN_WINS_MATCH: MatchSession = {
   roundTricks: [],
   bids: [],
   roundScores: {},
+  rounds: 3,
   difficulty: "expected",
 };
 
@@ -460,6 +471,7 @@ const BOT_WINS_MATCH: MatchSession = {
   roundTricks: [],
   bids: [],
   roundScores: {},
+  rounds: 3,
   difficulty: "expected",
 };
 
@@ -532,5 +544,61 @@ describe("RVW-129/133 — the round indicator and the bot move delay", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+// ---------------------------------------------------------------------------
+// RVW-847 — round 1 (the blind round) must stay playable. The human sees the seat to their
+// left's hand while BIDDING, but must play a card from their OWN hand once the round is under
+// way (`playerPlay` validates against `session.hands[human]`). If the view rendered only the
+// neighbour's hand, the round would be unplayable.
+// ---------------------------------------------------------------------------
+/** Round 1, 2 players, bidding: the bot (Player2) bids first, then the human bids last and leads.
+ *  The human's own card (9♥) differs from the neighbour's (K♥) so the blind swap is observable;
+ *  `rounds: 1` ends the match on this round's completion. */
+const BLIND_ROUND1: MatchSession = {
+  players: [Player1, Player2],
+  human: Player1,
+  round: 1,
+  rounds: 1,
+  roundFirstLeader: Player1,
+  hands: { [Player1]: [card(9, "H")], [Player2]: [card(13, "H")] },
+  trick: null,
+  actor: Player2, // the bot bids first (bidding order [Player2, Player1])
+  phase: "bidding",
+  history: [],
+  result: null,
+  roundTricks: [],
+  bids: [],
+  roundScores: {},
+  difficulty: "expected",
+};
+
+describe("RVW-847 — round 1 (blind) is playable from the human's OWN hand", () => {
+  it("shows the neighbour's hand while bidding, then the human's own playable hand", async () => {
+    render(<PlayPage createSession={() => BLIND_ROUND1} botMoveDelayMs={0} />);
+
+    // while bidding, the human sees the LEFT neighbour's (Player2's) hand — the blind swap
+    await flushBot(); // the bot bids first
+    const blindHand = screen.getByLabelText("Your neighbour's hand (blind round 1)");
+    expect(within(blindHand).getByRole("button", { name: "K♥" })).toBeTruthy();
+    // the human's OWN card is not the visible hand yet
+    expect(screen.queryByRole("button", { name: "9♥" })).toBeNull();
+    // the human bids last (the only legal value is 0)
+    fireEvent.click(screen.getByRole("button", { name: "Bid 0" }));
+
+    // once the round is under way, the human's own hand is rendered AND playable
+    const ownHand = screen.getByLabelText("Your hand");
+    const ownCard = within(ownHand).getByRole("button", { name: "9♥" }) as HTMLButtonElement;
+    expect(ownCard.disabled).toBe(false);
+
+    // play the whole round through the UI: the human leads 9♥, the bot answers K♥ and takes it
+    fireEvent.click(ownCard); // select
+    fireEvent.click(ownCard); // play
+    await flushBot();
+
+    expect(statusRegion().textContent).toMatch(/Player2 takes the trick/);
+    // rounds: 1 → the match is over, scored by points (P1 hit 0 bids for 10, P2 missed for 1)
+    expect(statusRegion().textContent).toMatch(/You win/);
   });
 });

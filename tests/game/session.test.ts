@@ -52,7 +52,7 @@ function step(session: MatchSession): MatchSession {
 
 /** Drive a full match to its end with a deterministic human policy (bidding + play). */
 function drive(seed: number, playerCount = 2): MatchSession {
-  let session = startMatch(createRng(seed), playerCount, Player1);
+  let session = startMatch(createRng(seed), playerCount, Player1, "expected", 3);
   for (let guard = 0; guard < 2000 && session.phase !== "matchOver"; guard++) {
     session = step(session);
   }
@@ -73,7 +73,7 @@ function playedBySeat(session: MatchSession): Record<PlayerId, string[]> {
 
 describe("TST-041 — startMatch deals round 1 and opens the bidding (DES-005)", () => {
   it("TST-041 deals r = 1 card to every seat, draws a leader, and opens the bidding", () => {
-    const session = startMatch(createRng(11), 2, Player1);
+    const session = startMatch(createRng(11), 2, Player1, "expected", 3);
     expect(session.players).toEqual([Player1, Player2]);
     expect(session.round).toBe(1);
     expect(session.hands[session.human]).toHaveLength(1);
@@ -93,7 +93,7 @@ describe("TST-041 — startMatch deals round 1 and opens the bidding (DES-005)",
 
   it("TST-041 builds N seats for 2–5 players (DEC-028)", () => {
     for (const playerCount of [2, 3, 4, 5]) {
-      const session = startMatch(createRng(100 + playerCount), playerCount, Player1);
+      const session = startMatch(createRng(100 + playerCount), playerCount, Player1, "expected", 3);
       expect(session.players).toHaveLength(playerCount);
       for (const player of session.players) {
         expect(session.hands[player]).toHaveLength(1);
@@ -102,12 +102,12 @@ describe("TST-041 — startMatch deals round 1 and opens the bidding (DES-005)",
   });
 
   it("TST-041 is pure: the same seed yields an equal (but distinct) session and never mutates its input", () => {
-    const a = startMatch(createRng(3), 2, Player1);
-    const b = startMatch(createRng(3), 2, Player1);
+    const a = startMatch(createRng(3), 2, Player1, "expected", 3);
+    const b = startMatch(createRng(3), 2, Player1, "expected", 3);
     expect(a).toEqual(b);
     expect(a).not.toBe(b);
 
-    const session = startMatch(createRng(7), 3, Player1);
+    const session = startMatch(createRng(7), 3, Player1, "expected", 3);
     const snapshot = structuredClone(session);
     const next = step(session);
     expect(next).not.toBe(session);
@@ -117,7 +117,7 @@ describe("TST-041 — startMatch deals round 1 and opens the bidding (DES-005)",
 
 describe("TST-042 — the bidding completes, then a play resolves the trick (DES-005)", () => {
   it("TST-042 in a 3-player match the trick resolves after all three seats have played", () => {
-    let session = startMatch(createRng(21), 3, Player1);
+    let session = startMatch(createRng(21), 3, Player1, "expected", 3);
     // first the bidding phase completes (one bid per seat)
     for (let guard = 0; guard < 10 && isBidding(session); guard++) session = step(session);
     expect(isBidding(session)).toBe(false);
@@ -142,7 +142,7 @@ describe("TST-042 — the bidding completes, then a play resolves the trick (DES
 
 describe("TST-043 — round and match roll-up (DES-005, REQ-005 AC2)", () => {
   it("TST-043 scores the round, deals the next with the rotating leader, then ends the match", () => {
-    let session = startMatch(createRng(2026), 2, Player1);
+    let session = startMatch(createRng(2026), 2, Player1, "expected", 3);
     const round1Leader = session.roundFirstLeader;
 
     for (let guard = 0; guard < 200 && session.history.length === 0; guard++) session = step(session);
@@ -166,21 +166,23 @@ describe("TST-043 — round and match roll-up (DES-005, REQ-005 AC2)", () => {
     expect(totalTricks).toBe(6);
   });
 
-  it("TST-043b a 4-player match runs end to end; every seat plays 6 distinct cards (DEC-028)", () => {
+  it("TST-043b a 4-player match runs end to end; each round deals distinct cards per seat (DEC-028 / TASK-044)", () => {
     const session = drive(77, 4);
     expect(session.phase).toBe("matchOver");
     expect(session.history).toHaveLength(ROUNDS);
-    const played = playedBySeat(session);
-    for (const player of session.players) {
-      expect(played[player]).toHaveLength(6);
-      expect(new Set(played[player]).size).toBe(6);
-    }
+    // TASK-044: a per-round reshuffle means a card may recur across rounds; the invariant is
+    // per-ROUND distinctness — round r deals r distinct cards to each of the 4 seats.
+    session.history.forEach((round, index) => {
+      const ids = round.tricks.flatMap((trick) => trick.plays.map((play) => cardId(play.card)));
+      expect(ids).toHaveLength(4 * (index + 1));
+      expect(new Set(ids).size, `round ${index + 1}`).toBe(4 * (index + 1));
+    });
   });
 });
 
 describe("TST-041d — the session's pure selectors (RVW-113)", () => {
   it("isLeading is true when a new trick is being led and false while a trick is open", () => {
-    let session = startMatch(createRng(42), 2, Player1);
+    let session = startMatch(createRng(42), 2, Player1, "expected", 3);
     // start: no trick on the table -> the acting seat leads a new trick (here: still bidding)
     expect(session.trick).toBeNull();
     expect(isLeading(session)).toBe(true);
@@ -201,7 +203,7 @@ describe("TST-041d — the session's pure selectors (RVW-113)", () => {
   });
 
   it("tricksWon reflects the live tally (history + the round in progress) and lastResolvedTrick names the visible trick", () => {
-    let session = startMatch(createRng(2026), 2, Player1);
+    let session = startMatch(createRng(2026), 2, Player1, "expected", 3);
     const start = tricksWon(session);
     expect(Object.keys(start).sort()).toEqual([Player1, Player2].sort());
     expect(start[Player1]).toBe(0);
@@ -223,7 +225,7 @@ describe("TST-041d — the session's pure selectors (RVW-113)", () => {
 
 describe("TST-044 — session boundary: out-of-phase or card-not-in-hand throws (RVW-071)", () => {
   it("TST-044 throws a typed RuleError and leaves the session unchanged (fail-closed)", () => {
-    let session = startMatch(createRng(5), 2, Player1);
+    let session = startMatch(createRng(5), 2, Player1, "expected", 3);
     // advance to the human's (non-bidding) turn
     for (let guard = 0; guard < 50 && (isBidding(session) || actingSide(session) !== session.human); guard++) {
       session = step(session);
@@ -240,7 +242,7 @@ describe("TST-044 — session boundary: out-of-phase or card-not-in-hand throws 
   });
 
   it("TST-044 rejects a not-in-hand card even when it is the human's turn", () => {
-    let session = startMatch(createRng(5), 2, Player1);
+    let session = startMatch(createRng(5), 2, Player1, "expected", 3);
     for (let guard = 0; guard < 50 && (isBidding(session) || actingSide(session) !== session.human); guard++) {
       session = step(session);
     }
@@ -250,7 +252,7 @@ describe("TST-044 — session boundary: out-of-phase or card-not-in-hand throws 
   });
 
   it("TST-044 an illegal bid (out of range) is rejected fail-closed (REQ-010 AC3)", () => {
-    const session = startMatch(createRng(5), 2, Player1);
+    const session = startMatch(createRng(5), 2, Player1, "expected", 3);
     // reach a bidding phase where the human must bid
     let state = session;
     for (let guard = 0; guard < 10 && !(isBidding(state) && actingSide(state) === state.human); guard++) {

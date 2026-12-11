@@ -1,7 +1,8 @@
 // Deck creation, shuffling and dealing (REQ-001 / TASK-001, generalised to N players in
 // TASK-025 / DEC-028). Pure functions: inputs are never mutated, outputs are new values
 // (DES-001).
-import { RANKS, ROUNDS, RuleError, SUITS, type Card, type Deal, type PlayerId, type Rng } from "./types.js";
+import { RANKS, RuleError, SUITS, type Card, type Deal, type PlayerId, type Rng } from "./types.js";
+import { drawIndex } from "./rng.js";
 
 /**
  * Build the 32 distinct cards of the common deck: every (suit, rank) pair, suit-major,
@@ -28,9 +29,12 @@ export function createDeck(): Card[] {
 export function shuffle(deck: readonly Card[], rng: Rng): Card[] {
   const out = deck.slice();
   for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1));
-    const card = out[i]!;
-    out[i] = out[j]!;
+    // RVW-048 / RVW-808: `drawIndex` is the shared, guarded index draw — an out-of-range value
+    // would index outside the array (r === 1 → i + 1) or bias the shuffle. The production RNG
+    // is in range; a bad caller fails loudly instead of silently corrupting the deck.
+    const j = drawIndex(rng, i + 1);
+    const card = out[i];
+    out[i] = out[j];
     out[j] = card;
   }
   return out;
@@ -40,14 +44,19 @@ export function shuffle(deck: readonly Card[], rng: Rng): Card[] {
  * Deal one round: `round` cards to **each** seat, in seat order (DEC-028). Round r has r
  * tricks, so it deals r cards per player; the caller's deck shrinks by `round * players.length`.
  *
+ * TASK-008: the round bound is the deck's capacity, not a fixed 3 — a match's round count is
+ * configurable (up to {@link maxRounds} for the player count), so any positive integer whose
+ * `round · playerCount` cards fit the deck is valid.
+ *
  * @param deck the current deck order (not modified).
- * @param round the round number, 1..3.
+ * @param round the round number, a positive integer (bounded by the deck, not by a constant).
  * @param players the table's seats, in seat order (2–5).
- * @throws {RuleError} if `round` is not an integer in 1..3, `players` is empty, or the deck is short.
+ * @throws {RuleError} if `round` is not a positive integer, `players` is empty/duplicated, or
+ *   the deck is too short for the whole round.
  */
 export function dealRound(deck: readonly Card[], round: number, players: readonly PlayerId[]): Deal {
-  if (!Number.isInteger(round) || round < 1 || round > ROUNDS) {
-    throw new RuleError(`round must be an integer in 1..${ROUNDS}, got ${round}`);
+  if (!Number.isInteger(round) || round < 1) {
+    throw new RuleError(`round must be a positive integer, got ${round}`);
   }
   if (players.length === 0) {
     throw new RuleError("cannot deal a round to an empty table");
@@ -63,7 +72,7 @@ export function dealRound(deck: readonly Card[], round: number, players: readonl
   }
   const deal: Deal = {};
   for (let seat = 0; seat < players.length; seat++) {
-    deal[players[seat]!] = deck.slice(seat * round, (seat + 1) * round);
+    deal[players[seat]] = deck.slice(seat * round, (seat + 1) * round);
   }
   return deal;
 }

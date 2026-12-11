@@ -45,9 +45,9 @@ export function resolveTrick(plays: readonly TrickPlay[]): PlayerId {
   if (plays.length === 0) {
     throw new RuleError("cannot resolve an empty trick");
   }
-  let best = plays[0]!;
+  let best = plays[0];
   for (let index = 1; index < plays.length; index++) {
-    const play = plays[index]!;
+    const play = plays[index];
     if (compareCards(play.card, best.card) === 1) best = play;
   }
   return best.player;
@@ -66,9 +66,9 @@ export function strongestPlayed(plays: readonly TrickPlay[]): Card {
   if (plays.length === 0) {
     throw new RuleError("cannot take the strongest of an empty trick");
   }
-  let best = plays[0]!.card;
+  let best = plays[0].card;
   for (let index = 1; index < plays.length; index++) {
-    const card = plays[index]!.card;
+    const card = plays[index].card;
     if (compareCards(card, best) === 1) best = card;
   }
   return best;
@@ -110,9 +110,9 @@ export function lowestCardOf(hand: readonly Card[]): Card {
   if (hand.length === 0) {
     throw new RuleError("cannot choose the lowest card of an empty hand");
   }
-  let lowest = hand[0]!;
+  let lowest = hand[0];
   for (let i = 1; i < hand.length; i++) {
-    const card = hand[i]!;
+    const card = hand[i];
     if (compareCards(card, lowest) === -1) lowest = card;
   }
   return lowest;

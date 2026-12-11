@@ -20,9 +20,10 @@ import { compareCards, lowestCardOf } from "./trick.js";
  * already played to the trick). A missing `playedCard` means the bot **leads**.
  *
  * Another player's hand is deliberately absent: it is never given and never read
- * (REQ-006 AC3). The `unseen` set is the bot's entire public information — the 32
- * cards minus its own hand (the current version; subtracting the cards already played
- * is the deferred difficulty refinement, TASK-015).
+ * (REQ-006 AC3). The `unseen` set is the bot's entire public information — the 32 cards
+ * minus its own hand. TASK-015: the caller may pass an `unseen` set that ALSO excludes the
+ * cards already played (the harder `advanced` difficulty); the bot itself is agnostic — it
+ * only ever sees the set it is given.
  */
 export interface BotInput {
   hand: readonly Card[];
@@ -112,16 +113,18 @@ export interface BidInput {
 /**
  * The bot's bid (REQ-006 AC8 / REQ-015). A pure function of `BidInput`:
  *
- * - **`expected`** — the count of the bot's cards whose **rank** strictly beats the mean rank
- *   of the unseen set (the same "beats the average" signal as the leading rule, REQ-006);
- * - **`simple`** — the fixed `⌊r/2⌋`.
+ * - **`simple`** — the fixed `⌊r/2⌋`;
+ * - **`expected`** / **`advanced`** — the count of the bot's cards whose **rank** strictly
+ *   beats the mean rank of the `unseen` set (the same "beats the average" signal as the
+ *   leading rule, REQ-006). The harder `advanced` difficulty differs only in the `unseen`
+ *   set the session passes (it also excludes the cards already played — TASK-015).
  *
  * The raw value is clamped to `0..r`; when the bot bids **last** it moves off the value that
  * would make the total equal `r` (deterministically: `bid−1`, or `1` when the bid is `0`).
  *
  * @returns a legal bid — an integer in `0..r`, honouring the no-total-hits constraint when last.
  * @throws {RuleError} when the hand is empty (there is no bid to make), or when the `expected`
- *   policy is asked for an empty unseen set (its mean is undefined).
+ *   / `advanced` policy is asked for an empty unseen set (its mean is undefined).
  */
 export function decideBid(input: BidInput): number {
   const { hand, unseen, r, bidsSoFar, difficulty, isLast } = input;
@@ -132,6 +135,8 @@ export function decideBid(input: BidInput): number {
   if (difficulty === "simple") {
     bid = Math.floor(r / 2);
   } else {
+    // `expected` and the harder `advanced` share the policy (TASK-015); they differ only in
+    // the `unseen` set the session builds.
     const average = meanRank(unseen);
     bid = 0;
     for (const card of hand) if (card.rank > average) bid++;

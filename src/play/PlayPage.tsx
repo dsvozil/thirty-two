@@ -2,27 +2,33 @@
 // and extended with the bidding step + the minimal points display (TASK-007 / DEC-029).
 // It owns the interactive `MatchSession` in a single reducer and dispatches intents to the
 // pure session module — it holds view state only and never re-implements a rule (REQ-007 AC6).
-import { useEffect, useReducer, useRef, useState } from "react";
+import { useEffect, useReducer, useRef, useState, type CSSProperties } from "react";
 import {
   Player1,
-  ROUNDS,
   RuleError,
   actingSide,
+  applyBotPlay,
   biddingContext,
+  botDecisionView,
   botStep,
   isBidding,
   isLeading,
   lastResolvedTrick,
   legalBids,
+  matchRounds,
   placeBid,
   playerPlay,
   roundResults,
+  roundSize,
   scoredPoints,
   startMatch,
   tricksWon,
+  visibleHand,
   type Card,
+  type CardChooser,
   type Difficulty,
   type MatchSession,
+  type PlayerId,
 } from "../game";
 import { colors } from "../theme";
 import { BiddingStep } from "./BiddingStep";
@@ -51,6 +57,7 @@ export type PlayAction =
   | { readonly type: "play"; readonly card: Card }
   | { readonly type: "bid"; readonly amount: number }
   | { readonly type: "bot-step" }
+  | { readonly type: "bot-play"; readonly card: Card }
   | { readonly type: "new-match"; readonly session: MatchSession };
 
 /**
@@ -66,6 +73,9 @@ export function playReducer(state: PlayState, action: PlayAction): PlayState {
       return applyAction(state, () => placeBid(state.session, action.amount));
     case "bot-step":
       return applyAction(state, () => botStep(state.session));
+    case "bot-play":
+      // The async LLM path chose `card` for the acting bot (TASK-009); the session applies it.
+      return applyAction(state, () => applyBotPlay(state.session, action.card));
     case "new-match":
       return { session: action.session, error: null };
   }
@@ -155,16 +165,32 @@ export interface PlayPageProps {
   readonly playerCount?: number;
   /** The bots' bid policy for a default match (REQ-015). Default `"expected"`. */
   readonly difficulty?: Difficulty;
+  /** Chosen display names per seat (TASK-011 / DEC-009) — the engine aliases stay internal. */
+  readonly displayNames?: Readonly<Record<PlayerId, string>>;
   /** How long a bot "thinks" before playing (ms). Default {@link DEFAULT_BOT_MOVE_DELAY_MS}; tests pass 0. */
   readonly botMoveDelayMs?: number;
   /** Opens the pause menu — wired to the header's `Menu` control (REQ-008 AC3/RVW-150). */
   readonly onOpenMenu?: (opener: HTMLElement) => void;
   /** Opens the help overlay — wired to the bidding step's "How to play" control (RVW-600). */
   readonly onHelp?: (opener: HTMLElement) => void;
-  /** Reports the current round + whose turn, for the menu's context line (RVW-153). */
-  readonly onMatchContext?: (context: { round: number; turn: string }) => void;
+  /**
+   * Reports the current round + whose turn + the match's round count, for the menu's context
+   * line and the help screen's round line (RVW-153 / RVW-166 / RVW-801).
+   */
+  readonly onMatchContext?: (context: {
+    round: number;
+    turn: string;
+    over: boolean;
+    rounds: number;
+  }) => void;
   /** While true the bots do not play: the overlay is a PAUSE menu (DES-010). */
   readonly paused?: boolean;
+  /**
+   * An optional LLM card chooser (REQ-019, TASK-009). When provided, a bot's PLAY turn is
+   * decided by the async chooser (which itself falls back to the rule-based bot on failure);
+   * bidding stays rule-based. Absent → the pure rule-based bot, unchanged.
+   */
+  readonly llm?: CardChooser;
 }
 
 /**
@@ -174,15 +200,22 @@ export interface PlayPageProps {
  */
 export const DEFAULT_BOT_MOVE_DELAY_MS = 350;
 
+/** A play-page header action button (keeps the >= 44px touch floor — REQ-018 AC2 / RVW-158). */
+function headerButtonStyle(): CSSProperties {
+  return { padding: "0.4rem 0.8rem", minHeight: 44, cursor: "pointer" };
+}
+
 export default function PlayPage({
   playerCount = 2,
   difficulty = "expected",
+  displayNames,
   createSession = () => startMatch(Math.random, playerCount, Player1, difficulty),
   botMoveDelayMs = DEFAULT_BOT_MOVE_DELAY_MS,
   onOpenMenu,
   onHelp,
   onMatchContext,
   paused = false,
+  llm,
 }: PlayPageProps) {
   const [state, dispatch] = useReducer(
     playReducer,
@@ -190,6 +223,9 @@ export default function PlayPage({
     (): PlayState => ({ session: createSession(), error: null }),
   );
   const [selected, setSelected] = useState<string | null>(null);
+  // RVW-162: the header's New match must not discard a live match on a single click — it asks
+  // for the same explicit confirmation the pause menu does (REQ-008 AC6).
+  const [confirmingNew, setConfirmingNew] = useState(false);
   const { session, error } = state;
   const bidding = isBidding(session);
   const humanTurn = !bidding && actingSide(session) === session.human;
@@ -213,22 +249,51 @@ export default function PlayPage({
   const handRef = useRef<HTMLElement>(null);
   const statusRef = useRef<HTMLDivElement>(null);
   const pendingFocus = useRef(false);
+  const confirmNewRef = useRef<HTMLButtonElement>(null);
+
+  // Focus moves to the confirmation's confirm control when it opens (keyboard-operable).
+  useEffect(() => {
+    if (confirmingNew) confirmNewRef.current?.focus();
+  }, [confirmingNew]);
 
   // Each bot acts on its turn (bid or play), after a short pause so its turn is visible
   // (RVW-017). While the overlay is open the page is PAUSED, so no bot advances behind the
-  // dialog.
+  // dialog. With an LLM chooser (TASK-009) a bot's PLAY turn asks the chooser asynchronously;
+  // a stale answer is dropped via `cancelled` if the page moved on. Bidding stays rule-based.
   useEffect(() => {
     if (paused) return undefined;
     const actor = actingSide(session);
     if (actor === null || actor === session.human) return undefined;
-    const timer = setTimeout(() => dispatch({ type: "bot-step" }), botMoveDelayMs);
-    return () => clearTimeout(timer);
-  }, [session, botMoveDelayMs, paused]);
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      const view = llm !== undefined && !isBidding(session) ? botDecisionView(session) : null;
+      if (view === null) {
+        dispatch({ type: "bot-step" });
+        return;
+      }
+      llm!(view)
+        .then((card) => {
+          if (!cancelled) dispatch({ type: "bot-play", card });
+        })
+        .catch(() => {
+          if (!cancelled) dispatch({ type: "bot-step" });
+        });
+    }, botMoveDelayMs);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [session, botMoveDelayMs, paused, llm]);
 
-  // Report the round + whose turn for the menu's context line (RVW-153). App owns the menu,
-  // so the summary is pushed up rather than the session itself.
+  // Report the round + whose turn + whether the match is over, for the menu's context line
+  // (RVW-153 / RVW-166). App owns the menu, so the summary is pushed up rather than the session.
   useEffect(() => {
-    onMatchContext?.({ round: session.round, turn: menuTurnText(session) });
+    onMatchContext?.({
+      round: session.round,
+      turn: menuTurnText(session),
+      over: session.phase === "matchOver",
+      rounds: matchRounds(session),
+    });
   }, [session, onMatchContext]);
 
   useEffect(() => {
@@ -251,7 +316,10 @@ export default function PlayPage({
     dispatch({ type: "bid", amount });
   }
 
-  function handleNewMatch(): void {
+  // The confirmed New match (RVW-162): only called once the player confirms, so the existing
+  // match is discarded knowingly.
+  function handleConfirmedNewMatch(): void {
+    setConfirmingNew(false);
     setSelected(null);
     dispatch({ type: "new-match", session: createSession() });
   }
@@ -264,42 +332,72 @@ export default function PlayPage({
   // (RVW-506/603): the Result marker is provisional until then.
   const roundScored = session.history.some((round) => round.number === session.round);
 
+  // TASK-035 / REQ-020: in round 1 the blind-hand rule applies to the *bidding* information —
+  // the player sees the seat to their left's hand (visibleHand), not their own. Rounds 2+ and
+  // the play phase show the player's own (playable) hand.
+  const blindRound = session.round === 1 && bidding;
+  const shownHand = blindRound ? visibleHand(session) : (session.hands[session.human] ?? []);
+
   return (
     <main
+      className="play-page"
       style={{
-        minHeight: "100vh",
-        maxWidth: 720,
-        margin: "0 auto",
-        padding: "2rem 1rem",
-        fontFamily: "system-ui, sans-serif",
         color: colors.text,
         background: colors.background,
       }}
     >
-      <header style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+      <header className="game-header">
         <h1 style={{ margin: 0 }}>Thirty-Two</h1>
-        <div style={{ display: "flex", gap: "0.5rem" }}>
+        <div className="game-header-actions">
           <button
             type="button"
             onClick={(event) => onOpenMenu?.(event.currentTarget)}
-            style={{ padding: "0.4rem 0.8rem", minHeight: 44, cursor: "pointer" }}
+            style={headerButtonStyle()}
           >
             Menu
           </button>
-          <button
-            type="button"
-            onClick={handleNewMatch}
-            style={{ padding: "0.4rem 0.8rem", minHeight: 44, cursor: "pointer" }}
-          >
+          <button type="button" onClick={() => setConfirmingNew(true)} style={headerButtonStyle()}>
             New match
           </button>
         </div>
       </header>
 
+      {/* RVW-162: the header's New match asks first — the live match is never discarded silently. */}
+      {confirmingNew && (
+        <div
+          role="alertdialog"
+          aria-label="Confirm new match"
+          style={{
+            margin: "1rem 0",
+            padding: "1rem",
+            border: `1px solid ${colors.cardBorder}`,
+            borderRadius: 12,
+            background: colors.tableSurface,
+          }}
+        >
+          <p style={{ marginTop: 0, color: colors.text }}>
+            Start a new match? The current match will be discarded.
+          </p>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+            <button
+              ref={confirmNewRef}
+              type="button"
+              onClick={handleConfirmedNewMatch}
+              style={headerButtonStyle()}
+            >
+              Start new match
+            </button>
+            <button type="button" onClick={() => setConfirmingNew(false)} style={headerButtonStyle()}>
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+
       <StatusRegion
         regionRef={statusRef}
         round={session.round}
-        rounds={ROUNDS}
+        rounds={matchRounds(session)}
         turn={turnText(session)}
         bid={latestBidText(session)}
         result={resultText(session)}
@@ -316,14 +414,14 @@ export default function PlayPage({
         <BotHand
           key={seat}
           count={session.hands[seat]?.length ?? 0}
-          label={`${seatName(seat, session.human)} hand`}
+          label={`${seatName(seat, session.human, displayNames)} hand`}
         />
       ))}
 
       {bidding ? (
         humanBidding ? (
           <BiddingStep
-            tricks={session.round}
+            tricks={roundSize(session)}
             legalBids={legalBids(session)}
             isLast={biddingCtx.isLast}
             equaliser={biddingCtx.equaliser}
@@ -332,14 +430,15 @@ export default function PlayPage({
           />
         ) : null
       ) : (
-        <Table plays={session.trick?.plays ?? []} players={session.players} human={session.human} />
+        <Table plays={session.trick?.plays ?? []} players={session.players} human={session.human} names={displayNames} />
       )}
 
       <PlayerHand
         sectionRef={handRef}
-        cards={session.hands[session.human] ?? []}
+        cards={shownHand}
         interactive={humanTurn}
         selectedId={selected}
+        label={blindRound ? "Your neighbour's hand (blind round 1)" : undefined}
         onSelect={setSelected}
         onPlay={handlePlay}
       />
@@ -351,9 +450,10 @@ export default function PlayPage({
         results={results}
         tricksWon={tallies}
         roundScored={roundScored}
+        names={displayNames}
       />
 
-      <TrickHistory tricks={finishedTricks} human={session.human} />
+      <TrickHistory tricks={finishedTricks} human={session.human} names={displayNames} />
     </main>
   );
 }

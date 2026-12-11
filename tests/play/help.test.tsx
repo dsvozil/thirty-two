@@ -29,10 +29,11 @@ describe("REQ-009 AC1–AC3 (TST-075) — the help teaches the revised rules", (
     expect(body).toContain("7 8 9 10 J Q K A");
     expect(body).toContain("♥ < ♦ < ♠ < ♣");
 
-    // a match has 3 rounds dealing 1, 2 then 3 cards and can have 2–5 players (REQ-009 AC1)
-    expect(body).toContain("3 rounds");
-    expect(body).toContain("1, 2 then 3 cards");
+    // the pyramid round structure (RVW-801/806) — the retired "3 rounds / 1, 2 then 3 cards"
+    // copy is gone, and a match can have 2–5 players (REQ-009 AC1)
+    expect(body).toMatch(/pyramid/i);
     expect(body).toContain("2–5 players");
+    expect(body).not.toContain("3 rounds");
 
     // who takes a trick — higher rank first, then the higher suit (REQ-009 AC2)
     expect(body).toMatch(/higher rank first, then the higher suit/i);
@@ -50,6 +51,25 @@ describe("REQ-009 AC1–AC3 (TST-075) — the help teaches the revised rules", (
     // the points model — a hit = 10 + tricks; the match is won by points (REQ-009 AC3)
     expect(body).toContain("10 + tricks");
     expect(body).toMatch(/most points/i);
+  });
+});
+
+// RVW-801/806 — the help copy must describe the pyramid, and, mid-match, name the running
+// match's actual round count (derived from the session), never the retired fixed "3".
+describe("RVW-801/806 — the help describes the pyramid and the live round count", () => {
+  it("the generic help names the pyramid bounds, not a fixed 3 rounds", () => {
+    const { container } = render(<HelpScreen />);
+    const body = text(container);
+    expect(body).toMatch(/pyramid/i);
+    expect(body).toContain("16 rounds for 2–4 players");
+    expect(body).toContain("12 for 5");
+    expect(body).not.toContain("3 rounds");
+  });
+
+  it("with a running match it shows the match's actual round count", () => {
+    const { container } = render(<HelpScreen rounds={16} />);
+    expect(text(container)).toContain("This match has 16 rounds");
+    expect(text(container)).not.toContain("3 rounds");
   });
 });
 
@@ -77,5 +97,39 @@ describe("REQ-009 AC4 (TST-052) — Back to menu returns to the menu", () => {
     // RVW-158: the help's only control keeps the play page's >= 44px touch floor
     const back = screen.getByRole("button", { name: "Back to menu" });
     expect(Number.parseFloat(back.style.minHeight)).toBeGreaterThanOrEqual(44);
+  });
+});
+
+// TASK-036 (RVW-163/165) — the help's focus + keydown are live (the sprint-4 review found
+// focus landed on the last control and the keydown handler was never executed by a test).
+describe("TASK-036 (RVW-163) — the help opens focused on the dialog, not its last control", () => {
+  it("focus lands on the dialog so the heading is announced first", () => {
+    render(<HelpScreen />);
+    const dialog = screen.getByRole("dialog", { name: "How to play" });
+    expect(document.activeElement).toBe(dialog);
+  });
+});
+
+describe("TASK-036 (RVW-165) — the help's keydown is live (Esc closes, Tab is trapped)", () => {
+  it("Esc on the help dialog returns to the menu (the handler really runs)", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "How to play" }));
+    const help = screen.getByRole("dialog", { name: "How to play" });
+
+    fireEvent.keyDown(help, { key: "Escape" });
+
+    expect(screen.getByRole("dialog", { name: "Menu" })).toBeTruthy();
+  });
+
+  it("Tab on the help dialog is handled (the trap runs and nothing escapes)", () => {
+    render(<HelpScreen />);
+    const dialog = screen.getByRole("dialog", { name: "How to play" });
+    const back = screen.getByRole("button", { name: "Back to menu" });
+
+    back.focus();
+    fireEvent.keyDown(dialog, { key: "Tab" });
+
+    // a single-control dialog wraps onto itself — focus never leaves the dialog
+    expect(dialog.contains(document.activeElement)).toBe(true);
   });
 });

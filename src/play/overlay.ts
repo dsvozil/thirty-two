@@ -7,14 +7,17 @@
 import type { CSSProperties } from "react";
 import { colors, scrimColor } from "../theme";
 
-/** The dim behind a dialog: it covers the viewport and centres its child. */
+/**
+ * The dim behind a dialog: it covers the viewport and centres its child. The scrim's
+ * padding lives in `.overlay-scrim` (src/style.css) so the phone breakpoint can tighten it
+ * (DES-021 / REQ-018) — an inline padding could not be overridden by a media query.
+ */
 export function scrimStyle(): CSSProperties {
   return {
     position: "fixed",
     inset: 0,
     display: "grid",
     placeItems: "center",
-    padding: "1rem",
     background: scrimColor(),
     zIndex: 10,
   };
@@ -23,6 +26,8 @@ export function scrimStyle(): CSSProperties {
 /**
  * The dialog panel. Exported (DES-012) so TST-055 asserts the COMPOSED pair the user sees
  * (the text on its surface and the panel boundary), not only the isolated hex tokens.
+ * The panel's padding/border-radius live in `.overlay-panel` (src/style.css) so the phone
+ * breakpoint can tighten them (DES-021 / REQ-018).
  */
 export function dialogPanelStyle(): CSSProperties {
   return {
@@ -31,8 +36,6 @@ export function dialogPanelStyle(): CSSProperties {
     // RVW-157: cap the height and scroll so a control can never scroll out of reach.
     maxHeight: "85vh",
     overflowY: "auto",
-    padding: "1.5rem",
-    borderRadius: 12,
     background: colors.dialogSurface,
     color: colors.text,
     borderWidth: 1,
