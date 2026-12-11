@@ -1099,3 +1099,27 @@
 - **Traces:** derives_from [REQ-021, REQ-108, TASK-065]; impacts [DES-036]; supersedes [].
 - **Status:** accepted
 - **Decided by:** agent
+
+### DEC-047 — Sprint 9: TASK-071/072/073/075 run WITHOUT a new GSE acceptance test (user directive)
+
+- **Sprint:** 9
+- **Type:** methodology-deviation
+- **Tier:** Inform
+- **Date:** 2026-12-11
+- **Activity:** /gse:produce
+- **Branch:** gse/sprint-09/integration
+- **Decision:** the four final UI-polish tasks — TASK-071 (lean status line), TASK-072 (history seat colours), TASK-073 (points leaderboard), TASK-075 (human hand bid/tricks) — are produced WITHOUT a new GSE acceptance test / TST. Implementation only; the existing suite must stay green (existing tests updated in the same commit where behaviour changed).
+- **Context:** the user's directive ("omit gse tests for tasks: 71,72,73,75"); these are cosmetic UI changes on already-tested surfaces (the shared play components carry 456 tests at TASK-067).
+- **Options considered:** (A) omit the new tests for these four; (B) ATDD per the config (`testing.strategy: auto` → atdd).
+- **Chosen:** A.
+- **Excluded alternative:** B — the default; overridden by the user's explicit directive.
+- **Rationale:** the user's call; the surfaces are covered by existing tests; the changes are presentational.
+- **Consequence horizon:**
+  - **Now:** no new acceptance tests for four UI tweaks.
+  - **3 months:** pinned only by existing (behavioural) tests.
+  - **1 year:** a regression in one of these four tweaks is caught by the human UX pass, not the suite — the known jsdom-blind class.
+- **Reversibility:** Low cost.
+- **Review trigger:** the sprint-9 review (reduced coverage) + `/gse:audit`.
+- **Traces:** derives_from [TASK-071, TASK-072, TASK-073, TASK-075]; impacts []; supersedes [].
+- **Status:** accepted
+- **Decided by:** user
