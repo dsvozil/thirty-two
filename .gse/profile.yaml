@@ -12,7 +12,7 @@
 
 version: 1                                  # Schema version (for future migration)
 created: "2026-12-10"                       # ISO 8601 date — first /gse:hug completion
-updated: "2026-12-11"                       # ISO 8601 date — last /gse:hug --update
+updated: "2026-12-12"                       # ISO 8601 date — last profile/competency update (sprint-9 COMPOUND Axe 3)
 
 user:
   name: "dominiksvozil"                     # User-provided display name
@@ -103,3 +103,8 @@ competency_map:
       last_session: "2026-12-11"
       mode: deep
       note: LRN-010
+    structural-vs-behavioural-evidence:
+      level: explained
+      last_session: "2026-12-12"
+      mode: deep
+      note: LRN-011

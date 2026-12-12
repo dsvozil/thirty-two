@@ -1,0 +1,2148 @@
+# GSE-One Backlog Archive
+# Delivered TASKs moved out of backlog.yaml by /gse:compound Step 5 — Sprint Archival,
+# to keep the active backlog lean. SAME YAML schema as backlog.yaml.
+# Historical record only — the latest reqs.md / design.md / test-strategy.md carry current state.
+# Archived on 2026-12-12 (sprint 9 close): 72 delivered TASKs (sprint 0->9).
+
+items:
+  - id: TASK-001
+    title: "Deck, shuffle and dealing (R1)"
+    description: "32-card deck (4 suits x values 1-8); 3 rounds; round r deals r cards each; one shuffle per match; no card repeats. Pure functions only."
+    artefact_type: code
+    sprint: 1
+    priority: must
+    complexity: 1
+    traces:
+      implements: []
+      derives_from: [INT-001]
+    acceptance_criteria: "Deal 1000 matches: hand sizes are (r, r) each round and zero duplicate card IDs across a match."
+    status: delivered
+    requires_review: true
+    delivered_at: "2026-12-10T11:35:46+00:00"
+    completed_at: "2026-12-10T11:30:46+00:00"
+    origin: user
+    origin_ref: docs/project.md
+    git:
+      branch: gse/sprint-01/feat/deck-deal
+      branch_status: deleted
+      worktree: .worktrees/sprint-01-feat-deck-deal
+      worktree_status: removed
+      last_commit: "2026-12-10T10:29:08+00:00"
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: pass
+      campaign_ref: null
+      timestamp: "2026-12-10T10:29:08+00:00"
+      pass_rate: 100
+      code_coverage: null
+      summary: "11 tests pass (6 new for TASK-001 + 5 pre-existing)"
+    created: "2026-12-10"
+    updated: "2026-12-10"
+
+  - id: TASK-002
+    title: "Trick resolution — value first, then suit rank (R2)"
+    description: "Sequential play: the leader plays a card, the opponent sees it and then plays. Higher value wins; between equal values the higher suit wins (clubs > spades > diamonds > hearts). Every card is unique, so there is no tie."
+    artefact_type: code
+    sprint: 1
+    priority: must
+    complexity: 1
+    traces:
+      implements: []
+      derives_from: [INT-001]
+    acceptance_criteria: "Table-driven: 7h vs 4c -> 7 wins (value first); 5h vs 5c -> 5c wins (equal value, higher suit); 2c vs 8h -> 8 wins."
+    status: delivered
+    requires_review: true
+    delivered_at: "2026-12-10T11:35:46+00:00"
+    completed_at: "2026-12-10T11:30:46+00:00"
+    origin: user
+    origin_ref: docs/project.md
+    git:
+      branch: gse/sprint-01/feat/trick-resolution
+      branch_status: deleted
+      worktree: .worktrees/sprint-01-feat-trick-resolution
+      worktree_status: removed
+      last_commit: "2026-12-10T10:43:44+00:00"
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: pass
+      campaign_ref: null
+      timestamp: "2026-12-10T10:51:01+00:00"
+      pass_rate: 100
+      code_coverage: null
+      summary: "18 tests pass (7 for TASK-002 + 11 pre-existing) after DEC-008 aliases"
+    created: "2026-12-10"
+    updated: "2026-12-10"
+
+  - id: TASK-003
+    title: "Round and match result scoring (R3)"
+    description: "Per-round points (most tricks wins; equal tricks = drawn round, no point) and the match result (most rounds; then most tricks; then draw)."
+    artefact_type: code
+    sprint: 1
+    priority: must
+    complexity: 1
+    traces:
+      implements: []
+      derives_from: [INT-001]
+    acceptance_criteria: "Feed recorded trick sequences; assert per-round points and result text, including the drawn-round and drawn-match cases."
+    status: delivered
+    requires_review: true
+    delivered_at: "2026-12-10T11:35:46+00:00"
+    completed_at: "2026-12-10T11:30:46+00:00"
+    origin: user
+    origin_ref: docs/project.md
+    git:
+      branch: gse/sprint-01/feat/scoring
+      branch_status: deleted
+      worktree: .worktrees/sprint-01-feat-scoring
+      worktree_status: removed
+      last_commit: "2026-12-10T10:54:37+00:00"
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: pass
+      campaign_ref: null
+      timestamp: "2026-12-10T10:54:37+00:00"
+      pass_rate: 100
+      code_coverage: null
+      summary: "29 tests pass (11 for TASK-003 + 18 pre-existing)"
+    created: "2026-12-10"
+    updated: "2026-12-10"
+
+  - id: TASK-004
+    title: "Bot heuristic — two roles, legality, answer time (R4)"
+    description: "Rule-based, local, no network. Playing second: lowest card that beats the card just played, else its lowest. Leading: lowest card that beats the average value of the unseen cards, else its lowest."
+    artefact_type: code
+    sprint: 2
+    priority: must
+    complexity: 3
+    traces:
+      implements: []
+      derives_from: [INT-001]
+    acceptance_criteria: "Random hands: returned card is in the hand; playing second returns the lowest card that beats the played card when one exists (else the lowest); elapsed time < 1 s."
+    status: delivered
+    requires_review: true
+    delivered_at: "2026-12-10T13:28:34+00:00"
+    completed_at: "2026-12-10T13:25:15+00:00"
+    origin: user
+    origin_ref: docs/project.md
+    git:
+      branch: gse/sprint-02/feat/bot
+      branch_status: deleted
+      worktree: .worktrees/sprint-02-feat-bot
+      worktree_status: removed
+      last_commit: "2026-12-10T13:03:04+00:00"
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: pass
+      campaign_ref: null
+      timestamp: "2026-12-10T13:03:04+00:00"
+      pass_rate: 100
+      code_coverage: 98.65
+      summary: "55 tests pass (11 new for TASK-004 + 44 pre-existing); src/game coverage 98.65% lines"
+    created: "2026-12-10"
+    updated: "2026-12-10"
+
+  - id: TASK-005
+    title: "Playable match page (hand, turn play, reveal, scoreboard)"
+    description: "UI: show the hand, let the leader play a card, reveal it to the opponent who then plays, show the trick result and the running scoreboard, and the final match result."
+    artefact_type: code
+    sprint: 3
+    priority: must
+    complexity: 3
+    traces:
+      implements: [REQ-007, REQ-103]
+      derives_from: [INT-001]
+    acceptance_criteria: "A full 3-round match can be played end to end in the browser against the bot, with scoreboard and result shown."
+    status: delivered
+    requires_review: true
+    delivered_at: "2026-12-10T15:21:54+00:00"
+    completed_at: "2026-12-10T15:20:00+00:00"
+    review_findings_fixed: 12
+    origin: user
+    origin_ref: docs/project.md
+    git:
+      branch: gse/sprint-03/feat/play-page
+      branch_status: deleted
+      worktree: .worktrees/sprint-03-feat-play-page
+      worktree_status: removed
+      last_commit: "e6de675"
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: pass
+      campaign_ref: TCP-003
+      timestamp: "2026-12-10T14:54:26+00:00"
+      pass_rate: 100
+      code_coverage: 98.03
+      summary: "90/90 tests pass (14 files); src/game coverage 98.03% lines (session.ts 96.07%); build exit 0."
+    created: "2026-12-10"
+    updated: "2026-12-10"
+
+  - id: TASK-006
+    title: "Static build, Dockerfile and deploy to the course server"
+    description: "Course webapp-ts container (Node build -> Node run), port 3000. Deploy per the course deploy target."
+    artefact_type: config
+    sprint: null
+    priority: should
+    complexity: 1
+    traces:
+      implements: []
+      derives_from: [INT-001, RVW-096]
+    acceptance_criteria: "Image builds; container serves / with HTTP 200 — MET out-of-band on 2026-12-10: deployed to the shared server via Coolify, https://miniproject-v07.gse.streamtex.org (healthy). The RVW-096 starter-API cleanup moved to TASK-022 (advisor #3)."
+    status: delivered
+    requires_review: true
+    delivered_at: "2026-12-10T15:45:00+00:00"
+    completed_at: "2026-12-10T15:45:00+00:00"
+    origin: user
+    origin_ref: docs/project.md
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-10"
+    updated: "2026-12-10"
+
+  - id: TASK-007
+    title: "Round prediction (bid before each round)"
+    description: "Before each round, each player predicts how many tricks they will win in that round (idea #4 in docs/moreideas.md). Bidding starts to the leader's left and the leader bids last; the last bidder may not choose a number that would make the sum of all predictions equal the number of tricks available (a 'no-total-hits' constraint, as in Oh Hell / Wizard). Scoring: a correct prediction scores 10 points + the tricks won; an incorrect one scores only the tricks won; points sum over the rounds and the match is won by most points. This REPLACES the scoring model of REQ-003 (now retired) with REQ-011."
+    artefact_type: code
+    sprint: 5
+    priority: must
+    complexity: 3
+    traces:
+      implements: [REQ-010, REQ-011, REQ-015]
+      derives_from: [INT-001]
+    acceptance_criteria: "Before a round starts, each player predicts their trick count (the opponent of the leader predicts first; the final predictor cannot make the predictions sum to the tricks available); the round result reports each prediction against the tricks actually won; a correct prediction scores 10 + tricks won, otherwise only the tricks won."
+    status: delivered
+    requires_review: true
+    delivered_at: "2026-12-11T14:20:00+00:00"
+    completed_at: "2026-12-11T14:20:00+00:00"
+    origin: user
+    origin_ref: docs/project.md
+    git:
+      branch: gse/sprint-05/feat/round-prediction
+      branch_status: deleted
+      worktree: .worktrees/sprint-05-feat-round-prediction
+      worktree_status: removed
+      last_commit: "110258f"
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: pass
+      campaign_ref: TCP-011
+      timestamp: "2026-12-11T12:52:00+00:00"
+      pass_rate: 100
+      code_coverage: 96
+      summary: "177/177 tests pass (23 files); typecheck 0; build 0; coverage 96% lines. Bidding (leader last, no-total-hits incl. r=1) + points scoring (hit 10+tricks) + the two bot bid policies."
+    created: "2026-12-10"
+    updated: "2026-12-11"
+
+  - id: TASK-008
+    title: "Configurable round count and round-related features"
+    description: "Later sprint: make the number of rounds configurable (only the ROUNDS constant changes today) and add other round-related features. Resolves OQ-001 for later versions."
+    artefact_type: code
+    sprint: 7
+    priority: could
+    complexity: 2
+    traces:
+      implements: []
+      derives_from: [INT-001]
+    acceptance_criteria: "The match length can be set to a chosen number of rounds; the deal and scoring follow it."
+    status: delivered
+    requires_review: true
+    delivered_at: "2026-12-11T17:30:00+00:00"
+    completed_at: "2026-12-11T17:30:00+00:00"
+    origin: user
+    origin_ref: docs/project.md
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-10"
+    updated: "2026-12-10"
+
+  - id: TASK-009
+    title: "LLM opponent (last sprint)"
+    description: "Last sprint: a smarter opponent reached with an API key the player types in (e.g. a text box), never stored on the server. Mechanism, provider/model and whether it replaces or complements the rule-based bot are to be settled (OQ-003)."
+    artefact_type: code
+    sprint: 7
+    priority: could
+    complexity: 3
+    traces:
+      implements: []
+      derives_from: [INT-001, RVW-098]
+    acceptance_criteria: "With a valid player-supplied key, the opponent is driven by an LLM; without a key, the game falls back to the rule-based bot. Before PRODUCE: run the dedicated key-handling security review (OQ-003; RVW-098) — the key stays in memory only (no localStorage/sessionStorage), is never logged, never placed in error text or the URL, and is never forwarded through the project's own server (browser→provider directly); the outgoing prompt carries public information only (never the human player's hand)."
+    status: delivered
+    requires_review: true
+    delivered_at: "2026-12-11T17:30:00+00:00"
+    completed_at: "2026-12-11T17:30:00+00:00"
+    origin: user
+    origin_ref: docs/project.md
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-10"
+    updated: "2026-12-10"
+
+  - id: TASK-010
+    title: "Sprint feature documentation (Markdown + HTML, a picture per feature)"
+    description: "Recurring: one instance per sprint. Write a Markdown file describing the features implemented in the sprint and how they work, render it to a nicely styled HTML page, and add a small picture for each feature."
+    artefact_type: doc
+    sprint: 1
+    priority: must
+    complexity: 1
+    traces:
+      implements: []
+      derives_from: [INT-001]
+    acceptance_criteria: "Each sprint has a Markdown doc and a matching HTML page listing the features implemented, each with a small picture."
+    status: delivered
+    requires_review: false
+    delivered_at: "2026-12-10T11:35:46+00:00"
+    completed_at: "2026-12-10T11:30:46+00:00"
+    origin: user
+    origin_ref: docs/project.md
+    git:
+      branch: gse/sprint-01/docs/feature-doc
+      branch_status: deleted
+      worktree: .worktrees/sprint-01-docs-feature-doc
+      worktree_status: removed
+      last_commit: "2026-12-10T11:08:58+00:00"
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: pass
+      campaign_ref: null
+      timestamp: "2026-12-10T11:08:58+00:00"
+      pass_rate: 100
+      code_coverage: null
+      summary: "33 tests pass (4 for TASK-010 incl. TST-019 + 29 pre-existing)"
+    created: "2026-12-10"
+    updated: "2026-12-10"
+
+  - id: TASK-011
+    title: "Player display names (aliases stay internal)"
+    description: "Later sprint: let each player choose a display name shown in the UI; internally the player keeps its role-agnostic alias (Player1..PlayerN, DEC-009)."
+    artefact_type: code
+    sprint: 7
+    priority: could
+    complexity: 1
+    traces:
+      implements: []
+      derives_from: [DEC-009]
+    acceptance_criteria: "A player can set a display name; the UI shows it while the engine still identifies the player by its alias."
+    status: delivered
+    requires_review: true
+    delivered_at: "2026-12-11T17:30:00+00:00"
+    completed_at: "2026-12-11T17:30:00+00:00"
+    origin: user
+    origin_ref: docs/project.md
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-10"
+    updated: "2026-12-10"
+
+  - id: TASK-012
+    title: "Clear the 16 LOW review findings from sprint 1"
+    description: "Cosmetic/upkeep: redundant non-null assertions, a duplicated card() test fixture, index.ts export * breadth, comment nits (scoring.leaders), dealRound signature doc, renderer src-scheme guard, shuffle rng range check, R-numbering divergence, etc."
+    artefact_type: code
+    sprint: 7
+    priority: could
+    complexity: 1
+    traces:
+      implements: []
+      derives_from: [RVW-040, RVW-041, RVW-042, RVW-043, RVW-044, RVW-045, RVW-046, RVW-047, RVW-048, RVW-049, RVW-050, RVW-051, RVW-052, RVW-053, RVW-054, RVW-055]
+    acceptance_criteria: "The 16 LOW findings listed in docs/sprints/sprint-01/review.md are resolved or explicitly closed."
+    status: delivered
+    requires_review: false
+    delivered_at: "2026-12-11T17:30:00+00:00"
+    completed_at: "2026-12-11T17:30:00+00:00"
+    origin: review
+    origin_ref: docs/sprints/sprint-01/review.md
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-10"
+    updated: "2026-12-10"
+
+  - id: TASK-013
+    title: "scoreMatch: cross-check Round.winner against its tricks"
+    description: "RVW-033 exposed that scoreMatch trusts Round.winner and never recomputes it from Round.tricks, so a mislabelled round silently corrupts the match result. Decide whether scoreMatch should reject an inconsistent Round (RuleError) and test it."
+    artefact_type: code
+    sprint: 7
+    priority: should
+    complexity: 1
+    traces:
+      implements: []
+      derives_from: [RVW-033]
+    acceptance_criteria: "A Round whose winner contradicts its tricks is either rejected with RuleError or recomputed from the tricks; a test covers it."
+    status: delivered
+    requires_review: true
+    delivered_at: "2026-12-11T17:30:00+00:00"
+    completed_at: "2026-12-11T17:30:00+00:00"
+    origin: review
+    origin_ref: docs/sprints/sprint-01/review.md
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-10"
+    updated: "2026-12-10"
+
+  - id: TASK-014
+    title: "Sprint 2 feature documentation (Markdown + HTML, a picture per feature)"
+    description: "Recurring: the sprint-2 instance of the per-sprint feature document. Write a Markdown file describing the features implemented in sprint 2 (the bot heuristic) and render it to a styled HTML page, one small picture per feature."
+    artefact_type: doc
+    sprint: 2
+    priority: must
+    complexity: 1
+    traces:
+      implements: []
+      derives_from: [INT-001, TASK-010]
+    acceptance_criteria: "Sprint 2 has a Markdown doc and a matching HTML page listing the features implemented, each with a small picture."
+    status: delivered
+    requires_review: false
+    delivered_at: "2026-12-10T13:28:34+00:00"
+    completed_at: "2026-12-10T13:07:00+00:00"
+    origin: user
+    origin_ref: docs/project.md
+    git:
+      branch: gse/sprint-02/docs/feature-doc
+      branch_status: deleted
+      worktree: .worktrees/sprint-02-docs-feature-doc
+      worktree_status: removed
+      last_commit: "2026-12-10T13:06:14+00:00"
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: pass
+      campaign_ref: null
+      timestamp: "2026-12-10T13:06:14+00:00"
+      pass_rate: 100
+      code_coverage: null
+      summary: "59 tests pass (4 sprint-2 doc-contract instances + 55 pre-existing)"
+    created: "2026-12-10"
+    updated: "2026-12-10"
+
+  - id: TASK-015
+    title: "Bot difficulty levels (remember played cards)"
+    description: "Later version: let the difficulty be chosen. The harder bot also subtracts the cards already played this match from the unseen set before averaging (the 'minus played cards' refinement marked for a later version in REQ-006)."
+    artefact_type: code
+    sprint: 7
+    priority: could
+    complexity: 2
+    traces:
+      implements: []
+      derives_from: [REQ-006]
+    acceptance_criteria: "A difficulty setting selects between the baseline bot (unseen = 32 − own hand) and the harder bot (unseen also excludes cards already played); both still play legally."
+    status: delivered
+    requires_review: true
+    delivered_at: "2026-12-11T17:30:00+00:00"
+    completed_at: "2026-12-11T17:30:00+00:00"
+    origin: user
+    origin_ref: docs/sprints/sprint-02/reqs.md
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-10"
+    updated: "2026-12-10"
+
+  - id: TASK-016
+    title: "Clear the sprint-2 LOW findings; refresh REQ-102's coverage trace"
+    description: "Three LOW findings from the sprint-2 review (RVW-080 TST-027 smoke label, RVW-081 TST-028 redundant re-evaluation, RVW-084 the unseen set has no production caller), plus refreshing REQ-102's tested_by coverage figure (98.48% → current)."
+    artefact_type: code
+    sprint: 7
+    priority: could
+    complexity: 1
+    traces:
+      implements: []
+      derives_from: [RVW-080, RVW-081, RVW-084]
+    acceptance_criteria: "The 3 sprint-2 LOW findings are resolved or explicitly closed, and REQ-102's coverage trace is current."
+    status: delivered
+    requires_review: false
+    delivered_at: "2026-12-11T17:30:00+00:00"
+    completed_at: "2026-12-11T17:30:00+00:00"
+    origin: review
+    origin_ref: docs/sprints/sprint-02/review.md
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-10"
+    updated: "2026-12-10"
+
+  - id: TASK-017
+    title: "Sprint 3 feature documentation (Markdown + HTML, a picture per feature)"
+    description: "Recurring: the sprint-3 instance of the per-sprint feature document. Describe the playable page (hand, turn play vs the bot, reveal, scoreboard) and the deployment."
+    artefact_type: doc
+    sprint: 3
+    priority: must
+    complexity: 1
+    traces:
+      implements: []
+      derives_from: [INT-001, TASK-014]
+    acceptance_criteria: "Sprint 3 has a Markdown doc and a matching HTML page listing the features implemented, each with a small picture."
+    status: delivered
+    requires_review: false
+    delivered_at: "2026-12-10T15:21:54+00:00"
+    completed_at: "2026-12-10T15:20:00+00:00"
+    review_findings_fixed: 1
+    origin: user
+    origin_ref: docs/project.md
+    git:
+      branch: gse/sprint-03/docs/feature-doc
+      branch_status: deleted
+      worktree: .worktrees/sprint-03-docs-feature-doc
+      worktree_status: removed
+      last_commit: "908f223"
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: pass
+      campaign_ref: TCP-004
+      timestamp: "2026-12-10T14:59:10+00:00"
+      pass_rate: 100
+      code_coverage: null
+      summary: "94/94 tests pass; TST-019 doc contract green for the sprint-3 instance (2 features, 1 SVG each); build exit 0."
+    created: "2026-12-10"
+    updated: "2026-12-10"
+
+  - id: TASK-018
+    title: "Compact the backlog (delivered tasks → backlog-archive.yaml)"
+    description: "backlog.yaml is ~570 lines; move delivered TASKs to backlog-archive.yaml so the active backlog stays under ~200 lines (spec §13 resilience / scalability). Listed as an upkeep idea in docs/ideas.md."
+    artefact_type: config
+    sprint: 7
+    priority: could
+    complexity: 1
+    traces:
+      implements: []
+      derives_from: [INT-001]
+    acceptance_criteria: "Delivered TASKs live in backlog-archive.yaml and backlog.yaml is under ~200 lines, with no TASK lost."
+    status: delivered
+    requires_review: false
+    delivered_at: "2026-12-11T17:30:00+00:00"
+    completed_at: "2026-12-11T17:30:00+00:00"
+    origin: user
+    origin_ref: docs/ideas.md
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-10"
+    updated: "2026-12-10"
+
+  - id: TASK-019
+    title: "Common playing-card deck (7 8 9 10 J Q K A) instead of the 1–8 deck"
+    description: "Idea #1 in docs/moreideas.md: replace the project's custom 32-card deck (values 1–8, suits H D S C) with a common playing-card deck — ranks 7,8,9,10,J,Q,K,A across the four suits (32 cards). WARNING: this CONTRADICTS the delivered REQ-001 (cards are values 1–8) and the comparison/scoring model — it needs a REQ supersession (a replacement REQ carrying supersedes: REQ-001, with the old one retired) before it can be built, then an engine change (Card/Value model, deck, comparison, the bot's mean rule, docs) and re-tests."
+    artefact_type: code
+    sprint: 5
+    priority: must
+    complexity: 3
+    traces:
+      implements: [REQ-001, REQ-002, REQ-006]
+      derives_from: [INT-001]
+    acceptance_criteria: "The deck is the 32 common cards (ranks 7..A × four suits), comparison is by rank then suit, and every affected REQ (REQ-001/002/006) is superseded and re-tested; the UI shows the standard ranks."
+    status: delivered
+    requires_review: true
+    delivered_at: "2026-12-11T14:20:00+00:00"
+    completed_at: "2026-12-11T14:20:00+00:00"
+    origin: user
+    origin_ref: docs/moreideas.md
+    git:
+      branch: gse/sprint-05/feat/common-deck
+      branch_status: deleted
+      worktree: .worktrees/sprint-05-feat-common-deck
+      worktree_status: removed
+      last_commit: "c84bce7"
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: pass
+      campaign_ref: TCP-009
+      timestamp: "2026-12-11T12:15:00+00:00"
+      pass_rate: 100
+      code_coverage: 97.54
+      summary: "143/143 tests pass (20 files); typecheck 0; build 0; coverage 97.54% overall, src/game 98.6%."
+    created: "2026-12-10"
+    updated: "2026-12-11"
+
+  - id: TASK-020
+    title: "Main menu"
+    description: "Idea #2 in docs/moreideas.md: a start screen shown before a match — controls to start a game, open the help/how-to-play screen, and (later) pick opponent/difficulty. UI-only; no engine change."
+    artefact_type: code
+    sprint: 4
+    priority: could
+    complexity: 1
+    traces:
+      implements: []
+      derives_from: [INT-001]
+    acceptance_criteria: "The app opens on a menu overlay; **Start match** begins a match; the play page's **Menu** control opens it mid-match with **Resume** (the match is preserved) and a confirmed **New match**; **How to play** opens the help overlay; the overlay is a modal (focus trap, Esc, inert background) and every control is keyboard operable (REQ-008, REQ-103)."
+    status: delivered
+    requires_review: true
+    delivered_at: "2026-12-11T10:44:00+00:00"
+    completed_at: "2026-12-11T10:44:00+00:00"
+    origin: user
+    origin_ref: docs/moreideas.md
+    git:
+      branch: gse/sprint-04/feat/main-menu
+      branch_status: deleted
+      worktree: .worktrees/sprint-04-feat-main-menu
+      worktree_status: removed
+      last_commit: "6f27f54"
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: pass
+      campaign_ref: TCP-007
+      timestamp: "2026-12-11T10:21:00+00:00"
+      pass_rate: 100
+      code_coverage: 92.83
+      summary: "133/133 tests pass (18 files); typecheck 0; build 0; coverage 92.83%. Menu overlay + modal shell (REQ-008); help placeholder."
+    created: "2026-12-10"
+    updated: "2026-12-11"
+
+  - id: TASK-021
+    title: "Help screen (how to play, suit and card values, worked examples)"
+    description: "Idea #3 in docs/moreideas.md: a help frame explaining how to play — the suit ordering and card values, how many rounds a match has, who takes a trick, and who wins a round — with worked examples."
+    artefact_type: code
+    sprint: 4
+    priority: could
+    complexity: 1
+    traces:
+      implements: []
+      derives_from: [INT-001]
+    acceptance_criteria: "A help screen documents the rules — suit order, card values, rounds per match, the trick winner and the round winner — with at least one worked example; it is reachable from the menu and keyboard operable."
+    status: delivered
+    requires_review: true
+    delivered_at: "2026-12-11T10:44:00+00:00"
+    completed_at: "2026-12-11T10:44:00+00:00"
+    origin: user
+    origin_ref: docs/moreideas.md
+    git:
+      branch: gse/sprint-04/feat/help-screen
+      branch_status: deleted
+      worktree: .worktrees/sprint-04-feat-help-screen
+      worktree_status: removed
+      last_commit: "da00ba9"
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: pass
+      campaign_ref: TCP-008
+      timestamp: "2026-12-11T10:24:00+00:00"
+      pass_rate: 100
+      code_coverage: null
+      summary: "138/138 tests pass (19 files); typecheck 0; build 0. Help content (REQ-009): rules + worked examples + the full tie-break chain + turn order."
+    created: "2026-12-10"
+    updated: "2026-12-11"
+
+  - id: TASK-022
+    title: "Clear the sprint-3 LOW findings; record the manual focus check"
+    description: "The 16 LOW findings from the sprint-3 review (RVW-120..135): doc-consistency and minor-upkeep items — AC2's notation, REQ-102's stale coverage figure, the unused exports, style.css starter residue, the missing round indicator, the index.html title, New match without confirmation, the magic numbers, and the dangling comment. Plus the RVW-096 starter-API cleanup (advisor #3): remove the unused express server / src/api.ts and the unauthenticated /api/items surface from the shipped artefact. Plus record the manual TST-039 focus-visibility browser check as sprint evidence."
+    artefact_type: code
+    sprint: 4
+    priority: could
+    complexity: 1
+    traces:
+      implements: [REQ-105]
+      derives_from: [RVW-120, RVW-135, RVW-096]
+    acceptance_criteria: "The 16 sprint-3 LOW findings are resolved or explicitly closed; the starter API is stripped (delete server/db.ts and src/api.ts, remove the /api/* routes so server/app.ts is static-only), proven by REQ-105's policy scan; and the TST-039 focus check is recorded."
+    status: delivered
+    requires_review: false
+    delivered_at: "2026-12-11T10:44:00+00:00"
+    completed_at: "2026-12-11T10:44:00+00:00"
+    origin: review
+    origin_ref: docs/sprints/sprint-03/review.md
+    git:
+      branch: gse/sprint-04/feat/cleanups
+      branch_status: deleted
+      worktree: .worktrees/sprint-04-feat-cleanups
+      worktree_status: removed
+      last_commit: "65fa1a1"
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: pass
+      campaign_ref: TCP-006
+      timestamp: "2026-12-11T10:11:45+00:00"
+      pass_rate: 100
+      code_coverage: 98.64
+      summary: "118/118 tests pass (15 files); typecheck 0; build 0; coverage 98.64%; npm start smoke: / 200, /api/* 404."
+    created: "2026-12-10"
+    updated: "2026-12-11"
+
+  - id: TASK-024
+    title: "Resolve the sprint-4 review findings (RVW-159..185)"
+    description: "The sprint-4 review produced 27 findings (1 HIGH, 9 MEDIUM, 17 LOW), postponed by DEC-025 to a rules-settled sprint. The HIGH is the reverse-trace recurrence (RVW-159: REQ-008/009/104/105 tested_by + matrix empty) + RVW-168 (a test to enforce it). MEDIUMs: the focus-return bug (RVW-161), the silent header New match (RVW-162), the help focus (RVW-163), TST-053's honesty + the help's untested keydown (RVW-164/165), the matchOver copy (RVW-166), the stale design contracts (RVW-167). Full list + the rejected finding in docs/sprints/sprint-04/review.md. NOTE: RVW-159/168 are rules-independent — they must be fixed whatever the rules become."
+    artefact_type: code
+    sprint: 7
+    priority: must
+    complexity: 2
+    traces:
+      implements: []
+      derives_from: [RVW-159, DEC-025]
+    acceptance_criteria: "All 10 HIGH+MEDIUM findings of the sprint-4 review are resolved (or explicitly closed), the reverse-trace links are synced and enforced by a test, and the sprint-4 review.md is updated."
+    status: delivered
+    requires_review: true
+    delivered_at: "2026-12-11T17:30:00+00:00"
+    completed_at: "2026-12-11T17:30:00+00:00"
+    origin: review
+    origin_ref: docs/sprints/sprint-04/review.md
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-025
+    title: "Up to five players (bots) in a match"
+    description: "Idea #6 in docs/moreideas.md: a match can have up to 5 players (the human + up to 4 bots). NOTE: the engine is strictly two-player today (Player1/Player2, Deal/Trick types, resolveTrick, turn order) — this is a large architectural change to src/game/ (a players list, per-player hands, a multi-way trick winner, rotation) plus the UI. Requires REQS (a new REQ) + DESIGN."
+    artefact_type: code
+    sprint: 5
+    priority: must
+    complexity: 3
+    traces:
+      implements: [REQ-001, REQ-002, REQ-005, REQ-007, REQ-008, REQ-012]
+      derives_from: [INT-001]
+    acceptance_criteria: "A match can be started with 2–5 players; each has its own hand; a trick is won by the highest card among all played; turn order rotates; the UI shows every hand (bots face-down) and the scoreboard per player."
+    status: delivered
+    requires_review: true
+    delivered_at: "2026-12-11T14:20:00+00:00"
+    completed_at: "2026-12-11T14:20:00+00:00"
+    origin: user
+    origin_ref: docs/moreideas.md
+    git:
+      branch: gse/sprint-05/feat/five-players
+      branch_status: deleted
+      worktree: .worktrees/sprint-05-feat-five-players
+      worktree_status: removed
+      last_commit: "1f0bfb9"
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: pass
+      campaign_ref: TCP-010
+      timestamp: "2026-12-11T12:32:00+00:00"
+      pass_rate: 100
+      code_coverage: 96.66
+      summary: "158/158 tests pass (21 files); typecheck 0; build 0; coverage 96.66% lines. Engine generalised in place to 2–5 players; transitional result (most tricks)."
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-026
+    title: "Clear the table after a trick; a history panel; the trick count on demand"
+    description: "Idea #7 in docs/moreideas.md: clear the shown cards once a trick has been finished, write the result to a history panel, and do not show the number of tricks in the result pane directly — show it on demand (a '+' control). UI-only (the session/engine already expose the history)."
+    artefact_type: code
+    sprint: 5
+    priority: should
+    complexity: 1
+    traces:
+      implements: [REQ-007, REQ-013]
+      derives_from: [INT-001]
+    acceptance_criteria: "After a trick resolves the table clears and the trick appears in a history panel; the scoreboard shows the trick count behind a '+' control (on demand), not directly."
+    status: delivered
+    requires_review: true
+    delivered_at: "2026-12-11T14:20:00+00:00"
+    completed_at: "2026-12-11T14:20:00+00:00"
+    origin: user
+    origin_ref: docs/moreideas.md
+    git:
+      branch: gse/sprint-05/feat/trick-history
+      branch_status: deleted
+      worktree: .worktrees/sprint-05-feat-trick-history
+      worktree_status: removed
+      last_commit: "975ba05"
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: pass
+      campaign_ref: TCP-014
+      timestamp: "2026-12-11T13:18:00+00:00"
+      pass_rate: 100
+      code_coverage: 96.1
+      summary: "180/180 tests pass (24 files); typecheck 0; build 0; coverage 96.1% lines. New TrickHistory panel + labelled Tricks disclosure."
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-027
+    title: "Show points (not winners) plus the predicted tricks in the panel"
+    description: "Idea #8 in docs/moreideas.md: the panel shows each player's POINTS instead of the round winners, together with the predicted tricks. Couples with TASK-007 (prediction) — the points model (10 + tricks for a hit) only exists once prediction lands."
+    artefact_type: code
+    sprint: 5
+    priority: should
+    complexity: 1
+    traces:
+      implements: [REQ-007, REQ-014]
+      derives_from: [INT-001, TASK-007]
+    acceptance_criteria: "The panel shows a Points column and the predicted tricks per player; the round-winner display is replaced."
+    status: delivered
+    requires_review: true
+    delivered_at: "2026-12-11T14:20:00+00:00"
+    completed_at: "2026-12-11T14:20:00+00:00"
+    origin: user
+    origin_ref: docs/moreideas.md
+    git:
+      branch: gse/sprint-05/feat/points-panel
+      branch_status: deleted
+      worktree: .worktrees/sprint-05-feat-points-panel
+      worktree_status: removed
+      last_commit: "894328d"
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: pass
+      campaign_ref: TCP-015
+      timestamp: "2026-12-11T13:35:00+00:00"
+      pass_rate: 100
+      code_coverage: 96.25
+      summary: "181/181 tests pass (25 files); typecheck 0; build 0; coverage 96.25% lines. Points + Bid + a hit/miss Result marker; round-winner display removed."
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-028
+    title: "Online multiplayer"
+    description: "Idea #9 in docs/moreideas.md: play against another human over the network. NOTE: this breaks the project's client-only constraint (INT-001: no server, no persistence) and the deliberate static-host decision (DEC-024) — it needs a real server, sessions, and a dedicated security review. A large, cross-cutting epic; scope it in its own sprint."
+    artefact_type: code
+    sprint: 6
+    priority: could
+    complexity: 3
+    traces:
+      implements: []
+      derives_from: [INT-001]
+    acceptance_criteria: "Two players on different browsers can complete a match on the same server; a dedicated security review covers the session/identity model."
+    status: delivered
+    requires_review: true
+    delivered_at: "2026-12-11T16:00:00+00:00"
+    completed_at: "2026-12-11T16:00:00+00:00"
+    origin: user
+    origin_ref: docs/moreideas.md
+    git:
+      branch: gse/sprint-06/feat/online-multiplayer
+      branch_status: planned
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: pass
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-023
+    title: "Fix the v0.3.0 typecheck defect; gate DELIVER on typecheck (advisor #4)"
+    description: "Advisor ticket #4: `npm run typecheck` fails on v0.3.0 — 4 errors (TS2322) in tests/theme.test.ts (99-104): 'Type CSSProperties is not assignable to type Record<string, unknown>'. Introduced by the sprint-3 fix e75929a (RVW-109/110), AFTER TCP-003 recorded 'typecheck: clean'; vitest does not type-check and `npm run build` compiles only the server sources. Fix: give the helper a parameter type that accepts CSSProperties, and add `npm run typecheck` to the DELIVER preflight (the config custom_check, next to the DEC-020 check)."
+    artefact_type: code
+    sprint: 4
+    priority: must
+    complexity: 1
+    traces:
+      implements: []
+      derives_from: [REQ-102, RVW-107]
+    acceptance_criteria: "`npm run typecheck` exits 0 on main, and the DELIVER preflight runs it so a type error cannot ship again."
+    status: delivered
+    requires_review: true
+    delivered_at: "2026-12-11T10:44:00+00:00"
+    completed_at: "2026-12-11T10:44:00+00:00"
+    origin: advisor
+    origin_ref: "https://github.com/dsvozil/thirty-two/issues/4"
+    git:
+      branch: gse/sprint-04/fix/typecheck-gate
+      branch_status: deleted
+      worktree: .worktrees/sprint-04-fix-typecheck-gate
+      worktree_status: removed
+      last_commit: "311ef5f"
+      uncommitted_changes: 0
+    github_issue: 4
+    test_evidence:
+      status: pass
+      campaign_ref: TCP-005
+      timestamp: "2026-12-11T09:59:01+00:00"
+      pass_rate: 100
+      code_coverage: null
+      summary: "110/110 tests pass (15 files); npm run typecheck exits 0; build exit 0."
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-029
+    title: "Help screen refresh for the revised rules (REQ-009)"
+    description: "RVW-400 (the sprint-5 UX pass): REQ-009 was modified in sprint 5 (ranks 7–A, 2–5 players, round prediction, the points model) but no task implemented the refresh, so the delivered help still teaches the RETIRED rules (values 1–8, 'most rounds wins the match'). Refresh HelpScreen.tsx to teach: the ranks 7–A + suit order ♥<♦<♠<♣; 2–5 players; round prediction (bidding, the no-total-hits rule, the leader bids last); and the points model (hit = 10 + tricks; the match is won by points). Reachable from the menu and from the bidding step."
+    artefact_type: code
+    sprint: 5
+    priority: must
+    complexity: 1
+    traces:
+      implements: [REQ-009]
+      derives_from: [RVW-400]
+    acceptance_criteria: "The help screen's rendered text covers the ranks 7–A and suit order, 2–5 players, round prediction (bidding + no-total-hits) and the points model (REQ-009 AC1–AC3); it is reachable from the menu and the bidding step; keyboard-operable (REQ-103)."
+    status: delivered
+    requires_review: true
+    delivered_at: "2026-12-11T14:20:00+00:00"
+    completed_at: "2026-12-11T14:20:00+00:00"
+    origin: review
+    origin_ref: docs/sprints/sprint-05/preview.md
+    git:
+      branch: gse/sprint-05/feat/help-refresh
+      branch_status: deleted
+      worktree: .worktrees/sprint-05-feat-help-refresh
+      worktree_status: removed
+      last_commit: "ea2cc58"
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: pass
+      campaign_ref: TCP-013
+      timestamp: "2026-12-11T13:05:00+00:00"
+      pass_rate: 100
+      code_coverage: 96
+      summary: "175/175 tests pass (23 files); typecheck 0; build 0; coverage 96% lines. Help refreshed to the revised rules (TST-075 supersedes TST-050/051)."
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-030
+    title: "Menu info line — the game credit (idea #10)"
+    description: "Idea #10 in docs/moreideas.md: show an info line on the menu — 'Thirty-Two — a card game inspired by Neanderthaler, dsvozil'. A small menu-content addition (REQ-008); no engine change. Captured from moreideas.md on 2026-12-11."
+    artefact_type: code
+    sprint: 5
+    priority: could
+    complexity: 1
+    traces:
+      implements: [REQ-008]
+      derives_from: [INT-001]
+    acceptance_criteria: "The menu shows the info line 'Thirty-Two — a card game inspired by Neanderthaler, dsvozil'."
+    status: delivered
+    requires_review: true
+    delivered_at: "2026-12-11T14:20:00+00:00"
+    completed_at: "2026-12-11T14:20:00+00:00"
+    origin: user
+    origin_ref: docs/moreideas.md
+    git:
+      branch: gse/sprint-05/feat/menu-credit
+      branch_status: deleted
+      worktree: .worktrees/sprint-05-feat-menu-credit
+      worktree_status: removed
+      last_commit: "2ce6369"
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: pass
+      campaign_ref: TCP-012
+      timestamp: "2026-12-11T13:05:00+00:00"
+      pass_rate: 100
+      code_coverage: 96
+      summary: "178/178 tests pass (23 files); typecheck 0; build 0; coverage 96% lines. The menu shows the game credit line (TST-078)."
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-031
+    title: "Add a Content-Security-Policy to the static host (RVW-520)"
+    description: "Security advisory RVW-520 (sprint-5 review, LOW, PRE-EXISTING — server/app.ts + index.html unchanged by sprint 5): the static host sets X-Content-Type-Options/Cache-Control but no Content-Security-Policy, and index.html carries none. Add a restrictive CSP via the express.static setHeaders hook."
+    artefact_type: config
+    sprint: 7
+    priority: could
+    complexity: 1
+    traces:
+      implements: [REQ-105]
+      derives_from: [RVW-520]
+    acceptance_criteria: "Every served document carries a restrictive Content-Security-Policy header (default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'), asserted by a server test."
+    status: delivered
+    requires_review: true
+    delivered_at: "2026-12-11T17:30:00+00:00"
+    completed_at: "2026-12-11T17:30:00+00:00"
+    origin: review
+    origin_ref: docs/sprints/sprint-05/review.md
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-032
+    title: "Run the container as a non-root user (RVW-521)"
+    description: "Security advisory RVW-521 (sprint-5 review, LOW, PRE-EXISTING — Dockerfile unchanged by sprint 5): the runtime stage CMDs `npm start` as the default root user; there is no USER directive. Add a non-root user in the run stage (after chown of /app) and keep the health check/CMD unchanged."
+    artefact_type: config
+    sprint: 7
+    priority: could
+    complexity: 1
+    traces:
+      implements: [REQ-105]
+      derives_from: [RVW-521]
+    acceptance_criteria: "The runtime image runs as a non-root user (a USER directive after the files are copied/chowned); the health check and `npm start`/port 3000 are unchanged."
+    status: delivered
+    requires_review: true
+    delivered_at: "2026-12-11T17:30:00+00:00"
+    completed_at: "2026-12-11T17:30:00+00:00"
+    origin: review
+    origin_ref: docs/sprints/sprint-05/review.md
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-033
+    title: "Resolve the residual traceability audit (REQ-102 + TST-009/010/011)"
+    description: "After the sprint-5 TST-heading normalization, project-audit.py --check traceability leaves 1 MEDIUM (REQ-102 — a meta-NFR 'every rule is covered by an automated test' with no single TST carrying **Validates:** REQ-102; only the coverage report does) and 3 LOW (TST-009/010/011 in sprint-01's strategy still point at the retired REQ-003). Add a coverage-floor policy test validating REQ-102; retire or re-point TST-009/010/011 (a freeze-override doc edit on sprint-01)."
+    artefact_type: test
+    sprint: 7
+    priority: could
+    complexity: 1
+    traces:
+      implements: [REQ-102]
+      derives_from: [AUD-001, AUD-002, AUD-003, AUD-004]
+    acceptance_criteria: "project-audit.py --check traceability reports 0 findings: a TST carrying **Validates:** REQ-102 exists, and TST-009/010/011 are retired or re-pointed to REQ-011."
+    status: delivered
+    requires_review: false
+    delivered_at: "2026-12-11T17:30:00+00:00"
+    completed_at: "2026-12-11T17:30:00+00:00"
+    origin: review
+    origin_ref: docs/sprints/sprint-05/review.md
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-034
+    title: "Make the deterministic checks read what they claim (changed-REQ traces + TST heading format)"
+    description: "Sprint-5 INTEGRATE (LRN-006): project-audit.py's traceability check parses only H3 `### TST-NNN` headings and is blind to changed/draft REQs; with the project on H4 it matched nothing and reported a false pass. Add (a) a format assertion that every test-strategy.md uses H3 TST headings, (b) extend the reverse-trace check to cover REQs *changed or added* this sprint, and (c) a self-test that seeds one known violation so the checker is proven to read data."
+    artefact_type: test
+    sprint: 7
+    priority: should
+    complexity: 2
+    traces:
+      implements: []
+      derives_from: [RVW-540, RVW-620, LRN-006]
+    acceptance_criteria: "A deterministic check fails when a current-sprint REQ has an empty tested_by/matrix, when a test-strategy.md uses a non-H3 TST heading, and when the review tree lacks the sprint's REQS/DESIGN/DEC/TST (the LRN-008 co-location check); the checker is proven against a seeded violation."
+    status: delivered
+    requires_review: false
+    delivered_at: "2026-12-11T17:30:00+00:00"
+    completed_at: "2026-12-11T17:30:00+00:00"
+    origin: review
+    origin_ref: docs/sprints/sprint-05/methodology-feedback.md
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-035
+    title: "Round-1 blind-hand variant: see the opponent's hand, not your own (idea #12)"
+    description: "Idea #12 in docs/moreideas.md: ONLY in round 1, a player does not see their own hand but sees the opponent's hand, then bids as usual; rounds 2-3 keep the current rules. WARNING: this inverts the round-1 information and CONTRADICTS the delivered REQ-010 AC1 ('a player sees their own hand before bidding') and REQ-007 AC1 (the player sees their own hand) — it needs a REQ change (a round-1 information rule) before it can be built, then an engine/UI change (the round-1 view shows the opponent's cards face-up and hides your own; the bot's round-1 bid policy would use the visible opponent hand). ALSO AMBIGUOUS for N>2 players — which opponent's hand is shown? Settle at REQS."
+    artefact_type: code
+    sprint: 7
+    priority: could
+    complexity: 2
+    traces:
+      implements: []
+      derives_from: [INT-001]
+    acceptance_criteria: "In round 1 only, a player sees the opponent's hand (not their own) before bidding and bids as usual; rounds 2-3 are unchanged (the player sees their own hand). The N-player meaning of 'the opponent's hand' is settled in REQS."
+    status: delivered
+    requires_review: true
+    delivered_at: "2026-12-11T17:30:00+00:00"
+    completed_at: "2026-12-11T17:30:00+00:00"
+    origin: user
+    origin_ref: docs/moreideas.md
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-036
+    title: "Polish and restructure the menu, the help screen and the info line (idea #13)"
+    description: "Idea #13 in docs/moreideas.md ('make the menu, the help and the info \".tsk\" and nice'). The user clarified that '.tsk' means ALSO a file/component change. Scope: (a) a visual/UX polish of the menu (src/play/Menu.tsx), the help screen (src/play/HelpScreen.tsx) and the menu info/credit line; (b) a file/component restructure of those screens (the '.tsk'/'.tsx' intent) — the exact refactor is settled at REQS/DESIGN. UI-only; no engine change."
+    artefact_type: code
+    sprint: 7
+    priority: could
+    complexity: 2
+    traces:
+      implements: [REQ-008, REQ-009]
+      derives_from: [INT-001]
+    acceptance_criteria: "The menu, the help screen and the info line are visually polished AND their components/files are restructured per the agreed design (a reviewable PREVIEW + ux-advocate pass), keyboard-accessible and meeting REQ-103."
+    status: delivered
+    requires_review: true
+    delivered_at: "2026-12-11T17:30:00+00:00"
+    completed_at: "2026-12-11T17:30:00+00:00"
+    origin: user
+    origin_ref: docs/moreideas.md
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-037
+    title: "Introduce a database (persistence)"
+    description: "User request: 'use a database'. The intended data is settled at REQS/DESIGN — candidates: player accounts, match history/scores, and per-session state for online play (TASK-028). WARNING: this CONTRADICTS the project's client-only intent INT-001 ('no server, no persistence') and DEC-024 (express as a static-only host) — it needs an intent revision + a REQ change, and (for online play) a dedicated security review. A stateful DB re-opens the server/ops surface deliberately removed in sprint 4 (REQ-105)."
+    artefact_type: code
+    sprint: 6
+    priority: could
+    complexity: 3
+    traces:
+      implements: []
+      derives_from: [INT-001, TASK-028]
+    acceptance_criteria: "A database backs the project's persistent state; the exact schema/data and the engine↔store split are settled at REQS/DESIGN; INT-001's client-only constraint is formally revised (a superseding intent/REQ); a security review covers the new server + DB surface."
+    status: delivered
+    requires_review: true
+    delivered_at: "2026-12-11T16:00:00+00:00"
+    completed_at: "2026-12-11T16:00:00+00:00"
+    origin: user
+    origin_ref: "user request (chat)"
+    git:
+      branch: gse/sprint-06/feat/database
+      branch_status: planned
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: pass
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-038
+    title: "Menu: a 'Play online' mode, selectable as a separate feature"
+    description: "The multiplayer epic's entry point (user request): the main menu offers a separate 'Play online' mode (a distinct, selectable feature alongside the local match), with the lobby/join affordance. UI + wiring only — the online mechanics live in TASK-028. Modifies REQ-008 (the menu) with a mode selector."
+    artefact_type: code
+    sprint: 6
+    priority: should
+    complexity: 1
+    traces:
+      implements: [REQ-008]
+      derives_from: [TASK-028]
+    acceptance_criteria: "The menu offers 'Play online' as a separate, keyboard-accessible mode; selecting it enters the online flow (lobby/join per TASK-028); the local-match mode is unaffected (REQ-103)."
+    status: delivered
+    requires_review: true
+    delivered_at: "2026-12-11T16:00:00+00:00"
+    completed_at: "2026-12-11T16:00:00+00:00"
+    origin: user
+    origin_ref: "user request (chat)"
+    git:
+      branch: gse/sprint-06/feat/online-menu
+      branch_status: planned
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: pass
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-039
+    title: "Bug: the pause menu had no return to the main menu (hotfix v0.5.1)"
+    description: "A post-delivery bug in v0.5.0: the play-page header 'Menu' control opened the pause overlay (Resume / New match / How to play) with NO route back to the main menu (the landing). Fixed by adding a 'Main menu' control in the pause overlay (App.handleMainMenu -> started=false, screen='menu'). Shipped as v0.5.1 (tag). Root cause: the pause variant of Menu.tsx never rendered a main-menu exit; App had no handler to leave the match back to the landing."
+    artefact_type: code
+    sprint: 6
+    priority: must
+    complexity: 1
+    traces:
+      implements: [REQ-008]
+      derives_from: [TST-086]
+    acceptance_criteria: "From the play page, Menu -> Main menu returns to the entry menu (Start match is offered again); the local-match mode is otherwise unchanged."
+    status: delivered
+    requires_review: false
+    delivered_at: "2026-12-11T15:20:00+00:00"
+    completed_at: "2026-12-11T15:20:00+00:00"
+    origin: user
+    origin_ref: "user bug report (chat)"
+    git:
+      branch: gse/sprint-06/fix/menu-back
+      branch_status: merged
+      worktree: .worktrees/sprint-06-fix-menu-back
+      worktree_status: active
+      last_commit: "6b958c1"
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: pass
+      campaign_ref: null
+      timestamp: "2026-12-11T15:18:00+00:00"
+      pass_rate: 100
+      code_coverage: null
+      summary: "195/195 tests pass (28 files) incl. the new TST-086; typecheck 0; build 0; deployed as v0.5.1 (live build index-BWr23WIk.js)."
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-040
+    title: "Online hardening residual (rate-limit/CSRF depth, cross-instance fan-out, the online view, the flake)"
+    description: "Sprint-6 review residue (RVW-402/703/706/723/747/748 + the known flake). Deepen the rate-limit/CSRF defence; decide the cross-instance fan-out (single-process today); bring the online match view to parity (trick history + bidding helper); pin the node:22 image by digest + a build smoke check; declare the DB volume (or confirm ephemeral); fix the online-view.test.tsx parallel-load timeout flake."
+    artefact_type: code
+    sprint: 7
+    priority: should
+    complexity: 3
+    traces:
+      implements: [REQ-016, REQ-106]
+      derives_from: [RVW-706, RVW-723, RVW-747, RVW-748]
+    acceptance_criteria: "The online residual is closed or explicitly accepted: a hardened request/connection defence, a documented fan-out decision, an online view at parity, a pinned image, a declared DB persistence stance, and a non-flaky suite."
+    status: delivered
+    requires_review: true
+    delivered_at: "2026-12-11T17:30:00+00:00"
+    completed_at: "2026-12-11T17:30:00+00:00"
+    origin: review
+    origin_ref: docs/sprints/sprint-06/review.md
+    git: {branch: null, branch_status: null, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: pass, campaign_ref: TCP-016, timestamp: "2026-12-11T17:20:00+00:00", pass_rate: 100, code_coverage: null, summary: "delivered in v0.7.0 (302/302)"}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-041
+    title: "Mobile-responsive UI (use the game on a smartphone screen)"
+    description: "User request: make the game UI work on a smartphone screen. The play page is a fixed max-width:720 layout; the 2-5 player table (the played-card row + the per-seat hand rows) overflows narrow viewports (RVW-405). Make it responsive: a mobile breakpoint, stacking/wrapping, touch-friendly targets (>=44px), NO horizontal scroll at phone width for 2-5 players, and legible menu/help/bidding/points/history. UI-only; REQ-103 holds."
+    artefact_type: code
+    sprint: 7
+    priority: must
+    complexity: 2
+    traces:
+      implements: [REQ-103, REQ-007]
+      derives_from: [RVW-405]
+    acceptance_criteria: "At a phone-width viewport the game is fully usable: no horizontal scroll, every control keyboard- and touch-reachable at >=44px, the N-player table fits, and the menu/help/bidding/panels render legibly."
+    status: delivered
+    requires_review: true
+    delivered_at: "2026-12-11T17:30:00+00:00"
+    completed_at: "2026-12-11T17:30:00+00:00"
+    origin: user
+    origin_ref: "user request (chat)"
+    git: {branch: null, branch_status: null, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: pass, campaign_ref: TCP-016, timestamp: "2026-12-11T17:20:00+00:00", pass_rate: 100, code_coverage: null, summary: "delivered in v0.7.0 (302/302)"}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-042
+    title: "Play up to 8 rounds (or the deck-limited maximum)"
+    description: "User request: play 8 rounds, or the most the deck allows. CORRECTED model (the user is right): with the per-round reshuffle (TASK-044) every round deals from a FULL 32-card deck, so round r needs players x r <= 32 cards and the largest playable round is floor(32 / players); capped by the 8-round limit the max rounds = min(8, floor(32/players)) — 2/3/4 players -> 8 rounds, 5 players -> 6 rounds (floor(32/5)=6; round 6 = 5x6 = 30 <= 32, round 7 = 35 > 32). The earlier cumulative-depletion clamp (2->5, 3->4, 4->3, 5->3) was WRONG and is superseded. Couples with TASK-008 (configurable rounds)."
+    artefact_type: code
+    sprint: 7
+    priority: should
+    complexity: 2
+    traces:
+      implements: [REQ-001]
+      derives_from: [TASK-008]
+    acceptance_criteria: "With the per-round reshuffle (TASK-044), a match plays up to min(8, floor(32/players)) rounds: 2/3/4 players -> 8, 5 players -> 6; round r deals r cards per seat from a full deck and players x r <= 32; a test pins the cap for every player count (2->8, 3->8, 4->8, 5->6)."
+    status: delivered
+    requires_review: true
+    delivered_at: "2026-12-11T17:30:00+00:00"
+    completed_at: "2026-12-11T17:30:00+00:00"
+    origin: user
+    origin_ref: "user request (chat)"
+    git: {branch: gse/sprint-07/feat/rounds, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: pass, campaign_ref: TCP-016, timestamp: "2026-12-11T17:20:00+00:00", pass_rate: 100, code_coverage: null, summary: "delivered in v0.7.0 (302/302)"}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-044
+    title: "Reshuffle the deck after each round (enables up to 8 rounds)"
+    description: "User request: 'reshuffle deck after each round. makes task-042 possible'. Instead of ONE shuffle per match (DEC-002), the deck is RESHUFFLED after each round, so every round deals from a FULL 32-card deck — removing the deck-depletion limit that today caps a 2-player match at 5 rounds. This is what makes TASK-042's 'up to 8 rounds' reachable for EVERY player count. WARNING: it relaxes REQ-001's 'no card dealt twice ACROSS a match' to PER-ROUND distinctness (a card may recur across rounds) — a REQ change is required. PRIORITY: enables TASK-042; sequence with the rounds work."
+    artefact_type: code
+    sprint: 7
+    priority: must
+    complexity: 2
+    traces:
+      implements: [REQ-001]
+      derives_from: [TASK-042, DEC-002]
+    acceptance_criteria: "After each round the deck is reshuffled (full 32, or the round's cards returned), so every round deals r cards per seat from a full deck and a match runs up to min(8, floor(32/players)) rounds (2/3/4 players -> 8, 5 -> 6; round r needs players x r <= 32); a round's hands are distinct; the per-round shuffle is deterministic; REQ-001 is amended to per-round distinctness."
+    status: delivered
+    requires_review: true
+    delivered_at: "2026-12-11T17:30:00+00:00"
+    completed_at: "2026-12-11T17:30:00+00:00"
+    origin: user
+    origin_ref: "user request (chat)"
+    git: {branch: gse/sprint-07/feat/reshuffle-round, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: pass, campaign_ref: TCP-016, timestamp: "2026-12-11T17:20:00+00:00", pass_rate: 100, code_coverage: null, summary: "delivered in v0.7.0 (302/302)"}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-045
+    title: "Pyramid round sequence (up then down) + a sorted, winner-highlighted scoreboard"
+    description: "User request: 'new round rule: after maxround continue rounds with DECREASING maxroundcards, i.e. for 4 players 1,2,3,4,5,6,7,8,8,7,6,5,4,3,2,1. then mark the winner in green. and re-order the results table (winner-loser).' So the round card counts form a PYRAMID: ascending 1..M, then descending M..1 (the peak M appears twice), where M = min(8, floor(32/players)) (TASK-042) and each round deals from a full deck via the per-round reshuffle (TASK-044). For 4 players: M=8 -> 16 rounds (1..8, 8..1); for 5 players M=6 -> 12 rounds. SUPERSEDES/extends the TASK-042/044 round model (the round COUNT is now 2*M, not M). Plus a UI change: the results/scoreboard table is sorted WINNER->LOSER (by score desc) and the winner is marked in GREEN."
+    artefact_type: code
+    sprint: 7
+    priority: must
+    complexity: 3
+    traces:
+      implements: [REQ-001, REQ-011, REQ-014]
+      derives_from: [TASK-042, TASK-044]
+    acceptance_criteria: "The match deals a pyramid of round card counts: 1..M then M..1 (the peak twice), with M = min(8, floor(32/players)); e.g. 4 players -> 1,2,3,4,5,6,7,8,8,7,6,5,4,3,2,1 (16 rounds); each round deals r cards per seat from the reshuffled full deck. The results table is sorted winner-first by score and the winner is highlighted in GREEN + a non-colour cue (REQ-103: never colour alone); a test pins the pyramid for each player count and the sort/winner marker."
+    status: delivered
+    requires_review: true
+    delivered_at: "2026-12-11T17:30:00+00:00"
+    completed_at: "2026-12-11T17:30:00+00:00"
+    origin: user
+    origin_ref: "user request (chat)"
+    git: {branch: gse/sprint-07/feat/pyramid-rounds, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: pass, campaign_ref: TCP-016, timestamp: "2026-12-11T17:20:00+00:00", pass_rate: 100, code_coverage: null, summary: "delivered in v0.7.0 (302/302)"}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-046
+    title: "Online lobby: the creator picks the human/bot count"
+    description: "The shipped online lobby always creates a 2-seat room (1 join). The SERVER already accepts `playerCount` (2-5) + `bots` (0..playerCount-1) on POST /rooms (server/online/router.ts), but the client's `createRoom(playerCount)` never sends `bots` (src/online/client.ts) and the lobby hardcodes `createRoom(2)` (src/online/OnlinePage.tsx). Add a lobby selector: total seats (2-5) + how many are bots. The room then admits `playerCount - bots` humans (creator + joiners) and fills the rest with bots. Show the free human seats + the room code."
+    artefact_type: code
+    sprint: 7
+    priority: should
+    complexity: 2
+    traces:
+      implements: [REQ-016, REQ-012]
+      derives_from: [TASK-028, TASK-038]
+    acceptance_criteria: "The lobby lets the creator pick 2-5 seats and the bot count; POST /rooms carries both; the room admits (playerCount - bots) human joins (a join beyond that -> 409); the UI shows the free human seats + the room code; the local mode is unaffected (REQ-103)."
+    status: delivered
+    requires_review: true
+    delivered_at: "2026-12-11T17:30:00+00:00"
+    completed_at: "2026-12-11T17:30:00+00:00"
+    origin: user
+    origin_ref: "user request (chat)"
+    git: {branch: gse/sprint-07/feat/online-lobby, branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: pass, campaign_ref: TCP-016, timestamp: "2026-12-11T17:20:00+00:00", pass_rate: 100, code_coverage: null, summary: "delivered in v0.7.0 (302/302)"}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-047
+    title: "Menu: player-count + bidding-difficulty as dropdowns"
+    description: "The entry menu's player-count and bidding-difficulty choices were radio rows. Once the menu grew (Bidding difficulty + Opponent + Your name) the ModalDialog panel (max-height 85vh; overflow-y auto) scrolled and the player-count row sank below the fold, so the count could not be chosen on short/phone screens. Replace both radio rows with compact <select> dropdowns (same accessible names), remove the now-dead .choice-row CSS."
+    artefact_type: code
+    sprint: null
+    priority: should
+    complexity: 1
+    traces:
+      implements: [REQ-008, REQ-015]
+      derives_from: []
+    acceptance_criteria: "The menu offers 'Players' (2-5, default 2) and 'Bidding difficulty' (default Expected) as dropdowns; the chosen count + difficulty reach startMatch; the choices are visible without scrolling; the >= 44px touch target (REQ-018 AC2) holds."
+    status: delivered
+    requires_review: false
+    delivered_at: "2026-12-11T18:10:00+00:00"
+    completed_at: "2026-12-11T18:10:00+00:00"
+    origin: ad-hoc
+    origin_ref: quick
+    git: {branch: gse/quick/menu-dropdowns, branch_status: merged, worktree: null, worktree_status: null, last_commit: "bc11087", uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: pass, campaign_ref: TCP-016, timestamp: "2026-12-11T18:05:00+00:00", pass_rate: 100, code_coverage: null, summary: "302/302 after the dropdown change (v0.7.1)"}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-048
+    title: "Scoreboard: show the CURRENT ROUND's tricks per player"
+    description: "The on-demand 'Tricks' column showed the match-cumulative tally. Show the current round's tricks taken per seat (the engine's roundResults().tricks) so it sits beside the round's Bid and Result ('bid 2, taken 1'). The match-cumulative tally is kept only for the winner->loser sort (TASK-045)."
+    artefact_type: code
+    sprint: null
+    priority: should
+    complexity: 1
+    traces:
+      implements: [REQ-013, REQ-014]
+      derives_from: []
+    acceptance_criteria: "The 'Tricks' disclosure column shows each seat's tricks taken in the current round; it resets when a round completes and the next begins (consistent with the Bid/Result columns); the match-cumulative tally is still used for the winner->loser sort."
+    status: delivered
+    requires_review: false
+    delivered_at: "2026-12-11T18:40:00+00:00"
+    completed_at: "2026-12-11T18:40:00+00:00"
+    origin: ad-hoc
+    origin_ref: quick
+    git: {branch: gse/quick/round-tricks, branch_status: merged, worktree: null, worktree_status: null, last_commit: "5316f22", uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: pass, campaign_ref: TCP-016, timestamp: "2026-12-11T18:35:00+00:00", pass_rate: 100, code_coverage: null, summary: "302/302 after the round-tricks change (v0.7.2)"}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-049
+    title: "In-match phone layout: one compact row for the opponents' hands"
+    description: "On a phone each opponent hand rendered as a full-width .bot-hand block (92px min-height) stacked vertically, pushing the table and the player's own hand below the fold; only one opponent's card was visible. Wrap the opponents' hands in one wrapping row (.bot-hands) so 2-5 bots stay visible at once."
+    artefact_type: code
+    sprint: null
+    priority: should
+    complexity: 1
+    traces:
+      implements: [REQ-018]
+      derives_from: []
+    acceptance_criteria: "At <=480px the 2-5 opponents' hands share one wrapping row (section.bot-hand inside .bot-hands), all visible above the table without scrolling past them; no horizontal page overflow; touch targets unchanged."
+    status: delivered
+    requires_review: false
+    delivered_at: "2026-12-11T14:52:00+00:00"
+    completed_at: "2026-12-11T14:52:00+00:00"
+    origin: ad-hoc
+    origin_ref: quick
+    git: {branch: gse/quick/mobile-bothands, branch_status: merged, worktree: null, worktree_status: null, last_commit: "e9bf3d2", uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: pass, campaign_ref: TCP-016, timestamp: "2026-12-11T14:50:00+00:00", pass_rate: 100, code_coverage: null, summary: "302/302 after the opponents-row change (v0.7.3)"}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-050
+    title: "Round 1 blind reveal: show ALL opponents' hands (multiplayer)"
+    description: "In round 1 (blind) the player saw only the seat to their left's hand (DES-023). For multiplayer, reveal EVERY opponent's hand face-up in its own seat area; the player's own hand stays hidden. Fixes the reported 'I only see one card of one of my opponents'."
+    artefact_type: code
+    sprint: null
+    priority: should
+    complexity: 1
+    traces:
+      implements: [REQ-020]
+      derives_from: []
+    acceptance_criteria: "In round 1 bidding every non-human seat's hand is rendered face-up (role=img card faces) in its BotHand section; the human's own hand is hidden (a blind note stands in); rounds 2+ and the play phase are unchanged."
+    status: delivered
+    requires_review: false
+    delivered_at: "2026-12-11T15:05:00+00:00"
+    completed_at: "2026-12-11T15:05:00+00:00"
+    origin: ad-hoc
+    origin_ref: quick
+    git: {branch: gse/quick/seat-colors, branch_status: merged, worktree: null, worktree_status: null, last_commit: "b01a15d", uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: pass, campaign_ref: TCP-016, timestamp: "2026-12-11T15:05:00+00:00", pass_rate: 100, code_coverage: null, summary: "309/309 after the change (v0.7.4)"}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-051
+    title: "Per-seat light background colour for hands and cards"
+    description: "Give each seat a distinct light tint (theme.seatColors) applied to the seat's hand area, its hand cards and its played table cards, so a player is identifiable at a glance (and the revealed round-1 hands are easy to tell apart)."
+    artefact_type: code
+    sprint: null
+    priority: should
+    complexity: 1
+    traces:
+      implements: [REQ-018, REQ-103]
+      derives_from: []
+    acceptance_criteria: "Each seat's hand section, hand cards and played cards carry that seat's light tint; every tint keeps text >= 4.5:1 and is covered by TST-038; the empty table slot keeps the neutral card face."
+    status: delivered
+    requires_review: false
+    delivered_at: "2026-12-11T15:05:00+00:00"
+    completed_at: "2026-12-11T15:05:00+00:00"
+    origin: ad-hoc
+    origin_ref: quick
+    git: {branch: gse/quick/seat-colors, branch_status: merged, worktree: null, worktree_status: null, last_commit: "b01a15d", uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: pass, campaign_ref: TCP-016, timestamp: "2026-12-11T15:05:00+00:00", pass_rate: 100, code_coverage: null, summary: "309/309 after the change (v0.7.4)"}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  # --- Captured from docs/moreideas.md (lines 15-22) on 2026-12-11 via /gse:go → /gse:backlog add ---
+  - id: TASK-052
+    title: "Last-round blind variant: the final round follows the round-1 rule (show opponents' hands)"
+    description: "Idea #14 in docs/moreideas.md: on the LAST possible round, apply the same rule as round 1 - the player does not see their own hand but sees the opponents' hands, then bids as usual; all other rounds are unchanged. NOTE: extends the round-1 blind rule (REQ-020 / TASK-035 / DES-023 was superseded) to the final round; may require a REQ amendment and a round-dependent view rule in the engine/UI. Settle at REQS whether 'last possible round' is the pyramid peak or the final descending round."
+    artefact_type: code
+    sprint: 8
+    priority: could
+    complexity: 2
+    traces:
+      implements: []
+      derives_from: [INT-001, REQ-020, TASK-035]
+    acceptance_criteria: "In the last round the player sees the opponents' hands (not their own) before bidding, mirroring round 1; all other rounds are unchanged; the N-player meaning of 'the opponents' hands' is settled at REQS."
+    status: delivered
+    delivered_at: "2026-12-11T22:24:16+00:00"
+    completed_at: "2026-12-11T22:23:50+00:00"
+    review_findings_fixed: 14
+    requires_review: true
+    origin: user
+    origin_ref: docs/moreideas.md
+    git: {branch: gse/sprint-08/feat/last-round-blind, branch_status: deleted, worktree: .worktrees/sprint-08-feat-last-round-blind, worktree_status: removed, last_commit: "e3283d1", uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: pass, campaign_ref: TCP-017, timestamp: "2026-12-11T21:07:32+00:00", pass_rate: 100, code_coverage: 95.81, summary: "314/314 tests pass (45 files); typecheck 0; build 0; coverage 95.81% lines (session.ts 95.8%, PlayPage.tsx 97.11%). ATDD: TST-107/108/109 added, failed-first then green."}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-053
+    title: "Trick-result overlay: played cards in seat colours, the trick winner, and the round score"
+    description: "Idea #15 in docs/moreideas.md: after each trick is finished (the last player has played), show an overlay with the cards played (in the players' colours), who won the trick, and the final scores for the round as tricks + bonus. UI-only; the engine already exposes the trick history and round results."
+    artefact_type: code
+    sprint: 8
+    priority: could
+    complexity: 2
+    traces:
+      implements: [REQ-007]
+      derives_from: [INT-001, TASK-026]
+    acceptance_criteria: "After each trick resolves an overlay shows the played cards tinted by seat, the trick winner, and the round's running tricks+bonus per player; it is dismissible and keyboard-accessible (REQ-103)."
+    status: delivered
+    delivered_at: "2026-12-11T22:24:16+00:00"
+    completed_at: "2026-12-11T22:23:50+00:00"
+    review_findings_fixed: 14
+    requires_review: true
+    origin: user
+    origin_ref: docs/moreideas.md
+    git: {branch: gse/sprint-08/feat/trick-overlay, branch_status: deleted, worktree: .worktrees/sprint-08-feat-trick-overlay, worktree_status: removed, last_commit: "9611b3d", uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: pass, campaign_ref: TCP-018, timestamp: "2026-12-11T21:16:04+00:00", pass_rate: 100, code_coverage: 95.86, summary: "322/322 tests pass (47 files); typecheck 0; build 0; coverage 95.86% lines. ATDD: TST-097/098/099 added (RED first)."}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-054
+    title: "Points table: mark players by their seat colour (no green winner, no winner column)"
+    description: "Idea #16 in docs/moreideas.md: the points table should no longer mark the winner in green; it should mark each player by their seat colour, keeping the winner-first sort but dropping the explicit 'winner' column. REVERSES part of TASK-045 (the green winner marker + non-colour cue). Must preserve REQ-103 (never colour alone) via the existing seat labels."
+    artefact_type: code
+    sprint: 8
+    priority: should
+    complexity: 1
+    traces:
+      implements: [REQ-014, REQ-103]
+      derives_from: [INT-001, TASK-045]
+    acceptance_criteria: "The points table marks each seat by its light tint; there is no 'winner' column and no green winner marker; the winner-first sort is unchanged; a non-colour cue (seat label) still distinguishes players (REQ-103)."
+    status: delivered
+    delivered_at: "2026-12-11T22:24:16+00:00"
+    completed_at: "2026-12-11T22:23:50+00:00"
+    review_findings_fixed: 9
+    requires_review: true
+    origin: user
+    origin_ref: docs/moreideas.md
+    git: {branch: gse/sprint-08/feat/seat-colour-points, branch_status: deleted, worktree: .worktrees/sprint-08-feat-seat-colour-points, worktree_status: removed, last_commit: "e507d03", uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: pass, campaign_ref: TCP-019, timestamp: "2026-12-11T21:23:17+00:00", pass_rate: 100, code_coverage: 95.85, summary: "327/327 tests pass (49 files); typecheck 0; build 0; coverage 95.85%. ATDD: TST-104/105 added (RED first). Seat identity single-sourced (DES-026 invariant)."}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-055
+    title: "Blind view: replace hidden hand cards with a compact 'playerX ncards tricks/bid' pane"
+    description: "Idea #17 in docs/moreideas.md: instead of rendering the hidden (blind) hand cards in the GUI, show a small pane reading 'playerX ncards tricks/bid'. Saves GUI space on the blind round(s). UI-only."
+    artefact_type: code
+    sprint: 8
+    priority: could
+    complexity: 1
+    traces:
+      implements: [REQ-007, REQ-018]
+      derives_from: [INT-001]
+    acceptance_criteria: "In a blind round each hidden hand is represented by a compact pane showing the seat's name, its card count and its tricks/bid; no face-down card row is rendered; the layout stays within a phone-width viewport (REQ-018)."
+    status: delivered
+    delivered_at: "2026-12-11T22:24:16+00:00"
+    completed_at: "2026-12-11T22:23:50+00:00"
+    review_findings_fixed: 10
+    requires_review: true
+    origin: user
+    origin_ref: docs/moreideas.md
+    git: {branch: gse/sprint-08/feat/blind-hand-pane, branch_status: deleted, worktree: .worktrees/sprint-08-feat-blind-hand-pane, worktree_status: removed, last_commit: "e220076", uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: pass, campaign_ref: TCP-020, timestamp: "2026-12-11T21:28:39+00:00", pass_rate: 100, code_coverage: 95.86, summary: "340/340 tests pass (51 files); typecheck 0; build 0; BotHand.tsx 100%. ATDD: TST-100/101 added (RED first). Bid blue; tricks green(==bid)/red."}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-056
+    title: "In-match: 'How to play' control beside 'New match' (same format)"
+    description: "Idea #18 in docs/moreideas.md: during a match, show the 'How to play' button beside 'New match', rendered in the same format/style as the 'New match' control. UI-only. Currently help is reachable only via the menu overlay."
+    artefact_type: code
+    sprint: 8
+    priority: could
+    complexity: 1
+    traces:
+      implements: [REQ-008, REQ-009]
+      derives_from: [INT-001]
+    acceptance_criteria: "In the in-match header, a 'How to play' control sits beside 'New match' in the same visual format; it opens the help overlay; keyboard-accessible (REQ-103)."
+    status: delivered
+    delivered_at: "2026-12-11T22:24:16+00:00"
+    requires_review: true
+    origin: user
+    origin_ref: docs/moreideas.md
+    git: {branch: gse/sprint-08/feat/inmatch-help, branch_status: deleted, worktree: .worktrees/sprint-08-feat-inmatch-help, worktree_status: removed, last_commit: "d350f68", uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: pass, campaign_ref: TCP-021, timestamp: "2026-12-11T21:31:04+00:00", pass_rate: 100, code_coverage: 95.87, summary: "341/341 tests pass (52 files); typecheck 0; build 0; PlayPage 96.87%. ATDD: TST-102 added (RED first). Header = Menu / How to play / New match."}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-057
+    title: "History panel: newest entry first, scrollable, showing only five records"
+    description: "Idea #19 in docs/moreideas.md: the history should be sorted last-output-first and placed in a scrollable pane that shows only five records at a time. UI-only; the history data already exists."
+    artefact_type: code
+    sprint: 8
+    priority: could
+    complexity: 1
+    traces:
+      implements: [REQ-013]
+      derives_from: [INT-001, TASK-026]
+    acceptance_criteria: "The history panel lists the most recent trick first, is scrollable, and displays at most five records without growing the page."
+    status: delivered
+    delivered_at: "2026-12-11T22:24:16+00:00"
+    requires_review: true
+    origin: user
+    origin_ref: docs/moreideas.md
+    git: {branch: gse/sprint-08/feat/history-pane, branch_status: deleted, worktree: .worktrees/sprint-08-feat-history-pane, worktree_status: removed, last_commit: "ce5ec61", uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: pass, campaign_ref: TCP-022, timestamp: "2026-12-11T21:33:34+00:00", pass_rate: 100, code_coverage: 95.87, summary: "343/343 tests pass (53 files); typecheck 0; build 0; TrickHistory.tsx 100%. ATDD: TST-103 added (RED first). Newest-first, scrollable, 5 rows."}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-058
+    title: "Online mode: align game logic + GUI with the single-human game; exhaustive checks"
+    description: "Idea #20 in docs/moreideas.md: in online mode the game logic and GUI should be nearly the same as the one-human-player game; do exhaustive checks/testing. NOTE: overlaps TASK-040 (the 'online view at parity' residual, delivered in v0.7.0) - reconcile at REQS; carries a testing emphasis (the live-browser verification, OQ-009)."
+    artefact_type: code
+    sprint: 8
+    priority: should
+    complexity: 3
+    traces:
+      implements: [REQ-016]
+      derives_from: [INT-001, TASK-040]
+    acceptance_criteria: "The online match view and flow match the local single-human game (history, bidding helper, overlays); the parity is proven by tests, including a real-browser check (OQ-009)."
+    status: delivered
+    delivered_at: "2026-12-11T22:24:16+00:00"
+    completed_at: "2026-12-11T22:23:50+00:00"
+    review_findings_fixed: 13
+    requires_review: true
+    origin: user
+    origin_ref: docs/moreideas.md
+    git: {branch: gse/sprint-08/feat/online-parity, branch_status: deleted, worktree: .worktrees/sprint-08-feat-online-parity, worktree_status: removed, last_commit: "69df3c9", uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: pass, campaign_ref: TCP-023, timestamp: "2026-12-11T21:41:45+00:00", pass_rate: 100, code_coverage: 95.9, summary: "347/347 tests pass (55 files); typecheck 0; build 0; server/online 93.02%, room.ts 97.45%. ATDD: TST-106/112 added (RED first). SECURITY: TST-082 reconciled to the scoped blindReveal (DES-030/DEC-041) — FLAGGED FOR REVIEW."}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-060
+    title: "Bid-vs-max indicator: a coloured +/- badge for the total bids vs the round's cards"
+    description: "User request at the sprint-8 preview review: while bidding, show a small coloured badge giving the total of the bids relative to the round's cards r (the max tricks). Blue '+' when the total is BELOW r (the gap = r - total); red '-' when ABOVE r (the gap = total - r); the total can never equal r (the no-total-hits rule, REQ-010 AC3). The sign (+)/(-) is the non-colour cue (REQ-103). The help screen (REQ-009) explains the badge. Adds REQ-010 AC7 + REQ-009 AC6."
+    artefact_type: code
+    sprint: 8
+    priority: should
+    complexity: 1
+    traces:
+      implements: [REQ-010, REQ-009]
+      derives_from: [REQ-010]
+    acceptance_criteria: "While bidding, a badge shows the total bids vs r: blue '+' (gap) when below, red '-' (gap) when above; the equal case is unreachable (no-total-hits); the sign is the non-colour cue (REQ-103); the help screen explains it (REQ-009)."
+    status: delivered
+    delivered_at: "2026-12-11T22:24:16+00:00"
+    completed_at: "2026-12-11T22:23:50+00:00"
+    review_findings_fixed: 8
+    requires_review: true
+    origin: user
+    origin_ref: "user request (sprint-8 preview review)"
+    git: {branch: gse/sprint-08/feat/bid-indicator, branch_status: deleted, worktree: .worktrees/sprint-08-feat-bid-indicator, worktree_status: removed, last_commit: "969bbd0", uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: pass, campaign_ref: TCP-024, timestamp: "2026-12-11T21:46:56+00:00", pass_rate: 100, code_coverage: 95.97, summary: "361/361 tests pass (58 files); typecheck 0; build 0; selectors.ts 100%. ATDD: TST-110/111 added (RED first). Blue +/red - badge + help text."}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-061
+    title: "Card faces: hearts and diamonds in red (clubs and spades in black)"
+    description: "User request: render ♥ (hearts) and ♦ (diamonds) in red, and ♣ (clubs) and ♠ (spades) in the dark text colour, on every card face (the hand, the table, the revealed blind hands and the trick-result overlay). The colour is decorative — the suit glyph stays the non-colour cue (REQ-103). The red-on-white pair must keep >= 4.5:1 (the contrast test, TST-038). UI-only; the suit→colour helper lives in src/theme.ts and cardFace.ts applies it."
+    artefact_type: code
+    sprint: 8
+    priority: should
+    complexity: 1
+    traces:
+      implements: [REQ-007, REQ-103]
+      derives_from: [REQ-103]
+    acceptance_criteria: "Every card face renders ♥ and ♦ in red and ♣ and ♠ in black/dark; the suit glyph remains the non-colour cue; the red-on-white pair keeps >= 4.5:1 (contrast test); it applies on the hand, the table, the blind reveal and the trick-result overlay."
+    status: delivered
+    delivered_at: "2026-12-11T22:24:16+00:00"
+    requires_review: true
+    origin: user
+    origin_ref: "user request (chat)"
+    git: {branch: gse/sprint-08/feat/card-colours, branch_status: deleted, worktree: .worktrees/sprint-08-feat-card-colours, worktree_status: removed, last_commit: "47696b8", uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: pass, campaign_ref: TCP-025, timestamp: "2026-12-11T21:52:09+00:00", pass_rate: 100, code_coverage: 95.97, summary: "375/375 tests pass (59 files); typecheck 0; build 0; check-docs 0; theme.ts/cardFace.ts 100%. ATDD: TST-113 added (RED first). Hearts/diamonds red (6.5:1), clubs/spades dark; theme.cardColor single source."}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-062
+    title: "Hand: sort by value (highest left) + a vertical splitter for cards that beat the current trick"
+    description: "User request: render the human player's hand sorted by value descending (left = highest, right = lowest), and draw a vertical 'splitter' line inside the hand — cards to the LEFT beat the current trick, cards to the RIGHT do not (likely). The hand is left-aligned so the split position is stable. The 'beats the current trick' predicate comes from src/game (compareCards / the current winning card) — NOT re-implemented in the view (REQ-007 AC6). Because the hand is sorted by (rank, suit) descending, the beating cards form a contiguous prefix, so the splitter sits on a card boundary. The splitter is a visual ADVISORY: every card stays playable (no follow-suit rule). Hidden when the human leads (no current trick) or when no card beats."
+    artefact_type: code
+    sprint: 8
+    priority: should
+    complexity: 2
+    traces:
+      implements: [REQ-007, REQ-002]
+      derives_from: [REQ-007]
+    acceptance_criteria: "The human's hand renders sorted by value descending (left highest, right lowest); when the human answers a trick, a vertical splitter line separates the cards that beat the current best card from those that do not (the predicate from src/game); the hand is left-aligned; the splitter is advisory (all cards remain playable) and is absent when the human leads; keyboard order and accessibility are unaffected (REQ-103)."
+    status: delivered
+    delivered_at: "2026-12-11T22:24:16+00:00"
+    requires_review: true
+    origin: user
+    origin_ref: "user request (chat)"
+    git: {branch: gse/sprint-08/feat/hand-splitter, branch_status: deleted, worktree: .worktrees/sprint-08-feat-hand-splitter, worktree_status: removed, last_commit: "b0966c3", uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: pass, campaign_ref: TCP-026, timestamp: "2026-12-11T21:58:18+00:00", pass_rate: 100, code_coverage: 96.01, summary: "389/389 tests pass (61 files); typecheck 0; build 0; PlayerHand.tsx 100%. ATDD: TST-114 added (RED first). Hand sorted desc + beats-the-trick splitter (predicate in src/game)."}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-065
+    title: "Leave a like — a name + 1–3 hearts, stored on the server's persistent drive; show the last 10"
+    description: "User request (reduced scope; the full wish — comment, 0–5 stars, confirm, a separate Likes list — is parked in docs/ideas.md as 'maybe'). Add a 'Leave a like' control to the entry menu: it opens a mask with a Name field, a 1/2/3-hearts dropdown, and a Send control. On Send only, store { name, hearts, date } as a JSON file on the server's PERSISTENT volume (gse:deploy declares the mount); keep only the most recent 60 entries; the same mask shows the last 10 (newest first). NOTE: a public unauthenticated write endpoint → input caps (name length, hearts 1..3), rate-limit, and text-safe rendering; the store must be a JSON file on a mounted volume, not the ephemeral container filesystem."
+    artefact_type: code
+    sprint: 9
+    priority: must
+    complexity: 3
+    traces:
+      implements: []
+      derives_from: [INT-001]
+    acceptance_criteria: "The entry menu shows a 'Leave a like' control opening a mask (Name, a 1–3 hearts selector, Send); on Send only, the server stores { name, hearts, date } in a JSON file on the persistent volume; the server keeps at most the last 60; the mask shows the last 10 (newest first); the name is required + length-capped and hearts ∈ 1..3; nothing is stored until Send; the endpoint is rate-limited; the deploy declares a volume so the file survives a redeploy."
+    status: delivered
+    delivered_at: "2026-12-12T00:07:39+00:00"
+    completed_at: "2026-12-12T00:07:00+00:00"
+    review_findings_fixed: 6
+    requires_review: true
+    origin: user
+    origin_ref: "user request (chat) — reduced scope"
+    git: {branch: gse/sprint-09/feat/leave-a-like, branch_status: deleted, worktree: .worktrees/sprint-09-feat-leave-a-like, worktree_status: removed, last_commit: "e6fa819", uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: pass, campaign_ref: TCP-027, timestamp: "2026-12-11T22:46:37+00:00", pass_rate: 100, code_coverage: 96.13, summary: "440/440 tests pass (66 files); typecheck 0; build 0; check-docs 0; server/likes 96.87%, src/likes 100%. ATDD: TST-115..125. Full security hardening (trust proxy, same-origin, 4KB cap, strict validation, atomic store, per-IP rate limit, text-safe)."}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-066
+    title: "Bugfix: remove the duplicate 'How to play' control in the bidding step"
+    description: "User bug report: 'in ui above player hand there is still the how to play button'. ROOT CAUSE (P16 Read->Symptom->Hypothesis+Evidence, High confidence): sprint-8 TASK-056 added an in-match 'How to play' control to the play-page HEADER (REQ-008 AC8) but deliberately KEPT the older bidding-step 'How to play' control (RVW-600/622) at src/play/BiddingStep.tsx:112, which renders directly above the player's hand — a duplicate. FIX: remove the BiddingStep 'How to play' control (its onHelp prop + the button block) and the PlayPage wiring that passes onHelp to BiddingStep; the header control remains the single in-match help entry. Update the tests that assert the bidding-step control."
+    artefact_type: code
+    sprint: 9
+    priority: must
+    complexity: 1
+    traces:
+      implements: [REQ-008]
+      derives_from: [REQ-008, TASK-056, RVW-600]
+    acceptance_criteria: "The play page shows exactly ONE 'How to play' control (in the header); the bidding step renders no 'How to play' control; activating the header control still opens the help overlay; keyboard reachability holds (REQ-103)."
+    status: delivered
+    delivered_at: "2026-12-12T00:07:39+00:00"
+    requires_review: true
+    origin: user
+    origin_ref: "user bug report (chat)"
+    git: {branch: gse/sprint-09/fix/how-to-play-dupe, branch_status: deleted, worktree: .worktrees/sprint-09-fix-how-to-play-dupe, worktree_status: removed, last_commit: "c23685c", uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: pass, campaign_ref: TCP-030, timestamp: "2026-12-11T23:01:50+00:00", pass_rate: 100, code_coverage: 96.13, summary: "452/452 tests; typecheck/build/check-docs 0. Regression RED first. Removed the duplicate BiddingStep How-to-play; the header control is the single entry."}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-067
+    title: "Bugfix: colour hearts/diamonds red EVERYWHERE in the UI (text labels, not just card faces)"
+    description: "User bug report: 'not all hearts and diamonds in the ui are red'. ROOT CAUSE (P16 Read->Symptom->Hypothesis+Evidence, High confidence): sprint-8 TASK-061 applied the red suit colour only via cardFace(suit) (the card-face box, theme.cardColor). Suit glyphs rendered as PLAIN TEXT are still the default dark colour: the help screen (src/play/HelpScreen.tsx:47 'Suits, from low to high: hearts < diamonds < spades < clubs' and the worked examples at lines 61-62 '8-hearts vs 7-clubs'), the trick-history lines (src/play/TrickHistory.tsx, e.g. 'You K-hearts'), and the trick-result status line (src/play/PlayPage.tsx:142 'You take the trick with A-hearts'). FIX: add a shared card-label renderer (e.g. src/play/CardLabel.tsx) that colours each suit glyph (H/D red, C/S dark) from theme.cardColor, and use it in HelpScreen, TrickHistory and the status line (and any other suit-in-text). The glyph stays the non-colour cue (REQ-103); contrast (red pair >= 4.5:1) holds."
+    artefact_type: code
+    sprint: 9
+    priority: must
+    complexity: 2
+    traces:
+      implements: [REQ-007, REQ-103]
+      derives_from: [REQ-103, TASK-061]
+    acceptance_criteria: "Every hearts/diamonds glyph in the UI is red (card faces AND text labels: help screen, trick history, the trick-result status line); clubs/spades stay dark; the suit glyph remains the non-colour cue; the red pair keeps >= 4.5:1 (REQ-103); a test asserts the text-label colour."
+    status: delivered
+    delivered_at: "2026-12-12T00:07:39+00:00"
+    requires_review: true
+    origin: user
+    origin_ref: "user bug report (chat)"
+    git: {branch: gse/sprint-09/fix/suit-colour-everywhere, branch_status: deleted, worktree: .worktrees/sprint-09-fix-suit-colour-everywhere, worktree_status: removed, last_commit: "77fc123", uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: pass, campaign_ref: TCP-031, timestamp: "2026-12-11T23:08:11+00:00", pass_rate: 100, code_coverage: 96.19, summary: "456/456 tests pass (69 files); typecheck/build/check-docs 0. Regression RED first. CardLabel colours hearts/diamonds red in the help, history and status text."}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-068
+    title: "Bugfix (SEVERE): the round-points 'sumup' after a trick applies the hit bonus to a PARTIAL round"
+    description: "User bug report (severe): 'the sumup calculation after a trick is played is not correct'. ROOT CAUSE (P16 Read->Symptom->Hypothesis+Evidence, High confidence): the engine scores a round ONLY when it is complete (src/game/session.ts:621 scoreRound(bids, roundTricksWon) at round end), but src/game/session.ts roundResults() computes each seat's outcome as bid === tricks using session.roundTricks (the PARTIAL, in-progress tricks) while the round is unscored, and src/play/TrickResultOverlay.tsx:118 then calls scoreRound(bids, tricksTaken) with those partial tricks and renders '${bonus} + ${tricks} = ${score}'. So after any NON-FINAL trick, a seat whose running tricks equal its bid is shown as a HIT with the +10 bonus (e.g. '10 + 1 = 11') although the round will end as a MISS (1 point). The same partial-count error feeds the compact pane's green/red (TASK-055 / roundBonus) and the scoreboard's Result column (roundResults().outcome). FIX: (1) roundResults returns outcome=null while the round is IN PROGRESS and exposes a 'scored' flag (hit/miss only for a complete, scored round); (2) the trick-result overlay shows the 'bonus + tricks = score' equation ONLY when the round is complete, and mid-round shows the running tricks (no bonus) with a 'round in progress — points not final yet' note; (3) the compact pane and the scoreboard's Result column show a PROVISIONAL (neutral) state for an unscored round, not green/red; (4) tests: a mid-round assertion (no bonus applied) + a round-end assertion (the correct final score)."
+    artefact_type: code
+    sprint: 9
+    priority: must
+    complexity: 3
+    traces:
+      implements: [REQ-011, REQ-007]
+      derives_from: [REQ-011, RVW-953, TASK-053, TASK-055]
+    acceptance_criteria: "After a non-final trick the UI never applies the hit +10 bonus: the overlay, the compact pane and the scoreboard show a provisional/neutral state; the 'bonus + tricks = score' equation appears only when the round is complete; a round's final score equals the engine's scoreRound on the complete tricks; tests cover both a mid-round (no bonus) and a round-end (correct score) case."
+    status: delivered
+    delivered_at: "2026-12-12T00:07:39+00:00"
+    completed_at: "2026-12-12T00:07:00+00:00"
+    review_findings_fixed: 2
+    requires_review: true
+    origin: user
+    origin_ref: "user bug report (chat)"
+    git: {branch: gse/sprint-09/fix/round-sumup, branch_status: deleted, worktree: .worktrees/sprint-09-fix-round-sumup, worktree_status: removed, last_commit: "0b25c35", uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: pass, campaign_ref: TCP-028, timestamp: "2026-12-11T22:53:28+00:00", pass_rate: 100, code_coverage: 96.14, summary: "447/447 tests pass (67 files); typecheck 0; build 0; check-docs 0. Regression test RED first (10 failed). roundResults gains scored; the hit bonus gated to a completed round."}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-069
+    title: "Sumup overlay: add a Bid column (blue) + the achieved/over/under status in green/red"
+    description: "User request: in the trick-result 'sumup' overlay, also show each player's BID in colours — bid in BLUE, and the achieved/over-under status in GREEN/RED (achieved = tricks == bid -> green; over or under -> red), matching the compact pane's live indicator (TASK-055). Keep the numeric values + a text state as the non-colour cue (REQ-103). Interacts with TASK-068: the bid/status colour is a LIVE indicator (fine after each trick), while the +10 hit bonus / the 'bonus + tricks = score' equation stays gated to the round's completion — do not let the green 'achieved' imply the final bonus mid-round (label it 'on track' until the round ends)."
+    artefact_type: code
+    sprint: 9
+    priority: should
+    complexity: 1
+    traces:
+      implements: [REQ-007, REQ-011, REQ-103]
+      derives_from: [REQ-007, TASK-053, TASK-055, TASK-068]
+    acceptance_criteria: "The trick-result overlay shows a Bid column (the bid value in blue); each row shows the live achieved/over/under state in green (achieved) or red (over/under) with a text cue (never colour alone, REQ-103); the hit bonus / final points are still only shown when the round is complete (TASK-068); a test asserts the bid colour + the status colour mapping."
+    status: delivered
+    delivered_at: "2026-12-12T00:07:39+00:00"
+    completed_at: "2026-12-12T00:07:00+00:00"
+    review_findings_fixed: 4
+    requires_review: true
+    origin: user
+    origin_ref: "user request (chat)"
+    git: {branch: gse/sprint-09/feat/sumup-bid-colours, branch_status: deleted, worktree: .worktrees/sprint-09-feat-sumup-bid-colours, worktree_status: removed, last_commit: "c4357d7", uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: pass, campaign_ref: TCP-029, timestamp: "2026-12-11T22:57:19+00:00", pass_rate: 100, code_coverage: 96.16, summary: "452/452 tests pass (68 files); typecheck/build/check-docs 0. ATDD: sumup Bid column (blue) + live achieved/over-under status (green/red); bonus still gated to a completed round."}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-071
+    title: "Lean match UI: drop the redundant turn / bid / trick-result lines below 'Round N of M'"
+    description: "User request: 'do not show redundant info in UI below round x, i.e. your turn/bid and player won... I want a nice and lean match UI.' The play page's StatusRegion (src/play/StatusRegion.tsx) renders, below the visible 'Round N of M': the turn line ('your turn' / 'Player2 leads'), the bid line, and the trick-result line ('You take the trick with A-hearts'). All three are now redundant (the header carries the round+trick, the bidding step shows the bids, and the trick-result overlay shows the winner + points). FIX: keep 'Round N of M' and the match-end summary VISIBLE; make the turn/bid/result lines VISUALLY HIDDEN (sr-only, the standard clip pattern) so the role=status live region still announces them for screen readers (REQ-103) — removing them from the DOM entirely would regress the a11y announcements. Verify the existing tests (which query the text) still pass against the sr-only nodes; adjust only if needed."
+    artefact_type: code
+    sprint: 9
+    priority: should
+    complexity: 1
+    traces:
+      implements: [REQ-007, REQ-103]
+      derives_from: [REQ-007, DES-008]
+    tests: omitted (DEC-047 — user directive)
+    acceptance_criteria: "The visible match UI shows 'Round N of M' (and the match-end summary) but NOT the turn, bid or trick-result lines; those three remain in the DOM as visually-hidden (sr-only) live-region content so REQ-103 announcements are preserved; no other UI regresses."
+    status: delivered
+    delivered_at: "2026-12-12T00:07:39+00:00"
+    completed_at: "2026-12-12T00:07:00+00:00"
+    review_findings_fixed: 2
+    requires_review: true
+    origin: user
+    origin_ref: "user request (chat)"
+    git: {branch: gse/sprint-09/feat/lean-status, branch_status: deleted, worktree: .worktrees/sprint-09-feat-lean-status, worktree_status: removed, last_commit: "8646e49", uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: pass, campaign_ref: TCP-035, timestamp: "2026-12-11T23:22:57+00:00", pass_rate: 100, code_coverage: 96.19, summary: "465/465 tests; typecheck/build/check-docs 0. Tests omitted (DEC-047; acceptance test deferred to TASK-074). StatusRegion: turn/bid/result lines sr-only; 'Round N of M' visible."}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-072
+    title: "History: colour every player by their seat colour, emphasising the trick winner"
+    description: "User request: 'in history use player colour for all players especially for the player who took the trick.' The trick-history panel (src/play/TrickHistory.tsx) renders each finished trick's cards + the winner as plain text. FIX: colour every player's name/label by that player's SEAT colour — from the single seat-identity source (DES-026 / src/play/seatIdentity.ts) — and emphasise the WINNER (the seat that took the trick). The existing theme.seatColors are PALE background tints, unsuitable as text on white — add a text-safe DARKER per-seat variant (a small theme helper, e.g. seatTextColor(index), contrast >= 4.5:1, REQ-103). The colour is redundant with the name/glyph (never colour alone). PAIRS with TASK-067: the suit glyphs in these same lines (hearts/diamonds) must also be red — reconcile both in TrickHistory."
+    artefact_type: code
+    sprint: 9
+    priority: should
+    complexity: 2
+    traces:
+      implements: [REQ-013, REQ-103]
+      derives_from: [REQ-013, DES-026, TASK-057, TASK-061]
+    tests: omitted (DEC-047 — user directive)
+    acceptance_criteria: "Every player in the history lines is shown in their seat colour (from the single seat-identity source); the trick winner is emphasised; the colours are text-safe (>= 4.5:1, REQ-103) and never colour alone (the name/glyph carries the meaning); hearts/diamonds glyphs in the same lines are red (TASK-067)."
+    status: delivered
+    delivered_at: "2026-12-12T00:07:39+00:00"
+    completed_at: "2026-12-12T00:07:00+00:00"
+    review_findings_fixed: 1
+    requires_review: true
+    origin: user
+    origin_ref: "user request (chat)"
+    git: {branch: gse/sprint-09/feat/history-colours, branch_status: deleted, worktree: .worktrees/sprint-09-feat-history-colours, worktree_status: removed, last_commit: "c361076", uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: pass, campaign_ref: TCP-032, timestamp: "2026-12-11T23:12:07+00:00", pass_rate: 100, code_coverage: 96.19, summary: "466/466 tests; typecheck/build/check-docs 0. Tests omitted per DEC-047. History seat colours (text-safe variants >=4.5:1) + winner bold; single feat commit."}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-073
+    title: "Points panel: reduce it to a total leaderboard (Seat + Points only)"
+    description: "User request: 'rethink the points table make it only a kind of total leaderboard as bids and tricks are already processed elsewhere.' The points panel (src/play/Scoreboard.tsx) currently shows Seat / Points / Bid / Result / Tricks. FIX: reduce it to a LEAN LEADERBOARD — the seat identity (colour + (Pn) tag + name, DES-026) + the total POINTS, sorted by points (winner first). REMOVE the Bid, Result and Tricks columns: the bids/tricks already live in the compact pane (TASK-055) and the trick-result sumup (TASK-053 + TASK-069). The winner is still named only at match end (REQ-014 AC4); no colour-alone (REQ-103). Supersedes part of TASK-054 (which introduced the extra columns) and moots the sprint-9 TASK-068 'in progress' Result marker (the column goes away)."
+    artefact_type: code
+    sprint: 9
+    priority: should
+    complexity: 1
+    traces:
+      implements: [REQ-014]
+      derives_from: [REQ-014, TASK-054, TASK-068]
+    tests: omitted (DEC-047 — user directive)
+    acceptance_criteria: "The points panel shows only a seat identity (colour + (Pn) tag + name) and the total points, sorted by points (winner first); there is no Bid, Result or Tricks column; the winner is named only at match end (REQ-014 AC4); the seat colour is never the sole cue (REQ-103); a test asserts the lean columns."
+    status: delivered
+    delivered_at: "2026-12-12T00:07:39+00:00"
+    completed_at: "2026-12-12T00:07:00+00:00"
+    review_findings_fixed: 3
+    requires_review: true
+    origin: user
+    origin_ref: "user request (chat)"
+    git: {branch: gse/sprint-09/feat/points-leaderboard, branch_status: deleted, worktree: .worktrees/sprint-09-feat-points-leaderboard, worktree_status: removed, last_commit: "c617442", uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: pass, campaign_ref: TCP-033, timestamp: "2026-12-11T23:16:02+00:00", pass_rate: 100, code_coverage: 96.19, summary: "465/465 tests; typecheck/build/check-docs 0. Tests omitted per DEC-047. Points panel reduced to Player + Points (leaderboard); supersedes REQ-013 AC3 (DEC-048)."}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-074
+    title: "Verify online multiplayer parity end-to-end (post sprint-9 UI changes)"
+    description: "User directive: 'make sure in the end, that the online multiplayer is implemented perfectly (parity).' The sprint-9 UI work (sumup Bid column TASK-069, the lean status line TASK-071, history seat colours TASK-072, the points leaderboard TASK-073, the card colours TASK-067, the round-sumup fix TASK-068) all touch the SHARED src/play components — so the online view must render the SAME UI as the local game, with no reduced/minimal view (REQ-016 AC6 / DES-027). VERIFY: (1) the online view mounts the same components (BiddingStep, Table, BotHand, Scoreboard, TrickHistory, TrickResultOverlay, StatusRegion) with the SAME roles/accessible names as the local game, covering the sprint-9 changes — an updated parity test; (2) confirm the sprint-8 parity-drift fixes still hold (TASK-058: the shared data assembly RVW-926 + the reconnect-overlay guard RVW-927); (3) close OQ-009 with a REAL two-client browser match (the lobby seats/bots + a full match) + a served-build smoke, or explicitly defer it with a recorded reason; (4) the hidden-state invariant holds (TST-112 — no opponent hand outside the scoped blind reveal). NOTE: the 'Leave a like' overlay is an entry-menu-only guestbook (REQ-021) — confirm it is intentionally local-menu-only and NOT expected in the online flow (or add it there if parity requires). *** USER DIRECTIVE — the SINGLE test home for sprint 9: 'do not do tests until 074' — this task MUST also add the acceptance/unit tests for the sprint-9 UI tasks whose tests were omitted (DEC-047): TASK-071 (lean status line), TASK-072 (history seat colours), TASK-073 (points leaderboard), TASK-075 (human hand bid/tricks) — i.e. author the tests for those four here, in addition to the online parity test + the OQ-009 live verification. ***"
+    artefact_type: test
+    sprint: 9
+    priority: must
+    complexity: 2
+    traces:
+      implements: [REQ-016]
+      derives_from: [REQ-016, TASK-058, OQ-009]
+    acceptance_criteria: "An updated online-parity test asserts the online view renders the same components/roles as the local game including the sprint-9 UI; the sprint-8 parity fixes (RVW-926/927) still hold; OQ-009 is closed with a live two-client check (or explicitly deferred with a recorded reason); TST-112 holds; the 'Leave a like' overlay's local-only scope is confirmed or extended."
+    status: delivered
+    delivered_at: "2026-12-12T00:07:39+00:00"
+    completed_at: "2026-12-12T00:07:00+00:00"
+    review_findings_fixed: 9
+    requires_review: true
+    origin: user
+    origin_ref: "user directive (chat)"
+    git: {branch: gse/sprint-09/test/online-parity-verify, branch_status: deleted, worktree: .worktrees/sprint-09-test-online-parity-verify, worktree_status: removed, last_commit: "610636e", uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: pass, campaign_ref: TCP-036, timestamp: "2026-12-11T23:31:46+00:00", pass_rate: 100, code_coverage: 96.2, summary: "495/495 tests (74 files); typecheck/build/check-docs 0. +30 tests for TASK-071/072/073/075 + the online parity test (11) + a served-build smoke (TST-131, 22 checks). ONLINE PARITY GAP FIXED: the online hand routes through the shared PlayerHand. OQ-009 PARTIALLY resolved (served-build half closed; browser half deferred)."}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-075
+    title: "Show the human's own bid + tricks in the hand panel (coloured as the opponents' pane) and only there"
+    description: "User request: 'show the humans player bid and tricks (colored as for the opponents) in the hand panel and only there.' Add, on the human player's HAND panel (src/play/PlayerHand.tsx + the hand area in PlayPage), the same display the compact pane (TASK-055) shows for opponents: the seat identity (colour + name) + the BID in blue (colors.bid) + the TRICKS coloured green when tricks == bid / red otherwise, with a short text state as the non-colour cue (REQ-103). It must appear ONLY there — do not duplicate the human's bid/tricks in the points panel (now a lean leaderboard, TASK-073) or elsewhere. Respect TASK-068: the tricks/status is a LIVE indicator after each trick; it never implies the +10 bonus (that stays gated to the round's completion on the sumup overlay)."
+    artefact_type: code
+    sprint: 9
+    priority: should
+    complexity: 1
+    traces:
+      implements: [REQ-007, REQ-010, REQ-011, REQ-103]
+      derives_from: [REQ-007, TASK-055, TASK-068, TASK-073]
+    tests: omitted (DEC-047 — user directive)
+    acceptance_criteria: "The human's hand panel shows the human's own bid (blue) + tricks (green == bid / red otherwise, with a text cue); it is the ONLY place the human's bid/tricks appear (no other panel repeats them); the status is a live indicator that never implies the +10 bonus (TASK-068); keyboard/no-regression (REQ-103); a test asserts the display + its colour mapping."
+    status: delivered
+    delivered_at: "2026-12-12T00:07:39+00:00"
+    completed_at: "2026-12-12T00:07:00+00:00"
+    review_findings_fixed: 6
+    requires_review: true
+    origin: user
+    origin_ref: "user request (chat)"
+    git: {branch: gse/sprint-09/feat/human-hand-pane, branch_status: deleted, worktree: .worktrees/sprint-09-feat-human-hand-pane, worktree_status: removed, last_commit: "3cba403", uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: pass, campaign_ref: TCP-034, timestamp: "2026-12-11T23:21:31+00:00", pass_rate: 100, code_coverage: 96.2, summary: "465/465 tests; typecheck/build/check-docs 0. Tests omitted per DEC-047. New shared SeatPane; the human's hand gains the bid/tricks pane. PARITY GAP for TASK-074: the online hand is inline (not via PlayerHand)."}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-076
+    title: "Show the bid/tricks pane in EVERY round (a persistent per-seat overview) — must-have"
+    description: "User request: 'show the bid tricks pane in every round as a musthave nice overview.' The SeatPane (the per-seat bid + tricks display introduced by TASK-055 for opponents and TASK-075 for the human) is currently HIDDEN in a blind round (round 1 / the final round): the opponents' panes are replaced by the face-up reveal, and the human's hand pane by a 'blind' note. FIX: show the bid/tricks pane for EVERY seat in EVERY round — including blind rounds (alongside the face-up reveal, NOT instead of it) — so the player always has a per-seat bid/tricks overview. It stays a LIVE indicator (TASK-068: neutral until the round is scored; it must never imply the +10 bonus). Keep the seat identity single-sourced (DES-026) and a non-colour cue (REQ-103). ADD (user request, within this task): the pane's BACKGROUND colour should be that seat's colour — use the seat tint (theme.seatColors / seatIdentity, DES-026) as the pane background, so each seat's pane is visually identifiable; verify every pane text colour (name, blue bid, green/red tricks) keeps >= 4.5:1 on the seat tint (REQ-103, extend the TST-038 pairs if a pair is not yet covered)."
+    artefact_type: code
+    sprint: 9
+    priority: must
+    complexity: 2
+    tests: omitted — its test lands in TASK-074's test home if sequenced after 074, else add per the pattern
+    traces:
+      implements: [REQ-007, REQ-010, REQ-011, REQ-103]
+      derives_from: [REQ-007, TASK-055, TASK-075, TASK-052]
+    acceptance_criteria: "Every seat's bid/tricks pane is shown in EVERY round, including the blind rounds (alongside the face-up reveal); it is a live indicator (neutral until the round is scored); the seat colour/name identity is single-sourced; no colour-alone (REQ-103). The pane's background is the seat's own colour tint (DES-026 single source) and every pane text colour keeps >= 4.5:1 on it (REQ-103)."
+    status: delivered
+    delivered_at: "2026-12-12T00:07:39+00:00"
+    completed_at: "2026-12-12T00:07:00+00:00"
+    review_findings_fixed: 3
+    requires_review: true
+    origin: user
+    origin_ref: "user request (chat)"
+    git: {branch: gse/sprint-09/feat/pane-every-round, branch_status: deleted, worktree: .worktrees/sprint-09-feat-pane-every-round, worktree_status: removed, last_commit: "7db4413", uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: partially-verified, campaign_ref: TCP-037, timestamp: "2026-12-11T23:34:56+00:00", pass_rate: null, code_coverage: null, summary: "NO test suite run (DEC-049, user directive). typecheck 0; build 0. Pane every round (new shared BlindHand) + the pane background = the seat tint; trickHit darkened to clear >=4.5:1 on every tint. UNVERIFIED by the suite - REVIEW must run the full suite."}
+    created: "2026-12-11"
+    updated: "2026-12-11"
+
+  - id: TASK-077
+    title: "Show the bid-vs-max indicator ('-1 of 5 cards bid') during the trick play too, not only while bidding"
+    description: "User request: 'show the part like \"-1 of 5 cards bid\" also while playing the trick!!' TASK-060's bid-vs-max badge (blue '+' below r / red '-' above r — the TOTAL of the bids vs the round's cards r) is currently rendered only inside BiddingStep (while bidding). FIX: also show it during the trick PLAY phase (on the round/table line), so the round's overall bid pressure stays visible while playing — e.g. '-1 of 5 cards bid'. During play the bids are final, so it is a stable indicator; keep the sign (+)/(-) as the non-colour cue (REQ-103). Reuse the existing BidVsMaxBadge + the engine bidVsMax selector (no rule re-derived, REQ-007 AC6). Applies to the local game AND the online view (parity, REQ-016 AC6)."
+    artefact_type: code
+    sprint: 9
+    priority: should
+    complexity: 1
+    traces:
+      implements: [REQ-010, REQ-007, REQ-103]
+      derives_from: [REQ-010, TASK-060, TASK-069]
+    acceptance_criteria: "The bid-vs-max indicator ('+N'/'-N' — the total bids vs the round's cards) is shown during the trick play phase as well as while bidding (e.g. '-1 of 5 cards bid'); the sign is the non-colour cue (REQ-103); it reuses the BidVsMaxBadge/engine selector; it appears in the local and online views; not shown before bidding starts."
+    status: delivered
+    delivered_at: "2026-12-12T00:07:39+00:00"
+    completed_at: "2026-12-12T00:07:00+00:00"
+    review_findings_fixed: 2
+    requires_review: true
+    origin: user
+    origin_ref: "user request (chat)"
+    git: {branch: gse/sprint-09/feat/bidvsmax-while-playing, branch_status: deleted, worktree: .worktrees/sprint-09-feat-bidvsmax-while-playing, worktree_status: removed, last_commit: "8e4f54a", uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: partially-verified, campaign_ref: TCP-038, timestamp: "2026-12-11T23:36:17+00:00", pass_rate: null, code_coverage: null, summary: "NO test suite run (DEC-049). typecheck 0; build 0. Bid-vs-max badge shown during the trick play phase (local + online). UNVERIFIED by the suite - REVIEW must run the full suite."}
+    created: "2026-12-11"
+    updated: "2026-12-11"
