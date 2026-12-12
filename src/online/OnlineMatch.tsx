@@ -128,7 +128,10 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, onNewMa
   // list during bidding must not be read as "play is allowed".
   const bidPhase = isBidding(session);
   const yourBid = bidPhase && session.yourTurn;
-  const canPlay = session.phase === "playerTurn" && session.yourTurn;
+  // Online turns are seat-based: the engine's `othersTurn` is relative to its
+  // single local-human identity, not to the authenticated online viewer.
+  const canPlay = !bidPhase && session.phase !== "matchOver" &&
+    session.yourTurn && session.actor === seat;
   // The scoped blind reveal (DES-030): present only in a blind round's bidding window.
   const blind = session.blindReveal !== undefined;
   // RVW-926: the projection→props helpers are the SHARED selectors (the same ones PlayPage
@@ -245,7 +248,10 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, onNewMa
           isLast={session.isLastBidder}
           equaliser={session.bidEqualiser}
           bidVsMax={bidRunBadge}
-          onBid={onBid}
+          onBid={(amount) => {
+            // Never dispatch a value absent from the current server projection.
+            if (yourBid && session.legalBids.includes(amount)) onBid(amount);
+          }}
         />
       ) : (
         <Table
