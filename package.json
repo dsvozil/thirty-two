@@ -14,7 +14,8 @@
     "test:run": "vitest run",
     "test:coverage": "vitest run --coverage",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.server.json --noEmit",
-    "check-docs": "node tools/check-docs.mjs"
+    "check-docs": "node tools/check-docs.mjs",
+    "smoke:served": "node tools/smoke-served-build.mjs"
   },
   "dependencies": {
     "express": "^5.1.0"

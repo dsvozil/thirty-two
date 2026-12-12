@@ -96,4 +96,18 @@ describe("REQ-008 AC8 (TST-102) — the in-match header offers Menu, How to play
     // the IN_MATCH fixture is round 1 of a 16-round 2-player pyramid, on its first (1-card) trick
     expect(within(header).getByText(/Round 1 of 16 · trick 1\/1/)).toBeTruthy();
   });
+
+  // RVW-1015 (REQ-007 / REQ-103): the lean match UI removed the only VISIBLE "whose turn" cue, so
+  // a disabled hand read as broken. A SHORT turn cue rides the always-visible progress line; the
+  // sr-only live region (StatusRegion) still announces for AT, so this cue is visual only.
+  it("RVW-1015 shows a short VISIBLE turn cue on the header progress line", () => {
+    const header = startMatch();
+    const cue = header.querySelector<HTMLElement>(".game-header-turn");
+    expect(cue, "the header must carry the visible turn cue").not.toBeNull();
+    // the IN_MATCH fixture: the human leads the opening trick
+    expect(cue!.textContent).toBe("You lead");
+    // VISIBLE — never the sr-only clip pattern the StatusRegion uses
+    expect(cue!.style.position).not.toBe("absolute");
+    expect(within(header).getByText("You lead")).toBeTruthy();
+  });
 });

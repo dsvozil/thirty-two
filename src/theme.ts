@@ -54,8 +54,13 @@ export const colors = {
    * sits on the card face, so the value clears 4.5:1 there (TST-038).
    */
   bid: "#1a5fb4",
-  /** The compact pane's **tricks value** on a HIT (tricks === bid) — green (REQ-007 AC10). */
-  trickHit: "#1a7f37",
+  /**
+   * The compact pane's **tricks value** on a HIT (tricks === bid) — green (REQ-007 AC10).
+   * TASK-076: darkened from #1a7f37 so the green clears 4.5:1 on EVERY seat tint the pane's
+   * background can take (the old green was 4.32:1 on the violet tint — below WCAG AA). Verified
+   * by TST-038 (pane tricks-hit on seat tint 1..5) and TST-132.
+   */
+  trickHit: "#18742f",
   /**
    * The compact pane's **tricks value** on a MISS (tricks !== bid) — red (REQ-007 AC10). The
    * numeric values stay the non-colour cue (REQ-103 — never colour alone).
@@ -85,6 +90,17 @@ export function cardColor(suit: Suit): string {
   return suit === "H" || suit === "D" ? colors.cardRed : colors.text;
 }
 
+/**
+ * The single outcome→colour mapping for a round's trick count (RVW-1025): GREEN on a HIT
+ * (`colors.trickHit`), RED on a MISS (`colors.trickMiss`), the neutral text colour otherwise
+ * (before the round is scored, or before a seat has bid). Both the compact pane (`SeatPane`)
+ * and the trick-result overlay read this one helper, so the two mappings cannot drift. The
+ * numeric values stay the non-colour cue (REQ-103 — never colour alone).
+ */
+export function trickColor(outcome: "hit" | "miss" | null | undefined): string {
+  return outcome === "hit" ? colors.trickHit : outcome === "miss" ? colors.trickMiss : colors.text;
+}
+
 /** The scrim as a CSS `rgba()` colour — the declared token composited at its alpha. */
 export function scrimColor(): string {
   const clean = colors.scrim.replace("#", "");
@@ -112,4 +128,25 @@ export const seatColors = [
 export function seatColor(index: number): string {
   const n = seatColors.length;
   return seatColors[((index % n) + n) % n]!;
+}
+
+/**
+ * The per-seat **text-safe** colour variants (TASK-072 / REQ-013 / REQ-103). The
+ * {@link seatColors} tints are PALE backgrounds and unreadable as text on white; these DARKER
+ * partners are the same seat hues, dark enough to be legible text. Each clears >= 4.5:1 on the
+ * page background AND on its own pale tint (verified by the TST-038 contrast test). The seat
+ * name is always rendered, so the colour is never the only cue (REQ-103 — never colour alone).
+ */
+export const seatTextColors = [
+  "#1a5fb4", // seat 1 — blue (the same hue as `colors.bid`)
+  "#b3261e", // seat 2 — red (the same hue as `colors.cardRed`)
+  colors.trickHit, // seat 3 — green (the SAME token as `colors.trickHit`, so the two cannot drift — RVW-1023)
+  "#7a4f01", // seat 4 — amber / brown
+  "#5b21b6", // seat 5 — violet
+] as const;
+
+/** The text-safe colour for a seat index (wraps for safety), paired with {@link seatColor}. */
+export function seatTextColor(index: number): string {
+  const n = seatTextColors.length;
+  return seatTextColors[((index % n) + n) % n]!;
 }

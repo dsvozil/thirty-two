@@ -69,13 +69,23 @@ describe("BotHand — the compact pane for a hand hidden from the viewer (REQ-00
     expect(value("Player2 hand", "tricks").style.color).toBe(toRgb(colors.text));
   });
 
-  it("still reveals a seat's cards face-up in a blind round (TASK-052 behaviour kept)", () => {
-    render(<BotHand count={2} name="Player2" cards={[card(9, "C"), card(13, "H")]} label="Player2 hand" />);
+  it("reveals a seat's cards face-up in a blind round AND keeps its pane (TASK-052 / TASK-076)", () => {
+    render(
+      <BotHand
+        count={2}
+        name="Player2"
+        bid={1}
+        tricks={0}
+        cards={[card(9, "C"), card(13, "H")]}
+        label="Player2 hand"
+      />,
+    );
     const pane = screen.getByLabelText("Player2 hand");
     expect(pane.getAttribute("data-revealed")).toBe("true");
     expect(within(pane).getByRole("img", { name: "9♣" })).toBeTruthy();
     expect(within(pane).getByRole("img", { name: "K♥" })).toBeTruthy();
-    // the compact pane is not rendered when the hand is revealed
-    expect(pane.querySelector('[data-pane="bid"]')).toBeNull();
+    // TASK-076: the compact pane is now shown ALONGSIDE the reveal, not instead of it.
+    expect(pane.querySelector('[data-pane="bid"]')?.textContent).toContain("bid 1");
+    expect(pane.querySelector('[data-pane="tricks"]')?.textContent).toContain("0 tricks");
   });
 });

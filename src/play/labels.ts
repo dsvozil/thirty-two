@@ -6,9 +6,14 @@ import { rankLabel, type Card, type PlayerId, type Suit } from "../game";
 
 const SUIT_SYMBOL: Record<Suit, string> = { H: "♥", D: "♦", S: "♠", C: "♣" };
 
+/** A suit's glyph, e.g. `H` → `♥` (TASK-067 — shared by the plain label and the coloured one). */
+export function suitSymbol(suit: Suit): string {
+  return SUIT_SYMBOL[suit];
+}
+
 /** A card's human/accessible label, e.g. `7♥` (rank label then suit symbol). */
 export function cardLabel(card: Card): string {
-  return `${rankLabel(card.rank)}${SUIT_SYMBOL[card.suit]}`;
+  return `${rankLabel(card.rank)}${suitSymbol(card.suit)}`;
 }
 
 /**

@@ -169,18 +169,23 @@ describe("REQ-007 AC9 (TST-097) — the trick-result overlay shows cards, winner
   });
 });
 
-describe("REQ-007 AC9 / REQ-011 (TST-098) — the round-points column always shows bonus + tricks = score", () => {
-  it("TST-098 shows the full equation: a hit reads 10 + 2 = 12, a miss reads 0 + 1 = 1", async () => {
+describe("REQ-007 AC9 / REQ-011 (TST-098) — the round-points column is gated to a complete round", () => {
+  // TASK-068 (before: TST-098 asserted the equation `10 + 2 = 12` MID-ROUND — the defect: the
+  // +10 bonus was applied to the PARTIAL, in-progress tricks. After: the equation appears only
+  // when the round is complete; mid-round the column shows the running tricks + a "not final" note.)
+  it("TST-098 mid-round shows NO equation (no premature +10), only running tricks + the not-final note", async () => {
     render(<PlayPage createSession={() => HUMAN_COMPLETES} botMoveDelayMs={0} />);
     playCard("7♣");
     await flushBot();
 
     const dialog = resultDialog();
-    // the equation is always present, not just the total (P1 hit -> 10 + 2 = 12; P2 miss -> 0 + 1 = 1)
-    expect(within(dialog).getByText("10 + 2 = 12")).toBeTruthy();
-    expect(within(dialog).getByText("0 + 1 = 1")).toBeTruthy();
-    // EVERY seat's round-points cell shows the full `bonus + tricks = score` equation
-    expect(within(dialog).getAllByText(/^\d+ \+ \d+ = \d+$/)).toHaveLength(3);
+    // the equation is NOT present while the round is incomplete — no bonus is applied
+    expect(within(dialog).queryAllByText(/^\d+ \+ \d+ = \d+$/)).toHaveLength(0);
+    expect(within(dialog).queryByText("10 + 2 = 12")).toBeNull();
+    // the running tricks are shown, with the "points not final yet" note
+    expect(within(dialog).getAllByText(/so far/i).length).toBeGreaterThanOrEqual(1);
+    expect(within(dialog).getByText(/in progress/i)).toBeTruthy();
+    expect(within(dialog).getByText(/not final/i)).toBeTruthy();
   });
 });
 

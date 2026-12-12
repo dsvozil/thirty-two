@@ -2,7 +2,7 @@
 // and extended with the bidding step + the minimal points display (TASK-007 / DEC-029).
 // It owns the interactive `MatchSession` in a single reducer and dispatches intents to the
 // pure session module — it holds view state only and never re-implements a rule (REQ-007 AC6).
-import { useEffect, useReducer, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
 import {
   Player1,
   RuleError,
@@ -14,19 +14,19 @@ import {
   botSeats,
   botStep,
   currentTrickBest,
+  displayedRound,
   finishedTricks,
   isBidding,
   isBlindRound,
-  isLeading,
   lastResolvedTrick,
   legalBids,
   matchRounds,
   placeBid,
   playerPlay,
   resolvedTrickNumber,
+  roundComplete,
   roundProgress,
   roundResults,
-  roundScored,
   roundSize,
   scoredPoints,
   startMatch,
@@ -40,6 +40,8 @@ import {
 import { colors } from "../theme";
 import BidVsMaxBadge from "./BidVsMaxBadge";
 import { BiddingStep } from "./BiddingStep";
+import { BlindHand } from "./BlindHand";
+import { BoardChrome, headerButtonStyle } from "./BoardChrome";
 import { BotHand } from "./BotHand";
 import { PlayerHand } from "./PlayerHand";
 import { Scoreboard } from "./Scoreboard";
@@ -47,7 +49,13 @@ import { StatusRegion } from "./StatusRegion";
 import { Table } from "./Table";
 import { TrickHistory } from "./TrickHistory";
 import TrickResultOverlay from "./TrickResultOverlay";
-import { cardLabel, seatName } from "./labels";
+import {
+  latestBidText as sharedLatestBidText,
+  menuTurnText as sharedMenuTurnText,
+  resultText as sharedResultText,
+  summaryText as sharedSummaryText,
+  turnText as sharedTurnText,
+} from "./phrases";
 import { seatIdentity, tintFor as makeTintFor } from "./seatIdentity";
 
 /**
@@ -100,72 +108,33 @@ function applyAction(state: PlayState, run: () => MatchSession): PlayState {
   }
 }
 
-/**
- * The bare turn phrase, without a leading capital: `your bid` / a seat's `Player2's bid`,
- * or `you lead` / `your turn` / `Player2 leads` / `Player2's turn` (RVW-507 — the single home
- * of the wording shared by the status line and the menu's context line), or `null` at match
- * over.
- */
-function turnPhrase(session: MatchSession): string | null {
-  const actor = actingSide(session);
-  if (actor === null) return null;
-  const isHuman = actor === session.human;
-  const name = isHuman ? "you" : seatName(actor, session.human);
-  if (isBidding(session)) {
-    return isHuman ? "your bid" : `${name}'s bid`;
-  }
-  const leading = isLeading(session);
-  if (isHuman) return leading ? "you lead" : "your turn";
-  return leading ? `${name} leads` : `${name}'s turn`;
-}
+// RVW-1013: the turn / bid / result / summary WORDING now lives ONCE in `./phrases` (shared with
+// the online view — REQ-016 AC6). These thin wrappers bind the local viewer (`session.human`);
+// the phrase builder itself is structural, so the online `SessionView` reads the same sentences.
 
 /** Whose turn it is, as display text (null once the match is over). */
 export function turnText(session: MatchSession): string | null {
-  const phrase = turnPhrase(session);
-  return phrase === null ? null : phrase[0]!.toUpperCase() + phrase.slice(1);
+  return sharedTurnText(session, session.human);
 }
 
 /** The latest bid of the round, as display text (`You bid 1` / `Player2 bids 0`) — or null. */
 export function latestBidText(session: MatchSession): string | null {
-  const last = session.bids[session.bids.length - 1];
-  if (last === undefined) return null;
-  return last.player === session.human
-    ? `You bid ${last.amount}`
-    : `${seatName(last.player, session.human)} bids ${last.amount}`;
+  return sharedLatestBidText(session, session.human);
 }
 
 /** The menu's context-line turn phrase: `your turn` / a seat's turn / a match-over note. */
 export function menuTurnText(session: MatchSession): string {
-  return turnPhrase(session) ?? "the match is over";
+  return sharedMenuTurnText(session, session.human);
 }
 
 /** The last trick's result line (`You take the trick with A♥`), or null. */
 export function resultText(session: MatchSession): string | null {
-  const trick = lastResolvedTrick(session);
-  if (trick === null || trick.winner === undefined) return null;
-  const winnerPlay = trick.plays.find((play) => play.player === trick.winner);
-  if (winnerPlay === undefined) return null;
-  const who =
-    trick.winner === session.human
-      ? "You take"
-      : `${seatName(trick.winner, session.human)} takes`;
-  return `${who} the trick with ${cardLabel(winnerPlay.card)}`;
+  return sharedResultText(session, session.human);
 }
 
 /** The final match summary (match end only), e.g. `You win — points You 21 · Player2 22`. */
 export function summaryText(session: MatchSession): string | null {
-  if (session.phase !== "matchOver" || session.result === null) return null;
-  const { result, points } = session.result;
-  const outcome =
-    result === "draw"
-      ? "Draw"
-      : result === session.human
-        ? "You win"
-        : `${seatName(result, session.human)} wins`;
-  const tally = session.players
-    .map((player) => `${seatName(player, session.human)} ${points[player] ?? 0}`)
-    .join(" · ");
-  return `${outcome} — points ${tally}`;
+  return sharedSummaryText(session, session.human);
 }
 
 export interface PlayPageProps {
@@ -182,7 +151,7 @@ export interface PlayPageProps {
   /** Opens the pause menu — wired to the header's `Menu` control (REQ-008 AC3/RVW-150). */
   readonly onOpenMenu?: (opener: HTMLElement) => void;
   /** Opens the help overlay — wired to the header's "How to play" control (TASK-056 / REQ-008
-   * AC8) and the bidding step's "How to play" control (RVW-600). */
+   * AC8), the single in-match help entry (TASK-066). */
   readonly onHelp?: (opener: HTMLElement) => void;
   /**
    * Reports the current round + whose turn + the match's round count, for the menu's context
@@ -211,21 +180,7 @@ export interface PlayPageProps {
  */
 export const DEFAULT_BOT_MOVE_DELAY_MS = 350;
 
-/** A play-page header action button (keeps the >= 44px touch floor — REQ-018 AC2 / RVW-158). */
-function headerButtonStyle(): CSSProperties {
-  return { padding: "0.4rem 0.8rem", minHeight: 44, cursor: "pointer" };
-}
-
-/** TASK-050/TASK-052: the blind-round note that stands in for the player's (hidden) own hand. */
-const blindNoteStyle: CSSProperties = {
-  color: colors.text,
-  textAlign: "center",
-  fontStyle: "italic",
-  minHeight: 92,
-  display: "grid",
-  placeItems: "center",
-  margin: "1rem 0",
-};
+/** The page's default bot "think" delay is exported above ({@link DEFAULT_BOT_MOVE_DELAY_MS}). */
 
 export default function PlayPage({
   playerCount = 2,
@@ -417,6 +372,18 @@ export default function PlayPage({
   // TASK-051 / RVW-926: each seat's light tint from the shared seat-index helper, so the local
   // and online views read the same mapping (DES-026).
   const tintFor = makeTintFor(session.players);
+  // TASK-075 (REQ-007 AC10 / REQ-010 / REQ-011 / REQ-103): the human's own seat identity and live
+  // bid/tricks, rendered in the HAND panel ONLY (no other panel repeats them — TASK-073 made the
+  // points panel a lean leaderboard). The values come from the same `roundResults` selector and
+  // the engine's `outcome` the opponents' pane uses (TASK-068: neutral until the round is scored —
+  // never the +10 bonus). The seat index drives both the swatch and the name (DES-026).
+  const humanIdentity = seatIdentity(
+    session.players.indexOf(session.human),
+    session.human,
+    session.human,
+    displayNames,
+  );
+  const humanResult = results[session.human];
 
   // TASK-053 (REQ-007 AC9): the just-resolved trick the overlay shows — read from the session
   // selector, never reached for directly (REQ-007 AC6). Null before a trick has resolved.
@@ -435,36 +402,18 @@ export default function PlayPage({
           announced (SC 2.4.3 / 1.3.2) — `inert` removes the subtree from the a11y tree too.
           The overlay itself sits OUTSIDE this wrapper below. */}
       <div className="play-board" inert={resultOpen}>
-      <header className="game-header">
-        <h1 style={{ margin: 0 }}>Thirty-Two</h1>
-        {/* RVW-948: the in-match appbar meta — the round of the match and the trick of the
-            round (REQ-008 header; the same pyramid/round arithmetic as the status region). */}
-        <p className="game-header-meta" style={{ margin: 0, color: colors.text, fontSize: "0.85rem" }}>
-          Round {progress.round} of {progress.rounds} · trick {progress.trick}/{progress.tricks}
-        </p>
-        <div className="game-header-actions">
-          <button
-            type="button"
-            onClick={(event) => onOpenMenu?.(event.currentTarget)}
-            style={headerButtonStyle()}
-          >
-            Menu
-          </button>
-          {/* TASK-056 / REQ-008 AC8 / DES-029: an in-match "How to play" control of the SAME
-              control type/role as "New match", adjacent in this header row, opens the help
-              overlay (REQ-009) — the rules stay reachable without pausing (DEC-023). */}
-          <button
-            type="button"
-            onClick={(event) => onHelp?.(event.currentTarget)}
-            style={headerButtonStyle()}
-          >
-            How to play
-          </button>
-          <button type="button" onClick={() => setConfirmingNew(true)} style={headerButtonStyle()}>
-            New match
-          </button>
-        </div>
-      </header>
+      {/* RVW-1007: the shared board chrome (title / progress line / Menu · How to play · New
+          match) — the SAME header the online view mounts, so parity is structural (REQ-016 AC6).
+          TASK-077: the bid-vs-max badge rides the progress line only while PLAYING (`!bidding`);
+          during bidding the bid-run paragraph below carries it (no duplicate). */}
+      <BoardChrome
+        progress={progress}
+        turn={turnText(session)}
+        bidVsMax={!bidding ? bidVsMax(session) : null}
+        onOpenMenu={(opener) => onOpenMenu?.(opener)}
+        onHelp={(opener) => onHelp?.(opener)}
+        onNewMatch={() => setConfirmingNew(true)}
+      />
 
       {/* RVW-162: the header's New match asks first — the live match is never discarded silently. */}
       {confirmingNew && (
@@ -570,7 +519,6 @@ export default function PlayPage({
             equaliser={biddingCtx.equaliser}
             bidVsMax={bidVsMax(session)}
             onBid={handleBid}
-            onHelp={onHelp}
           />
         ) : null
       ) : (
@@ -584,9 +532,19 @@ export default function PlayPage({
       )}
 
       {blindRound ? (
-        <p role="note" style={blindNoteStyle}>
-          Blind round — your own hand is hidden; the opponents' hands are shown above.
-        </p>
+        // TASK-076 (REQ-007 / REQ-010 / REQ-011 / REQ-103): the human's OWN bid/tricks pane is
+        // shown in a blind round too (the shared `BlindHand` = the shared `SeatPane` + the blind
+        // note), so the per-seat overview is present in EVERY round. Same identity + engine
+        // `outcome` as the non-blind hand panel and the opponents' panes (DES-026 / TASK-068).
+        <BlindHand
+          name={humanIdentity.name}
+          tag={humanIdentity.tag}
+          tint={tintFor(session.human)}
+          count={session.hands[session.human]?.length ?? 0}
+          bid={humanResult?.bid ?? null}
+          tricks={humanResult?.tricks ?? 0}
+          outcome={humanResult?.outcome ?? null}
+        />
       ) : (
         <PlayerHand
           sectionRef={handRef}
@@ -598,25 +556,39 @@ export default function PlayPage({
           // returns the open trick's best card (null when leading), so the splitter is the engine's
           // rule, not the view's.
           currentBest={humanTurn ? currentTrickBest(session) : null}
+          // TASK-075 (REQ-007 AC10): the human's own seat identity + live bid/tricks — the pane the
+          // opponents' hidden hands show (shared `SeatPane`). No count (the cards are visible) and
+          // no duplicated bid/tricks elsewhere. TASK-068: `outcome` is null until the round is
+          // scored, so the tricks stay neutral mid-round (never the +10 bonus).
+          status={{
+            name: humanIdentity.name,
+            tag: humanIdentity.tag,
+            bid: humanResult?.bid ?? null,
+            tricks: humanResult?.tricks ?? 0,
+            outcome: humanResult?.outcome ?? null,
+          }}
           onSelect={setSelected}
           onPlay={handlePlay}
         />
       )}
 
+      {/* TASK-073: the lean points panel — seat identity + total points only (the bids/tricks
+          live in the compact pane and the round-sumup overlay). */}
       <Scoreboard
         players={session.players}
         human={session.human}
         points={points}
-        results={results}
         tricksWon={tallies}
-        // RVW-506/603: scored only once the round has been rolled into the match history, so
-        // the Result marker is provisional until then (shared `roundScored` selector).
-        roundScored={roundScored(session)}
         names={displayNames}
         result={session.result}
       />
 
-      <TrickHistory tricks={finished} human={session.human} names={displayNames} />
+      <TrickHistory
+        tricks={finished}
+        human={session.human}
+        players={session.players}
+        names={displayNames}
+      />
       </div>
 
       {/* TASK-053 (REQ-007 AC9 / DES-024): the trick-result overlay, shown over the preserved
@@ -629,7 +601,10 @@ export default function PlayPage({
           human={session.human}
           names={displayNames}
           results={results}
-          round={session.round}
+          round={displayedRound(session)}
+          // RVW-1027: the single round-level COMPLETE flag (the engine selector), read through
+          // `displayedRound` so a boundary shows the just-completed round's scored equation.
+          roundComplete={roundComplete(session)}
           // RVW-928: the round's FINAL trick still reads as its last trick (roundTricks is
           // emptied into history at the boundary), so the shared selector is used here.
           trickNumber={resolvedTrickNumber(session)}

@@ -293,7 +293,7 @@ gse:
   2. Given a round ends, when the panel updates, then the points are updated and the **round-winner display is removed**.
   3. Given the match ends, then the final points and the winner are shown.
   4. Given the points panel at any time, then each player's row is marked by that player's **seat colour** (a light tint from `theme.seatColors`, confirmed at DESIGN) **with a non-colour cue** (the seat's name/label); there is **no "winner" column** and no green winner marker; rows are sorted by points ("winner-first") throughout, and the winner is **named only at match end** (REQ-011 AC2) — mid-match no winner cue is shown — REQ-103 (never colour alone). *(sprint 8 — TASK-054)*
-- **Traces:** derives_from (TASK-027, TASK-007, TASK-054) | tested_by (TST-074, TST-104, TST-105) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-027, TASK-007, TASK-054) | tested_by (TST-074, TST-104, TST-105, TST-128) | supersedes (—) | superseded_by (—)
 
 ### REQ-015 — Select the bot's bidding difficulty
 
@@ -420,7 +420,7 @@ gse:
   3. Given stored likes, when the overlay renders, then it shows the **last 10** entries (name, hearts, date) **newest first**; the server retains **at most the last 60**; ordering breaks ties by insertion order.
   4. Given the input, when it is submitted, then validation is **server-side authoritative** (the client is UX only): the **name is required** (trimmed length **1..40**) and **hearts ∈ {1,2,3}**; an invalid submission is rejected with **HTTP 400** and a machine-readable reason (**nothing is stored**).
   5. Given the overlay, when the player uses only the keyboard, then every control is reachable and operable, and the heart rating is **not conveyed by colour alone** (REQ-103).
-- **Traces:** derives_from (TASK-065) | tested_by (—) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-065) | tested_by (TST-115, TST-116, TST-117, TST-118, TST-119, TST-123) | supersedes (—) | superseded_by (—)
 
 ## Non-Functional Requirements
 
@@ -496,7 +496,7 @@ gse:
 - **Target:** the unauthenticated `/api/*` routes and the sqlite database are **gone** (`server/db.ts`/`src/api.ts` deleted; `server/app.ts` static-only); express serves `dist/client` (DES-011) **and** the online + likes APIs. A policy scan asserts the starter routes and database are absent; every `src/` module except the listed network clients (`src/online/client.ts` — DEC-032; `src/game/llm.ts` — REQ-019/DEC-042; `src/likes/client.ts` — DEC-045) is network-free (TST-057, scoped at sprints 6/7/9).
 - **Measurement:** a static policy test (level: policy) + the updated `package.json` scripts
 - **Priority:** Must
-- **Traces:** derives_from (TASK-022) | tested_by (TST-057, TST-060) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-022) | tested_by (TST-057, TST-060, TST-125) | supersedes (—) | superseded_by (—)
 
 ### REQ-106 — The online match state is persisted server-side
 
@@ -541,7 +541,7 @@ gse:
 - **Target:** the endpoint accepts only a validated payload (name trimmed 1..40 chars; hearts ∈ {1,2,3}); the request body is capped (**≤ 4 KB**, else **HTTP 413**); it is **rate-limited to ≤ 5 writes per IP per minute** (over-limit → **HTTP 429**, nothing stored); the store caps at the **last 60** entries; **concurrent writes never lose or corrupt an entry** (the whole-file rewrite is atomic — write-temp-then-rename); stored text is rendered as **text nodes** (never HTML) and no stored field is ever interpreted.
 - **Measurement:** an integration test posts an over-long name, invalid hearts, an oversized body and a `<script>`-bearing name and asserts the rejection (400/413) and text-safe rendering; a rate-limit test asserts the 429 bound; a concurrency test asserts no lost entry.
 - **Priority:** Must
-- **Traces:** derives_from (TASK-065) | tested_by (—) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-065) | tested_by (TST-118, TST-120, TST-121, TST-122, TST-123, TST-124) | supersedes (—) | superseded_by (—)
 
 ## Retired Requirements
 

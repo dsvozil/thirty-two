@@ -98,6 +98,23 @@ function playCard(name: string): void {
   fireEvent.click(button); // play
 }
 
+/**
+ * A History record whose text content contains a card label (e.g. `K♥`).
+ *
+ * NOTE (TASK-067): a suit glyph is now its own coloured `<span>` (so ♥/♦ are red), which means
+ * `getByText(/K♥/)` no longer matches — testing-library only sees an element's DIRECT text, not
+ * text crossing an element boundary. The record is matched through its `textContent` instead.
+ */
+function historyRecordWith(label: string): string {
+  const history = screen.getByRole("region", { name: "History" });
+  const match = within(history)
+    .getAllByRole("listitem")
+    .map((item) => item.textContent ?? "")
+    .find((text) => text.includes(label));
+  expect(match, `a history record must contain ${label}`).toBeTruthy();
+  return match as string;
+}
+
 afterEach(cleanup);
 
 describe("REQ-013 AC1/AC2 (TST-073) — the table clears and the finished trick is recorded", () => {
@@ -111,10 +128,9 @@ describe("REQ-013 AC1/AC2 (TST-073) — the table clears and the finished trick 
     expect(within(table).queryByText("9♥")).toBeNull();
 
     // the finished trick is recorded in History, cards and winner (AC1/AC2)
-    const history = screen.getByRole("region", { name: "History" });
-    expect(within(history).getByText(/K♥/)).toBeTruthy();
-    expect(within(history).getByText(/9♥/)).toBeTruthy();
-    expect(within(history).getByText(/You take the trick/i)).toBeTruthy();
+    expect(historyRecordWith("K♥")).toBeTruthy();
+    expect(historyRecordWith("9♥")).toBeTruthy();
+    expect(within(screen.getByRole("region", { name: "History" })).getByText(/You take the trick/i)).toBeTruthy();
   });
 
   it("TST-073 a LIVE trick resolution is appended to History with its winner", async () => {
@@ -128,32 +144,32 @@ describe("REQ-013 AC1/AC2 (TST-073) — the table clears and the finished trick 
     await flushBot(); // the bot answers 9♥ — the trick resolves
 
     const after = screen.getByRole("region", { name: "History" });
-    expect(within(after).getByText(/K♥/)).toBeTruthy();
-    expect(within(after).getByText(/9♥/)).toBeTruthy();
+    // NOTE (TASK-067): the glyph is its own coloured element — match through textContent.
+    expect(historyRecordWith("K♥")).toBeTruthy();
+    expect(historyRecordWith("9♥")).toBeTruthy();
     expect(within(after).getByText(/You take the trick/i)).toBeTruthy();
   });
 });
 
-describe("REQ-013 AC3 (TST-073) — each player's trick count is shown on demand", () => {
-  it("TST-073 the Tricks value is behind a labelled, aria-expanded disclosure, collapsed by default", () => {
+describe("REQ-013 AC3 (TST-073, TASK-073) — the trick count lives in the compact pane, not the panel", () => {
+  it("TST-073 the points panel is a lean leaderboard — no Tricks column or disclosure (TASK-073)", () => {
     render(<PlayPage createSession={() => CLEARED_TABLE_SESSION} botMoveDelayMs={100000} />);
 
-    // a labelled disclosure (NOT a bare "+"), a stable accessible name, collapsed by default
-    const toggle = screen.getByRole("button", { name: "Tricks" });
-    expect(toggle.getAttribute("aria-expanded")).toBe("false");
-
-    // collapsed: the tally is not displayed in the scoreboard
+    // TASK-073 (user directive): the tricks are no longer duplicated in the points panel — there
+    // is no "Tricks" disclosure and the panel carries only the Seat + Points columns.
+    expect(screen.queryByRole("button", { name: "Tricks" })).toBeNull();
     const scoreboard = screen.getByRole("table", { name: /scoreboard/i });
-    const youRow = within(scoreboard).getByRole("rowheader", { name: "You" }).closest("tr")!;
-    const trickCell = (): string => {
-      const cells = within(youRow).getAllByRole("cell");
-      return cells[cells.length - 1]!.textContent ?? "";
-    };
-    expect(trickCell()).toBe("");
+    const headers = within(scoreboard)
+      .getAllByRole("columnheader")
+      .map((head) => (head.textContent ?? "").trim());
+    expect(headers).toEqual(["Player", "Points"]);
+  });
 
-    // expanding the disclosure reveals the tally (P1 won the single finished trick)
-    fireEvent.click(toggle);
-    expect(toggle.getAttribute("aria-expanded")).toBe("true");
-    expect(trickCell()).toBe("1");
+  it("TST-073 shows each opponent's trick count in the compact pane (REQ-007 AC10)", () => {
+    render(<PlayPage createSession={() => CLEARED_TABLE_SESSION} botMoveDelayMs={100000} />);
+
+    // Player1 won the single finished trick; the hidden Player2 pane shows its own (0) tricks.
+    const pane = screen.getByLabelText("Player2 hand");
+    expect(pane.querySelector<HTMLElement>('[data-pane="tricks"]')?.textContent).toContain("0 tricks");
   });
 });

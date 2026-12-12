@@ -30,7 +30,7 @@ gse:
 - **CI:** *no CI pipeline exists yet* — the suite runs manually (`npm run test:run`); the **DELIVER preflight runs `npm run typecheck`** (REQ-104/DEC-021) **and** (sprint-7 lesson) **runs the docs checker** and a proposed **served-build smoke**.
 - **Carried gaps (from sprint 7 — to close in a later sprint):**
   - **The LLM provider CORS** — the browser-direct call may be blocked by the provider's CORS regardless of the CSP; there is **no test that the call actually succeeds live** (the fallback makes a block silent). Needs a **live verification** or a proxy decision (open-questions.md OQ-007).
-  - **The online live verification** — the lobby seats/bots and a **real two-human match** on two browsers are unverified end-to-end (supertest exercises the server seam, not the browser) (open-questions.md OQ-009).
+  - **The online live verification** — the lobby seats/bots and a **real two-human match** on two browsers are unverified end-to-end (supertest exercises the server seam, not the browser) (open-questions.md OQ-009). **TASK-074 (sprint 9): PARTIALLY RESOLVED** — the served-build smoke (TST-131, `npm run smoke:served`) closes the served-artefact half (HTTP 200 + the CSP/security headers + the SPA fallback + the asset integrity + the `/api` 404); the **browser two-client step stays deferred** (Playwright off — DEC-018).
   - **The suite is not the deployment** — jsdom enforces no CSP and models no network egress, so "green" did not prove the deployed app worked (the sprint-7 composition defect). A **served-build smoke** (the built, served, header-bearing artefact) is proposed (sprint-7 compound, Theme C).
   - **The mobile AC1 ("no horizontal scroll") is not automatable in jsdom** (no layout) — kept as a **manual/served check** (RVW-805).
 
@@ -126,3 +126,43 @@ _Review passes (sprint 8): the **Strategy review pass** (spec §6.5) is **skippe
 - **Given** the policy scan's network-free allow-list, **when** it runs, **then** it includes `src/likes/client.ts` (alongside `src/online/client.ts` and `src/game/llm.ts`) and flags any other `src/` network module.
 
 <small>_TST-spec review pass: not auto-triggered (11 new TSTs < 20; no `quality_gap` TST). The **strategy review pass** fires this sprint — the domain is `web` but the sprint touches a **public write endpoint**; force with `--review-strategy` if wanted (recorded in the strategy review-pass line)._</small>
+
+## Test Definitions — Sprint 9, TASK-074 (deferred UI acceptance + parity + OQ-009)
+
+> The sprint-9 UI tasks (TASK-071 lean status, TASK-072 history seat colours, TASK-073 points leaderboard, TASK-075 human hand pane) shipped with tests OMITTED (DEC-047 — the user directive "do not do tests until 074"). TASK-074 is the SINGLE test home for sprint 9: the deferred acceptance tests land here, alongside the online-parity extension and the served-build smoke. Collected in `tests/play/{lean-status,history-seat-colours,points-leaderboard,human-hand-pane}.test.tsx`, `tests/online/online-parity.test.tsx` and `tests/served-build-smoke.test.ts`. **H3 headings** for the deterministic audit parser.
+
+### TST-126 — The lean match status region: `Round N of M` shown, turn/bid/result sr-only (REQ-007, REQ-103)
+
+- **Level:** unit + integration (Testing Library / jsdom)
+- **Validates:** REQ-007, REQ-103
+- **Given** the status region, **when** it renders, **then** `Round N of M` (and the match-end summary) are SHOWN, while the turn / bid / trick-result lines are in the DOM but clipped `sr-only` (never `display:none`) so the single `role="status"` live region still announces them; the trick-result line's suit glyph stays coloured.
+
+### TST-127 — History seat colours: every name in its seat colour, the winner emphasised (REQ-013, REQ-103)
+
+- **Level:** unit + integration (Testing Library / jsdom)
+- **Validates:** REQ-013, REQ-103
+- **Given** a trick-history line, **when** it renders, **then** each player's name is a `.seat-name` span carrying `data-seat` + `data-seat-color` (the text-safe seat colour from ONE seat index, DES-026), the trick winner is bold (`data-winner`), the name stays visible (never colour alone) and the suit glyphs stay red.
+
+### TST-128 — The points panel is a lean leaderboard: Seat + Points only (REQ-014, REQ-103)
+
+- **Level:** unit + integration (Testing Library / jsdom)
+- **Validates:** REQ-014, REQ-103
+- **Given** the points panel, **when** it renders, **then** its columns are exactly `["Player","Points"]` (no Bid/Result/Tricks, no removed `data-bid`/`data-status`/`data-pane` seams), each row is the seat identity (colour + `(Pn)` tag + name from ONE index), rows are sorted by points (winner first), and the winner is named only at match end.
+
+### TST-129 — The human's bid + tricks show in the HAND panel, and only there (REQ-007, REQ-010, REQ-011, REQ-103)
+
+- **Level:** unit + integration (Testing Library / jsdom)
+- **Validates:** REQ-007, REQ-010, REQ-011, REQ-103
+- **Given** the human's hand, **when** it renders with a status pane, **then** the pane shows the human's seat identity + live bid (blue, `colors.bid`) + tricks (green on a hit, red on a miss, neutral while unscored — never the +10 bonus), and the points panel does NOT repeat the human's bid/tricks.
+
+### TST-130 — Online parity includes the sprint-9 UI and the shared hand (REQ-016 AC6)
+
+- **Level:** integration (Testing Library / jsdom)
+- **Validates:** REQ-016
+- **Given** an online match, **when** it renders, **then** it mounts the SAME components/roles as the local game INCLUDING the sprint-9 changes — the SHARED `PlayerHand` (the hand is no longer inline) with the human's seat pane + the sorted hand + the "beats the trick" splitter, the lean status region, the lean leaderboard, the seat-coloured history and the sumup overlay's Bid + Status columns — and a dual render shows the same `role`/accessible-name set locally and online.
+
+### TST-131 — The served build passes the smoke (OQ-009, REQ-016 AC6)
+
+- **Level:** policy / integration (node — builds + serves `dist/client`, no browser)
+- **Validates:** REQ-016
+- **Given** the built app, **when** `tools/smoke-served-build.mjs` serves it via the production express host, **then** `/` answers 200 HTML, the CSP + security headers are present, the referenced hashed JS asset is served (immutable), the SPA fallback works and `/api/*` 404s; wired as `npm run smoke:served`. **SCOPE:** the live browser two-client match is NOT run (Playwright off, DEC-018) — **OQ-009 is partially resolved** (served-build half closed; browser half deferred with the reason recorded).

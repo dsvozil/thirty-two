@@ -116,13 +116,19 @@ export interface MatchSession {
   readonly roundSeed?: number;
 }
 
-/** The match's round count (TASK-045): the stored `rounds`, or the full pyramid `2·M`. */
-export function matchRounds(session: MatchSession): number {
+/**
+ * The match's round count (TASK-045): the stored `rounds`, or the full pyramid `2·M`.
+ *
+ * RVW-926/RVW-1007: typed on the STRUCTURAL shape it reads (`players` + the optional `rounds`),
+ * not the full `MatchSession` — so the online view's `SessionView` (which carries `rounds` and is
+ * not a `MatchSession`) consumes the SAME selector as the local page and the two cannot drift.
+ */
+export function matchRounds(session: { readonly players: readonly PlayerId[]; readonly rounds?: number }): number {
   return session.rounds ?? 2 * maxRounds(session.players.length);
 }
 
 /** The pyramid peak M for the table's size (TASK-045): `min(8, ⌊32/players⌋)`. */
-export function peak(session: MatchSession): number {
+export function peak(session: { readonly players: readonly PlayerId[] }): number {
   return maxRounds(session.players.length);
 }
 
@@ -130,8 +136,11 @@ export function peak(session: MatchSession): number {
  * The number of cards each seat is dealt in the **current** round (TASK-045): the pyramid value
  * for the round index. This is the `r` the bidding and trick rules use (counts/ranges/mean) —
  * the round *index* (`session.round`) is distinct from it (the peak appears twice).
+ *
+ * RVW-1007: the structural `{ players, round }` shape so the online `SessionView` (whose
+ * `roundSize` the server computed from the same engine) consumes the SHARED selector.
  */
-export function roundSize(session: MatchSession): number {
+export function roundSize(session: { readonly players: readonly PlayerId[]; readonly round: number }): number {
   return pyramidRound(session.round, peak(session));
 }
 
@@ -237,7 +246,7 @@ export function actingSide(session: MatchSession): PlayerId | null {
  * for this predicate (RVW-113): the session uses it to pick a bot's role and the UI reads it
  * instead of re-deriving it from `session.trick`.
  */
-export function isLeading(session: MatchSession): boolean {
+export function isLeading(session: { readonly trick: Trick | null }): boolean {
   return session.trick === null || session.trick.winner !== undefined;
 }
 
@@ -247,7 +256,11 @@ export function isLeading(session: MatchSession): boolean {
  * "the card to beat" — the play page reads it and hands it to the hand's advisory splitter
  * instead of re-deriving the strongest play itself (REQ-007 AC6 / TASK-062).
  */
-export function currentTrickBest(session: MatchSession): Card | null {
+// TASK-074 (RVW-926): typed on the STRUCTURAL shape it reads (the open `trick`), not the full
+// `MatchSession` — so the online view (whose data is a `SessionView`, not a `MatchSession`) can
+// consume the SAME selector as the local page and the hand splitter cannot drift between the two
+// (REQ-016 AC6). It already did this for `finishedTricks` / `resolvedTrickNumber` / `botSeats`.
+export function currentTrickBest(session: { readonly trick: Trick | null }): Card | null {
   const open = session.trick;
   if (open === null || open.winner !== undefined) return null;
   return strongestPlayed(open.plays);
@@ -274,25 +287,66 @@ export function tricksWon(session: MatchSession): Record<PlayerId, number> {
 
 /**
  * One seat's **current-round prediction outcome** (REQ-014 / RVW-402): the bid it placed
- * (`null` before it has bid), the tricks it has taken in the round so far, and whether that is
- * currently a **hit** (bid == tricks) or a **miss**. The panel reads this so it renders the
- * `10 + tricks` outcome without re-deriving the comparison itself (REQ-007 AC6).
+ * (`null` before it has bid), the tricks it has taken in the round so far, and — ONLY once the
+ * round is complete and scored — whether that is a **hit** (bid == tricks) or a **miss**. The
+ * panel reads this so it renders the outcome without re-deriving the comparison itself
+ * (REQ-007 AC6).
+ *
+ * TASK-068 / RVW-953: the engine scores a round ONLY at its boundary (session `scoreRound` on the
+ * COMPLETE trick counts). While the round is IN PROGRESS the running tricks are still exposed
+ * (`tricks`) but the outcome is **provisional**: `outcome` is `null` and `scored` is `false`, so
+ * no view applies the `10 + tricks` hit bonus to a partial count (a seat whose running tricks
+ * equal its bid mid-round is NOT yet a hit).
  */
 export interface RoundResult {
   readonly bid: number | null;
   readonly tricks: number;
+  /** `"hit"`/`"miss"` only for a COMPLETE, scored round; `null` before a bid or while in progress. */
   readonly outcome: "hit" | "miss" | null;
+  /** True once the round is complete and scored (its bids/tricks read from `session.history`). */
+  readonly scored: boolean;
 }
 
 /**
  * The **current round's** per-seat prediction outcome (REQ-014). The "current round" is the
  * round in progress; once it has been scored and rolled into `history` (the match's last round)
  * the round's own bids and tricks are read instead. A pure selector — the view derives no rule.
+ *
+ * TASK-068: the reported round is `scored` only when it is already in `session.history`. While it
+ * is unscored the running `tricks` are exposed but `outcome` stays `null` (provisional) — the
+ * view must never turn the partial count into a finished hit/miss.
  */
+/**
+ * The round number the view is DISPLAYING (RVW-1036). Mid-round it is the round in progress
+ * (`session.round`); at a **round/match boundary** (`roundOver` / `matchOver`) the engine has
+ * already advanced `session.round` to the NEXT, undealt round (or the match is finished), so the
+ * round the player is looking at is the LAST completed one — the final `history` entry. Reading
+ * `session.round` at those boundaries would name the wrong (empty) round.
+ *
+ * The single home of that resolution: `roundResults` (and the overlay's round label) read it, so
+ * a completed round's bids/tricks are reported at its boundary too (its regression test is the
+ * non-final-boundary case).
+ */
+export function displayedRound(session: {
+  readonly round: number;
+  readonly phase: Phase;
+  readonly history: readonly Round[];
+}): number {
+  if (session.phase === "roundOver" || session.phase === "matchOver") {
+    const lastRound = session.history[session.history.length - 1];
+    if (lastRound !== undefined) return lastRound.number;
+  }
+  return session.round;
+}
+
 export function roundResults(session: MatchSession): Record<PlayerId, RoundResult> {
-  const scored = session.history.find((round) => round.number === session.round);
-  const bids = scored?.bids ?? session.bids;
-  const tricks = scored?.tricks ?? session.roundTricks;
+  // RVW-1036: at a boundary `session.round` is the NEXT round; display the just-completed round
+  // (the last history entry) instead, so the overlay's sumup reads the CORRECT (scored) round.
+  const shown = displayedRound(session);
+  const scoredRound = session.history.find((round) => round.number === shown);
+  const scored = scoredRound !== undefined;
+  const bids = scoredRound?.bids ?? session.bids;
+  const tricks = scoredRound?.tricks ?? session.roundTricks;
   const bidBySeat: Record<PlayerId, number | null> = {};
   const takenBySeat: Record<PlayerId, number> = {};
   for (const player of session.players) {
@@ -310,10 +364,29 @@ export function roundResults(session: MatchSession): Record<PlayerId, RoundResul
     results[player] = {
       bid,
       tricks: taken,
-      outcome: bid === null ? null : bid === taken ? "hit" : "miss",
+      // TASK-068: a hit/miss is final ONLY for a scored round — never derived from a partial count.
+      outcome: !scored || bid === null ? null : bid === taken ? "hit" : "miss",
+      scored,
     };
   }
   return results;
+}
+
+/**
+ * The round-level **complete/scored** flag for the round the view is DISPLAYING (RVW-1027).
+ * Every seat's `RoundResult.scored` carries the same value — the round is scored as a whole — so
+ * the view passes THIS single boolean to the sumup overlay instead of scanning the per-seat
+ * results (`.some(...)`). It reads through {@link displayedRound}, so at a round/match boundary
+ * it reports the just-completed round (the one the overlay shows), not the already-advanced
+ * `session.round`.
+ */
+export function roundComplete(session: {
+  readonly round: number;
+  readonly phase: Phase;
+  readonly history: readonly Round[];
+}): boolean {
+  const shown = displayedRound(session);
+  return session.history.some((round) => round.number === shown);
 }
 
 /** The **running points total** (REQ-011) — the points of the completed rounds, keyed by seat. */
@@ -328,7 +401,11 @@ export function scoredPoints(session: MatchSession): Record<PlayerId, number> {
  * first trick has been answered. A session selector (RVW-113) so the view never reaches into
  * `session.trick.winner` itself.
  */
-export function lastResolvedTrick(session: MatchSession): Trick | null {
+export function lastResolvedTrick(session: {
+  readonly trick: Trick | null;
+  readonly roundTricks: readonly Trick[];
+  readonly history: readonly Round[];
+}): Trick | null {
   if (session.trick !== null && session.trick.winner !== undefined) return session.trick;
   const fromRound = session.roundTricks[session.roundTricks.length - 1];
   if (fromRound !== undefined && fromRound.winner !== undefined) return fromRound;
