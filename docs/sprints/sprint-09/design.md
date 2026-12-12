@@ -162,6 +162,7 @@ POST /api/online/rooms/{code}/bid      // an intent — no-total-hits enforced b
 | `Projection` | `{ yourHand; table; bids; history; phase; points }` | **sprint 6** — the per-player view pushed over SSE; the opponent's cards are **never** included (DES-019) |
 | `Screen` | `'menu' \| 'help' \| null` | overlay state (DES-010) |
 | `seatColors` | `readonly string[]` + `seatColor(index): string` (`theme.ts`) | **sprint 8** — the single seat-**index**→tint mapping; always paired with a seat tag/name (REQ-103, never colour alone); read by the trick-result overlay (DES-024) and the points panel (DES-026). Identity is by seat **index**, not keyed by `PlayerId` (DES-026). |
+| `seatTextColors` | `readonly string[]` + `seatTextColor(index): string` (`theme.ts`) | **sprint 9** — the text-safe DARKER per-seat variants (TASK-072). **Alignment invariant:** `seatTextColors[index]` must stay the readable-on-tint partner of `seatColors[index]` (asserted by TST-038). |
 
 ## Shared State
 
@@ -201,6 +202,7 @@ POST /api/likes      // body { name, hearts } → 201 { like }
                      //   | 400 { error }  invalid payload (server-authoritative validation)
                      //   | 413           request body > 4 KB
                      //   | 429           per-IP rate limit (≤ 5 writes / minute), nothing stored
+//   | 403           cross-site request rejected (requireSameOrigin)
 // Like = { name: string (trimmed 1..40); hearts: 1|2|3; date: string (ISO-8601 UTC, SERVER-set) }
 // the store keeps AT MOST the last 60; writes are atomic (temp file + rename) and serialised.
 ```
@@ -254,3 +256,7 @@ _Security design pass (`security-auditor`, 2026-12-11). 1 HIGH + 6 MEDIUM + 3 LO
 
 - **The likes store:** a **JSON file** on a **persistent volume** (DEC-045) — `LIKES_FILE` (default `/data/likes.json`); atomic writes; **no new dependency**; `gse:deploy` declares the volume mount.
 - **The likes endpoint:** `express` + a small in-process per-IP token bucket — **no new dependency**; the client `src/likes/client.ts` is a listed `src/` network module (REQ-105).
+
+### Sprint-9 UI reconciliation (v0.9.0) — carried-overview note
+
+> The six carried overview sections above still describe the v0.8.0 UI. Sprint 9 changed the **in-match UI**: the points panel is a lean **leaderboard** (seat identity + total points; TASK-073/DEC-048), the turn/bid/result lines are **sr-only** (only "Round N of M" is visible; TASK-071), the **history** shows per-seat colours (TASK-072), the **bid/tricks pane** is shown in **every** round incl. blind with a **seat-coloured background** (TASK-076/DEC-050), the suit glyphs are **red** in prose too (`CardLabel`; TASK-067), and the **bid-vs-max badge** shows during play (TASK-077). The new shared view seams — **`SeatPane`**, **`BlindHand`**, **`CardLabel`/`SuitGlyph`/`SuitText`**, **`SeatChip`** — carry the DES-026 seat identity and the DES-027 online parity. The likes guestbook adds the server nodes **`server/likes/{store,router}.ts`**, **`server/http/origin.ts`** (the now-shared same-origin guard, used by both write surfaces), **`src/likes/client.ts`** and **`src/play/LikesDialog.tsx`**.
