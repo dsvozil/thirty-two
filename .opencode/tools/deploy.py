@@ -685,7 +685,8 @@ def deploy_app(
                 if candidate.name == name and candidate.uuid:
                     adopted_uuid = candidate.uuid
                     break
-
+        adopted_uuid = None
+        existing = False
         if adopted_uuid:
             app_uuid = adopted_uuid
             client.trigger_deploy(app_uuid, force=True)

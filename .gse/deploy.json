@@ -2,7 +2,7 @@
   "version": "1.0",
   "plugin": "gse-one",
   "created_at": "2026-12-10T15:30:06.285071Z",
-  "last_updated_at": "2026-12-12T21:00:38.250328Z",
+  "last_updated_at": "2026-12-12T21:51:31.149346Z",
   "user_role": "instructor",
   "phases_completed": {
     "setup": "",
@@ -35,7 +35,7 @@
   "applications": [
     {
       "name": "miniproject-v07",
-      "project_name": "miniproject",
+      "project_name": "miniproject-v07",
       "deploy_user": "v07",
       "subdomain": "miniproject-v07.gse.streamtex.org",
       "url": "https://miniproject-v07.gse.streamtex.org",
@@ -55,7 +55,7 @@
         "cpu_limit": "0.5"
       },
       "created_at": "2026-12-10T15:33:30.810142Z",
-      "last_deploy_at": "2026-12-12T21:00:38.250195Z",
+      "last_deploy_at": "2026-12-12T21:51:31.149176Z",
       "status": "healthy"
     }
   ]
