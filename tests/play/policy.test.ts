@@ -86,8 +86,11 @@ describe("TST-034 the play page imports game behaviour only from src/game/ (REQ-
     // not vacuously clean: the page really consumes the session's selectors
     const page = pageSources().find(({ file }) => file === "src/play/PlayPage.tsx")!;
     expect(page.text).toMatch(/\bactingSide\b/);
-    expect(page.text).toMatch(/\bisLeading\b/);
     expect(page.text).toMatch(/\btricksWon\b/);
+    // RVW-1013: the turn wording lives in the shared `phrases` module (consumed by both the local
+    // and the online view); it is where the leading selector is now read.
+    const phrases = pageSources().find(({ file }) => file === "src/play/phrases.ts")!;
+    expect(phrases.text).toMatch(/\bisLeading\b/);
   });
 });
 

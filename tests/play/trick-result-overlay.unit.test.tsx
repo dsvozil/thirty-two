@@ -38,6 +38,7 @@ const results: Record<PlayerId, RoundResult> = {
 function renderOverlay(
   onDismiss = vi.fn(),
   resultsOverride: Record<PlayerId, RoundResult> = results,
+  roundComplete = true,
 ): ReturnType<typeof vi.fn> {
   render(
     <TrickResultOverlay
@@ -47,6 +48,7 @@ function renderOverlay(
       results={resultsOverride}
       round={4}
       trickNumber={3}
+      roundComplete={roundComplete}
       tintFor={(seat) => seatColor([Player1, Player2, Player3].indexOf(seat))}
       onDismiss={onDismiss}
     />,
@@ -93,7 +95,7 @@ describe("TrickResultOverlay (REQ-007 AC9 / REQ-011)", () => {
       [Player2]: { bid: 0, tricks: 1, outcome: null, scored: false },
       [Player3]: { bid: 0, tricks: 0, outcome: null, scored: false },
     };
-    renderOverlay(vi.fn(), midRound);
+    renderOverlay(vi.fn(), midRound, false);
     const dialog = screen.getByRole("dialog", { name: /trick won by/i });
 
     // no `bonus + tricks = score` equation, so no premature +10

@@ -19,8 +19,16 @@
 // and the bonus/equation above stays gated to a COMPLETE round (TASK-068) — the green never implies
 // the final +10 mid-round.
 import type { CSSProperties } from "react";
-import { roundBonus, scoreRound, type PlayerId, type RoundResult, type Trick } from "../game";
-import { colors } from "../theme";
+import {
+  roundBonus,
+  scoreRound,
+  trickStatus,
+  type PlayerId,
+  type RoundResult,
+  type Trick,
+  type TrickStatus,
+} from "../game";
+import { colors, trickColor } from "../theme";
 import { cardFace } from "./cardFace";
 import { cardLabel, seatName } from "./labels";
 import ModalDialog from "./ModalDialog";
@@ -46,6 +54,12 @@ export interface TrickResultOverlayProps {
   readonly names?: Readonly<Record<PlayerId, string>>;
   /** The current round's bid + hit/miss + tricks per seat (`roundResults`) — REQ-014 / REQ-011. */
   readonly results: Readonly<Record<PlayerId, RoundResult>>;
+  /**
+   * Whether the round being displayed is COMPLETE and scored (RVW-1027) — a single round-level
+   * boolean from the engine's `roundComplete` selector, so the overlay never scans the per-seat
+   * results. The bonus/equation is shown only when this is true.
+   */
+  readonly roundComplete: boolean;
   /** The current round number (0-based round index is the session's concern; this is display). */
   readonly round: number;
   /** Which trick of the round this is (1-based), for the subtitle. */
@@ -65,28 +79,20 @@ const cellStyle: CSSProperties = {
 
 /**
  * The live per-seat state (TASK-069 / REQ-007 AC10): how the running tricks compare with the bid.
- * `null` before the seat has bid. The engine's own final hit/miss (`RoundResult.outcome`) stays
- * provisional (`null`) mid-round (TASK-068) — this LIVE view state is deliberately separate and
- * never carries the bonus.
+ * RVW-1011: the comparison itself is the engine's `trickStatus` (no longer re-derived here). The
+ * engine's own final hit/miss (`RoundResult.outcome`) stays provisional (`null`) mid-round
+ * (TASK-068) — this LIVE view state is deliberately separate and never carries the bonus.
  */
-type TrickStatus = "achieved" | "on track" | "over" | "under";
 
-/** The live achieved/over/under state — green when `tricks === bid`, red when over or under. */
-function trickStatus(
-  bid: number | null,
-  tricks: number,
-  roundComplete: boolean,
-): TrickStatus | null {
-  if (bid === null) return null;
-  if (tricks === bid) return roundComplete ? "achieved" : "on track";
-  return tricks > bid ? "over" : "under";
-}
-
-/** The status colour: GREEN on an equal (achieved / on track) count, RED when over or under. */
+/**
+ * The status colour (RVW-1025): GREEN on an equal (achieved / on track) count, RED when over or
+ * under. The green/red/neutral decision is the SHARED `theme.trickColor` (the same one the
+ * compact pane reads), so the two outcome→colour mappings cannot drift.
+ */
 function statusColor(status: TrickStatus | null): string {
-  if (status === "achieved" || status === "on track") return colors.trickHit;
-  if (status === "over" || status === "under") return colors.trickMiss;
-  return colors.text;
+  if (status === "achieved" || status === "on track") return trickColor("hit");
+  if (status === "over" || status === "under") return trickColor("miss");
+  return trickColor(null);
 }
 
 /** One played card: the seat tint behind a neutral card face, with the seat label beneath. */
@@ -139,6 +145,7 @@ export default function TrickResultOverlay({
   results,
   round,
   trickNumber,
+  roundComplete,
   tintFor,
   onDismiss,
 }: TrickResultOverlayProps) {
@@ -149,10 +156,8 @@ export default function TrickResultOverlay({
   // them into the round score, and `roundBonus` (the engine's hit/miss rule, RVW-953) yields the
   // added bonus, so the `bonus + tricks = score` equation is not re-derived here.
   //
-  // TASK-068: the bonus/equation is gated to a COMPLETE round. `roundResults` marks the reported
-  // round with `scored` (true only when it is in `session.history`); until then the column shows
-  // the running tricks with NO bonus.
-  const roundComplete = players.some((player) => results[player]?.scored === true);
+  // TASK-068: the bonus/equation is gated to a COMPLETE round. RVW-1027: the flag is the single
+  // round-level boolean the caller passes (the engine's `roundComplete`), not a `.some()` scan.
   const bids = players.map((player) => ({ player, amount: results[player]?.bid ?? 0 }));
   const tricksTaken: Record<PlayerId, number> = {};
   for (const player of players) tricksTaken[player] = results[player]?.tricks ?? 0;

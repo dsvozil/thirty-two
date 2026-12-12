@@ -11,6 +11,7 @@ import {
   resolvedTrickNumber,
   roundProgress,
   roundScored,
+  roundComplete,
   type Card,
   type MatchSession,
   type Round,
@@ -51,6 +52,16 @@ describe("roundScored (RVW-926)", () => {
   it("is true only once the current round has been rolled into the history", () => {
     expect(roundScored({ history: [round(1, 1)], round: 1 })).toBe(true);
     expect(roundScored({ history: [round(1, 1)], round: 2 })).toBe(false);
+  });
+});
+
+describe("roundComplete (RVW-1027)", () => {
+  it("is the single round-level scored flag the sumup overlay reads (no per-seat scan)", () => {
+    expect(roundComplete({ history: [round(1, 1)], round: 1, phase: "playerTurn" })).toBe(true);
+    expect(roundComplete({ history: [round(1, 1)], round: 2, phase: "playerTurn" })).toBe(false);
+    // at a round boundary the session has advanced to round 2, but the DISPLAYED round (the
+    // just-completed round 1) is scored — the overlay's equation must still show.
+    expect(roundComplete({ history: [round(1, 1)], round: 2, phase: "roundOver" })).toBe(true);
   });
 });
 

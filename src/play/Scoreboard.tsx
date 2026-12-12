@@ -16,7 +16,7 @@
 // ("winner-first") throughout, and the winner is **named only at match end** (REQ-011 AC2) —
 // mid-match no winner cue is shown.
 import type { CSSProperties } from "react";
-import type { MatchResult, PlayerId } from "../game";
+import { orderedSeats, type MatchResult, type PlayerId } from "../game";
 import { colors } from "../theme";
 import { SeatChip } from "./SeatChip";
 import { seatIdentity } from "./seatIdentity";
@@ -38,26 +38,10 @@ export interface ScoreboardProps {
 }
 
 /**
- * The seats ordered "winner-first" (TASK-045): by **points** descending, ties broken by the
- * total **tricks** taken — the same comparator as the engine's `scoreMatch` tie-break
- * (REQ-011 AC2), applied to the already-scored values as a DISPLAY sort. Equal on both keeps
- * the given (seat) order. This derives no rule: it only orders numbers the engine produced
- * (REQ-007 AC6).
+ * The seats ordered "winner-first" (TASK-045 / RVW-1012): the order comes from the ENGINE's
+ * `orderedSeats` selector (points descending, ties by total tricks — the same tie-break as the
+ * engine's `scoreMatch`), so the view no longer duplicates the comparator (REQ-007 AC6).
  */
-export function sortByScore(
-  players: readonly PlayerId[],
-  points: Readonly<Record<PlayerId, number>>,
-  tricksWon: Readonly<Record<PlayerId, number>>,
-): PlayerId[] {
-  return [...players].sort((a, b) => {
-    const byPoints = (points[b] ?? 0) - (points[a] ?? 0);
-    if (byPoints !== 0) return byPoints;
-    const byTricks = (tricksWon[b] ?? 0) - (tricksWon[a] ?? 0);
-    if (byTricks !== 0) return byTricks;
-    return players.indexOf(a) - players.indexOf(b);
-  });
-}
-
 function cell(head: boolean, tint?: string): CSSProperties {
   return {
     border: `1px solid ${colors.cardBorder}`,
@@ -69,9 +53,9 @@ function cell(head: boolean, tint?: string): CSSProperties {
 }
 
 export function Scoreboard({ players, human, points, tricksWon, names, result }: ScoreboardProps) {
-  // TASK-045: the display order (winner → loser), read from the already-scored values — the
+  // TASK-045 / RVW-1012: the display order (winner → loser), read from the engine selector — the
   // view resolves no rule (REQ-007 AC6).
-  const sorted = sortByScore(players, points, tricksWon);
+  const sorted = orderedSeats(players, points, tricksWon);
 
   // The winner's name comes from the SAME seat-index mapping as the row marking (DES-026), read
   // from the engine's match result — named only at match end (TASK-054 / REQ-011 AC2).

@@ -26,6 +26,7 @@
 import express, { type NextFunction, type Request, type Response, type Router } from "express";
 import type { Card, Rank, Suit } from "../../src/game/index.js";
 import { requireSameOrigin } from "../http/origin.js";
+import { createRateLimiter, envNumber } from "../http/rate-limit.js";
 import {
   ROOM_CODE_PATTERN,
   RoomCapacityError,
@@ -47,12 +48,6 @@ export const DEFAULT_RATE_REFILL_PER_SEC = 1;
 export const DEFAULT_INTENT_RATE_CAPACITY = 600;
 /** Default intent-bucket refill, tokens per second (TASK-040). */
 export const DEFAULT_INTENT_RATE_REFILL_PER_SEC = 10;
-
-/** Read a positive number from the environment, falling back when unset or malformed. */
-function envNumber(raw: string | undefined, fallback: number): number {
-  const parsed = Number(raw);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
-}
 
 /** Parse a card from an untrusted request body, or `null` when it is not a well-formed card. */
 function parseCard(body: unknown): Card | null {
@@ -93,32 +88,6 @@ export interface OnlineRouterOptions extends OnlineRouterLimits {
   readonly service: RoomService;
   /** SSE keep-alive interval in ms (default 15000). */
   readonly heartbeatMs?: number;
-}
-
-/** A per-IP token bucket for the create/join surface (RVW-703) — tiny, in-process, bounded. */
-function createRateLimiter(capacity: number, refillPerSecond: number): (key: string) => boolean {
-  const buckets = new Map<string, { tokens: number; updatedMs: number }>();
-  // TASK-040: bound the map so a flood of distinct keys cannot grow it without limit.
-  const MAX_BUCKETS = 10_000;
-  return (key) => {
-    const nowMs = Date.now();
-    if (buckets.size >= MAX_BUCKETS && !buckets.has(key)) {
-      // evict the oldest half by last-touch — old keys are the least likely to be re-used
-      const oldest = [...buckets.entries()].sort((a, b) => a[1].updatedMs - b[1].updatedMs);
-      for (let i = 0; i < Math.ceil(oldest.length / 2); i++) buckets.delete(oldest[i][0]);
-    }
-    const bucket = buckets.get(key) ?? { tokens: capacity, updatedMs: nowMs };
-    const elapsedSeconds = Math.max(0, nowMs - bucket.updatedMs) / 1000;
-    bucket.tokens = Math.min(capacity, bucket.tokens + elapsedSeconds * refillPerSecond);
-    bucket.updatedMs = nowMs;
-    if (bucket.tokens < 1) {
-      buckets.set(key, bucket);
-      return false;
-    }
-    bucket.tokens -= 1;
-    buckets.set(key, bucket);
-    return true;
-  };
 }
 
 /** Build the online router (mounted by `app.ts` at `/api/online`). */

@@ -111,10 +111,29 @@ const itemStyle: CSSProperties = {
 const itemNameStyle: CSSProperties = { fontWeight: 600, minWidth: 0, overflowWrap: "anywhere" };
 const itemDateStyle: CSSProperties = { color: colors.text, fontSize: "0.75rem", whiteSpace: "nowrap", opacity: 0.8 };
 const emptyStyle: CSSProperties = { color: colors.text, opacity: 0.8, fontStyle: "italic", padding: "0.4rem 0", margin: 0 };
+// RVW-1014: the standard sr-only clip pattern (never `display:none`, which would drop the text
+// from the accessibility tree). Used for the LIST ROW's textual rating, so the row's accessible
+// name carries "2 hearts" rather than an `aria-hidden` glyph alone (REQ-021 AC3/AC5, REQ-103).
+const srOnly: CSSProperties = {
+  position: "absolute",
+  width: "1px",
+  height: "1px",
+  padding: 0,
+  margin: "-1px",
+  overflow: "hidden",
+  clip: "rect(0 0 0 0)",
+  whiteSpace: "nowrap",
+  border: 0,
+};
 
 /** The heart glyphs for a rating (the non-colour cue). */
 function heartsGlyphs(hearts: Hearts): string {
   return "♥".repeat(hearts);
+}
+
+/** The textual rating for AT (RVW-1014) — the glyph is `aria-hidden`, so this carries it. */
+function heartsLabel(hearts: Hearts): string {
+  return `${hearts} ${hearts === 1 ? "heart" : "hearts"}`;
 }
 
 /** Format a server ISO date for display (`YYYY-MM-DD HH:MM`, UTC — the server's timezone). */
@@ -268,6 +287,9 @@ export default function LikesDialog({ client, onClose }: LikesDialogProps) {
                   {heartsGlyphs(like.hearts)}
                 </span>
                 <span style={itemDateStyle}>{formatDate(like.date)}</span>
+                {/* RVW-1014: the rating in TEXT (sr-only) — the glyph above is decorative, so
+                    without this the row's accessible name would not convey "2 hearts" (REQ-103). */}
+                <span style={srOnly}>{heartsLabel(like.hearts)}</span>
               </li>
             ))}
           </ul>

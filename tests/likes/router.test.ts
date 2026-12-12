@@ -22,10 +22,14 @@ const good = { name: "Alex", hearts: 2 };
 beforeEach(() => {
   dir = mkdtempSync(path.join(tmpdir(), "tst116-likes-"));
   store = createLikesStore(path.join(dir, "likes.json"));
+  // RVW-1019/1040: the deployed origin sits behind EXACTLY one trusted reverse proxy, so the app
+  // reads the client IP from XFF (`TRUST_PROXY=1`). The unsafe default is asserted separately.
+  process.env.TRUST_PROXY = "1";
   app = createApp({ clientDir: null, likes: store });
 });
 
 afterEach(() => {
+  delete process.env.TRUST_PROXY;
   rmSync(dir, { recursive: true, force: true });
 });
 
@@ -76,8 +80,16 @@ describe("TST-118 validation is server-authoritative: bad payloads -> 400, nothi
   ];
 
   it("rejects each with 400 and a machine-readable reason, storing nothing", async () => {
+    // RVW-1039: the write bucket now runs BEFORE validation, so the 400 path is rate-limited. Give
+    // THIS test a generous bucket (the 400-flood limiter is asserted in its own test below) so the
+    // focus stays on per-payload validation.
+    const generous = createApp({
+      clientDir: null,
+      likes: store,
+      likesLimits: { writeLimit: { capacity: 100, refillPerSecond: 100 } },
+    });
     for (const { label, body } of badPayloads) {
-      const res = await request(app).post("/api/likes").send(body);
+      const res = await request(generous).post("/api/likes").send(body);
       expect(res.status, label).toBe(400);
       expect(typeof res.body.error, label).toBe("string");
     }
@@ -179,5 +191,77 @@ describe("TST-124 a cross-site POST is rejected (same-origin guard, DES-036 / RV
     expect(crossSite.status).toBe(403);
 
     expect(store.readLikes()).toEqual([]);
+  });
+});
+
+// RVW-1039 — the 400 path is rate-limited (RVW-1040 regression): consuming the bucket BEFORE
+// validation means a flood of invalid payloads is bounded, while still storing nothing.
+describe("RVW-1039 the 400 path is rate-limited (REQ-108)", () => {
+  it("after the write capacity of invalid POSTs from one IP, the next is 429; nothing is stored", async () => {
+    // The shared app uses the default bucket (5 / minute). No XFF is sent, so one socket IP → one
+    // bucket. The FIRST 5 invalid payloads are 400 (validation reached); the 6th is 429.
+    for (let i = 0; i < 5; i += 1) {
+      const res = await request(app).post("/api/likes").send({ name: "", hearts: 2 });
+      expect(res.status, `invalid POST ${i} must be 400`).toBe(400);
+    }
+    const denied = await request(app).post("/api/likes").send({ name: "", hearts: 2 });
+    expect(denied.status).toBe(429);
+    expect(typeof denied.body.error).toBe("string");
+    expect(store.readLikes()).toEqual([]);
+  });
+});
+
+// RVW-1040 — the SAFE default: with no declared proxy (`TRUST_PROXY` unset) a forged
+// `X-Forwarded-For` is IGNORED, so it cannot rotate the per-IP buckets.
+describe("RVW-1040 the default (no declared proxy) ignores a forged XFF (REQ-108)", () => {
+  it("distinct XFFs share ONE bucket when TRUST_PROXY is unset", async () => {
+    const previous = process.env.TRUST_PROXY;
+    delete process.env.TRUST_PROXY;
+    try {
+      const bare = createApp({ clientDir: null, likes: store });
+      for (let i = 0; i < 5; i += 1) {
+        const res = await request(bare)
+          .post("/api/likes")
+          .set("X-Forwarded-For", `203.0.113.${i + 1}`)
+          .send({ name: `A${i}`, hearts: 1 });
+        expect(res.status).toBe(201);
+      }
+      // A DIFFERENT forged XFF does NOT get a fresh bucket — the socket IP is the key.
+      const denied = await request(bare)
+        .post("/api/likes")
+        .set("X-Forwarded-For", "198.51.100.9")
+        .send({ name: "B", hearts: 1 });
+      expect(denied.status).toBe(429);
+      expect(store.readLikes()).toHaveLength(5);
+    } finally {
+      process.env.TRUST_PROXY = previous;
+    }
+  });
+});
+
+// RVW-1035 — a store write failure is bounded to a machine-readable JSON 503 (never an unhandled
+// HTML 500) and the store stays fail-closed.
+describe("RVW-1035 a store write failure is a bounded JSON 503 (REQ-108 / REQ-021 AC2)", () => {
+  it("an addLike that throws → 503 JSON; the store is unchanged", async () => {
+    const failing: LikesStore = {
+      filePath: path.join(dir, "likes.json"),
+      readLikes: () => [],
+      recentLikes: () => [],
+      addLike: () => {
+        throw new Error("disk full");
+      },
+    };
+    const failingApp = createApp({
+      clientDir: null,
+      likes: failing,
+      likesLimits: { writeLimit: { capacity: 10, refillPerSecond: 10 } },
+    });
+    const res = await request(failingApp).post("/api/likes").send(good);
+    expect(res.status).toBe(503);
+    expect(res.type).toMatch(/json/);
+    expect(typeof res.body.error).toBe("string");
+    // the body is a JSON error, never the express HTML error page
+    expect(res.text).not.toMatch(/<html/i);
+    expect(failing.readLikes()).toEqual([]);
   });
 });

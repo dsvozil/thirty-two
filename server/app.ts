@@ -71,6 +71,25 @@ export function contentSecurityPolicy(env: NodeJS.ProcessEnv = process.env): str
 const HASHED_ASSET = /-[A-Za-z0-9_-]{8,}\.[a-z0-9]+$/;
 const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365;
 
+/**
+ * The Express `trust proxy` setting (RVW-1019 / RVW-1040), read from the `TRUST_PROXY` env.
+ *
+ * The SAFE default is `false`: a request's `X-Forwarded-For` is IGNORED, so `req.ip` is the real
+ * socket address and a forged XFF **cannot** rotate the per-IP rate-limit buckets when the origin
+ * is reachable directly (e.g. the documented `docker run -p 3000:3000`, where the container is the
+ * public origin). Put the origin behind EXACTLY one trusted reverse proxy (Traefik/Coolify) and set
+ * `TRUST_PROXY=1` so `req.ip` is the last XFF hop (the true client); a larger integer trusts that
+ * many hops, `true` trusts all (UNSAFE — never behind a directly reachable origin), and an absent
+ * or malformed value falls back to the safe default.
+ */
+export function trustProxySetting(env: NodeJS.ProcessEnv = process.env): number | boolean {
+  const raw = (env.TRUST_PROXY ?? "").trim().toLowerCase();
+  if (raw === "" || raw === "false" || raw === "0") return false;
+  if (raw === "true") return true;
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) && parsed >= 1 ? parsed : false;
+}
+
 export interface CreateAppOptions {
   /**
    * The built SPA to serve. Defaults to `dist/client` (production and the server test).
@@ -106,10 +125,12 @@ export function createApp({ clientDir = DEFAULT_CLIENT_DIR, online, onlineLimits
   // Computed per app so the LLM provider origin reflects the current environment (RVW-800/820).
   const csp = contentSecurityPolicy();
 
-  // Behind the reverse proxy (Traefik/Coolify) the true client IP is in `X-Forwarded-For`
-  // (RVW-962, HIGH): without this the per-IP token buckets collapse to ONE global bucket. One
-  // trusted hop (the edge proxy) — set once for every rate-limited surface (online + likes).
-  app.set("trust proxy", 1);
+  // Behind a DECLARED reverse proxy (Traefik/Coolify) the true client IP is in `X-Forwarded-For`
+  // (RVW-962): without trusting it the per-IP token buckets collapse to ONE global bucket. But
+  // trusting it unconditionally is FORGEABLE when the origin is reachable directly (RVW-1040), so
+  // it is explicit: `TRUST_PROXY` (default `false` — safe; set `1` behind exactly one proxy). The
+  // setting applies to every rate-limited surface (online + likes).
+  app.set("trust proxy", trustProxySetting());
 
   // Baseline security headers on every response (RVW-723): no framework banner, no MIME
   // sniffing, no framing, no referrer, and a restrictive CSP (TASK-031). The online router

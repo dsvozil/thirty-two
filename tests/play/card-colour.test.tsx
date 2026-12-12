@@ -143,6 +143,7 @@ describe("REQ-007 / REQ-103 (TST-113) — hearts and diamonds render red on ever
         results={{}}
         round={1}
         trickNumber={1}
+        roundComplete={false}
         tintFor={() => colors.cardFace}
         onDismiss={() => {}}
       />,

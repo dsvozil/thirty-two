@@ -40,6 +40,15 @@ function swatchStyle(tint: string): CSSProperties {
   };
 }
 
+/**
+ * The seat swatch (RVW-1022) — the ONE seat-swatch style, exported so the compact pane
+ * (`SeatPane`) and the seat chip (`SeatChip`) render the identical element instead of two
+ * hand-rolled copies. Decorative for AT (the tag/name carry the identity — DES-026).
+ */
+export function SeatSwatch({ tint }: { readonly tint: string }) {
+  return <span aria-hidden="true" className="seat-swatch" style={swatchStyle(tint)} />;
+}
+
 export function SeatChip({
   index,
   player,
@@ -52,11 +61,7 @@ export function SeatChip({
   const identity = seatIdentity(index, player, human, names);
   return (
     <>
-      <span
-        aria-hidden="true"
-        className="seat-swatch"
-        style={swatchStyle(identity.color)}
-      />
+      <SeatSwatch tint={identity.color} />
       {withTag && (
         <span aria-hidden="true" className="seat-tag" style={{ fontWeight: 600, marginRight: 6 }}>
           {identity.tag}

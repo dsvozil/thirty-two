@@ -57,10 +57,11 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
 COPY --from=build /app/${BUILD_OUT} ./${BUILD_OUT}
-# TASK-032 (RVW-521): run as the unprivileged `node` user (uid 1000), never root. The SQLite
-# store writes under data/ (ONLINE_DB default data/online.db), so that directory is created and
-# owned by the node user. The health check and CMD below are unchanged.
-RUN mkdir -p data && chown -R node:node /app
+# TASK-032 (RVW-521): run as the unprivileged `node` user (uid 1000), never root. TWO writable
+# directories are provisioned and chowned to it: `data/` (the SQLite store — ONLINE_DB default
+# data/online.db) and `/data` (the guestbook JSON — LIKES_FILE default /data/likes.json). RVW-1020:
+# without `/data` the non-root user cannot create the file and every Send would fail at runtime.
+RUN mkdir -p data /data && chown -R node:node /app /data
 USER node
 EXPOSE ${PORT}
 # busybox wget is part of the alpine base image (no curl needed)

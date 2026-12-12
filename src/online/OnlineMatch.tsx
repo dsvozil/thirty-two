@@ -1,10 +1,12 @@
 // The online match view (TASK-038 / REQ-017, REQ-016 AC6 / DES-027): a thin client over the
 // server's projection (DES-019). It reuses the SAME view components as the local single-human
-// game — the bidding step, the trick-result overlay, the history panel, the points panel AND the
-// viewer's own hand (`PlayerHand`, with its seat-pane and splitter — TASK-074) — so there is NO
-// reduced "minimal" online view. It still re-derives no rule (REQ-007 AC6): the legal bids, the
-// bidding context, the per-seat results and the resolved trick all come from the projection the
-// server built with the engine's own selectors.
+// game — the board chrome (header / progress line / in-match help — RVW-1007), the bidding step,
+// the trick-result overlay, the history panel, the points panel AND the viewer's own hand
+// (`PlayerHand`, with its seat-pane and splitter — TASK-074) — so there is NO reduced "minimal"
+// online view. It still re-derives no rule (REQ-007 AC6): the legal bids, the bidding context,
+// the per-seat results, the resolved trick, the round progress, the display round and the
+// turn/bid/result/summary wording all come from the engine's own selectors/helpers that the local
+// page also consumes (RVW-1011/1012/1013/1036).
 //
 // SECURITY (REQ-016 AC5 / DES-030): the view never derives a hidden hand. The only point at which
 // another player's hand is rendered is the server's SCOPED `blindReveal` payload, present during a
@@ -14,9 +16,12 @@ import {
   bidVsMaxFromBids,
   botSeats,
   currentTrickBest,
+  displayedRound,
   finishedTricks,
   isBidding,
   resolvedTrickNumber,
+  roundComplete,
+  roundProgress,
   type Card,
   type PlayerId,
 } from "../game";
@@ -24,6 +29,7 @@ import { colors } from "../theme";
 import BidVsMaxBadge from "../play/BidVsMaxBadge";
 import { BiddingStep } from "../play/BiddingStep";
 import { BlindHand } from "../play/BlindHand";
+import { BoardChrome } from "../play/BoardChrome";
 import { BotHand } from "../play/BotHand";
 import { PlayerHand } from "../play/PlayerHand";
 import { Scoreboard } from "../play/Scoreboard";
@@ -33,40 +39,28 @@ import { TrickHistory } from "../play/TrickHistory";
 import TrickResultOverlay from "../play/TrickResultOverlay";
 import { cardLabel } from "../play/labels";
 import { overlayButtonStyle } from "../play/overlay";
+import {
+  latestBidText,
+  resultText,
+  summaryText,
+  turnText,
+} from "../play/phrases";
 import { seatIdentity, tintFor as makeTintFor } from "../play/seatIdentity";
-import type { Projection, SessionView } from "./protocol";
+import type { Projection } from "./protocol";
 
 export interface OnlineMatchProps {
   readonly projection: Projection;
   readonly onPlay: (card: Card) => void;
   readonly onBid: (amount: number) => void;
   readonly onBack?: () => void;
+  /** Opens the help overlay (REQ-008 AC8) — the same in-match control as the local page. */
+  readonly onHelp?: (opener: HTMLElement) => void;
+  /** Asks to start a fresh match (REQ-008 AC6). */
+  readonly onNewMatch?: () => void;
   readonly error?: string | null;
 }
 
-/** The bare turn phrase from the server's `actor` (no rule re-derived). */
-function turnPhrase(session: SessionView, seat: PlayerId): string | null {
-  if (session.actor === null) return null;
-  const mine = session.actor === seat;
-  // RVW-925: the engine's `isBidding` predicate, not an inlined `phase` pair (REQ-007 AC6).
-  const bidding = isBidding(session);
-  if (mine) return bidding ? "Your bid" : "Your turn";
-  return bidding ? `${session.actor} is bidding` : `${session.actor}'s turn`;
-}
-
-/** The final match summary (match end only), from the server's result — named, never colour alone. */
-function summaryText(session: SessionView, seat: PlayerId): string | null {
-  if (session.result === null) return null;
-  const { result, points } = session.result;
-  const outcome =
-    result === "draw" ? "Draw" : result === seat ? "You win" : `${result} wins`;
-  const tally = session.players
-    .map((player) => `${player === seat ? "You" : player} ${points[player] ?? 0}`)
-    .join(" · ");
-  return `${outcome} — points ${tally}`;
-}
-
-export function OnlineMatch({ projection, onPlay, onBid, onBack, error }: OnlineMatchProps) {
+export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, onNewMatch, error }: OnlineMatchProps) {
   const session = projection.session;
   // TASK-053: remember the trick whose overlay the player dismissed, so a re-pushed projection
   // does not re-open it; a NEW resolved trick carries a new key and re-opens it.
@@ -78,6 +72,11 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, error }: Online
   // TASK-074: the shared `PlayerHand` uses the deliberate two-step interaction (select, then
   // play — RVW-116), exactly like the local game. This holds the viewer's selected card id.
   const [selected, setSelected] = useState<string | null>(null);
+  // RVW-1010 / RVW-1038: the online board is `inert` behind the open overlay and focus is moved
+  // in and RESTORED on dismiss, matching the local page (RVW-942 / RVW-115).
+  const statusRef = useRef<HTMLDivElement>(null);
+  const overlayOpenerRef = useRef<HTMLElement | null>(null);
+  const restoreFocus = useRef(false);
   const resolvedCountRef = useRef<number | null>(null);
   useEffect(() => {
     if (session === null) return;
@@ -88,11 +87,27 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, error }: Online
     }
     if (count > resolvedCountRef.current) {
       resolvedCountRef.current = count;
+      // Capture the control focus returns to when the overlay is dismissed (RVW-1010).
+      overlayOpenerRef.current =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
       setShowResult(true);
     } else {
       resolvedCountRef.current = count;
     }
   }, [session]);
+
+  // RVW-1010 / RVW-1038: once the overlay closes, focus returns to the control that was focused
+  // when it opened (falling back to the status region) — deferred so it runs after the board's
+  // `inert` is lifted (a real browser ignores `.focus()` on an inert element), exactly as the
+  // local page does (RVW-942).
+  useEffect(() => {
+    if (showResult || !restoreFocus.current) return;
+    restoreFocus.current = false;
+    const opener = overlayOpenerRef.current;
+    if (opener !== null && opener.isConnected) opener.focus();
+    else statusRef.current?.focus();
+    overlayOpenerRef.current = null;
+  }, [showResult]);
 
   if (session === null) {
     return (
@@ -111,7 +126,8 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, error }: Online
   const seat = projection.seat;
   // Gate on the server-pushed `phase` (RVW-710), never on `legalBids.length`: an empty bid
   // list during bidding must not be read as "play is allowed".
-  const bidding = isBidding(session) && session.yourTurn;
+  const bidPhase = isBidding(session);
+  const yourBid = bidPhase && session.yourTurn;
   const canPlay = session.phase === "playerTurn" && session.yourTurn;
   // The scoped blind reveal (DES-030): present only in a blind round's bidding window.
   const blind = session.blindReveal !== undefined;
@@ -120,12 +136,18 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, error }: Online
   const opponents = botSeats(session.players, seat);
   const tintFor = makeTintFor(session.players);
   const finished = finishedTricks(session);
+  // RVW-1007 / RVW-948: the header's round/trick progress, from the SHARED `roundProgress`.
+  const progress = roundProgress(session);
   // TASK-075 / TASK-074: the viewer's own seat identity + live bid/tricks — the SAME pane the
   // opponents' hidden hands show, rendered in the SHARED `PlayerHand` (below), so the online view
   // is at parity with the local hand panel (REQ-016 AC6). The values come from the server's
   // `roundResults`; the seat index drives both the swatch and the name (DES-026).
   const humanIdentity = seatIdentity(session.players.indexOf(seat), seat, seat);
   const humanResult = session.roundResults[seat];
+  // TASK-077 / RVW-1008: the bid-vs-max total is kept visible while PLAYING (progress line) and
+  // while the bots bid (the bid-run line below) — exactly like the local game (REQ-010 AC7).
+  const playingBadge = !bidPhase ? bidVsMaxFromBids(session.bids, session.roundSize) : null;
+  const bidRunBadge = bidVsMaxFromBids(session.bids, session.roundSize);
 
   // The shared trick-result overlay (DES-024): the just-resolved trick from the projection.
   const resolved = session.lastResolvedTrick;
@@ -133,37 +155,62 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, error }: Online
     resolved !== null && resolved.winner !== undefined
       ? `${session.round}:${resolved.plays.map((play) => `${play.player}${cardLabel(play.card)}`).join(",")}`
       : null;
-  const showOverlay =
-    showResult &&
-    resolvedKey !== null &&
-    resolvedKey !== dismissedKey &&
-    session.phase !== "roundOver" &&
-    session.phase !== "matchOver";
+  // RVW-1000 / RVW-1034: the overlay is shown UNCONDITIONALLY (REQ-007 AC9) — including for a
+  // round's FINAL trick and the match's last one — mirroring the local page (RVW-928). The old
+  // `roundOver`/`matchOver` suppression is gone; `lastResolvedTrick` still returns the
+  // just-resolved trick at those boundaries. Only the count-growth + dismissed guards remain.
+  const showOverlay = showResult && resolvedKey !== null && resolvedKey !== dismissedKey;
+
+  function handleDismiss(): void {
+    restoreFocus.current = true;
+    setShowResult(false);
+    setDismissedKey(resolvedKey);
+  }
 
   return (
     <div style={{ display: "grid", gap: "0.75rem" }}>
+      {/* RVW-1010 / RVW-1038: while the trick-result overlay is open the board is `inert` (SC
+          2.4.3 / 1.3.2 — mirrors the local page). The overlay itself sits OUTSIDE this wrapper. */}
+      <div className="play-board" inert={showOverlay}>
+        {/* RVW-1007 (REQ-008 AC8 / REQ-016 AC6): the SHARED board chrome — title, the "Round N of
+            M · trick x/y" progress line and the in-match help / new-match controls — the SAME
+            header the local page mounts, carrying the responsive `.game-header` classes the phone
+            breakpoint (REQ-018) targets. */}
+      <BoardChrome
+        progress={progress}
+        turn={turnText(session, seat)}
+        bidVsMax={playingBadge}
+        onHelp={onHelp}
+        onNewMatch={onNewMatch}
+      />
+
       <p style={{ margin: 0, color: colors.text }}>
         Room <strong style={{ letterSpacing: "0.15em" }}>{projection.code}</strong> · you are {seat}
       </p>
 
-      {/* The shared status region (DES-008) — the same live region as the local game. */}
+      {/* The shared status region (DES-008) — the same live region as the local game.
+          RVW-1009 / RVW-1037: the turn, the latest BID and the trick RESULT are announced (the
+          projection carries `bids` + `lastResolvedTrick`), from the SHARED phrase builders — so an
+          AT user online hears the same lines as locally (REQ-103). */}
       <StatusRegion
+        regionRef={statusRef}
         round={session.round}
         rounds={session.rounds}
-        turn={turnPhrase(session, seat)}
-        result={null}
+        turn={turnText(session, seat)}
+        bid={latestBidText(session, seat)}
+        result={resultText(session, seat)}
         summary={summaryText(session, seat)}
       />
 
-      {/* TASK-077 (REQ-010 AC7 / REQ-007 / REQ-103 / REQ-016 AC6): while PLAYING the round's bids
-          are final — keep the bid-vs-max pressure visible on the round line, exactly like the
-          local game, using the SAME shared `BidVsMaxBadge` and the pure `bidVsMaxFromBids` (no
-          rule re-derived, REQ-007 AC6); the +/− sign is the non-colour cue (REQ-103). Hidden
-          before bidding starts (`isBidding` is true through the bidding window, `roundOver`). */}
-      {!isBidding(session) && (
+      {/* TASK-077 / RVW-1008 (REQ-010 AC7 / REQ-007 / REQ-103 / REQ-016 AC6): while the round is
+          BIDDING (and it is not the viewer's own turn — the BiddingStep carries it then) the
+          running total stays visible on the bid-run line, exactly like the local game, using the
+          SAME shared `BidVsMaxBadge` + the pure `bidVsMaxFromBids` (no rule re-derived). The +/−
+          sign is the non-colour cue (REQ-103). On the viewer's own bid turn it is hidden (the
+          BiddingStep below shows it — no duplicate). */}
+      {bidPhase && !yourBid && (
         <p style={{ margin: 0, color: colors.text }}>
-          <BidVsMaxBadge bidVsMax={bidVsMaxFromBids(session.bids, session.roundSize)} /> of{" "}
-          {session.roundSize} cards bid
+          <BidVsMaxBadge bidVsMax={bidRunBadge} /> of {session.roundSize} cards bid
         </p>
       )}
 
@@ -191,13 +238,13 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, error }: Online
         })}
       </div>
 
-      {bidding ? (
+      {yourBid ? (
         <BiddingStep
           tricks={session.roundSize}
           legalBids={session.legalBids}
           isLast={session.isLastBidder}
           equaliser={session.bidEqualiser}
-          bidVsMax={bidVsMaxFromBids(session.bids, session.roundSize)}
+          bidVsMax={bidRunBadge}
           onBid={onBid}
         />
       ) : (
@@ -226,8 +273,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, error }: Online
         // TASK-074 / REQ-016 AC6 (DES-027): the viewer's hand is the SHARED `PlayerHand` — the
         // SAME component the local game renders — so the online hand gains the human's own
         // seat-pane (bid + tricks, TASK-075), the sorted-by-value layout and the advisory
-        // "beats the trick" splitter (TASK-062), with no reduced online hand. The card colours,
-        // the seat tint and the two-step select→play interaction all match the local page.
+        // "beats the trick" splitter (TASK-062), with no reduced online hand.
         <PlayerHand
           cards={session.hand}
           interactive={canPlay}
@@ -266,19 +312,6 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, error }: Online
 
       <TrickHistory tricks={finished} human={seat} players={session.players} />
 
-      {showOverlay && resolved !== null && resolved.winner !== undefined && (
-        <TrickResultOverlay
-          trick={resolved}
-          players={session.players}
-          human={seat}
-          results={session.roundResults}
-          round={session.round}
-          trickNumber={resolvedTrickNumber(session)}
-          tintFor={tintFor}
-          onDismiss={() => setDismissedKey(resolvedKey)}
-        />
-      )}
-
       {error !== null && error !== undefined && (
         <p role="alert" style={{ margin: 0, color: colors.text }}>
           {error}
@@ -288,6 +321,26 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, error }: Online
       <button type="button" onClick={onBack} style={overlayButtonStyle()}>
         Leave
       </button>
+      </div>
+
+      {showOverlay && resolved !== null && resolved.winner !== undefined && (
+        <TrickResultOverlay
+          trick={resolved}
+          players={session.players}
+          human={seat}
+          results={session.roundResults}
+          // RVW-1036: at a round/match boundary the overlay shows the round being DISPLAYED (the
+          // just-completed one), not the session's already-advanced `round`.
+          round={displayedRound(session)}
+          trickNumber={resolvedTrickNumber(session)}
+          // RVW-1027: the single round-level COMPLETE flag (the engine selector), same as local.
+          roundComplete={roundComplete(session)}
+          tintFor={tintFor}
+          onDismiss={handleDismiss}
+        />
+      )}
     </div>
   );
 }
+
+export default OnlineMatch;
