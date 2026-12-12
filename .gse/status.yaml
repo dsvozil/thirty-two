@@ -23,7 +23,7 @@ health:
     traceability: 10                    # reverse traces synced (sprint-6 + 7); 3 LOW audit residual (retired REQ-003)
     git_hygiene: 9                    # main clean; tagged v0.7.0; no stray branches
     ai_integrity: 7                    # the recurring reverse-trace (7th) + the composition defect (CSP x LLM) + the inert checker
-  last_computed: "2026-12-12T00:07:24+00:00"                    # ISO 8601 timestamp
+  last_computed: "2026-12-12T00:07:39+00:00"                    # ISO 8601 timestamp
 
 # (Sprint complexity budget lives in plan.yaml.budget, per gse-orchestrator.md Sprint Plan
 # Maintenance. Micro mode — no plan.yaml — has no budget by design.
@@ -888,8 +888,8 @@ workflow_observations:
     sprint: 8
     timestamp: "2026-12-11T22:29:00+00:00"
     summarized: true
-last_activity: "/gse:fix"               # e.g., /gse:produce
-last_activity_timestamp: "2026-12-12T00:07:24+00:00"            # ISO 8601 timestamp
+last_activity: "/gse:deliver"               # e.g., /gse:produce
+last_activity_timestamp: "2026-12-12T00:07:39+00:00"            # ISO 8601 timestamp
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.

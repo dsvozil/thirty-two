@@ -1934,13 +1934,14 @@ items:
       implements: []
       derives_from: [INT-001]
     acceptance_criteria: "The entry menu shows a 'Leave a like' control opening a mask (Name, a 1–3 hearts selector, Send); on Send only, the server stores { name, hearts, date } in a JSON file on the persistent volume; the server keeps at most the last 60; the mask shows the last 10 (newest first); the name is required + length-capped and hearts ∈ 1..3; nothing is stored until Send; the endpoint is rate-limited; the deploy declares a volume so the file survives a redeploy."
-    status: done
+    status: delivered
+    delivered_at: "2026-12-12T00:07:39+00:00"
     completed_at: "2026-12-12T00:07:00+00:00"
     review_findings_fixed: 6
     requires_review: true
     origin: user
     origin_ref: "user request (chat) — reduced scope"
-    git: {branch: gse/sprint-09/feat/leave-a-like, branch_status: merged, worktree: .worktrees/sprint-09-feat-leave-a-like, worktree_status: active, last_commit: "e6fa819", uncommitted_changes: 0}
+    git: {branch: gse/sprint-09/feat/leave-a-like, branch_status: deleted, worktree: .worktrees/sprint-09-feat-leave-a-like, worktree_status: removed, last_commit: "e6fa819", uncommitted_changes: 0}
     github_issue: null
     test_evidence: {status: pass, campaign_ref: TCP-027, timestamp: "2026-12-11T22:46:37+00:00", pass_rate: 100, code_coverage: 96.13, summary: "440/440 tests pass (66 files); typecheck 0; build 0; check-docs 0; server/likes 96.87%, src/likes 100%. ATDD: TST-115..125. Full security hardening (trust proxy, same-origin, 4KB cap, strict validation, atomic store, per-IP rate limit, text-safe)."}
     created: "2026-12-11"
@@ -1957,11 +1958,12 @@ items:
       implements: [REQ-008]
       derives_from: [REQ-008, TASK-056, RVW-600]
     acceptance_criteria: "The play page shows exactly ONE 'How to play' control (in the header); the bidding step renders no 'How to play' control; activating the header control still opens the help overlay; keyboard reachability holds (REQ-103)."
-    status: reviewed
+    status: delivered
+    delivered_at: "2026-12-12T00:07:39+00:00"
     requires_review: true
     origin: user
     origin_ref: "user bug report (chat)"
-    git: {branch: gse/sprint-09/fix/how-to-play-dupe, branch_status: merged, worktree: .worktrees/sprint-09-fix-how-to-play-dupe, worktree_status: active, last_commit: "c23685c", uncommitted_changes: 0}
+    git: {branch: gse/sprint-09/fix/how-to-play-dupe, branch_status: deleted, worktree: .worktrees/sprint-09-fix-how-to-play-dupe, worktree_status: removed, last_commit: "c23685c", uncommitted_changes: 0}
     github_issue: null
     test_evidence: {status: pass, campaign_ref: TCP-030, timestamp: "2026-12-11T23:01:50+00:00", pass_rate: 100, code_coverage: 96.13, summary: "452/452 tests; typecheck/build/check-docs 0. Regression RED first. Removed the duplicate BiddingStep How-to-play; the header control is the single entry."}
     created: "2026-12-11"
@@ -1978,11 +1980,12 @@ items:
       implements: [REQ-007, REQ-103]
       derives_from: [REQ-103, TASK-061]
     acceptance_criteria: "Every hearts/diamonds glyph in the UI is red (card faces AND text labels: help screen, trick history, the trick-result status line); clubs/spades stay dark; the suit glyph remains the non-colour cue; the red pair keeps >= 4.5:1 (REQ-103); a test asserts the text-label colour."
-    status: reviewed
+    status: delivered
+    delivered_at: "2026-12-12T00:07:39+00:00"
     requires_review: true
     origin: user
     origin_ref: "user bug report (chat)"
-    git: {branch: gse/sprint-09/fix/suit-colour-everywhere, branch_status: merged, worktree: .worktrees/sprint-09-fix-suit-colour-everywhere, worktree_status: active, last_commit: "77fc123", uncommitted_changes: 0}
+    git: {branch: gse/sprint-09/fix/suit-colour-everywhere, branch_status: deleted, worktree: .worktrees/sprint-09-fix-suit-colour-everywhere, worktree_status: removed, last_commit: "77fc123", uncommitted_changes: 0}
     github_issue: null
     test_evidence: {status: pass, campaign_ref: TCP-031, timestamp: "2026-12-11T23:08:11+00:00", pass_rate: 100, code_coverage: 96.19, summary: "456/456 tests pass (69 files); typecheck/build/check-docs 0. Regression RED first. CardLabel colours hearts/diamonds red in the help, history and status text."}
     created: "2026-12-11"
@@ -1999,13 +2002,14 @@ items:
       implements: [REQ-011, REQ-007]
       derives_from: [REQ-011, RVW-953, TASK-053, TASK-055]
     acceptance_criteria: "After a non-final trick the UI never applies the hit +10 bonus: the overlay, the compact pane and the scoreboard show a provisional/neutral state; the 'bonus + tricks = score' equation appears only when the round is complete; a round's final score equals the engine's scoreRound on the complete tricks; tests cover both a mid-round (no bonus) and a round-end (correct score) case."
-    status: done
+    status: delivered
+    delivered_at: "2026-12-12T00:07:39+00:00"
     completed_at: "2026-12-12T00:07:00+00:00"
     review_findings_fixed: 2
     requires_review: true
     origin: user
     origin_ref: "user bug report (chat)"
-    git: {branch: gse/sprint-09/fix/round-sumup, branch_status: merged, worktree: .worktrees/sprint-09-fix-round-sumup, worktree_status: active, last_commit: "0b25c35", uncommitted_changes: 0}
+    git: {branch: gse/sprint-09/fix/round-sumup, branch_status: deleted, worktree: .worktrees/sprint-09-fix-round-sumup, worktree_status: removed, last_commit: "0b25c35", uncommitted_changes: 0}
     github_issue: null
     test_evidence: {status: pass, campaign_ref: TCP-028, timestamp: "2026-12-11T22:53:28+00:00", pass_rate: 100, code_coverage: 96.14, summary: "447/447 tests pass (67 files); typecheck 0; build 0; check-docs 0. Regression test RED first (10 failed). roundResults gains scored; the hit bonus gated to a completed round."}
     created: "2026-12-11"
@@ -2022,13 +2026,14 @@ items:
       implements: [REQ-007, REQ-011, REQ-103]
       derives_from: [REQ-007, TASK-053, TASK-055, TASK-068]
     acceptance_criteria: "The trick-result overlay shows a Bid column (the bid value in blue); each row shows the live achieved/over/under state in green (achieved) or red (over/under) with a text cue (never colour alone, REQ-103); the hit bonus / final points are still only shown when the round is complete (TASK-068); a test asserts the bid colour + the status colour mapping."
-    status: done
+    status: delivered
+    delivered_at: "2026-12-12T00:07:39+00:00"
     completed_at: "2026-12-12T00:07:00+00:00"
     review_findings_fixed: 4
     requires_review: true
     origin: user
     origin_ref: "user request (chat)"
-    git: {branch: gse/sprint-09/feat/sumup-bid-colours, branch_status: merged, worktree: .worktrees/sprint-09-feat-sumup-bid-colours, worktree_status: active, last_commit: "c4357d7", uncommitted_changes: 0}
+    git: {branch: gse/sprint-09/feat/sumup-bid-colours, branch_status: deleted, worktree: .worktrees/sprint-09-feat-sumup-bid-colours, worktree_status: removed, last_commit: "c4357d7", uncommitted_changes: 0}
     github_issue: null
     test_evidence: {status: pass, campaign_ref: TCP-029, timestamp: "2026-12-11T22:57:19+00:00", pass_rate: 100, code_coverage: 96.16, summary: "452/452 tests pass (68 files); typecheck/build/check-docs 0. ATDD: sumup Bid column (blue) + live achieved/over-under status (green/red); bonus still gated to a completed round."}
     created: "2026-12-11"
@@ -2046,13 +2051,14 @@ items:
       derives_from: [REQ-007, DES-008]
     tests: omitted (DEC-047 — user directive)
     acceptance_criteria: "The visible match UI shows 'Round N of M' (and the match-end summary) but NOT the turn, bid or trick-result lines; those three remain in the DOM as visually-hidden (sr-only) live-region content so REQ-103 announcements are preserved; no other UI regresses."
-    status: done
+    status: delivered
+    delivered_at: "2026-12-12T00:07:39+00:00"
     completed_at: "2026-12-12T00:07:00+00:00"
     review_findings_fixed: 2
     requires_review: true
     origin: user
     origin_ref: "user request (chat)"
-    git: {branch: gse/sprint-09/feat/lean-status, branch_status: merged, worktree: .worktrees/sprint-09-feat-lean-status, worktree_status: active, last_commit: "8646e49", uncommitted_changes: 0}
+    git: {branch: gse/sprint-09/feat/lean-status, branch_status: deleted, worktree: .worktrees/sprint-09-feat-lean-status, worktree_status: removed, last_commit: "8646e49", uncommitted_changes: 0}
     github_issue: null
     test_evidence: {status: pass, campaign_ref: TCP-035, timestamp: "2026-12-11T23:22:57+00:00", pass_rate: 100, code_coverage: 96.19, summary: "465/465 tests; typecheck/build/check-docs 0. Tests omitted (DEC-047; acceptance test deferred to TASK-074). StatusRegion: turn/bid/result lines sr-only; 'Round N of M' visible."}
     created: "2026-12-11"
@@ -2070,13 +2076,14 @@ items:
       derives_from: [REQ-013, DES-026, TASK-057, TASK-061]
     tests: omitted (DEC-047 — user directive)
     acceptance_criteria: "Every player in the history lines is shown in their seat colour (from the single seat-identity source); the trick winner is emphasised; the colours are text-safe (>= 4.5:1, REQ-103) and never colour alone (the name/glyph carries the meaning); hearts/diamonds glyphs in the same lines are red (TASK-067)."
-    status: done
+    status: delivered
+    delivered_at: "2026-12-12T00:07:39+00:00"
     completed_at: "2026-12-12T00:07:00+00:00"
     review_findings_fixed: 1
     requires_review: true
     origin: user
     origin_ref: "user request (chat)"
-    git: {branch: gse/sprint-09/feat/history-colours, branch_status: merged, worktree: .worktrees/sprint-09-feat-history-colours, worktree_status: active, last_commit: "c361076", uncommitted_changes: 0}
+    git: {branch: gse/sprint-09/feat/history-colours, branch_status: deleted, worktree: .worktrees/sprint-09-feat-history-colours, worktree_status: removed, last_commit: "c361076", uncommitted_changes: 0}
     github_issue: null
     test_evidence: {status: pass, campaign_ref: TCP-032, timestamp: "2026-12-11T23:12:07+00:00", pass_rate: 100, code_coverage: 96.19, summary: "466/466 tests; typecheck/build/check-docs 0. Tests omitted per DEC-047. History seat colours (text-safe variants >=4.5:1) + winner bold; single feat commit."}
     created: "2026-12-11"
@@ -2094,13 +2101,14 @@ items:
       derives_from: [REQ-014, TASK-054, TASK-068]
     tests: omitted (DEC-047 — user directive)
     acceptance_criteria: "The points panel shows only a seat identity (colour + (Pn) tag + name) and the total points, sorted by points (winner first); there is no Bid, Result or Tricks column; the winner is named only at match end (REQ-014 AC4); the seat colour is never the sole cue (REQ-103); a test asserts the lean columns."
-    status: done
+    status: delivered
+    delivered_at: "2026-12-12T00:07:39+00:00"
     completed_at: "2026-12-12T00:07:00+00:00"
     review_findings_fixed: 3
     requires_review: true
     origin: user
     origin_ref: "user request (chat)"
-    git: {branch: gse/sprint-09/feat/points-leaderboard, branch_status: merged, worktree: .worktrees/sprint-09-feat-points-leaderboard, worktree_status: active, last_commit: "c617442", uncommitted_changes: 0}
+    git: {branch: gse/sprint-09/feat/points-leaderboard, branch_status: deleted, worktree: .worktrees/sprint-09-feat-points-leaderboard, worktree_status: removed, last_commit: "c617442", uncommitted_changes: 0}
     github_issue: null
     test_evidence: {status: pass, campaign_ref: TCP-033, timestamp: "2026-12-11T23:16:02+00:00", pass_rate: 100, code_coverage: 96.19, summary: "465/465 tests; typecheck/build/check-docs 0. Tests omitted per DEC-047. Points panel reduced to Player + Points (leaderboard); supersedes REQ-013 AC3 (DEC-048)."}
     created: "2026-12-11"
@@ -2117,13 +2125,14 @@ items:
       implements: [REQ-016]
       derives_from: [REQ-016, TASK-058, OQ-009]
     acceptance_criteria: "An updated online-parity test asserts the online view renders the same components/roles as the local game including the sprint-9 UI; the sprint-8 parity fixes (RVW-926/927) still hold; OQ-009 is closed with a live two-client check (or explicitly deferred with a recorded reason); TST-112 holds; the 'Leave a like' overlay's local-only scope is confirmed or extended."
-    status: done
+    status: delivered
+    delivered_at: "2026-12-12T00:07:39+00:00"
     completed_at: "2026-12-12T00:07:00+00:00"
     review_findings_fixed: 9
     requires_review: true
     origin: user
     origin_ref: "user directive (chat)"
-    git: {branch: gse/sprint-09/test/online-parity-verify, branch_status: merged, worktree: .worktrees/sprint-09-test-online-parity-verify, worktree_status: active, last_commit: "610636e", uncommitted_changes: 0}
+    git: {branch: gse/sprint-09/test/online-parity-verify, branch_status: deleted, worktree: .worktrees/sprint-09-test-online-parity-verify, worktree_status: removed, last_commit: "610636e", uncommitted_changes: 0}
     github_issue: null
     test_evidence: {status: pass, campaign_ref: TCP-036, timestamp: "2026-12-11T23:31:46+00:00", pass_rate: 100, code_coverage: 96.2, summary: "495/495 tests (74 files); typecheck/build/check-docs 0. +30 tests for TASK-071/072/073/075 + the online parity test (11) + a served-build smoke (TST-131, 22 checks). ONLINE PARITY GAP FIXED: the online hand routes through the shared PlayerHand. OQ-009 PARTIALLY resolved (served-build half closed; browser half deferred)."}
     created: "2026-12-11"
@@ -2141,13 +2150,14 @@ items:
       derives_from: [REQ-007, TASK-055, TASK-068, TASK-073]
     tests: omitted (DEC-047 — user directive)
     acceptance_criteria: "The human's hand panel shows the human's own bid (blue) + tricks (green == bid / red otherwise, with a text cue); it is the ONLY place the human's bid/tricks appear (no other panel repeats them); the status is a live indicator that never implies the +10 bonus (TASK-068); keyboard/no-regression (REQ-103); a test asserts the display + its colour mapping."
-    status: done
+    status: delivered
+    delivered_at: "2026-12-12T00:07:39+00:00"
     completed_at: "2026-12-12T00:07:00+00:00"
     review_findings_fixed: 6
     requires_review: true
     origin: user
     origin_ref: "user request (chat)"
-    git: {branch: gse/sprint-09/feat/human-hand-pane, branch_status: merged, worktree: .worktrees/sprint-09-feat-human-hand-pane, worktree_status: active, last_commit: "3cba403", uncommitted_changes: 0}
+    git: {branch: gse/sprint-09/feat/human-hand-pane, branch_status: deleted, worktree: .worktrees/sprint-09-feat-human-hand-pane, worktree_status: removed, last_commit: "3cba403", uncommitted_changes: 0}
     github_issue: null
     test_evidence: {status: pass, campaign_ref: TCP-034, timestamp: "2026-12-11T23:21:31+00:00", pass_rate: 100, code_coverage: 96.2, summary: "465/465 tests; typecheck/build/check-docs 0. Tests omitted per DEC-047. New shared SeatPane; the human's hand gains the bid/tricks pane. PARITY GAP for TASK-074: the online hand is inline (not via PlayerHand)."}
     created: "2026-12-11"
@@ -2165,13 +2175,14 @@ items:
       implements: [REQ-007, REQ-010, REQ-011, REQ-103]
       derives_from: [REQ-007, TASK-055, TASK-075, TASK-052]
     acceptance_criteria: "Every seat's bid/tricks pane is shown in EVERY round, including the blind rounds (alongside the face-up reveal); it is a live indicator (neutral until the round is scored); the seat colour/name identity is single-sourced; no colour-alone (REQ-103). The pane's background is the seat's own colour tint (DES-026 single source) and every pane text colour keeps >= 4.5:1 on it (REQ-103)."
-    status: done
+    status: delivered
+    delivered_at: "2026-12-12T00:07:39+00:00"
     completed_at: "2026-12-12T00:07:00+00:00"
     review_findings_fixed: 3
     requires_review: true
     origin: user
     origin_ref: "user request (chat)"
-    git: {branch: gse/sprint-09/feat/pane-every-round, branch_status: merged, worktree: .worktrees/sprint-09-feat-pane-every-round, worktree_status: active, last_commit: "7db4413", uncommitted_changes: 0}
+    git: {branch: gse/sprint-09/feat/pane-every-round, branch_status: deleted, worktree: .worktrees/sprint-09-feat-pane-every-round, worktree_status: removed, last_commit: "7db4413", uncommitted_changes: 0}
     github_issue: null
     test_evidence: {status: partially-verified, campaign_ref: TCP-037, timestamp: "2026-12-11T23:34:56+00:00", pass_rate: null, code_coverage: null, summary: "NO test suite run (DEC-049, user directive). typecheck 0; build 0. Pane every round (new shared BlindHand) + the pane background = the seat tint; trickHit darkened to clear >=4.5:1 on every tint. UNVERIFIED by the suite - REVIEW must run the full suite."}
     created: "2026-12-11"
@@ -2188,13 +2199,14 @@ items:
       implements: [REQ-010, REQ-007, REQ-103]
       derives_from: [REQ-010, TASK-060, TASK-069]
     acceptance_criteria: "The bid-vs-max indicator ('+N'/'-N' — the total bids vs the round's cards) is shown during the trick play phase as well as while bidding (e.g. '-1 of 5 cards bid'); the sign is the non-colour cue (REQ-103); it reuses the BidVsMaxBadge/engine selector; it appears in the local and online views; not shown before bidding starts."
-    status: done
+    status: delivered
+    delivered_at: "2026-12-12T00:07:39+00:00"
     completed_at: "2026-12-12T00:07:00+00:00"
     review_findings_fixed: 2
     requires_review: true
     origin: user
     origin_ref: "user request (chat)"
-    git: {branch: gse/sprint-09/feat/bidvsmax-while-playing, branch_status: merged, worktree: .worktrees/sprint-09-feat-bidvsmax-while-playing, worktree_status: active, last_commit: "8e4f54a", uncommitted_changes: 0}
+    git: {branch: gse/sprint-09/feat/bidvsmax-while-playing, branch_status: deleted, worktree: .worktrees/sprint-09-feat-bidvsmax-while-playing, worktree_status: removed, last_commit: "8e4f54a", uncommitted_changes: 0}
     github_issue: null
     test_evidence: {status: partially-verified, campaign_ref: TCP-038, timestamp: "2026-12-11T23:36:17+00:00", pass_rate: null, code_coverage: null, summary: "NO test suite run (DEC-049). typecheck 0; build 0. Bid-vs-max badge shown during the trick play phase (local + online). UNVERIFIED by the suite - REVIEW must run the full suite."}
     created: "2026-12-11"
