@@ -201,7 +201,27 @@ _Profile `dimensions` unchanged (intermediate · collaborative · en · web); on
 
 ## Integration Outcomes
 
-*Populated by `/gse:integrate` (Axe 2 routing) — runs after COMPOUND. Empty until integration runs.*
+*Populated by `/gse:integrate` (runs after COMPOUND).*
+
+### Axe 1 (project) — applied
+
+| Change | Target |
+|--------|--------|
+| 5 new review `custom_checks` (behaviour-not-presence; Matrix-half reverse trace; no-rule-in-view as a **class** rule; security pass enumerates failure paths + deployment filesystem; push cadence) | `.gse/config.yaml → review.custom_checks` |
+| 2 refactor TASKs already added to the pool (TASK-078 sprint-9 LOW residue; TASK-079 behavioural-parity audit) | `.gse/backlog.yaml` (pool) |
+
+### Axe 2 (methodology) — skipped
+
+| Item | Reason |
+|------|--------|
+| All 10 themes (A–J) | `config.yaml → github.enabled: false` **and** `github.upstream_repo` unset → local-export route only. No `.gse/compound-tickets-draft.yaml` was produced (already absent). **Nothing submitted.** |
+
+### Axe 3 (competencies) — applied
+
+| Change | Target |
+|--------|--------|
+| LRN-011 (`structural-vs-behavioural-evidence`) — written by COMPOUND | `docs/learning/LRN-011-structural-vs-behavioural-evidence.md` |
+| `competency_map`: +1 topic (structural-vs-behavioural-evidence); 3 reinforced | `.gse/profile.yaml` |
 
 ### Submitted Issues
 
