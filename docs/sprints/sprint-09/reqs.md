@@ -293,7 +293,7 @@ gse:
   2. Given a round ends, when the panel updates, then the points are updated and the **round-winner display is removed**.
   3. Given the match ends, then the final points and the winner are shown.
   4. Given the points panel at any time, then each player's row is marked by that player's **seat colour** (a light tint from `theme.seatColors`, confirmed at DESIGN) **with a non-colour cue** (the seat's name/label); there is **no "winner" column** and no green winner marker; rows are sorted by points ("winner-first") throughout, and the winner is **named only at match end** (REQ-011 AC2) — mid-match no winner cue is shown — REQ-103 (never colour alone). *(sprint 8 — TASK-054)*
-- **Traces:** derives_from (TASK-027, TASK-007, TASK-054) | tested_by (TST-074, TST-104, TST-105) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-027, TASK-007, TASK-054) | tested_by (TST-074, TST-104, TST-105, TST-128) | supersedes (—) | superseded_by (—)
 
 ### REQ-015 — Select the bot's bidding difficulty
 
