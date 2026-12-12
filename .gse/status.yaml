@@ -1,906 +1,1285 @@
-# GSE-One Project Status
-# Auto-maintained by the GSE-One agent. Do not edit manually.
-# Schema aligned with current spec (see VERSION file at repository root)
-
-gse_version: "0.93.7"                  # filled by /gse:hug from VERSION registry at project init
-current_sprint: 9                      # promoted by /gse:plan --strategic on 2026-12-11
-current_phase: LC03                    # LC00 | LC01 | LC02 | LC03 — sprint 9 opening
-
-# Session pause state (set by /gse:pause, cleared by /gse:resume)
-session_paused: true                  # true between /gse:pause and /gse:resume
-pause_checkpoint: "checkpoint-2026-12-12-0030.yaml"                   # filename of the active checkpoint (e.g., checkpoint-2026-04-21-1430.yaml)
-# plan_status removed in v0.20.1 — use .gse/plan.yaml `status` field instead
-# (active | completed | abandoned). Fallback file-existence check for pre-v0.20 projects.
-
+gse_version: 0.93.7
+current_sprint: 9
+current_phase: LC03
+session_paused: true
+pause_checkpoint: checkpoint-2026-12-12-0030.yaml
 health:
-  score: 8.6                           # Composite score 0-10 (mean of dimensions) — refreshed at sprint 7 close
+  score: 8.6
   dimensions:
-    requirements_coverage: 10          # all active REQs covered; sprint-7 REQs synced
-    test_pass_rate: 10                 # 302/302; typecheck 0; build 0; check-docs 0
-    design_debt: 9                     # design overview carried; session.deck deprecated; minor drift
-    review_findings: 10                # 0 open (all 22 sprint-7 findings addressed)
-    complexity_budget: 3              # 37 vs 4 (a deliberate closure sprint, DEC-034)
-    traceability: 10                    # reverse traces synced (sprint-6 + 7); 3 LOW audit residual (retired REQ-003)
-    git_hygiene: 9                    # main clean; tagged v0.7.0; no stray branches
-    ai_integrity: 7                    # the recurring reverse-trace (7th) + the composition defect (CSP x LLM) + the inert checker
-  last_computed: "2026-12-12T00:07:39+00:00"                    # ISO 8601 timestamp
-
-# (Sprint complexity budget lives in plan.yaml.budget, per gse-orchestrator.md Sprint Plan
-# Maintenance. Micro mode — no plan.yaml — has no budget by design.
-# A top-level `complexity:` block was previously declared here but had no writer; retired in v0.52.0.)
-
-# P16 pushback detection — see spec P16 for increment/reset rules
-# Incremented: Gate decision accepted without modification, single-word confirmation of artefact
-# Reset to 0: user selects Discuss, asks why, modifies proposal, rejects option, or checkpoint triggers
-# Writes go through tools/counters.py (incr/reset) — never hand-edit (see counters_last_write below)
-consecutive_acceptances: 0             # primary counter — triggers pushback at threshold (beginner=3, intermediate=5, expert=8)
-pushback_dismissed: 0                  # times user chose "Everything looks good" — if >=2, suppress for rest of sprint
-
-# P16 root-cause discipline — see spec P16 "Root-Cause Discipline before patching" for rules
-# Incremented: patch applied but symptom persists (user reports again, or evidence test still fails)
-# Reset to 0: user confirms resolution, symptom explicitly changes, or new sprint promotion
-# Writes go through tools/counters.py (incr/reset) — never hand-edit
-fix_attempts_on_current_symptom: 0     # triggers devil-advocate escalation at threshold (beginner=2, intermediate=3, expert=4)
-
-# Deterministic integrity-counter ledger (P15/P16) — stamped by tools/counters.py on every
-# incr/reset of the three counters above. `counters.py health` compares it against
-# activity_history to flag >= 5 transitions without any counter write (backstop, run at go/resume).
-counters_last_write: "2026-12-10T15:20:25.845216Z"                # ISO 8601 — last integrity-counter write by counters.py
-
-# P6 scope reconciliation — recorded at start of creator activities (produce, task)
-# Used at closure to compute `git diff --name-status <sha>..HEAD` and detect scope drift
-# Cleared at activity closure; empty when not in a creator activity
-activity_start_sha: ""                 # HEAD SHA at the start of the current creator activity (cleared at closure)
-
-# P14 coach agent — pedagogy-axis history (spec P14 + agents/coach.md)
-# Each entry records a preamble offered by the coach and the user's response.
-# Used to respect `not-interested` (permanent suppress) and `not-now` (activity-scoped).
-# Persists across /gse:pause / /gse:resume.
-learning_preambles: []                 # list of { topic, offered_at, sprint, response, lrn_ref, timestamp }
-
-# P14 coach agent — inferred-gap ledger (only populated if coach.proactive_gap_detection: true)
-# Running record of friction patterns the coach observes during the sprint (pedagogy axis).
-# Reviewed at /gse:compound Axe 3; may seed new learning_goals with user consent.
-detected_gaps: []                      # list of { concept, source, occurrences, last_seen, addressed_by_lrn }
-
-# Coach agent — profile-calibration axis (persistent drift signals)
-# Accumulates observations where the user's behavior diverges from the declared HUG profile
-# (e.g., declared beginner but consistently skips explanations; declared autonomous but asks
-# for Gate on every low-risk decision). Debounced across sessions to avoid over-reacting.
-# Reviewed at /gse:compound Axe 3; may propose /gse:hug --update with user consent.
-profile_drift_signals: {}              # map of { dimension → { observations: int, last_seen, direction, evidence: [] } }
-
-# Coach agent — cross-sprint workflow-axes ledger (persistent)
-# Accumulates observations from the 7 workflow-monitoring axes
-# (sprint_velocity, workflow_health, quality_trends, engagement_pattern,
-#  process_deviation, sustainability, profile_calibration) throughout
-# the project's lifetime. Required by trend-based axes (quality_trends,
-# sprint_velocity, sustainability) that need ≥ 3 sprints of history.
-# At each sprint close, /gse:compound Axe 2 summarizes raw observations
-# into condensed trend entries (but does NOT purge them) — this keeps
-# the ledger bounded in size while preserving historical signal.
-# Schema: list of { axis, moment, observation, evidence, severity, timestamp, sprint, summarized: bool }
-# First session (2026-12-10): /gse:go on a previously uninitialised project — ran HUG inline,
-# created GSE state, recorded INT-001, set mode: full. Coach axes have no cross-sprint history
-# yet, so each returns skip. Recorded here per the coach contract (skip is itself an observation).
+    requirements_coverage: 10
+    test_pass_rate: 10
+    design_debt: 9
+    review_findings: 10
+    complexity_budget: 3
+    traceability: 10
+    git_hygiene: 9
+    ai_integrity: 7
+  last_computed: '2026-12-12T00:07:39+00:00'
+consecutive_acceptances: 0
+pushback_dismissed: 0
+fix_attempts_on_current_symptom: 0
+counters_last_write: '2026-12-10T15:20:25.845216Z'
+activity_start_sha: ''
+learning_preambles: []
+detected_gaps: []
+profile_drift_signals: {}
 workflow_observations:
-  - axis: workflow_health
-    moment: "activity_closure:/gse:go"
-    observation: "Project initialised (HUG inline, state created, INT-001 recorded, mode=full). No prior history to compare against."
-    evidence: "git 6ee14da; .gse/config.yaml mode=full; docs/intent.md INT-001"
-    severity: info
-    timestamp: "2026-12-10T09:05:29+00:00"
-    sprint: 0
-    summarized: false
-  - axis: workflow_health
-    moment: "activity_closure:/gse:collect"
-    observation: "LC01 inventory complete (25 project files, 1 tracked artefact, no sprint artefacts). No cross-sprint history yet — skip."
-    evidence: "docs/intent.md INT-001; .gse/backlog.yaml 9 tasks"
-    severity: info
-    timestamp: "2026-12-10T09:55:49+00:00"
-    sprint: 0
-    summarized: false
-  - axis: workflow_health
-    moment: "activity_closure:/gse:assess"
-    observation: "Gap analysis done: 8/9 goals uncovered (expected pre-sprint), 1 partial (deploy scaffolding). Pool covers all gaps."
-    evidence: "assess output 2026-12-10; docs/intent.md INT-001"
-    severity: info
-    timestamp: "2026-12-10T09:57:17+00:00"
-    sprint: 0
-    summarized: false
-  - axis: workflow_health
-    moment: "activity_closure:/gse:reqs"
-    observation: "Sprint 1 requirements approved; requirements-analyst pass added REQ-005 (turn order) and tightened 4 MEDIUMs — the review caught a load-bearing gap."
-    evidence: "docs/sprints/sprint-01/reqs.md; RVW-001..009"
-    severity: info
-    timestamp: "2026-12-10T10:08:28+00:00"
-    sprint: 1
-    summarized: false
-  - axis: workflow_health
-    moment: "activity_closure:/gse:design"
-    observation: "Design approved: pure RulesEngine; DEC-001..004. Security pass found no HIGH/MEDIUM (minimal surface). One inform-tier decision promoted to a Gate by the user (DEC-004)."
-    evidence: "docs/sprints/sprint-01/design.md; .gse/decisions.md; RVW-010..012"
-    severity: info
-    timestamp: "2026-12-10T10:14:43+00:00"
-    sprint: 1
-    summarized: false
-  - axis: process_deviation
-    moment: "activity_closure:/gse:preview"
-    observation: "Methodology deviation: preview-ahead of the sprint-2 play page (DEC-005). Recorded and visible; kept as a disposable scaffold. UX pass caught a HIGH (keyboard focus) fixed before approval."
-    evidence: "docs/sprints/sprint-01/preview.md; .gse/decisions.md DEC-005/DEC-006; RVW-013..022"
-    severity: info
-    timestamp: "2026-12-10T10:23:32+00:00"
-    sprint: 1
-    summarized: false
-  - axis: workflow_health
-    moment: "activity_closure:/gse:tests"
-    observation: "Test strategy approved (19 TSTs). The 'no PRODUCE without a test strategy' Hard guardrail is now satisfied for sprint 1."
-    evidence: "docs/sprints/sprint-01/test-strategy.md"
-    severity: info
-    timestamp: "2026-12-10T10:26:08+00:00"
-    sprint: 1
-    summarized: false
-  - axis: workflow_health
-    moment: "activity_closure:/gse:produce (TASK-001)"
-    observation: "TASK-001 produced atdd (11 tests pass). Detected and fixed a stale integration branch (was 10 commits behind main) before it could corrupt the DELIVER merge."
-    evidence: "feature commits dc99fee/cac26d1; integration merge 8f608b0"
-    severity: info
-    timestamp: "2026-12-10T10:29:08+00:00"
-    sprint: 1
-    summarized: false
-  - axis: workflow_health
-    moment: "activity_closure:/gse:produce (TASK-002)"
-    observation: "TASK-002 produced atdd (16 tests pass). Flagged a test-ownership gap (TST-014 winner-leads-next, TST-016 trick-timing) — to fold into TASK-003."
-    evidence: "commits ee74ddb/c9ff053; integration c9ff053"
-    severity: info
-    timestamp: "2026-12-10T10:43:44+00:00"
-    sprint: 1
-    summarized: false
-  - axis: workflow_health
-    moment: "activity_closure:/gse:produce (TASK-003)"
-    observation: "TASK-003 produced atdd (29 tests pass); folded in the unowned REQ-005/REQ-101 tests; refactored trick.ts to a shared helper (flagged in Scope Reconciliation)."
-    evidence: "commits 4764318/7865ec7/9943d59; integration 9943d59"
-    severity: info
-    timestamp: "2026-12-10T10:54:37+00:00"
-    sprint: 1
-    summarized: false
-  - axis: process_deviation
-    moment: "activity_closure:/gse:produce (TASK-003) — decision applied"
-    observation: "Closure items promoted to discussion; outcome: keep the shared helper but rename player aliases to role-agnostic Player1/Player2 (DEC-009). Applied via a refactor branch (TASK-001/002/003 files) and merged into integration."
-    evidence: "commit cc66162; .gse/decisions.md DEC-009"
-    severity: info
-    timestamp: "2026-12-10T11:02:09+00:00"
-    sprint: 1
-    summarized: false
-  - axis: workflow_health
-    moment: "activity_closure:/gse:produce (TASK-010)"
-    observation: "TASK-010 produced (33 tests pass) — sprint 1 fully produced at 4/4 points. Feature doc + no-dependency renderer; no new package added."
-    evidence: "commit 5f047f6; docs/sprints/sprint-01/{features.md,features.html}"
-    severity: info
-    timestamp: "2026-12-10T11:08:58+00:00"
-    sprint: 1
-    summarized: false
-  - axis: quality_trends
-    moment: "activity_closure:/gse:review"
-    observation: "Review found 4 HIGH + 13 MEDIUM + 16 LOW. HIGH: Docker build breaks (TST-019 vs .dockerignore), TST-018/TST-017 declared-but-missing, REQ-102 coverage floor unmeasurable yet reported pass. Theme: artefacts overstate what is verified."
-    evidence: "docs/sprints/sprint-01/review.md (RVW-023..055)"
-    severity: medium
-    timestamp: "2026-12-10T11:18:57+00:00"
-    sprint: 1
-    summarized: false
-  - axis: workflow_health
-    moment: "activity_closure:/gse:fix (HIGH)"
-    observation: "4 HIGH fixed (RVW-023/024/025/026): docs shipped in the build context; TST-018 policy test + TST-017 integration test implemented (play.ts composition); coverage provider added (src/game 94.44% lines). 37/37 tests. 13 MEDIUM remain open."
-    evidence: "commits 3595261/d60f78d/94385eb/8187b95; integration 8187b95"
-    severity: info
-    timestamp: "2026-12-10T11:25:03+00:00"
-    sprint: 1
-    summarized: false
-  - axis: workflow_health
-    moment: "sprint_close (compound): condensed"
-    observation: "Sprint 1 ran the full Full-mode flow; one fix round was inserted after review; no activity was silently skipped."
-    summary_text: "Full-mode sequence collect→…→deliver completed; review inserted a fix round; all HIGH/MEDIUM resolved before DELIVER."
-    severity_trend: improving
-    count_raw_entries: 5
-    sprint: 1
-    timestamp: "2026-12-10T11:37:00+00:00"
-    summarized: true
-  - axis: quality_trends
-    moment: "sprint_close (compound): condensed"
-    observation: "Tests grew 33→44 during REVIEW/FIX; 0 open HIGH/MEDIUM at delivery; coverage rose 94.44%→98.48%."
-    summary_text: "The review caught declared-but-missing tests and an unmeasurable coverage floor; FIX closed them. No regression. Quality signal improving."
-    severity_trend: improving
-    count_raw_entries: 3
-    sprint: 1
-    timestamp: "2026-12-10T11:37:00+00:00"
-    summarized: true
-  - axis: process_deviation
-    moment: "sprint_close (compound): condensed"
-    observation: "Three deviations recorded: preview-ahead (DEC-005), the accepted RVW-039 scaffold (DEC-011), and the DEC-009 mid-produce alias rename; the integration branch had diverged from main."
-    summary_text: "Deviations were small, explicit and recorded; the branch-topology divergence was caught and reconciled. Sprint boundaries held."
-    severity_trend: stable
-    count_raw_entries: 4
-    sprint: 1
-    timestamp: "2026-12-10T11:37:00+00:00"
-    summarized: true
-  - axis: workflow_health
-    moment: "activity_closure:/gse:reqs (sprint 2)"
-    observation: "REQ-006 (bot) approved; the requirements-analyst caught two HIGH ambiguities ('the cards it has not seen', 'beats the average') inherited from the intent. Resolved with explicit definitions; the played-card refinement deferred as a difficulty setting."
-    evidence: "docs/sprints/sprint-02/reqs.md; RVW-056..065"
-    severity: info
-    timestamp: "2026-12-10T12:47:38+00:00"
-    sprint: 2
-    summarized: false
-  - axis: workflow_health
-    moment: "activity_closure:/gse:design (sprint 2)"
-    observation: "DES-004 + DEC-013: the bot is a pure stateless function; the carried design's diagram labels were corrected for DEC-012. Security pass found no HIGH/MEDIUM (minimal surface)."
-    evidence: "docs/sprints/sprint-02/design.md; RVW-066/067"
-    severity: info
-    timestamp: "2026-12-10T12:51:47+00:00"
-    sprint: 2
-    summarized: false
-  - axis: workflow_health
-    moment: "activity_closure:/gse:preview (sprint 2)"
-    observation: "A bot feature walkthrough (feature preview, no UI). The user reviewed it as a rendered HTML page; approved."
-    evidence: "docs/sprints/sprint-02/preview.md; preview-sprint2.html"
-    severity: info
-    timestamp: "2026-12-10T12:56:02+00:00"
-    sprint: 2
-    summarized: false
-  - axis: workflow_health
-    moment: "activity_closure:/gse:tests (sprint 2)"
-    observation: "Sprint-2 test strategy approved (10 TSTs for the bot). The 'no PRODUCE without a test strategy' guardrail is satisfied."
-    evidence: "docs/sprints/sprint-02/test-strategy.md"
-    severity: info
-    timestamp: "2026-12-10T12:58:52+00:00"
-    sprint: 2
-    summarized: false
-  - axis: workflow_health
-    moment: "activity_closure:/gse:produce (TASK-004)"
-    observation: "TASK-004 produced atdd (55 tests, coverage 98.65%). Scope reconciled: all deltas traced to REQ-006."
-    evidence: "commits a0dc784/9060c3a; integration 9060c3a"
-    severity: info
-    timestamp: "2026-12-10T13:03:04+00:00"
-    sprint: 2
-    summarized: false
-  - axis: workflow_health
-    moment: "activity_closure:/gse:produce (TASK-014)"
-    observation: "TASK-014 produced (59 tests). Sprint 2 fully produced at 4/4 points; the doc-contract test now covers both sprints."
-    evidence: "commit 246f61c; docs/sprints/sprint-02/features.{md,html}"
-    severity: info
-    timestamp: "2026-12-10T13:06:14+00:00"
-    sprint: 2
-    summarized: false
-  - axis: quality_trends
-    moment: "activity_closure:/gse:review (sprint 2)"
-    observation: "Sprint-2 review: 0 HIGH, 9 MEDIUM, 9 LOW. The bot code is correct; the drift is in the artefacts (REQ-006 traces, design overview) and two tests (a tautological AC3 check; an unfalsifiable strict-inequality boundary). Two MEDIUMs are behavioural (Gate)."
-    evidence: "docs/sprints/sprint-02/review.md (RVW-068..085)"
-    severity: medium
-    timestamp: "2026-12-10T13:07:00+00:00"
-    sprint: 2
-    summarized: false
-  - axis: workflow_health
-    moment: "activity_closure:/gse:fix (sprint 2)"
-    observation: "9 MEDIUM + 6 LOW fixed; each fix proven with a before/after evidence test. 62 tests, coverage 98.69%. TASK-004 → done."
-    evidence: "commits 5e89453/4a6bb33/bd4b869/b30f897/aa6b501; integration bd4b869"
-    severity: info
-    timestamp: "2026-12-10T13:25:15+00:00"
-    sprint: 2
-    summarized: false
-  - axis: workflow_health
-    moment: "activity_closure:/gse:deliver (sprint 2)"
-    observation: "Sprint 2 delivered as v0.2.0: the bot opponent + feature doc. 62 tests, coverage 98.69%; 0 HIGH/MEDIUM open."
-    evidence: "merge 6ed7e6a; tag v0.2.0"
-    severity: info
-    timestamp: "2026-12-10T13:28:34+00:00"
-    sprint: 2
-    summarized: false
-  - axis: workflow_health
-    moment: "activity_closure:/gse:compound (sprint 2)"
-    observation: "Capitalization done; sprint-03 seeded. The dominant finding is recurrence: the sprint-1 corrective actions (branch-topology preflight, reverse-trace sync, full design amendment) were recorded but not implemented."
-    evidence: "docs/sprints/sprint-02/{compound,methodology-feedback,alignment}.md"
-    severity: medium
-    timestamp: "2026-12-10T13:29:00+00:00"
-    sprint: 2
-    summarized: false
-  - axis: workflow_health
-    moment: "sprint_close (compound): condensed"
-    observation: "Full-mode flow completed with one fix round; no activity silently skipped."
-    summary_text: "Sprint 2 ran collect→deliver with a review-driven fix; the two behavioural findings were Gate-routed to the user."
-    severity_trend: stable
-    count_raw_entries: 5
-    sprint: 2
-    timestamp: "2026-12-10T13:29:00+00:00"
-    summarized: true
-  - axis: quality_trends
-    moment: "sprint_close (compound): condensed"
-    observation: "0 HIGH (down from 4 in sprint 1); tests 44→62; coverage 98.48%→98.69%. The review's residual drift moved from build/coverage to artefacts/tests (traces, design overview, one tautological test)."
-    summary_text: "Quality improving: no HIGH defects; the recurring theme is artefacts lagging the code, plus two weak tests the fix pass strengthened."
-    severity_trend: improving
-    count_raw_entries: 4
-    sprint: 2
-    timestamp: "2026-12-10T13:29:00+00:00"
-    summarized: true
-  - axis: process_deviation
-    moment: "sprint_close (compound): condensed"
-    observation: "The record-only-on-main ↔ integration-branch divergence recurred a 3rd time; the sprint-1 corrective action was recorded but never implemented. FIX routed two behavioural findings to the user without recording a DEC."
-    summary_text: "Two process gaps persist across sprints: git-topology divergence and unjournaled behavioural Gates. Both have concrete improvement proposals in methodology-feedback.md."
-    severity_trend: degrading
-    count_raw_entries: 3
-    sprint: 2
-    timestamp: "2026-12-10T13:29:00+00:00"
-    summarized: true
-  - axis: workflow_health
-    moment: "activity_closure:/gse:reqs"
-    observation: "Sprint 3 requirements approved (REQ-007 play page; REQ-103 accessibility promoted to Must by the user). The requirements-analyst pass caught 10 issues — 1 HIGH (ACs named no assertion or test level), 6 MEDIUM, 3 LOW — all resolved within REQS; no outcome-relevant Gate skipped."
-    evidence: "docs/sprints/sprint-03/reqs.md; RVW-086..095"
-    severity: info
-    timestamp: "2026-12-10T14:09:19+00:00"
-    sprint: 3
-    summarized: false
-  - axis: workflow_health
-    moment: "activity_closure:/gse:design"
-    observation: "Sprint 3 design approved (DES-005..009; DEC-017..019). The user Gated the key choice — interactive orchestration into a pure src/game/session.ts — keeping the DEC-001 boundary structural rather than by review. Security design pass: 0 HIGH / 0 MEDIUM, 4 LOW (2 routed into TASK-006/TASK-009 acceptance criteria, 2 recorded as forward invariants)."
-    evidence: "docs/sprints/sprint-03/design.md; .gse/decisions.md DEC-017..019; RVW-096..099"
-    severity: info
-    timestamp: "2026-12-10T14:30:16+00:00"
-    sprint: 3
-    summarized: false
-  - axis: workflow_health
-    moment: "activity_closure:/gse:preview"
-    observation: "Sprint 3 preview closed (scaffold re-validated against REQ-007/REQ-103; build exit 0). UX heuristic pass 0 HIGH / 4 MEDIUM / 3 LOW — the two accessible MEDIUMs (turn live-region; table-surface card-border contrast) were folded into DES-008/DES-009; the missing-rules affordance deferred to TASK-021. No id leak; text contrast clean."
-    evidence: "docs/sprints/sprint-03/preview.md; RVW-100..106"
-    severity: info
-    timestamp: "2026-12-10T14:35:57+00:00"
-    sprint: 3
-    summarized: false
-  - axis: workflow_health
-    moment: "activity_closure:/gse:tests"
-    observation: "Sprint 3 test strategy approved: 16 TSTs (TST-030..045) — the session state machine (unit), the page↔engine wiring (integration), the import-graph + no-network policy tests, and the contrast/keyboard checks; focus visibility recorded as a manual check. Both review passes skipped (no trigger). This is the first strategy to add an integration layer."
-    evidence: "docs/sprints/sprint-03/test-strategy.md"
-    severity: info
-    timestamp: "2026-12-10T14:37:57+00:00"
-    sprint: 3
-    summarized: false
-  - axis: quality_trends
-    moment: "activity_closure:/gse:produce (TASK-005)"
-    observation: "TASK-005 (play page) produced ATDD — acceptance tests committed failing first, then the session module, the page and the colour tokens. 90/90 tests pass; src/game coverage 98.03%; build exit 0. The design under-specified the MatchSession shape (deck, roundTricks) — reconciled in design.md at closure. The integration-freshness preflight was applied for the first time (fast-forward before branching)."
-    evidence: "docs/sprints/sprint-03/test-reports/TCP-003-2026-12-10.md; branch gse/sprint-03/feat/play-page"
-    severity: info
-    timestamp: "2026-12-10T14:54:48+00:00"
-    sprint: 3
-    summarized: false
-  - axis: workflow_health
-    moment: "activity_closure:/gse:produce (TASK-017)"
-    observation: "TASK-017 (sprint-3 feature doc) produced: features.md + rendered features.html + 2 hand-authored SVGs; the shared TST-019 doc-contract test was extended IN PLACE (DEC-015) with a sprint-3 entry. 94/94 tests pass; build exit 0. All sprint-3 tasks now produced (budget 4/4)."
-    evidence: "docs/sprints/sprint-03/features.* ; tests/docs/features.test.ts"
-    severity: info
-    timestamp: "2026-12-10T14:59:17+00:00"
-    sprint: 3
-    summarized: false
-  - axis: quality_trends
-    moment: "activity_closure:/gse:review (sprint 3)"
-    observation: "Review of TASK-005/017: 29 findings (1 HIGH, 12 MEDIUM, 16 LOW) across 6 isolated perspectives + devil's advocate; security pass clean. HEADLINE: the recurring corrective actions recurred — the reverse-trace sync and the carried-artefact amendment shipped unimplemented for a 3rd sprint (RVW-107, HIGH). The code is honest (94 tests, 98.03%, no new dependency) but the ARTEFACTS lag it again. Two unfalsifiable tests (RVW-111/112), AC5 weaker than asserted (RVW-113), REQ-103's measurement misnamed (RVW-109/110)."
-    evidence: "docs/sprints/sprint-03/review.md"
-    severity: medium
-    timestamp: "2026-12-10T15:07:34+00:00"
-    sprint: 3
-    summarized: false
-  - axis: quality_trends
-    moment: "activity_closure:/gse:fix (sprint 3)"
-    observation: "FIX closed all 13 HIGH+MEDIUM findings. The HIGH (RVW-107) was fixed at the ROOT: the reverse-trace check already existed but was never run — it is now EXECUTED at /gse:deliver (DEC-020), and the REQ-007/103 links were synced. The two unfalsifiable tests were made falsifiable (TST-031 fixture; TST-037 relabelled honestly); the UI rule logic moved back into the session (isLeading/tricksWon); src/play coverage switched on (97.5%). 109 tests, build 0. RVW-110's manual focus check remains an honest human action — no invented evidence."
-    evidence: "docs/sprints/sprint-03/review.md; branch gse/sprint-03/fix/rvw-107"
-    severity: info
-    timestamp: "2026-12-10T15:20:00+00:00"
-    sprint: 3
-    summarized: false
-  - axis: workflow_health
-    moment: "activity_closure:/gse:deliver (sprint 3 → v0.3.0)"
-    observation: "Sprint 3 delivered as v0.3.0 (merge 87aa486, --no-ff): the playable page + accessibility; 109 tests; src/game 98.13% / src/play 97.5%. Clean delivery — no conflicts, tasks done, 0 open HIGH. All branches were pushed at sprint end (DEC-016) then cleaned up with backup tags. Phase LC03."
-    evidence: "docs/sprints/sprint-03/release.md; tag v0.3.0"
-    severity: info
-    timestamp: "2026-12-10T15:21:54+00:00"
-    sprint: 3
-    summarized: false
-  - axis: workflow_health
-    moment: "sprint_close (compound, sprint 3): condensed"
-    observation: "Full-mode flow collect→deliver with a review-driven fix; nothing silently skipped. The sprint's own review produced the only HIGH (RVW-107, the recurrence), fixed before delivery."
-    summary_text: "Sprint 3 ran the full lifecycle; the review caught the recurrence and it was root-fixed (DEC-020)."
-    severity_trend: stable
-    count_raw_entries: 9
-    sprint: 3
-    timestamp: "2026-12-10T15:22:30+00:00"
-    summarized: true
-  - axis: quality_trends
-    moment: "sprint_close (compound, sprint 3): condensed"
-    observation: "HIGH findings 4→0→1 (the 1 is the recurrence, not a new defect class); tests 44→62→109; coverage ~98% flat. Residual drift is artefacts/tests, not build/coverage."
-    summary_text: "Quality is high and rising; the recurring weakness is methodology-adherence (artefacts/tests), not code."
-    severity_trend: improving
-    count_raw_entries: 5
-    sprint: 3
-    timestamp: "2026-12-10T15:22:30+00:00"
-    summarized: true
-  - axis: process_deviation
-    moment: "sprint_close (compound, sprint 3): condensed"
-    observation: "Two process gaps closed: the git-topology divergence stopped (integration-freshness preflight, first application) and the reverse-trace check is now EXECUTED (DEC-020), not merely recorded. The 'recorded ≠ implemented' mode still drives the remaining prose-only lessons."
-    summary_text: "Process improved for two classes (git topology, reverse traces); the rest of the recorded lessons are still not engineered."
-    severity_trend: improving
-    count_raw_entries: 3
-    sprint: 3
-    timestamp: "2026-12-10T15:22:30+00:00"
-    summarized: true
-  - axis: quality_trends
-    moment: "activity_closure:/gse:compound (sprint 3)"
-    observation: "Capitalization done; sprint-04 seeded (10 REQs carried). Verdict is blunt: the recurrence was root-fixed for two classes (reverse-trace check executed; integration freshness) but the artefact-lag and test-falsifiability families recurred. 3 new LRN notes (engineering-checks, truth-in-measurement, ui-domain-seam). The coach now has 3/3 history — trends meaningful: the recurring failure is methodology-adherence, not code."
-    evidence: "docs/sprints/sprint-03/{compound,methodology-feedback,alignment}.md; LRN-003..005"
-    severity: medium
-    timestamp: "2026-12-10T15:22:30+00:00"
-    sprint: 3
-    summarized: false
-  - axis: workflow_health
-    moment: "activity_closure:/gse:integrate (sprint 3)"
-    observation: "INTEGRATE closed LC03: Axe 1 routed the sprint-3 lessons into 3 new review custom_checks (truth-in-measurement; no-rule-logic-in-the-view; reconcile-before-branching) and the 16 LOWs + the manual focus check into TASK-022. Axe 2 skipped (github.enabled false — local export preserved). Axe 3 already done (LRN-003..005). Sprint 3 cycle complete."
-    evidence: ".gse/config.yaml review.custom_checks; TASK-022"
-    severity: info
-    timestamp: "2026-12-10T15:24:00+00:00"
-    sprint: 3
-    summarized: false
-  - axis: workflow_health
-    moment: "activity_closure:/gse:plan (sprint 4 opening)"
-    observation: "Sprint 4 opened: LC01 opening (collect/assess/plan) after /gse:go's proposal was accepted. The first in-sprint advisor intake: #4 accepted — a VERIFIED typecheck defect on the released v0.3.0 (4 TS2322, broken by the post-check fix e75929a) → TASK-023 + DEC-021; #3 accepted-reframed — the deploy was already done out-of-band, so TASK-006 is delivered and its RVW-096 residue → TASK-022 + DEC-022. Sprint 4 = four 1-point tasks; budget 4."
-    evidence: ".gse/plan.yaml PLN-004; DEC-021/022; issues #3/#4"
-    severity: info
-    timestamp: "2026-12-11T09:28:05+00:00"
-    sprint: 4
-    summarized: false
-  - axis: quality_trends
-    moment: "activity_closure:/gse:reqs (sprint 4)"
-    observation: "Sprint 4 requirements approved: REQ-008 (menu), REQ-009 (help), REQ-104 (static checks), REQ-105 (no starter API surface), REQ-103 widened to all screens, REQ-007 re-anchored. The requirements-analyst found 10 issues (1 HIGH — REQ-103 Target vs Measurement, the truth-in-measurement class again) — all resolved in REQS; OQ-004 raised for DESIGN (the carried 'single screen' claim)."
-    evidence: "docs/sprints/sprint-04/reqs.md; RVW-136..145"
-    severity: info
-    timestamp: "2026-12-11T09:33:34+00:00"
-    sprint: 4
-    summarized: false
-  - axis: workflow_health
-    moment: "activity_closure:/gse:design (sprint 4)"
-    observation: "Sprint 4 design approved: DES-010 (menu/help as overlays over a preserved board, no router — DEC-023, the user's overlay proposal), DES-011 (express stays as the static host, the /api surface + db stripped — DEC-024, switched from the minimal-server approach A to B on the user's call), DES-012 (screens under src/play, reuse the tokens). The carried 'single screen' overview was reconciled (OQ-004). Security design pass: 0 HIGH/0 MED, 3 LOW (RVW-146..148) with actions folded into DES-011/DES-010."
-    evidence: "docs/sprints/sprint-04/design.md; DEC-023/024; RVW-146..148"
-    severity: info
-    timestamp: "2026-12-11T09:43:47+00:00"
-    sprint: 4
-    summarized: false
-  - axis: quality_trends
-    moment: "activity_closure:/gse:preview (sprint 4)"
-    observation: "Sprint 4 preview approved (static wireframe). UX heuristic pass: 1 HIGH / 6 MEDIUM / 3 LOW. The HIGH (RVW-149) — the pause menu had no exit and its only action discarded the paused match — was fixed in the design before the Gate, together with its coupled MEDIUM RVW-150 (nothing opened the menu mid-match): the menu gains Resume + a confirmed New match, and the play-page header gains a Menu opener. 3 MEDIUMs (help tie-break, turn order, overlay colour tokens) + 3 LOWs are carried as a PRODUCE/TESTS checklist. This is the second sprint running where a UI-truth/UX pass caught a user-blocking flow gap before code."
-    evidence: "docs/sprints/sprint-04/preview.md; RVW-149..158"
-    severity: info
-    timestamp: "2026-12-11T09:51:12+00:00"
-    sprint: 4
-    summarized: false
-  - axis: workflow_health
-    moment: "activity_closure:/gse:tests (sprint 4)"
-    observation: "Sprint 4 test strategy approved: 15 TSTs (TST-046..060) covering the overlay flow (incl. the RVW-149 pause/resume), the help content, the modal accessibility (the inert background), the typecheck gate (REQ-104) and the API-surface scan (REQ-105), plus a server test replacing the deleted tests/api.test.ts. The Playwright trigger ('the UI has grown') arrived but was declined again — the overlay adds no routing, so jsdom covers it (recorded honestly in the strategy)."
-    evidence: "docs/sprints/sprint-04/test-strategy.md"
-    severity: info
-    timestamp: "2026-12-11T09:55:18+00:00"
-    sprint: 4
-    summarized: false
-  - axis: quality_trends
-    moment: "activity_closure:/gse:produce (TASK-023)"
-    observation: "TASK-023 (the typecheck defect on the DELIVERED v0.3.0 — the first advisor ticket to land) produced ATDD: TST-056 committed failing (a policy test running `npm run typecheck`), then the fix typed `tests/theme.test.ts`'s helper as `CSSProperties` (assertions unchanged). 110/110 tests, `npm run typecheck` exits 0, build 0. The DELIVER preflight now runs the typecheck (DEC-021), so a type error cannot ship again."
-    evidence: "docs/sprints/sprint-04/test-reports/TCP-005-2026-12-11.md; branch gse/sprint-04/fix/typecheck-gate"
-    severity: info
-    timestamp: "2026-12-11T09:59:19+00:00"
-    sprint: 4
-    summarized: false
-  - axis: quality_trends
-    moment: "activity_closure:/gse:produce (TASK-022)"
-    observation: "TASK-022 produced ATDD: TST-057 (the API-surface policy scan) + TST-060 (the static-host test) committed failing first, then the strip — server/db.ts, src/api.ts, tests/api.test.ts deleted, server/app.ts static-only, the SPA fallback contract implemented (404 /api/*, HTML-only fallback, cache headers, nosniff). 118/118 tests, typecheck 0, build 0, coverage 98.64%. A real defect surfaced and was root-caused (sendFile's dotfile filter broke the fallback in a .worktrees/ path; fixed + the fixture made falsifiable). 9 sprint-3 LOWs also cleared; the manual TST-039 check stays a human action. Exceeded the literal task list with an STACK.md doc update (flagged)."
-    evidence: "docs/sprints/sprint-04/test-reports/TCP-006-2026-12-11.md; branch gse/sprint-04/feat/cleanups"
-    severity: info
-    timestamp: "2026-12-11T10:12:09+00:00"
-    sprint: 4
-    summarized: false
-  - axis: quality_trends
-    moment: "activity_closure:/gse:produce (TASK-020)"
-    observation: "TASK-020 (the menu overlay) produced ATDD: 8 acceptance tests committed failing first, then the overlay shell (App's Screen state, no router, board not remounted), Menu.tsx (on-load + the mid-match pause menu with Resume and a confirmed New match), the play-page Menu opener, the modal surface (dialog role, focus in/back, Esc, inert background) and the overlay colour tokens. 133/133 tests, typecheck 0, build 0, coverage 92.83% (the drop from 98.64 is the new UI). The UX pass's HIGH gap (RVW-149/150) is now real code. One sprint-3 test was legitimately re-pointed at the new entry (flagged)."
-    evidence: "docs/sprints/sprint-04/test-reports/TCP-007-2026-12-11.md; branch gse/sprint-04/feat/main-menu"
-    severity: info
-    timestamp: "2026-12-11T10:21:40+00:00"
-    sprint: 4
-    summarized: false
-  - axis: workflow_health
-    moment: "activity_closure:/gse:produce (TASK-021, sprint 4 complete)"
-    observation: "TASK-021 (the help content) produced ATDD — 138/138 tests, typecheck 0, build 0. All four sprint-4 tasks are now at `review` (budget 4/4): the typecheck gate (TASK-023), the API strip (TASK-022), the menu overlay + modal shell (TASK-020) and the help content (TASK-021). Four worktrees active (cleaned at DELIVER). Ready for REVIEW."
-    evidence: "docs/sprints/sprint-04/test-reports/TCP-008-2026-12-11.md; branch gse/sprint-04/feat/help-screen"
-    severity: info
-    timestamp: "2026-12-11T10:24:45+00:00"
-    sprint: 4
-    summarized: false
-  - axis: quality_trends
-    moment: "activity_closure:/gse:review (sprint 4)"
-    observation: "Sprint 4 review: 27 findings (1 HIGH, 9 MEDIUM, 17 LOW) via 6 isolated perspectives + the devil's advocate. The HIGH is the reverse-trace recurrence (4th). Two converging MEHs: the focus-return bug on menu→help→back, and the header's silent New match. The truth-in-measurement class recurred (TST-053 named keyboard but clicks). The DA DISPROVED one standard finding — the help's tie-break example IS reachable (a 300k-match simulation gave 1-1-rounds splits of 3-3/4-2/2-4) — preventing a correct artefact from being 'fixed'. Security: the API strip is complete and path-safe; 2 LOW hardening items. All four TASKs → fixing."
-    evidence: "docs/sprints/sprint-04/review.md; RVW-159..185"
-    severity: medium
-    timestamp: "2026-12-11T10:33:48+00:00"
-    sprint: 4
-    summarized: false
-  - axis: process_deviation
-    moment: "activity_deferral:/gse:fix (sprint 4)"
-    observation: "The sprint-4 FIX was POSTPONED by the user (DEC-025) — a deliberate methodology deviation: the 10 HIGH+MEDIUM (and 17 LOW) findings are carried by TASK-024 to a rules-settled sprint, and DELIVER is deferred. The four TASKs stay `fixing`; the sprint stays at the `fix` stage. The user's rationale: a future rules change (the common deck / prediction) may rewrite the help content. The orchestrator disclosed that only the help copy is rules-coupled — the HIGH (the reverse-trace recurrence) and 8 other MEDIUMs are rules-independent — but the user chose to postpone all; recorded with the excluded alternative. Consequence: DELIVER is blocked by the open HIGH (RVW-159) until TASK-024 or an override."
-    evidence: ".gse/decisions.md DEC-025; TASK-024"
-    severity: medium
-    timestamp: "2026-12-11T10:40:00+00:00"
-    sprint: 4
-    summarized: false
-  - axis: workflow_health
-    moment: "activity_closure:/gse:deliver (sprint 4 → v0.4.0)"
-    observation: "Sprint 4 delivered as v0.4.0 (merge edc2004, --no-ff) — the menu/help overlay, the starter-API strip, the typecheck gate, 9 LOWs; 138 tests, typecheck 0, build 0. DELIVERED WITH 10 REVIEW FINDINGS OPEN (1 HIGH + 9 MEDIUM) via an explicit override (DEC-025): the fix was postponed to a rules-settled sprint, carried by TASK-024. Notably the DEC-020 reverse-trace preflight FIRED on the four empty REQ tested_by links (RVW-159) — the machine works; the user chose to override it. Branches + worktrees cleaned (backup tags). LC03."
-    evidence: "docs/sprints/sprint-04/release.md; tag v0.4.0; DEC-025"
-    severity: medium
-    timestamp: "2026-12-11T10:44:00+00:00"
-    sprint: 4
-    summarized: false
-  - axis: workflow_health
-    moment: "sprint_promotion:/gse:plan (sprint 5)"
-    observation: "The reverse-trace defect has now recurred a 4th time (RVW-068→107→108→159); sprint 4 shipped with it deferred (DEC-025) even though the DEC-020 DELIVER preflight FIRED correctly — this is a process-adherence pattern, not a tooling gap. TASK-024 (must, 2 pts) carries all 27 findings; its AC already requires a failing-first test enforcing the sync. Recommendation: TASK-024 is the natural first-class home in the sprint about to open."
-    evidence: ".gse/status.yaml; DEC-020/025; RVW-159; TASK-024"
-    severity: high
-    timestamp: "2026-12-11T10:48:00+00:00"
-    sprint: 5
-    summarized: false
-  - axis: quality_trends
-    moment: "sprint_promotion:/gse:plan (sprint 5)"
-    observation: "Sprint 4 is the first quality regression after three improving sprints — health 7.8/10 (traceability 6, ai_integrity 5, review_findings 4) — driven by artefact lag, not code (138 tests, typecheck 0, build 0). The truth-in-measurement class recurred (TST-053 named 'keyboard' but clicks), a class already given a custom_check + LRN-004 in sprint 3. Recommendation: a partial stabilization before piling on new rules features."
-    evidence: ".gse/status.yaml health; RVW-164; LRN-004"
-    severity: high
-    timestamp: "2026-12-11T10:48:00+00:00"
-    sprint: 5
-    summarized: false
-  - axis: sprint_velocity
-    moment: "sprint_promotion:/gse:plan (sprint 5)"
-    observation: "Velocity is a stable 4 pts/sprint across four sprints (config budget_per_sprint: 4 — the calibration reference). The requested sprint-5 scope is 11 pts (TASK-019 + TASK-025 + TASK-007 + TASK-026 + TASK-027) — a 275 % over-commit, and the oldest maintenance (TASK-012/013/016/018, ~4 pts) never reaches the front. The user accepted the over-budget as a one-off (DEC-026). Recommendation recorded: re-anchor if over-budget sprints recur."
-    evidence: ".gse/plan.yaml PLN-005 budget; DEC-026"
-    severity: medium
-    timestamp: "2026-12-11T10:48:00+00:00"
-    sprint: 5
-    summarized: false
-  - axis: sustainability
-    moment: "sprint_promotion:/gse:plan (sprint 5)"
-    observation: "skip — no session-cadence or long-absence drift signal available; the debt-accumulation and over-scope signals are already surfaced under workflow_health and sprint_velocity (deferred to respect max_advice_per_check: 3)."
-    evidence: ""
-    severity: info
-    timestamp: "2026-12-11T10:48:00+00:00"
-    sprint: 5
-    summarized: false
-  - axis: quality_trends
-    moment: "activity_closure:/gse:reqs (sprint 5)"
-    observation: "Sprint 5 requirements approved — a rules revision: the deck relabelled 7–A, matches of 2–5 players, round prediction with a points model (REQ-010/011; REQ-003 retired), and two table-UX REQs (history/clear table, points panel). The requirements-analyst pass (Step 7.5) found 14 issues — 1 HIGH (a real REQ-007 vs REQ-010 bidding-order contradiction) + 6 MEDIUM + 7 LOW — all resolved inline. Notably RVW-159 (the 4th reverse-trace recurrence) was CLOSED at the source: REQ-008/009/104/105's tested_by + matrix cells synced, since REQS owns those links. Two OQs raised for DESIGN (the bot bid policy; the deck internal model)."
-    evidence: "docs/sprints/sprint-05/reqs.md; RVW-300..313"
-    severity: info
-    timestamp: "2026-12-11T11:05:00+00:00"
-    sprint: 5
-    summarized: false
-  - axis: workflow_health
-    moment: "activity_closure:/gse:design (sprint 5)"
-    observation: "Sprint 5 design approved — a rules-revision architecture. DEC-027 (deck = numeric rank 7..14 + rankLabel), DEC-028 (the engine generalises IN PLACE to 2–5 players — one engine, N=2 is a case), DEC-029 (a bidding phase + a points model replace the round scoring; REQ-003 retired), DEC-030 (two deterministic bot bid policies behind a bidding-difficulty setting → a lightweight REQ-015 amendment added at DESIGN). OQ-005/OQ-006 resolved. The carried overview was reconciled (deck, components, interfaces, data model, shared state). Security pass: no new surface (client-only). The scope grew by one small feature (REQ-015), recorded in plan coherence."
-    evidence: "docs/sprints/sprint-05/design.md; DEC-027..030; DES-013..017"
-    severity: info
-    timestamp: "2026-12-11T11:25:00+00:00"
-    sprint: 5
-    summarized: false
-  - axis: workflow_health
-    moment: "activity_closure:/gse:preview (sprint 5)"
-    observation: "Sprint 5 preview approved (static wireframes). The UX heuristic pass found 1 HIGH / 6 MEDIUM / 3 LOW. The HIGH (RVW-400) exposed a real traceability gap: REQ-009 (help) was modified this sprint but had NO implementing task, so the help would ship teaching the retired rules — fixed by adding TASK-029 (help refresh, +1 pt → budget 12) and by making the bid constraint discoverable in the bidding step. The 6 MEDIUMs were fixed in the wireframe (hand visible during bidding, labelled Tricks disclosure, points panel legibility + hit/miss, menu default/labels, 5-player wrapping, bidding-modal a11y); 3 LOWs → UX Notes. This is the third sprint running where a UI/UX pass caught a user-blocking gap before code."
-    evidence: "docs/sprints/sprint-05/preview.md; RVW-400..409; TASK-029"
-    severity: medium
-    timestamp: "2026-12-11T11:45:00+00:00"
-    sprint: 5
-    summarized: false
-  - axis: workflow_health
-    moment: "activity_closure:/gse:tests (sprint 5)"
-    observation: "Sprint 5 test strategy approved: 17 TSTs (TST-061..077) covering the rules revision — the rank deck, the N-player deal/trick/rotation, the bidding order + the no-total-hits boundary (incl. r=1), the points chain, the bot card + bid (both policies), and the menu/bidding/table/points/help UI. REQ-003's tests retired; TST-050/051 superseded by TST-075. Both review passes skipped (no auto-trigger). Tests are written ATDD during PRODUCE (config strategy: auto)."
-    evidence: "docs/sprints/sprint-05/test-strategy.md; TST-061..077"
-    severity: info
-    timestamp: "2026-12-11T12:00:00+00:00"
-    sprint: 5
-    summarized: false
-  - axis: quality_trends
-    moment: "activity_closure:/gse:review (sprint 5)"
-    observation: "Sprint 5 review: 2 HIGH + 11 MEDIUM + ~22 LOW via 7 isolated perspectives + the devil's advocate (which also ran project-audit.py). Both HIGHs CONVERGE across perspectives: the reverse-trace recurrence (5th — the sprint-5 changed/added REQs' links unsynced) and four declared-but-missing tests (TST-068/071/076/077; TST-076's bidding-focus behaviour also absent). The DA verified the headline claims sound (181/181, the rank model, the bidding + no-total-hits incl. r=1, the COMPLETE points transition, no surviving 2-player assumption, the RVW-159 four synced). Security: no new surface; 2 LOW advisories on unchanged files → TASK-031/032. The pre-existing header New-match → TASK-024. All 7 TASKs → fixing."
-    evidence: "docs/sprints/sprint-05/review.md; RVW-500..627; AUD-001..006"
-    severity: medium
-    timestamp: "2026-12-11T13:45:00+00:00"
-    sprint: 5
-    summarized: false
-  - axis: quality_trends
-    moment: "activity_closure:/gse:fix (sprint 5)"
-    observation: "Sprint 5 FIX complete: the 2 HIGH + 11 MEDIUM resolved. Code (isolated fix agent): the four missing TSTs implemented (TST-068/071/076/077) + the bidding-step focus/trap/Esc, the biddingContext selector (view no longer re-derives the rule), bidding.ts made a pure leaf (module cycle gone), playMatch documented honestly, help-from-bidding, the difficulty consequence hints, and the LOW cleanups. Docs/state (orchestrator): the reverse-trace sync for all sprint-5 REQs, the design contracts + wording, TASK-007 implements REQ-015, TST-078 defined, plan/status reconciled, the pre-existing advisories → TASK-031/032. 194 tests (from 181), typecheck 0, build 0, 96.56%. A heading-level format drift (TST headings H4 vs the template's H3) was normalized across all strategies so the DEC-020 audit parser finds the links; residual audit = 1 MEDIUM (REQ-102) + 3 LOW (TST-009/010/011) → TASK-033. All 7 tasks → done."
-    evidence: "gse/sprint-05/fix/review-findings; docs/sprints/sprint-05/review.md §Fix resolution; RVW-500..627"
-    severity: medium
-    timestamp: "2026-12-11T14:05:00+00:00"
-    sprint: 5
-    summarized: false
-  - axis: workflow_health
-    moment: "activity_closure:/gse:deliver (sprint 5 → v0.5.0)"
-    observation: "Sprint 5 delivered as v0.5.0 (merge dbdfd33, --no-ff) — the rules revision: the rank deck 7–A, the in-place 2–5-player engine, round prediction with the points model (REQ-003 retired), the history + points panels, the help refresh and the menu credit line; 194 tests, typecheck 0, build 0, coverage 96.56%. Review: 45 findings (2 HIGH + 11 MEDIUM + ~22 LOW) via 7 perspectives + the DA — ALL resolved at FIX. The 5th reverse-trace recurrence was caught and fixed, plus a TST-heading format drift (H4 vs the template's H3) normalized so the DEC-020 audit parser sees the links. Branches + worktrees cleaned (backup tags). LC03. Residual: TASK-031/032/033 + TASK-024 in the pool."
-    evidence: "docs/sprints/sprint-05/release.md; tag v0.5.0; DEC-026..030"
-    severity: medium
-    timestamp: "2026-12-11T14:20:00+00:00"
-    sprint: 5
-    summarized: false
-  - axis: quality_trends
-    moment: "activity_closure:/gse:compound (sprint 5)"
-    observation: "Capitalization done (docs/sprints/sprint-05/{compound,methodology-feedback,alignment}.md; sprint-06 seeded with the carried reqs/design/test-strategy). Blunt verdict: the CODE stayed high and honest (DA-verified: the rank model, the in-place 2–5 generalisation, the complete points transition, ATDD for all 7 tasks), but the recurring failure lives in the MEASUREMENT SUBSTRATE — the reverse-trace sync (5th), now shown to be structurally unchecked (the audit parser matched H4 headings against an H3 regex → a false pass); declared-vs-implemented TSTs; artefact-lag; the over-budget norm (13 vs 4). 1 new LRN (LRN-006, the measurement substrate)."
-    evidence: "docs/sprints/sprint-05/compound.md; methodology-feedback.md; alignment.md; LRN-006"
-    severity: medium
-    timestamp: "2026-12-11T14:35:00+00:00"
-    sprint: 5
-    summarized: false
-  - axis: workflow_health
-    moment: "activity_closure:/gse:integrate (sprint 5)"
-    observation: "INTEGRATE closed LC03. Axe 1 → 4 config review.custom_checks (reverse traces cover CHANGED REQs; H3 TST heading format; declared-vs-implemented before REVIEW; design contracts match the code) + the pool (TASK-033 the residual audit, TASK-034 the checker self-test). Axe 2 → the methodology feedback written locally (no submission; github.upstream_repo unset). Axe 3 → LRN-006 (the measurement substrate). Sprint 5 cycle complete; sprint-06 seeded, awaiting /gse:go."
-    evidence: ".gse/config.yaml review.custom_checks; LRN-006; TASK-033/034; docs/sprints/sprint-06/"
-    severity: info
-    timestamp: "2026-12-11T14:40:00+00:00"
-    sprint: 5
-    summarized: false
-
-  - axis: workflow_health
-    moment: "activity_closure:/gse:integrate (sprint 6)"
-    observation: "INTEGRATE closed LC03. 3 config review.custom_checks (review co-location = the LRN-008 lesson; design-overview freshness; scoped reversal) + TASK-034 extended; LRN-008 (the review substrate). Fixed the 6th reverse-trace recurrence in the sprint-6 REQs. Sprint 6 delivered v0.6.0 AND deployed live (the online API answers 201). Sprint-07 seeded."
-    evidence: ".gse/config.yaml review.custom_checks; LRN-008; TASK-034; tag v0.6.0"
-    severity: medium
-    timestamp: "2026-12-11T16:30:00+00:00"
-    sprint: 6
-    summarized: false
-  - axis: workflow_health
-    moment: "activity_closure:/gse:deliver (sprint 7 → v0.7.0, the final sprint)"
-    observation: "Sprint 7 delivered as v0.7.0 (merge cec4f18) — the backlog closed: mobile UI, the LLM opponent, the pyramid rounds (reshuffle per round, 1..M,M..1), blind round 1, bot difficulty, display names, the sorted green-winner scoreboard, the online lobby human/bot count, CSP+non-root, online hardening, the checker, the LOW residue. 302/302 (two green runs), typecheck 0, build 0. Review: 22 findings (6 HIGH/10 MED/6 LOW) via 3 perspectives, 0 rejected — the key catch was the CSP x browser-direct-LLM COMPOSITION (two correct parallel changes that did not compose). Two parallel streams merged by hand (DEC-035). LC03."
-    evidence: "docs/sprints/sprint-07/release.md; tag v0.7.0; DEC-034/035"
-    severity: medium
-    timestamp: "2026-12-11T17:30:00+00:00"
-    sprint: 7
-    summarized: false
-  - axis: workflow_health
-    moment: "activity_closure:/gse:integrate (sprint 7 - the project closes)"
-    observation: "INTEGRATE closed the project lifecycle. 3 config review.custom_checks (cross-feature composition; verify the SERVED build; run the checker) + LRN-009 (verify the integration + the served build). Sprint-08 seeded + open-questions.md (OQ-007 the LLM CORS, OQ-008 the DB volume/TTL, OQ-009 the online live verification, OQ-010 TASK-018). Project: 7 sprints, 45 tasks all delivered, v0.7.0 live, 302/302, health 8.6. The recurring failure across all 7 sprints was NEVER code quality - always the measurement substrate."
-    evidence: "docs/learning/LRN-009-verify-the-integration.md; docs/sprints/sprint-07/open-questions.md; tag v0.7.0"
-    severity: medium
-    timestamp: "2026-12-11T17:45:00+00:00"
-    sprint: 7
-    summarized: false
-  - axis: workflow_health
-    moment: "activity_closure:/gse:task --quick (TASK-047)"
-    observation: "Quick-path bug fix (user report: 'cannot choose players in the main menu'). Root cause = the ModalDialog scroll fold, not the logic (jsdom cannot see layout, so TST-046 was green). Fix = the player-count + bidding-difficulty rows are now <select> dropdowns; dead .choice-row CSS removed; TST-046/071/088 updated. 302/302, typecheck 0, build 0. Delivered on its own as a pool TASK (sprint 7 is frozen); main -> v0.7.1, redeployed + verified live. The measuring-substrate theme recurs: the component test proves the wiring, not the visibility."
-    evidence: "bc11087; tag v0.7.1; TASK-047"
-    severity: info
-    timestamp: "2026-12-11T18:10:00+00:00"
-    sprint: 7
-    summarized: false
-  - axis: workflow_health
-    moment: "activity_closure:/gse:task --quick (TASK-048)"
-    observation: "Quick-path UI fix ('show the number of tricks won within a round per player'). The on-demand 'Tricks' column showed the match-cumulative tally; it now shows the current round's tricks (roundResults().tricks), consistent with the Bid/Result columns (all reset when a round rolls over). One test pinned the old cumulative value: retargeted to a mid-round fixture. 302/302, typecheck 0, build 0. Delivered as a pool TASK (sprint 7 frozen); v0.7.2 redeployed."
-    evidence: "5316f22; tag v0.7.2; TASK-048"
-    severity: info
-    timestamp: "2026-12-11T18:40:00+00:00"
-    sprint: 7
-    summarized: false
-  - axis: profile_calibration
-    moment: "activity_closure:/gse:pause (coach end-of-session)"
-    observation: "[coach advise, medium] Declared budget_per_sprint 4 no longer describes reality: sprints 1-4 matched it (4/4/4/4), sprints 5/6/7 ran 13/13/37 pts. complexity_budget scored 6/10 purely on the 37-vs-4 compare, not on weak work. Recalibrate via /gse:hug --update (raise to ~8-12) or declare over-budget the intended style."
-    evidence: "coach advise; .gse/config.yaml budget_per_sprint; DEC-026/DEC-034"
-    severity: medium
-    timestamp: "2026-12-11T14:31:00+00:00"
-    sprint: 7
-    summarized: false
-  - axis: sustainability
-    moment: "activity_closure:/gse:pause (coach end-of-session)"
-    observation: "[coach advise, medium] 7 sprints in ~33h, capped by a 37-pt closure sprint (spec section 8 guidance ~12 pts). Two quick fixes (TASK-047/048) + the deck landed in the same session after the sprint closed, with no recovery gap. Suggest a deliberate pause and more, smaller sprints next time."
-    evidence: "coach advise; activity_history; DEC-034"
-    severity: medium
-    timestamp: "2026-12-11T14:31:00+00:00"
-    sprint: 7
-    summarized: false
-  - axis: quality_trends
-    moment: "activity_closure:/gse:pause (coach end-of-session)"
-    observation: "[coach advise, low] Code quality stayed high for all 7 sprints (302/302, 0 open findings) but every sprint's findings came from the measuring substrate; ai_integrity is the only health dim < 8 (6/10). This session's two quick fixes were both substrate-invisible (jsdom: no scroll-fold, no cumulative-vs-round check). Reply: 17 accumulated review.custom_checks. Front-load the substrate in sprint 1 next project."
-    evidence: "coach advise; status.health.ai_integrity=6; .gse/config.yaml review.custom_checks"
-    severity: low
-    timestamp: "2026-12-11T14:31:00+00:00"
-    sprint: 7
-    summarized: false
-  - axis: workflow_health
-    moment: "activity_closure:/gse:pause (coach end-of-session)"
-    observation: "[coach skip] Full collect->...->deliver flow every sprint; review-driven fix inserted correctly; no activity silently skipped. The two frozen-sprint quick fixes (TASK-047/048) were sanctioned by the Sprint Freeze Invariant (<=1pt, no security, pool TASKs, no write into the frozen sprint) -> process_deviation also skip. sprint_velocity folded into profile_calibration; engagement_pattern low-value at project close."
-    evidence: "coach skip (workflow_health, process_deviation, sprint_velocity, engagement_pattern)"
-    severity: info
-    timestamp: "2026-12-11T14:31:00+00:00"
-    sprint: 7
-    summarized: false
-  - axis: workflow_health
-    moment: "activity_closure:/gse:task --quick (TASK-049)"
-    observation: "Quick-path mobile fix (user: 'is the in-match view optimized for smartphone? if not, bugfix and deploy'). Assessment: responsive but not optimized - each opponent hand was a full-width .bot-hand block (92px min-height) stacked vertically, so 2+ bots pushed the table and the player's own hand below the fold (the earlier 'only one opponent card' symptom). Fix: one wrapping .bot-hands row. 302/302, typecheck 0, build 0. Pool TASK; v0.7.3 redeployed. (Session resumed; pause cleared.)"
-    evidence: "e9bf3d2; tag v0.7.3; TASK-049; tests/play/mobile.test.tsx"
-    severity: info
-    timestamp: "2026-12-11T14:52:00+00:00"
-    sprint: 7
-    summarized: false
-  - axis: workflow_health
-    moment: "activity_closure:/gse:task --quick (TASK-050/051)"
-    observation: "Two quick-path changes, one deploy. TASK-050 (REQ-020, design change confirmed by the user via a Gate): round-1 blind now reveals ALL opponents' hands face-up in their own seat areas (was: only the seat to the left), fixing the multiplayer 'only one opponent' report. TASK-051: per-seat light tints on hands and cards (theme.seatColors), TST-038 extended for contrast. 309/309, typecheck 0, build 0. v0.7.4 redeployed. Note: the round-1 reveal is a behavioural rule change (DES-023 superseded)."
-    evidence: "b01a15d; tag v0.7.4; TASK-050, TASK-051; tests/theme.test.ts"
-    severity: info
-    timestamp: "2026-12-11T15:05:00+00:00"
-    sprint: 7
-    summarized: false
-  - axis: process_deviation
-    moment: "activity_closure:/gse:go after recovery check"
-    observation: "[coach advise, high] The measurement substrate - not code quality - was the recurring weakness in all 7 sprints (ai_integrity 6/10, the only dimension < 8; the 7th reverse-trace recurrence + the CSP x direct-LLM composition + an inert checker). The response has been to accrete 18 ad-hoc review.custom_checks rather than fix the source. Recommended: one canonical reverse-trace check + one declared-vs-implemented check wired into sprint-close (candidate /gse:audit coverage), then retire the checks it subsumes."
-    evidence: "coach advise; status.health.ai_integrity=6; .gse/config.yaml review.custom_checks (18)"
-    severity: high
-    timestamp: "2026-12-11T20:07:08+00:00"
-    sprint: 7
-    summarized: false
-  - axis: process_deviation
-    moment: "activity_closure:/gse:go after recovery check"
-    observation: "[coach advise, medium] docs/moreideas.md grew with items #14-#22 (new user feature requests) absent from the backlog, so the sprint-8 planning pass would not see them. Recommended: capture them (e.g. /gse:backlog add) before /gse:plan --strategic, so the pool reflects the real candidate set."
-    evidence: "coach advise; docs/moreideas.md lines 15-22"
-    severity: medium
-    timestamp: "2026-12-11T20:07:08+00:00"
-    sprint: 7
-    summarized: false
-  - axis: workflow_health
-    moment: "activity_closure:/gse:go after recovery check"
-    observation: "[coach advise, medium] Sprint 7 closed but the state carries unresolved consistency signals - the RVW-843 release.md/backlog discrepancy (TASK-018/OQ-010) and 4 carried OQs (OQ-007 LLM CORS, OQ-008 DB volume/TTL, OQ-009 live browser verification, OQ-010 compaction). Recommended: resolve them at the sprint-8 entry Gate; treat OQ-007 as scope-shaping."
-    evidence: "coach advise; docs/sprints/sprint-07/open-questions.md; RVW-843"
-    severity: medium
-    timestamp: "2026-12-11T20:07:08+00:00"
-    sprint: 7
-    summarized: false
-  - axis: workflow_health
-    moment: "activity_closure:/gse:go after recovery check"
-    observation: "[coach skip] profile_calibration, sprint_velocity, quality_trends, engagement_pattern, sustainability suppressed as already recorded (advise 2026-12-11T14:31) under the non-saturation rule; the budget recalibration belongs to /gse:hug --update and stays pending."
-    evidence: "coach skip"
-    severity: info
-    timestamp: "2026-12-11T20:07:08+00:00"
-    sprint: 7
-    summarized: false
-  - axis: sprint_velocity
-    moment: "sprint_promotion:/gse:plan --strategic (sprint 8)"
-    observation: "[coach advise, medium] Velocity is bimodal (4/4/4/4 then 13/13/37 vs budget_per_sprint 4). The sprint-8 pool (TASK-052..059) is entirely unestimated (complexity null) so the velocity-vs-budget check cannot be computed. Also flagged: TWO health dims sit at 6 (complexity_budget AND ai_integrity). Recommendation: estimate the 8 items before assigning them; then size a coherent ~4-pt slice, or re-anchor budget via /gse:hug --update."
-    evidence: "coach advise; plan-summary sprint 7; backlog TASK-052..059 complexity null; status.yaml health L22/L25"
-    severity: medium
-    timestamp: "2026-12-11T20:10:42+00:00"
-    sprint: 8
-    summarized: false
-  - axis: quality_trends
-    moment: "sprint_promotion:/gse:plan --strategic (sprint 8)"
-    observation: "[coach advise, medium] The sprint-8 pool is almost entirely the substrate-blind UI/layout class jsdom cannot see (TASK-053/055/057 overlay/blind-pane/history, 054/056 tints/format); TASK-047/049 both shipped green and were caught only by a user report. TASK-058's AC already names a real-browser check; OQ-009 (live-browser verification) is carried. Recommendation: promote a real-browser check (Playwright/OQ-009) to a first-class sprint-8 deliverable and require a visibility assertion per layout item."
-    evidence: "coach advise; status.yaml L675/L723; docs/sprints/sprint-07/open-questions.md OQ-009"
-    severity: medium
-    timestamp: "2026-12-11T20:10:42+00:00"
-    sprint: 8
-    summarized: false
-  - axis: workflow_health
-    moment: "sprint_promotion:/gse:plan --strategic (sprint 8)"
-    observation: "[coach advise, medium] The captured pool reverses/amends just-delivered intent without a corresponding OQ (TASK-052 amends REQ-020; TASK-054 reverses part of TASK-045/REQ-014; TASK-058 overlaps delivered TASK-040). Recommendation: at the entry Gate or sprint-8 REQS, raise one OQ per reversal + a REQ amendment for REQ-020/REQ-014 (the project's 'Scoped reversal' check + LRN-009 precedent); the same Gate consumes the 4 carried OQs."
-    evidence: "coach advise; TASK-052/054/058; .gse/config.yaml review.custom_checks (scoped reversal)"
-    severity: medium
-    timestamp: "2026-12-11T20:10:42+00:00"
-    sprint: 8
-    summarized: false
-  - axis: sustainability
-    moment: "sprint_promotion:/gse:plan --strategic (sprint 8)"
-    observation: "[coach skip] cadence/oversized-sprint already recorded (coach advise 2026-12-11T14:31). No new cadence signal since."
-    evidence: "coach skip"
-    severity: info
-    timestamp: "2026-12-11T20:10:42+00:00"
-    sprint: 8
-    summarized: false
-  - axis: workflow_health
-    moment: "activity_closure:/gse:plan (sprint 8 promotion)"
-    observation: "[coach skip] The coach already ran at sprint_promotion:/gse:plan --strategic (Step 0.6) this session and returned 3 advisories (sprint_velocity, quality_trends, workflow_health) plus a sustainability skip. Closure re-invocation suppressed as redundant under the non-saturation rule."
-    evidence: "coach skip; status.yaml workflow_observations 2026-12-11T20:10:42"
-    severity: info
-    timestamp: "2026-12-11T20:10:42+00:00"
-    sprint: 8
-    summarized: false
-  - axis: workflow_health
-    moment: "activity_closure:/gse:reqs (sprint 8)"
-    observation: "[coach skip] Sprint-8 requirements amended and approved (6 REQs); no new workflow signal beyond the sprint-promotion advisories and the requirements-analyst pass (8 findings, all resolved). No cross-sprint trend change."
-    evidence: "coach skip; docs/sprints/sprint-08/reqs.md"
-    severity: info
-    timestamp: "2026-12-11T20:22:35+00:00"
-    sprint: 8
-    summarized: false
-  - axis: quality_trends
-    moment: "activity_closure:/gse:design (sprint 8)"
-    observation: "[coach advise, low] The security design pass caught 2 HIGH findings that are NEW instances of the project's recurring 'composition' class — the extended blind reveal composed badly with the online hidden-state invariant, and a rule change silently opened an LLM egress path. Both were fixed at design (DEC-041/042), which is the cheapest slot. Positive signal: the design-time security pass is working. Trend: unchanged substrate theme, now pre-empted rather than found at REVIEW."
-    evidence: "design.md Security Notes RVW-909..913; .gse/decisions.md DEC-041/042"
-    severity: low
-    timestamp: "2026-12-11T20:29:01+00:00"
-    sprint: 8
-    summarized: false
-  - axis: process_deviation
-    moment: "activity_closure:/gse:preview (sprint 8)"
-    observation: "[coach advise, info] Scope changed at PREVIEW: the user added a new feature during the preview review (TASK-060, bid-vs-max indicator, +1 pt -> budget 11->12, tactical replan) and requested a permanent seat-identity invariant (DES-026). The review was conducted point-by-point (7 modifications M1-M7) — the user shaped the UI before PRODUCE. Note: this is the 2nd sprint running where a preview/UX pass changed scope (cf. sprint 5 TASK-029)."
-    evidence: "coach advise; .gse/plan.yaml scope_changes; TASK-060; DES-026"
-    severity: info
-    timestamp: "2026-12-11T20:57:46+00:00"
-    sprint: 8
-    summarized: false
-  - axis: workflow_health
-    moment: "activity_closure:/gse:tests (sprint 8)"
-    observation: "[coach skip] Test strategy approved (16 TSTs); the 'no PRODUCE without a test strategy' guardrail is satisfied. No new workflow signal."
-    evidence: "coach skip; docs/sprints/sprint-08/test-strategy.md"
-    severity: info
-    timestamp: "2026-12-11T20:59:14+00:00"
-    sprint: 8
-    summarized: false
-  - axis: workflow_health
-    moment: "sprint_close (compound, sprint 8): condensed"
-    observation: "Full-mode flow: collect/assess satisfied inline at the /gse:go capture (FC01); plan -> reqs -> design -> preview -> tests -> produce -> review -> fix -> deliver; one review-driven FIX round; no activity silently skipped (two closure re-invocations suppressed under the non-saturation rule)."
-    summary_text: "Sprint 8 ran the full lifecycle with a review-driven fix. The coach's salient signal: the captured pool REVERSED/amended just-delivered intent (TASK-052 amends REQ-020; TASK-054 reverses part of TASK-045) without a corresponding OQ at first — reconciled at REQS/DESIGN."
-    key_observations: ["captured pool reverses intent 2026-12-11T20:10:42", "tests skip 20:59:14"]
-    severity_trend: stable
-    count_raw_entries: 4
-    sprint: 8
-    timestamp: "2026-12-11T22:29:00+00:00"
-    summarized: true
-  - axis: quality_trends
-    moment: "sprint_close (compound, sprint 8): condensed"
-    observation: "0 HIGH; 19 MEDIUM + 16 LOW + 1 INFO; tests 302->409; coverage ~96%. Recurring classes: rule re-derived in a view (RVW-924, DA-falsified) + online-parity drift (RVW-926) + artefact lag (RVW-929..935). The sprint-promotion advisory (the pool is the jsdom-blind UI/layout class) proved out: 5 layout/visibility MEDs were green."
-    summary_text: "Quality stayed high (0 HIGH, 409/409); the residual is the measuring substrate — a policy scan blind to the rule class it enforces, and jsdom-blind layout caught only by review. The design-time security pass pre-empted 2 HIGH at the cheapest slot."
-    key_observations: ["design security pass RVW-909/910 -> DEC-041/042", "RVW-924/926", "RVW-938..942"]
-    severity_trend: stable
-    count_raw_entries: 2
-    sprint: 8
-    timestamp: "2026-12-11T22:29:00+00:00"
-    summarized: true
-  - axis: sprint_velocity
-    moment: "sprint_close (compound, sprint 8): condensed"
-    observation: "13 pts delivered vs budget_per_sprint 4 (DEC-036) — the 4th consecutive over-budget sprint (4/4/4/4 -> 13 -> 7 -> 37 -> 13). Three mid-sprint additions via tactical replan (TASK-060/061/062, +1/+1/+2). The pool was unestimated at promotion (coach flag)."
-    summary_text: "Velocity remains bimodal and the 4-point calibration is 4-for-4 wrong since sprint 4; the over-scope is recorded (DEC-036) but budget_per_sprint is un-reanchored — a pending /gse:hug --update."
-    key_observations: ["DEC-036", "coach 2026-12-11T20:10:42"]
-    severity_trend: degrading
-    count_raw_entries: 1
-    sprint: 8
-    timestamp: "2026-12-11T22:29:00+00:00"
-    summarized: true
-  - axis: process_deviation
-    moment: "sprint_close (compound, sprint 8): condensed"
-    observation: "Scope changed at PREVIEW (the user added TASK-060, +1 pt, and the permanent DES-026 seat-identity invariant) — the 2nd sprint running where a preview/UX pass changed scope (cf. sprint 5 TASK-029). No other deviation; the design-time security pass pre-empted 2 HIGH."
-    summary_text: "The only process deviation is a sanctioned, user-driven scope addition at PREVIEW; the activity sequence held and the security pass worked at design."
-    key_observations: ["coach 2026-12-11T20:57:46", "TASK-060", "DES-026"]
-    severity_trend: stable
-    count_raw_entries: 1
-    sprint: 8
-    timestamp: "2026-12-11T22:29:00+00:00"
-    summarized: true
-  - axis: sustainability
-    moment: "sprint_close (compound, sprint 8): condensed"
-    observation: "[coach skip] No new session-cadence or long-absence signal; the oversize-sprint signal is already carried under sprint_velocity."
-    summary_text: "No new sustainability signal — cadence/oversize patterns already recorded; sprint 8 adds nothing further."
-    key_observations: ["coach 2026-12-11T20:10:42 (skip)"]
-    severity_trend: stable
-    count_raw_entries: 1
-    sprint: 8
-    timestamp: "2026-12-11T22:29:00+00:00"
-    summarized: true
-last_activity: "/gse:integrate"               # e.g., /gse:produce
-last_activity_timestamp: "2026-12-12T00:15:54+00:00"            # ISO 8601 timestamp
-
-# Per-activity completion history (appended by orchestrator at each transition).
-# Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
-# Scoped to the current sprint — reset when `/gse:plan --strategic` creates a new sprint.
+- axis: workflow_health
+  moment: activity_closure:/gse:go
+  observation: Project initialised (HUG inline, state created, INT-001 recorded, mode=full).
+    No prior history to compare against.
+  evidence: git 6ee14da; .gse/config.yaml mode=full; docs/intent.md INT-001
+  severity: info
+  timestamp: '2026-12-10T09:05:29+00:00'
+  sprint: 0
+  summarized: false
+- axis: workflow_health
+  moment: activity_closure:/gse:collect
+  observation: "LC01 inventory complete (25 project files, 1 tracked artefact, no\
+    \ sprint artefacts). No cross-sprint history yet \u2014 skip."
+  evidence: docs/intent.md INT-001; .gse/backlog.yaml 9 tasks
+  severity: info
+  timestamp: '2026-12-10T09:55:49+00:00'
+  sprint: 0
+  summarized: false
+- axis: workflow_health
+  moment: activity_closure:/gse:assess
+  observation: 'Gap analysis done: 8/9 goals uncovered (expected pre-sprint), 1 partial
+    (deploy scaffolding). Pool covers all gaps.'
+  evidence: assess output 2026-12-10; docs/intent.md INT-001
+  severity: info
+  timestamp: '2026-12-10T09:57:17+00:00'
+  sprint: 0
+  summarized: false
+- axis: workflow_health
+  moment: activity_closure:/gse:reqs
+  observation: "Sprint 1 requirements approved; requirements-analyst pass added REQ-005\
+    \ (turn order) and tightened 4 MEDIUMs \u2014 the review caught a load-bearing\
+    \ gap."
+  evidence: docs/sprints/sprint-01/reqs.md; RVW-001..009
+  severity: info
+  timestamp: '2026-12-10T10:08:28+00:00'
+  sprint: 1
+  summarized: false
+- axis: workflow_health
+  moment: activity_closure:/gse:design
+  observation: 'Design approved: pure RulesEngine; DEC-001..004. Security pass found
+    no HIGH/MEDIUM (minimal surface). One inform-tier decision promoted to a Gate
+    by the user (DEC-004).'
+  evidence: docs/sprints/sprint-01/design.md; .gse/decisions.md; RVW-010..012
+  severity: info
+  timestamp: '2026-12-10T10:14:43+00:00'
+  sprint: 1
+  summarized: false
+- axis: process_deviation
+  moment: activity_closure:/gse:preview
+  observation: 'Methodology deviation: preview-ahead of the sprint-2 play page (DEC-005).
+    Recorded and visible; kept as a disposable scaffold. UX pass caught a HIGH (keyboard
+    focus) fixed before approval.'
+  evidence: docs/sprints/sprint-01/preview.md; .gse/decisions.md DEC-005/DEC-006;
+    RVW-013..022
+  severity: info
+  timestamp: '2026-12-10T10:23:32+00:00'
+  sprint: 1
+  summarized: false
+- axis: workflow_health
+  moment: activity_closure:/gse:tests
+  observation: Test strategy approved (19 TSTs). The 'no PRODUCE without a test strategy'
+    Hard guardrail is now satisfied for sprint 1.
+  evidence: docs/sprints/sprint-01/test-strategy.md
+  severity: info
+  timestamp: '2026-12-10T10:26:08+00:00'
+  sprint: 1
+  summarized: false
+- axis: workflow_health
+  moment: activity_closure:/gse:produce (TASK-001)
+  observation: TASK-001 produced atdd (11 tests pass). Detected and fixed a stale
+    integration branch (was 10 commits behind main) before it could corrupt the DELIVER
+    merge.
+  evidence: feature commits dc99fee/cac26d1; integration merge 8f608b0
+  severity: info
+  timestamp: '2026-12-10T10:29:08+00:00'
+  sprint: 1
+  summarized: false
+- axis: workflow_health
+  moment: activity_closure:/gse:produce (TASK-002)
+  observation: "TASK-002 produced atdd (16 tests pass). Flagged a test-ownership gap\
+    \ (TST-014 winner-leads-next, TST-016 trick-timing) \u2014 to fold into TASK-003."
+  evidence: commits ee74ddb/c9ff053; integration c9ff053
+  severity: info
+  timestamp: '2026-12-10T10:43:44+00:00'
+  sprint: 1
+  summarized: false
+- axis: workflow_health
+  moment: activity_closure:/gse:produce (TASK-003)
+  observation: TASK-003 produced atdd (29 tests pass); folded in the unowned REQ-005/REQ-101
+    tests; refactored trick.ts to a shared helper (flagged in Scope Reconciliation).
+  evidence: commits 4764318/7865ec7/9943d59; integration 9943d59
+  severity: info
+  timestamp: '2026-12-10T10:54:37+00:00'
+  sprint: 1
+  summarized: false
+- axis: process_deviation
+  moment: "activity_closure:/gse:produce (TASK-003) \u2014 decision applied"
+  observation: 'Closure items promoted to discussion; outcome: keep the shared helper
+    but rename player aliases to role-agnostic Player1/Player2 (DEC-009). Applied
+    via a refactor branch (TASK-001/002/003 files) and merged into integration.'
+  evidence: commit cc66162; .gse/decisions.md DEC-009
+  severity: info
+  timestamp: '2026-12-10T11:02:09+00:00'
+  sprint: 1
+  summarized: false
+- axis: workflow_health
+  moment: activity_closure:/gse:produce (TASK-010)
+  observation: "TASK-010 produced (33 tests pass) \u2014 sprint 1 fully produced at\
+    \ 4/4 points. Feature doc + no-dependency renderer; no new package added."
+  evidence: commit 5f047f6; docs/sprints/sprint-01/{features.md,features.html}
+  severity: info
+  timestamp: '2026-12-10T11:08:58+00:00'
+  sprint: 1
+  summarized: false
+- axis: quality_trends
+  moment: activity_closure:/gse:review
+  observation: 'Review found 4 HIGH + 13 MEDIUM + 16 LOW. HIGH: Docker build breaks
+    (TST-019 vs .dockerignore), TST-018/TST-017 declared-but-missing, REQ-102 coverage
+    floor unmeasurable yet reported pass. Theme: artefacts overstate what is verified.'
+  evidence: docs/sprints/sprint-01/review.md (RVW-023..055)
+  severity: medium
+  timestamp: '2026-12-10T11:18:57+00:00'
+  sprint: 1
+  summarized: false
+- axis: workflow_health
+  moment: activity_closure:/gse:fix (HIGH)
+  observation: '4 HIGH fixed (RVW-023/024/025/026): docs shipped in the build context;
+    TST-018 policy test + TST-017 integration test implemented (play.ts composition);
+    coverage provider added (src/game 94.44% lines). 37/37 tests. 13 MEDIUM remain
+    open.'
+  evidence: commits 3595261/d60f78d/94385eb/8187b95; integration 8187b95
+  severity: info
+  timestamp: '2026-12-10T11:25:03+00:00'
+  sprint: 1
+  summarized: false
+- axis: workflow_health
+  moment: 'sprint_close (compound): condensed'
+  observation: Sprint 1 ran the full Full-mode flow; one fix round was inserted after
+    review; no activity was silently skipped.
+  summary_text: "Full-mode sequence collect\u2192\u2026\u2192deliver completed; review\
+    \ inserted a fix round; all HIGH/MEDIUM resolved before DELIVER."
+  severity_trend: improving
+  count_raw_entries: 5
+  sprint: 1
+  timestamp: '2026-12-10T11:37:00+00:00'
+  summarized: true
+- axis: quality_trends
+  moment: 'sprint_close (compound): condensed'
+  observation: "Tests grew 33\u219244 during REVIEW/FIX; 0 open HIGH/MEDIUM at delivery;\
+    \ coverage rose 94.44%\u219298.48%."
+  summary_text: The review caught declared-but-missing tests and an unmeasurable coverage
+    floor; FIX closed them. No regression. Quality signal improving.
+  severity_trend: improving
+  count_raw_entries: 3
+  sprint: 1
+  timestamp: '2026-12-10T11:37:00+00:00'
+  summarized: true
+- axis: process_deviation
+  moment: 'sprint_close (compound): condensed'
+  observation: 'Three deviations recorded: preview-ahead (DEC-005), the accepted RVW-039
+    scaffold (DEC-011), and the DEC-009 mid-produce alias rename; the integration
+    branch had diverged from main.'
+  summary_text: Deviations were small, explicit and recorded; the branch-topology
+    divergence was caught and reconciled. Sprint boundaries held.
+  severity_trend: stable
+  count_raw_entries: 4
+  sprint: 1
+  timestamp: '2026-12-10T11:37:00+00:00'
+  summarized: true
+- axis: workflow_health
+  moment: activity_closure:/gse:reqs (sprint 2)
+  observation: REQ-006 (bot) approved; the requirements-analyst caught two HIGH ambiguities
+    ('the cards it has not seen', 'beats the average') inherited from the intent.
+    Resolved with explicit definitions; the played-card refinement deferred as a difficulty
+    setting.
+  evidence: docs/sprints/sprint-02/reqs.md; RVW-056..065
+  severity: info
+  timestamp: '2026-12-10T12:47:38+00:00'
+  sprint: 2
+  summarized: false
+- axis: workflow_health
+  moment: activity_closure:/gse:design (sprint 2)
+  observation: 'DES-004 + DEC-013: the bot is a pure stateless function; the carried
+    design''s diagram labels were corrected for DEC-012. Security pass found no HIGH/MEDIUM
+    (minimal surface).'
+  evidence: docs/sprints/sprint-02/design.md; RVW-066/067
+  severity: info
+  timestamp: '2026-12-10T12:51:47+00:00'
+  sprint: 2
+  summarized: false
+- axis: workflow_health
+  moment: activity_closure:/gse:preview (sprint 2)
+  observation: A bot feature walkthrough (feature preview, no UI). The user reviewed
+    it as a rendered HTML page; approved.
+  evidence: docs/sprints/sprint-02/preview.md; preview-sprint2.html
+  severity: info
+  timestamp: '2026-12-10T12:56:02+00:00'
+  sprint: 2
+  summarized: false
+- axis: workflow_health
+  moment: activity_closure:/gse:tests (sprint 2)
+  observation: Sprint-2 test strategy approved (10 TSTs for the bot). The 'no PRODUCE
+    without a test strategy' guardrail is satisfied.
+  evidence: docs/sprints/sprint-02/test-strategy.md
+  severity: info
+  timestamp: '2026-12-10T12:58:52+00:00'
+  sprint: 2
+  summarized: false
+- axis: workflow_health
+  moment: activity_closure:/gse:produce (TASK-004)
+  observation: 'TASK-004 produced atdd (55 tests, coverage 98.65%). Scope reconciled:
+    all deltas traced to REQ-006.'
+  evidence: commits a0dc784/9060c3a; integration 9060c3a
+  severity: info
+  timestamp: '2026-12-10T13:03:04+00:00'
+  sprint: 2
+  summarized: false
+- axis: workflow_health
+  moment: activity_closure:/gse:produce (TASK-014)
+  observation: TASK-014 produced (59 tests). Sprint 2 fully produced at 4/4 points;
+    the doc-contract test now covers both sprints.
+  evidence: commit 246f61c; docs/sprints/sprint-02/features.{md,html}
+  severity: info
+  timestamp: '2026-12-10T13:06:14+00:00'
+  sprint: 2
+  summarized: false
+- axis: quality_trends
+  moment: activity_closure:/gse:review (sprint 2)
+  observation: 'Sprint-2 review: 0 HIGH, 9 MEDIUM, 9 LOW. The bot code is correct;
+    the drift is in the artefacts (REQ-006 traces, design overview) and two tests
+    (a tautological AC3 check; an unfalsifiable strict-inequality boundary). Two MEDIUMs
+    are behavioural (Gate).'
+  evidence: docs/sprints/sprint-02/review.md (RVW-068..085)
+  severity: medium
+  timestamp: '2026-12-10T13:07:00+00:00'
+  sprint: 2
+  summarized: false
+- axis: workflow_health
+  moment: activity_closure:/gse:fix (sprint 2)
+  observation: "9 MEDIUM + 6 LOW fixed; each fix proven with a before/after evidence\
+    \ test. 62 tests, coverage 98.69%. TASK-004 \u2192 done."
+  evidence: commits 5e89453/4a6bb33/bd4b869/b30f897/aa6b501; integration bd4b869
+  severity: info
+  timestamp: '2026-12-10T13:25:15+00:00'
+  sprint: 2
+  summarized: false
+- axis: workflow_health
+  moment: activity_closure:/gse:deliver (sprint 2)
+  observation: 'Sprint 2 delivered as v0.2.0: the bot opponent + feature doc. 62 tests,
+    coverage 98.69%; 0 HIGH/MEDIUM open.'
+  evidence: merge 6ed7e6a; tag v0.2.0
+  severity: info
+  timestamp: '2026-12-10T13:28:34+00:00'
+  sprint: 2
+  summarized: false
+- axis: workflow_health
+  moment: activity_closure:/gse:compound (sprint 2)
+  observation: 'Capitalization done; sprint-03 seeded. The dominant finding is recurrence:
+    the sprint-1 corrective actions (branch-topology preflight, reverse-trace sync,
+    full design amendment) were recorded but not implemented.'
+  evidence: docs/sprints/sprint-02/{compound,methodology-feedback,alignment}.md
+  severity: medium
+  timestamp: '2026-12-10T13:29:00+00:00'
+  sprint: 2
+  summarized: false
+- axis: workflow_health
+  moment: 'sprint_close (compound): condensed'
+  observation: Full-mode flow completed with one fix round; no activity silently skipped.
+  summary_text: "Sprint 2 ran collect\u2192deliver with a review-driven fix; the two\
+    \ behavioural findings were Gate-routed to the user."
+  severity_trend: stable
+  count_raw_entries: 5
+  sprint: 2
+  timestamp: '2026-12-10T13:29:00+00:00'
+  summarized: true
+- axis: quality_trends
+  moment: 'sprint_close (compound): condensed'
+  observation: "0 HIGH (down from 4 in sprint 1); tests 44\u219262; coverage 98.48%\u2192\
+    98.69%. The review's residual drift moved from build/coverage to artefacts/tests\
+    \ (traces, design overview, one tautological test)."
+  summary_text: 'Quality improving: no HIGH defects; the recurring theme is artefacts
+    lagging the code, plus two weak tests the fix pass strengthened.'
+  severity_trend: improving
+  count_raw_entries: 4
+  sprint: 2
+  timestamp: '2026-12-10T13:29:00+00:00'
+  summarized: true
+- axis: process_deviation
+  moment: 'sprint_close (compound): condensed'
+  observation: "The record-only-on-main \u2194 integration-branch divergence recurred\
+    \ a 3rd time; the sprint-1 corrective action was recorded but never implemented.\
+    \ FIX routed two behavioural findings to the user without recording a DEC."
+  summary_text: 'Two process gaps persist across sprints: git-topology divergence
+    and unjournaled behavioural Gates. Both have concrete improvement proposals in
+    methodology-feedback.md.'
+  severity_trend: degrading
+  count_raw_entries: 3
+  sprint: 2
+  timestamp: '2026-12-10T13:29:00+00:00'
+  summarized: true
+- axis: workflow_health
+  moment: activity_closure:/gse:reqs
+  observation: "Sprint 3 requirements approved (REQ-007 play page; REQ-103 accessibility\
+    \ promoted to Must by the user). The requirements-analyst pass caught 10 issues\
+    \ \u2014 1 HIGH (ACs named no assertion or test level), 6 MEDIUM, 3 LOW \u2014\
+    \ all resolved within REQS; no outcome-relevant Gate skipped."
+  evidence: docs/sprints/sprint-03/reqs.md; RVW-086..095
+  severity: info
+  timestamp: '2026-12-10T14:09:19+00:00'
+  sprint: 3
+  summarized: false
+- axis: workflow_health
+  moment: activity_closure:/gse:design
+  observation: "Sprint 3 design approved (DES-005..009; DEC-017..019). The user Gated\
+    \ the key choice \u2014 interactive orchestration into a pure src/game/session.ts\
+    \ \u2014 keeping the DEC-001 boundary structural rather than by review. Security\
+    \ design pass: 0 HIGH / 0 MEDIUM, 4 LOW (2 routed into TASK-006/TASK-009 acceptance\
+    \ criteria, 2 recorded as forward invariants)."
+  evidence: docs/sprints/sprint-03/design.md; .gse/decisions.md DEC-017..019; RVW-096..099
+  severity: info
+  timestamp: '2026-12-10T14:30:16+00:00'
+  sprint: 3
+  summarized: false
+- axis: workflow_health
+  moment: activity_closure:/gse:preview
+  observation: "Sprint 3 preview closed (scaffold re-validated against REQ-007/REQ-103;\
+    \ build exit 0). UX heuristic pass 0 HIGH / 4 MEDIUM / 3 LOW \u2014 the two accessible\
+    \ MEDIUMs (turn live-region; table-surface card-border contrast) were folded into\
+    \ DES-008/DES-009; the missing-rules affordance deferred to TASK-021. No id leak;\
+    \ text contrast clean."
+  evidence: docs/sprints/sprint-03/preview.md; RVW-100..106
+  severity: info
+  timestamp: '2026-12-10T14:35:57+00:00'
+  sprint: 3
+  summarized: false
+- axis: workflow_health
+  moment: activity_closure:/gse:tests
+  observation: "Sprint 3 test strategy approved: 16 TSTs (TST-030..045) \u2014 the\
+    \ session state machine (unit), the page\u2194engine wiring (integration), the\
+    \ import-graph + no-network policy tests, and the contrast/keyboard checks; focus\
+    \ visibility recorded as a manual check. Both review passes skipped (no trigger).\
+    \ This is the first strategy to add an integration layer."
+  evidence: docs/sprints/sprint-03/test-strategy.md
+  severity: info
+  timestamp: '2026-12-10T14:37:57+00:00'
+  sprint: 3
+  summarized: false
+- axis: quality_trends
+  moment: activity_closure:/gse:produce (TASK-005)
+  observation: "TASK-005 (play page) produced ATDD \u2014 acceptance tests committed\
+    \ failing first, then the session module, the page and the colour tokens. 90/90\
+    \ tests pass; src/game coverage 98.03%; build exit 0. The design under-specified\
+    \ the MatchSession shape (deck, roundTricks) \u2014 reconciled in design.md at\
+    \ closure. The integration-freshness preflight was applied for the first time\
+    \ (fast-forward before branching)."
+  evidence: docs/sprints/sprint-03/test-reports/TCP-003-2026-12-10.md; branch gse/sprint-03/feat/play-page
+  severity: info
+  timestamp: '2026-12-10T14:54:48+00:00'
+  sprint: 3
+  summarized: false
+- axis: workflow_health
+  moment: activity_closure:/gse:produce (TASK-017)
+  observation: 'TASK-017 (sprint-3 feature doc) produced: features.md + rendered features.html
+    + 2 hand-authored SVGs; the shared TST-019 doc-contract test was extended IN PLACE
+    (DEC-015) with a sprint-3 entry. 94/94 tests pass; build exit 0. All sprint-3
+    tasks now produced (budget 4/4).'
+  evidence: docs/sprints/sprint-03/features.* ; tests/docs/features.test.ts
+  severity: info
+  timestamp: '2026-12-10T14:59:17+00:00'
+  sprint: 3
+  summarized: false
+- axis: quality_trends
+  moment: activity_closure:/gse:review (sprint 3)
+  observation: "Review of TASK-005/017: 29 findings (1 HIGH, 12 MEDIUM, 16 LOW) across\
+    \ 6 isolated perspectives + devil's advocate; security pass clean. HEADLINE: the\
+    \ recurring corrective actions recurred \u2014 the reverse-trace sync and the\
+    \ carried-artefact amendment shipped unimplemented for a 3rd sprint (RVW-107,\
+    \ HIGH). The code is honest (94 tests, 98.03%, no new dependency) but the ARTEFACTS\
+    \ lag it again. Two unfalsifiable tests (RVW-111/112), AC5 weaker than asserted\
+    \ (RVW-113), REQ-103's measurement misnamed (RVW-109/110)."
+  evidence: docs/sprints/sprint-03/review.md
+  severity: medium
+  timestamp: '2026-12-10T15:07:34+00:00'
+  sprint: 3
+  summarized: false
+- axis: quality_trends
+  moment: activity_closure:/gse:fix (sprint 3)
+  observation: "FIX closed all 13 HIGH+MEDIUM findings. The HIGH (RVW-107) was fixed\
+    \ at the ROOT: the reverse-trace check already existed but was never run \u2014\
+    \ it is now EXECUTED at /gse:deliver (DEC-020), and the REQ-007/103 links were\
+    \ synced. The two unfalsifiable tests were made falsifiable (TST-031 fixture;\
+    \ TST-037 relabelled honestly); the UI rule logic moved back into the session\
+    \ (isLeading/tricksWon); src/play coverage switched on (97.5%). 109 tests, build\
+    \ 0. RVW-110's manual focus check remains an honest human action \u2014 no invented\
+    \ evidence."
+  evidence: docs/sprints/sprint-03/review.md; branch gse/sprint-03/fix/rvw-107
+  severity: info
+  timestamp: '2026-12-10T15:20:00+00:00'
+  sprint: 3
+  summarized: false
+- axis: workflow_health
+  moment: "activity_closure:/gse:deliver (sprint 3 \u2192 v0.3.0)"
+  observation: "Sprint 3 delivered as v0.3.0 (merge 87aa486, --no-ff): the playable\
+    \ page + accessibility; 109 tests; src/game 98.13% / src/play 97.5%. Clean delivery\
+    \ \u2014 no conflicts, tasks done, 0 open HIGH. All branches were pushed at sprint\
+    \ end (DEC-016) then cleaned up with backup tags. Phase LC03."
+  evidence: docs/sprints/sprint-03/release.md; tag v0.3.0
+  severity: info
+  timestamp: '2026-12-10T15:21:54+00:00'
+  sprint: 3
+  summarized: false
+- axis: workflow_health
+  moment: 'sprint_close (compound, sprint 3): condensed'
+  observation: "Full-mode flow collect\u2192deliver with a review-driven fix; nothing\
+    \ silently skipped. The sprint's own review produced the only HIGH (RVW-107, the\
+    \ recurrence), fixed before delivery."
+  summary_text: Sprint 3 ran the full lifecycle; the review caught the recurrence
+    and it was root-fixed (DEC-020).
+  severity_trend: stable
+  count_raw_entries: 9
+  sprint: 3
+  timestamp: '2026-12-10T15:22:30+00:00'
+  summarized: true
+- axis: quality_trends
+  moment: 'sprint_close (compound, sprint 3): condensed'
+  observation: "HIGH findings 4\u21920\u21921 (the 1 is the recurrence, not a new\
+    \ defect class); tests 44\u219262\u2192109; coverage ~98% flat. Residual drift\
+    \ is artefacts/tests, not build/coverage."
+  summary_text: Quality is high and rising; the recurring weakness is methodology-adherence
+    (artefacts/tests), not code.
+  severity_trend: improving
+  count_raw_entries: 5
+  sprint: 3
+  timestamp: '2026-12-10T15:22:30+00:00'
+  summarized: true
+- axis: process_deviation
+  moment: 'sprint_close (compound, sprint 3): condensed'
+  observation: "Two process gaps closed: the git-topology divergence stopped (integration-freshness\
+    \ preflight, first application) and the reverse-trace check is now EXECUTED (DEC-020),\
+    \ not merely recorded. The 'recorded \u2260 implemented' mode still drives the\
+    \ remaining prose-only lessons."
+  summary_text: Process improved for two classes (git topology, reverse traces); the
+    rest of the recorded lessons are still not engineered.
+  severity_trend: improving
+  count_raw_entries: 3
+  sprint: 3
+  timestamp: '2026-12-10T15:22:30+00:00'
+  summarized: true
+- axis: quality_trends
+  moment: activity_closure:/gse:compound (sprint 3)
+  observation: "Capitalization done; sprint-04 seeded (10 REQs carried). Verdict is\
+    \ blunt: the recurrence was root-fixed for two classes (reverse-trace check executed;\
+    \ integration freshness) but the artefact-lag and test-falsifiability families\
+    \ recurred. 3 new LRN notes (engineering-checks, truth-in-measurement, ui-domain-seam).\
+    \ The coach now has 3/3 history \u2014 trends meaningful: the recurring failure\
+    \ is methodology-adherence, not code."
+  evidence: docs/sprints/sprint-03/{compound,methodology-feedback,alignment}.md; LRN-003..005
+  severity: medium
+  timestamp: '2026-12-10T15:22:30+00:00'
+  sprint: 3
+  summarized: false
+- axis: workflow_health
+  moment: activity_closure:/gse:integrate (sprint 3)
+  observation: "INTEGRATE closed LC03: Axe 1 routed the sprint-3 lessons into 3 new\
+    \ review custom_checks (truth-in-measurement; no-rule-logic-in-the-view; reconcile-before-branching)\
+    \ and the 16 LOWs + the manual focus check into TASK-022. Axe 2 skipped (github.enabled\
+    \ false \u2014 local export preserved). Axe 3 already done (LRN-003..005). Sprint\
+    \ 3 cycle complete."
+  evidence: .gse/config.yaml review.custom_checks; TASK-022
+  severity: info
+  timestamp: '2026-12-10T15:24:00+00:00'
+  sprint: 3
+  summarized: false
+- axis: workflow_health
+  moment: activity_closure:/gse:plan (sprint 4 opening)
+  observation: "Sprint 4 opened: LC01 opening (collect/assess/plan) after /gse:go's\
+    \ proposal was accepted. The first in-sprint advisor intake: #4 accepted \u2014\
+    \ a VERIFIED typecheck defect on the released v0.3.0 (4 TS2322, broken by the\
+    \ post-check fix e75929a) \u2192 TASK-023 + DEC-021; #3 accepted-reframed \u2014\
+    \ the deploy was already done out-of-band, so TASK-006 is delivered and its RVW-096\
+    \ residue \u2192 TASK-022 + DEC-022. Sprint 4 = four 1-point tasks; budget 4."
+  evidence: '.gse/plan.yaml PLN-004; DEC-021/022; issues #3/#4'
+  severity: info
+  timestamp: '2026-12-11T09:28:05+00:00'
+  sprint: 4
+  summarized: false
+- axis: quality_trends
+  moment: activity_closure:/gse:reqs (sprint 4)
+  observation: "Sprint 4 requirements approved: REQ-008 (menu), REQ-009 (help), REQ-104\
+    \ (static checks), REQ-105 (no starter API surface), REQ-103 widened to all screens,\
+    \ REQ-007 re-anchored. The requirements-analyst found 10 issues (1 HIGH \u2014\
+    \ REQ-103 Target vs Measurement, the truth-in-measurement class again) \u2014\
+    \ all resolved in REQS; OQ-004 raised for DESIGN (the carried 'single screen'\
+    \ claim)."
+  evidence: docs/sprints/sprint-04/reqs.md; RVW-136..145
+  severity: info
+  timestamp: '2026-12-11T09:33:34+00:00'
+  sprint: 4
+  summarized: false
+- axis: workflow_health
+  moment: activity_closure:/gse:design (sprint 4)
+  observation: "Sprint 4 design approved: DES-010 (menu/help as overlays over a preserved\
+    \ board, no router \u2014 DEC-023, the user's overlay proposal), DES-011 (express\
+    \ stays as the static host, the /api surface + db stripped \u2014 DEC-024, switched\
+    \ from the minimal-server approach A to B on the user's call), DES-012 (screens\
+    \ under src/play, reuse the tokens). The carried 'single screen' overview was\
+    \ reconciled (OQ-004). Security design pass: 0 HIGH/0 MED, 3 LOW (RVW-146..148)\
+    \ with actions folded into DES-011/DES-010."
+  evidence: docs/sprints/sprint-04/design.md; DEC-023/024; RVW-146..148
+  severity: info
+  timestamp: '2026-12-11T09:43:47+00:00'
+  sprint: 4
+  summarized: false
+- axis: quality_trends
+  moment: activity_closure:/gse:preview (sprint 4)
+  observation: "Sprint 4 preview approved (static wireframe). UX heuristic pass: 1\
+    \ HIGH / 6 MEDIUM / 3 LOW. The HIGH (RVW-149) \u2014 the pause menu had no exit\
+    \ and its only action discarded the paused match \u2014 was fixed in the design\
+    \ before the Gate, together with its coupled MEDIUM RVW-150 (nothing opened the\
+    \ menu mid-match): the menu gains Resume + a confirmed New match, and the play-page\
+    \ header gains a Menu opener. 3 MEDIUMs (help tie-break, turn order, overlay colour\
+    \ tokens) + 3 LOWs are carried as a PRODUCE/TESTS checklist. This is the second\
+    \ sprint running where a UI-truth/UX pass caught a user-blocking flow gap before\
+    \ code."
+  evidence: docs/sprints/sprint-04/preview.md; RVW-149..158
+  severity: info
+  timestamp: '2026-12-11T09:51:12+00:00'
+  sprint: 4
+  summarized: false
+- axis: workflow_health
+  moment: activity_closure:/gse:tests (sprint 4)
+  observation: "Sprint 4 test strategy approved: 15 TSTs (TST-046..060) covering the\
+    \ overlay flow (incl. the RVW-149 pause/resume), the help content, the modal accessibility\
+    \ (the inert background), the typecheck gate (REQ-104) and the API-surface scan\
+    \ (REQ-105), plus a server test replacing the deleted tests/api.test.ts. The Playwright\
+    \ trigger ('the UI has grown') arrived but was declined again \u2014 the overlay\
+    \ adds no routing, so jsdom covers it (recorded honestly in the strategy)."
+  evidence: docs/sprints/sprint-04/test-strategy.md
+  severity: info
+  timestamp: '2026-12-11T09:55:18+00:00'
+  sprint: 4
+  summarized: false
+- axis: quality_trends
+  moment: activity_closure:/gse:produce (TASK-023)
+  observation: "TASK-023 (the typecheck defect on the DELIVERED v0.3.0 \u2014 the\
+    \ first advisor ticket to land) produced ATDD: TST-056 committed failing (a policy\
+    \ test running `npm run typecheck`), then the fix typed `tests/theme.test.ts`'s\
+    \ helper as `CSSProperties` (assertions unchanged). 110/110 tests, `npm run typecheck`\
+    \ exits 0, build 0. The DELIVER preflight now runs the typecheck (DEC-021), so\
+    \ a type error cannot ship again."
+  evidence: docs/sprints/sprint-04/test-reports/TCP-005-2026-12-11.md; branch gse/sprint-04/fix/typecheck-gate
+  severity: info
+  timestamp: '2026-12-11T09:59:19+00:00'
+  sprint: 4
+  summarized: false
+- axis: quality_trends
+  moment: activity_closure:/gse:produce (TASK-022)
+  observation: "TASK-022 produced ATDD: TST-057 (the API-surface policy scan) + TST-060\
+    \ (the static-host test) committed failing first, then the strip \u2014 server/db.ts,\
+    \ src/api.ts, tests/api.test.ts deleted, server/app.ts static-only, the SPA fallback\
+    \ contract implemented (404 /api/*, HTML-only fallback, cache headers, nosniff).\
+    \ 118/118 tests, typecheck 0, build 0, coverage 98.64%. A real defect surfaced\
+    \ and was root-caused (sendFile's dotfile filter broke the fallback in a .worktrees/\
+    \ path; fixed + the fixture made falsifiable). 9 sprint-3 LOWs also cleared; the\
+    \ manual TST-039 check stays a human action. Exceeded the literal task list with\
+    \ an STACK.md doc update (flagged)."
+  evidence: docs/sprints/sprint-04/test-reports/TCP-006-2026-12-11.md; branch gse/sprint-04/feat/cleanups
+  severity: info
+  timestamp: '2026-12-11T10:12:09+00:00'
+  sprint: 4
+  summarized: false
+- axis: quality_trends
+  moment: activity_closure:/gse:produce (TASK-020)
+  observation: 'TASK-020 (the menu overlay) produced ATDD: 8 acceptance tests committed
+    failing first, then the overlay shell (App''s Screen state, no router, board not
+    remounted), Menu.tsx (on-load + the mid-match pause menu with Resume and a confirmed
+    New match), the play-page Menu opener, the modal surface (dialog role, focus in/back,
+    Esc, inert background) and the overlay colour tokens. 133/133 tests, typecheck
+    0, build 0, coverage 92.83% (the drop from 98.64 is the new UI). The UX pass''s
+    HIGH gap (RVW-149/150) is now real code. One sprint-3 test was legitimately re-pointed
+    at the new entry (flagged).'
+  evidence: docs/sprints/sprint-04/test-reports/TCP-007-2026-12-11.md; branch gse/sprint-04/feat/main-menu
+  severity: info
+  timestamp: '2026-12-11T10:21:40+00:00'
+  sprint: 4
+  summarized: false
+- axis: workflow_health
+  moment: activity_closure:/gse:produce (TASK-021, sprint 4 complete)
+  observation: "TASK-021 (the help content) produced ATDD \u2014 138/138 tests, typecheck\
+    \ 0, build 0. All four sprint-4 tasks are now at `review` (budget 4/4): the typecheck\
+    \ gate (TASK-023), the API strip (TASK-022), the menu overlay + modal shell (TASK-020)\
+    \ and the help content (TASK-021). Four worktrees active (cleaned at DELIVER).\
+    \ Ready for REVIEW."
+  evidence: docs/sprints/sprint-04/test-reports/TCP-008-2026-12-11.md; branch gse/sprint-04/feat/help-screen
+  severity: info
+  timestamp: '2026-12-11T10:24:45+00:00'
+  sprint: 4
+  summarized: false
+- axis: quality_trends
+  moment: activity_closure:/gse:review (sprint 4)
+  observation: "Sprint 4 review: 27 findings (1 HIGH, 9 MEDIUM, 17 LOW) via 6 isolated\
+    \ perspectives + the devil's advocate. The HIGH is the reverse-trace recurrence\
+    \ (4th). Two converging MEHs: the focus-return bug on menu\u2192help\u2192back,\
+    \ and the header's silent New match. The truth-in-measurement class recurred (TST-053\
+    \ named keyboard but clicks). The DA DISPROVED one standard finding \u2014 the\
+    \ help's tie-break example IS reachable (a 300k-match simulation gave 1-1-rounds\
+    \ splits of 3-3/4-2/2-4) \u2014 preventing a correct artefact from being 'fixed'.\
+    \ Security: the API strip is complete and path-safe; 2 LOW hardening items. All\
+    \ four TASKs \u2192 fixing."
+  evidence: docs/sprints/sprint-04/review.md; RVW-159..185
+  severity: medium
+  timestamp: '2026-12-11T10:33:48+00:00'
+  sprint: 4
+  summarized: false
+- axis: process_deviation
+  moment: activity_deferral:/gse:fix (sprint 4)
+  observation: "The sprint-4 FIX was POSTPONED by the user (DEC-025) \u2014 a deliberate\
+    \ methodology deviation: the 10 HIGH+MEDIUM (and 17 LOW) findings are carried\
+    \ by TASK-024 to a rules-settled sprint, and DELIVER is deferred. The four TASKs\
+    \ stay `fixing`; the sprint stays at the `fix` stage. The user's rationale: a\
+    \ future rules change (the common deck / prediction) may rewrite the help content.\
+    \ The orchestrator disclosed that only the help copy is rules-coupled \u2014 the\
+    \ HIGH (the reverse-trace recurrence) and 8 other MEDIUMs are rules-independent\
+    \ \u2014 but the user chose to postpone all; recorded with the excluded alternative.\
+    \ Consequence: DELIVER is blocked by the open HIGH (RVW-159) until TASK-024 or\
+    \ an override."
+  evidence: .gse/decisions.md DEC-025; TASK-024
+  severity: medium
+  timestamp: '2026-12-11T10:40:00+00:00'
+  sprint: 4
+  summarized: false
+- axis: workflow_health
+  moment: "activity_closure:/gse:deliver (sprint 4 \u2192 v0.4.0)"
+  observation: "Sprint 4 delivered as v0.4.0 (merge edc2004, --no-ff) \u2014 the menu/help\
+    \ overlay, the starter-API strip, the typecheck gate, 9 LOWs; 138 tests, typecheck\
+    \ 0, build 0. DELIVERED WITH 10 REVIEW FINDINGS OPEN (1 HIGH + 9 MEDIUM) via an\
+    \ explicit override (DEC-025): the fix was postponed to a rules-settled sprint,\
+    \ carried by TASK-024. Notably the DEC-020 reverse-trace preflight FIRED on the\
+    \ four empty REQ tested_by links (RVW-159) \u2014 the machine works; the user\
+    \ chose to override it. Branches + worktrees cleaned (backup tags). LC03."
+  evidence: docs/sprints/sprint-04/release.md; tag v0.4.0; DEC-025
+  severity: medium
+  timestamp: '2026-12-11T10:44:00+00:00'
+  sprint: 4
+  summarized: false
+- axis: workflow_health
+  moment: sprint_promotion:/gse:plan (sprint 5)
+  observation: "The reverse-trace defect has now recurred a 4th time (RVW-068\u2192\
+    107\u2192108\u2192159); sprint 4 shipped with it deferred (DEC-025) even though\
+    \ the DEC-020 DELIVER preflight FIRED correctly \u2014 this is a process-adherence\
+    \ pattern, not a tooling gap. TASK-024 (must, 2 pts) carries all 27 findings;\
+    \ its AC already requires a failing-first test enforcing the sync. Recommendation:\
+    \ TASK-024 is the natural first-class home in the sprint about to open."
+  evidence: .gse/status.yaml; DEC-020/025; RVW-159; TASK-024
+  severity: high
+  timestamp: '2026-12-11T10:48:00+00:00'
+  sprint: 5
+  summarized: false
+- axis: quality_trends
+  moment: sprint_promotion:/gse:plan (sprint 5)
+  observation: "Sprint 4 is the first quality regression after three improving sprints\
+    \ \u2014 health 7.8/10 (traceability 6, ai_integrity 5, review_findings 4) \u2014\
+    \ driven by artefact lag, not code (138 tests, typecheck 0, build 0). The truth-in-measurement\
+    \ class recurred (TST-053 named 'keyboard' but clicks), a class already given\
+    \ a custom_check + LRN-004 in sprint 3. Recommendation: a partial stabilization\
+    \ before piling on new rules features."
+  evidence: .gse/status.yaml health; RVW-164; LRN-004
+  severity: high
+  timestamp: '2026-12-11T10:48:00+00:00'
+  sprint: 5
+  summarized: false
+- axis: sprint_velocity
+  moment: sprint_promotion:/gse:plan (sprint 5)
+  observation: "Velocity is a stable 4 pts/sprint across four sprints (config budget_per_sprint:\
+    \ 4 \u2014 the calibration reference). The requested sprint-5 scope is 11 pts\
+    \ (TASK-019 + TASK-025 + TASK-007 + TASK-026 + TASK-027) \u2014 a 275 % over-commit,\
+    \ and the oldest maintenance (TASK-012/013/016/018, ~4 pts) never reaches the\
+    \ front. The user accepted the over-budget as a one-off (DEC-026). Recommendation\
+    \ recorded: re-anchor if over-budget sprints recur."
+  evidence: .gse/plan.yaml PLN-005 budget; DEC-026
+  severity: medium
+  timestamp: '2026-12-11T10:48:00+00:00'
+  sprint: 5
+  summarized: false
+- axis: sustainability
+  moment: sprint_promotion:/gse:plan (sprint 5)
+  observation: "skip \u2014 no session-cadence or long-absence drift signal available;\
+    \ the debt-accumulation and over-scope signals are already surfaced under workflow_health\
+    \ and sprint_velocity (deferred to respect max_advice_per_check: 3)."
+  evidence: ''
+  severity: info
+  timestamp: '2026-12-11T10:48:00+00:00'
+  sprint: 5
+  summarized: false
+- axis: quality_trends
+  moment: activity_closure:/gse:reqs (sprint 5)
+  observation: "Sprint 5 requirements approved \u2014 a rules revision: the deck relabelled\
+    \ 7\u2013A, matches of 2\u20135 players, round prediction with a points model\
+    \ (REQ-010/011; REQ-003 retired), and two table-UX REQs (history/clear table,\
+    \ points panel). The requirements-analyst pass (Step 7.5) found 14 issues \u2014\
+    \ 1 HIGH (a real REQ-007 vs REQ-010 bidding-order contradiction) + 6 MEDIUM +\
+    \ 7 LOW \u2014 all resolved inline. Notably RVW-159 (the 4th reverse-trace recurrence)\
+    \ was CLOSED at the source: REQ-008/009/104/105's tested_by + matrix cells synced,\
+    \ since REQS owns those links. Two OQs raised for DESIGN (the bot bid policy;\
+    \ the deck internal model)."
+  evidence: docs/sprints/sprint-05/reqs.md; RVW-300..313
+  severity: info
+  timestamp: '2026-12-11T11:05:00+00:00'
+  sprint: 5
+  summarized: false
+- axis: workflow_health
+  moment: activity_closure:/gse:design (sprint 5)
+  observation: "Sprint 5 design approved \u2014 a rules-revision architecture. DEC-027\
+    \ (deck = numeric rank 7..14 + rankLabel), DEC-028 (the engine generalises IN\
+    \ PLACE to 2\u20135 players \u2014 one engine, N=2 is a case), DEC-029 (a bidding\
+    \ phase + a points model replace the round scoring; REQ-003 retired), DEC-030\
+    \ (two deterministic bot bid policies behind a bidding-difficulty setting \u2192\
+    \ a lightweight REQ-015 amendment added at DESIGN). OQ-005/OQ-006 resolved. The\
+    \ carried overview was reconciled (deck, components, interfaces, data model, shared\
+    \ state). Security pass: no new surface (client-only). The scope grew by one small\
+    \ feature (REQ-015), recorded in plan coherence."
+  evidence: docs/sprints/sprint-05/design.md; DEC-027..030; DES-013..017
+  severity: info
+  timestamp: '2026-12-11T11:25:00+00:00'
+  sprint: 5
+  summarized: false
+- axis: workflow_health
+  moment: activity_closure:/gse:preview (sprint 5)
+  observation: "Sprint 5 preview approved (static wireframes). The UX heuristic pass\
+    \ found 1 HIGH / 6 MEDIUM / 3 LOW. The HIGH (RVW-400) exposed a real traceability\
+    \ gap: REQ-009 (help) was modified this sprint but had NO implementing task, so\
+    \ the help would ship teaching the retired rules \u2014 fixed by adding TASK-029\
+    \ (help refresh, +1 pt \u2192 budget 12) and by making the bid constraint discoverable\
+    \ in the bidding step. The 6 MEDIUMs were fixed in the wireframe (hand visible\
+    \ during bidding, labelled Tricks disclosure, points panel legibility + hit/miss,\
+    \ menu default/labels, 5-player wrapping, bidding-modal a11y); 3 LOWs \u2192 UX\
+    \ Notes. This is the third sprint running where a UI/UX pass caught a user-blocking\
+    \ gap before code."
+  evidence: docs/sprints/sprint-05/preview.md; RVW-400..409; TASK-029
+  severity: medium
+  timestamp: '2026-12-11T11:45:00+00:00'
+  sprint: 5
+  summarized: false
+- axis: workflow_health
+  moment: activity_closure:/gse:tests (sprint 5)
+  observation: "Sprint 5 test strategy approved: 17 TSTs (TST-061..077) covering the\
+    \ rules revision \u2014 the rank deck, the N-player deal/trick/rotation, the bidding\
+    \ order + the no-total-hits boundary (incl. r=1), the points chain, the bot card\
+    \ + bid (both policies), and the menu/bidding/table/points/help UI. REQ-003's\
+    \ tests retired; TST-050/051 superseded by TST-075. Both review passes skipped\
+    \ (no auto-trigger). Tests are written ATDD during PRODUCE (config strategy: auto)."
+  evidence: docs/sprints/sprint-05/test-strategy.md; TST-061..077
+  severity: info
+  timestamp: '2026-12-11T12:00:00+00:00'
+  sprint: 5
+  summarized: false
+- axis: quality_trends
+  moment: activity_closure:/gse:review (sprint 5)
+  observation: "Sprint 5 review: 2 HIGH + 11 MEDIUM + ~22 LOW via 7 isolated perspectives\
+    \ + the devil's advocate (which also ran project-audit.py). Both HIGHs CONVERGE\
+    \ across perspectives: the reverse-trace recurrence (5th \u2014 the sprint-5 changed/added\
+    \ REQs' links unsynced) and four declared-but-missing tests (TST-068/071/076/077;\
+    \ TST-076's bidding-focus behaviour also absent). The DA verified the headline\
+    \ claims sound (181/181, the rank model, the bidding + no-total-hits incl. r=1,\
+    \ the COMPLETE points transition, no surviving 2-player assumption, the RVW-159\
+    \ four synced). Security: no new surface; 2 LOW advisories on unchanged files\
+    \ \u2192 TASK-031/032. The pre-existing header New-match \u2192 TASK-024. All\
+    \ 7 TASKs \u2192 fixing."
+  evidence: docs/sprints/sprint-05/review.md; RVW-500..627; AUD-001..006
+  severity: medium
+  timestamp: '2026-12-11T13:45:00+00:00'
+  sprint: 5
+  summarized: false
+- axis: quality_trends
+  moment: activity_closure:/gse:fix (sprint 5)
+  observation: "Sprint 5 FIX complete: the 2 HIGH + 11 MEDIUM resolved. Code (isolated\
+    \ fix agent): the four missing TSTs implemented (TST-068/071/076/077) + the bidding-step\
+    \ focus/trap/Esc, the biddingContext selector (view no longer re-derives the rule),\
+    \ bidding.ts made a pure leaf (module cycle gone), playMatch documented honestly,\
+    \ help-from-bidding, the difficulty consequence hints, and the LOW cleanups. Docs/state\
+    \ (orchestrator): the reverse-trace sync for all sprint-5 REQs, the design contracts\
+    \ + wording, TASK-007 implements REQ-015, TST-078 defined, plan/status reconciled,\
+    \ the pre-existing advisories \u2192 TASK-031/032. 194 tests (from 181), typecheck\
+    \ 0, build 0, 96.56%. A heading-level format drift (TST headings H4 vs the template's\
+    \ H3) was normalized across all strategies so the DEC-020 audit parser finds the\
+    \ links; residual audit = 1 MEDIUM (REQ-102) + 3 LOW (TST-009/010/011) \u2192\
+    \ TASK-033. All 7 tasks \u2192 done."
+  evidence: "gse/sprint-05/fix/review-findings; docs/sprints/sprint-05/review.md \xA7\
+    Fix resolution; RVW-500..627"
+  severity: medium
+  timestamp: '2026-12-11T14:05:00+00:00'
+  sprint: 5
+  summarized: false
+- axis: workflow_health
+  moment: "activity_closure:/gse:deliver (sprint 5 \u2192 v0.5.0)"
+  observation: "Sprint 5 delivered as v0.5.0 (merge dbdfd33, --no-ff) \u2014 the rules\
+    \ revision: the rank deck 7\u2013A, the in-place 2\u20135-player engine, round\
+    \ prediction with the points model (REQ-003 retired), the history + points panels,\
+    \ the help refresh and the menu credit line; 194 tests, typecheck 0, build 0,\
+    \ coverage 96.56%. Review: 45 findings (2 HIGH + 11 MEDIUM + ~22 LOW) via 7 perspectives\
+    \ + the DA \u2014 ALL resolved at FIX. The 5th reverse-trace recurrence was caught\
+    \ and fixed, plus a TST-heading format drift (H4 vs the template's H3) normalized\
+    \ so the DEC-020 audit parser sees the links. Branches + worktrees cleaned (backup\
+    \ tags). LC03. Residual: TASK-031/032/033 + TASK-024 in the pool."
+  evidence: docs/sprints/sprint-05/release.md; tag v0.5.0; DEC-026..030
+  severity: medium
+  timestamp: '2026-12-11T14:20:00+00:00'
+  sprint: 5
+  summarized: false
+- axis: quality_trends
+  moment: activity_closure:/gse:compound (sprint 5)
+  observation: "Capitalization done (docs/sprints/sprint-05/{compound,methodology-feedback,alignment}.md;\
+    \ sprint-06 seeded with the carried reqs/design/test-strategy). Blunt verdict:\
+    \ the CODE stayed high and honest (DA-verified: the rank model, the in-place 2\u2013\
+    5 generalisation, the complete points transition, ATDD for all 7 tasks), but the\
+    \ recurring failure lives in the MEASUREMENT SUBSTRATE \u2014 the reverse-trace\
+    \ sync (5th), now shown to be structurally unchecked (the audit parser matched\
+    \ H4 headings against an H3 regex \u2192 a false pass); declared-vs-implemented\
+    \ TSTs; artefact-lag; the over-budget norm (13 vs 4). 1 new LRN (LRN-006, the\
+    \ measurement substrate)."
+  evidence: docs/sprints/sprint-05/compound.md; methodology-feedback.md; alignment.md;
+    LRN-006
+  severity: medium
+  timestamp: '2026-12-11T14:35:00+00:00'
+  sprint: 5
+  summarized: false
+- axis: workflow_health
+  moment: activity_closure:/gse:integrate (sprint 5)
+  observation: "INTEGRATE closed LC03. Axe 1 \u2192 4 config review.custom_checks\
+    \ (reverse traces cover CHANGED REQs; H3 TST heading format; declared-vs-implemented\
+    \ before REVIEW; design contracts match the code) + the pool (TASK-033 the residual\
+    \ audit, TASK-034 the checker self-test). Axe 2 \u2192 the methodology feedback\
+    \ written locally (no submission; github.upstream_repo unset). Axe 3 \u2192 LRN-006\
+    \ (the measurement substrate). Sprint 5 cycle complete; sprint-06 seeded, awaiting\
+    \ /gse:go."
+  evidence: .gse/config.yaml review.custom_checks; LRN-006; TASK-033/034; docs/sprints/sprint-06/
+  severity: info
+  timestamp: '2026-12-11T14:40:00+00:00'
+  sprint: 5
+  summarized: false
+- axis: workflow_health
+  moment: activity_closure:/gse:integrate (sprint 6)
+  observation: INTEGRATE closed LC03. 3 config review.custom_checks (review co-location
+    = the LRN-008 lesson; design-overview freshness; scoped reversal) + TASK-034 extended;
+    LRN-008 (the review substrate). Fixed the 6th reverse-trace recurrence in the
+    sprint-6 REQs. Sprint 6 delivered v0.6.0 AND deployed live (the online API answers
+    201). Sprint-07 seeded.
+  evidence: .gse/config.yaml review.custom_checks; LRN-008; TASK-034; tag v0.6.0
+  severity: medium
+  timestamp: '2026-12-11T16:30:00+00:00'
+  sprint: 6
+  summarized: false
+- axis: workflow_health
+  moment: "activity_closure:/gse:deliver (sprint 7 \u2192 v0.7.0, the final sprint)"
+  observation: "Sprint 7 delivered as v0.7.0 (merge cec4f18) \u2014 the backlog closed:\
+    \ mobile UI, the LLM opponent, the pyramid rounds (reshuffle per round, 1..M,M..1),\
+    \ blind round 1, bot difficulty, display names, the sorted green-winner scoreboard,\
+    \ the online lobby human/bot count, CSP+non-root, online hardening, the checker,\
+    \ the LOW residue. 302/302 (two green runs), typecheck 0, build 0. Review: 22\
+    \ findings (6 HIGH/10 MED/6 LOW) via 3 perspectives, 0 rejected \u2014 the key\
+    \ catch was the CSP x browser-direct-LLM COMPOSITION (two correct parallel changes\
+    \ that did not compose). Two parallel streams merged by hand (DEC-035). LC03."
+  evidence: docs/sprints/sprint-07/release.md; tag v0.7.0; DEC-034/035
+  severity: medium
+  timestamp: '2026-12-11T17:30:00+00:00'
+  sprint: 7
+  summarized: false
+- axis: workflow_health
+  moment: activity_closure:/gse:integrate (sprint 7 - the project closes)
+  observation: 'INTEGRATE closed the project lifecycle. 3 config review.custom_checks
+    (cross-feature composition; verify the SERVED build; run the checker) + LRN-009
+    (verify the integration + the served build). Sprint-08 seeded + open-questions.md
+    (OQ-007 the LLM CORS, OQ-008 the DB volume/TTL, OQ-009 the online live verification,
+    OQ-010 TASK-018). Project: 7 sprints, 45 tasks all delivered, v0.7.0 live, 302/302,
+    health 8.6. The recurring failure across all 7 sprints was NEVER code quality
+    - always the measurement substrate.'
+  evidence: docs/learning/LRN-009-verify-the-integration.md; docs/sprints/sprint-07/open-questions.md;
+    tag v0.7.0
+  severity: medium
+  timestamp: '2026-12-11T17:45:00+00:00'
+  sprint: 7
+  summarized: false
+- axis: workflow_health
+  moment: activity_closure:/gse:task --quick (TASK-047)
+  observation: 'Quick-path bug fix (user report: ''cannot choose players in the main
+    menu''). Root cause = the ModalDialog scroll fold, not the logic (jsdom cannot
+    see layout, so TST-046 was green). Fix = the player-count + bidding-difficulty
+    rows are now <select> dropdowns; dead .choice-row CSS removed; TST-046/071/088
+    updated. 302/302, typecheck 0, build 0. Delivered on its own as a pool TASK (sprint
+    7 is frozen); main -> v0.7.1, redeployed + verified live. The measuring-substrate
+    theme recurs: the component test proves the wiring, not the visibility.'
+  evidence: bc11087; tag v0.7.1; TASK-047
+  severity: info
+  timestamp: '2026-12-11T18:10:00+00:00'
+  sprint: 7
+  summarized: false
+- axis: workflow_health
+  moment: activity_closure:/gse:task --quick (TASK-048)
+  observation: 'Quick-path UI fix (''show the number of tricks won within a round
+    per player''). The on-demand ''Tricks'' column showed the match-cumulative tally;
+    it now shows the current round''s tricks (roundResults().tricks), consistent with
+    the Bid/Result columns (all reset when a round rolls over). One test pinned the
+    old cumulative value: retargeted to a mid-round fixture. 302/302, typecheck 0,
+    build 0. Delivered as a pool TASK (sprint 7 frozen); v0.7.2 redeployed.'
+  evidence: 5316f22; tag v0.7.2; TASK-048
+  severity: info
+  timestamp: '2026-12-11T18:40:00+00:00'
+  sprint: 7
+  summarized: false
+- axis: profile_calibration
+  moment: activity_closure:/gse:pause (coach end-of-session)
+  observation: '[coach advise, medium] Declared budget_per_sprint 4 no longer describes
+    reality: sprints 1-4 matched it (4/4/4/4), sprints 5/6/7 ran 13/13/37 pts. complexity_budget
+    scored 6/10 purely on the 37-vs-4 compare, not on weak work. Recalibrate via /gse:hug
+    --update (raise to ~8-12) or declare over-budget the intended style.'
+  evidence: coach advise; .gse/config.yaml budget_per_sprint; DEC-026/DEC-034
+  severity: medium
+  timestamp: '2026-12-11T14:31:00+00:00'
+  sprint: 7
+  summarized: false
+- axis: sustainability
+  moment: activity_closure:/gse:pause (coach end-of-session)
+  observation: '[coach advise, medium] 7 sprints in ~33h, capped by a 37-pt closure
+    sprint (spec section 8 guidance ~12 pts). Two quick fixes (TASK-047/048) + the
+    deck landed in the same session after the sprint closed, with no recovery gap.
+    Suggest a deliberate pause and more, smaller sprints next time.'
+  evidence: coach advise; activity_history; DEC-034
+  severity: medium
+  timestamp: '2026-12-11T14:31:00+00:00'
+  sprint: 7
+  summarized: false
+- axis: quality_trends
+  moment: activity_closure:/gse:pause (coach end-of-session)
+  observation: '[coach advise, low] Code quality stayed high for all 7 sprints (302/302,
+    0 open findings) but every sprint''s findings came from the measuring substrate;
+    ai_integrity is the only health dim < 8 (6/10). This session''s two quick fixes
+    were both substrate-invisible (jsdom: no scroll-fold, no cumulative-vs-round check).
+    Reply: 17 accumulated review.custom_checks. Front-load the substrate in sprint
+    1 next project.'
+  evidence: coach advise; status.health.ai_integrity=6; .gse/config.yaml review.custom_checks
+  severity: low
+  timestamp: '2026-12-11T14:31:00+00:00'
+  sprint: 7
+  summarized: false
+- axis: workflow_health
+  moment: activity_closure:/gse:pause (coach end-of-session)
+  observation: '[coach skip] Full collect->...->deliver flow every sprint; review-driven
+    fix inserted correctly; no activity silently skipped. The two frozen-sprint quick
+    fixes (TASK-047/048) were sanctioned by the Sprint Freeze Invariant (<=1pt, no
+    security, pool TASKs, no write into the frozen sprint) -> process_deviation also
+    skip. sprint_velocity folded into profile_calibration; engagement_pattern low-value
+    at project close.'
+  evidence: coach skip (workflow_health, process_deviation, sprint_velocity, engagement_pattern)
+  severity: info
+  timestamp: '2026-12-11T14:31:00+00:00'
+  sprint: 7
+  summarized: false
+- axis: workflow_health
+  moment: activity_closure:/gse:task --quick (TASK-049)
+  observation: 'Quick-path mobile fix (user: ''is the in-match view optimized for
+    smartphone? if not, bugfix and deploy''). Assessment: responsive but not optimized
+    - each opponent hand was a full-width .bot-hand block (92px min-height) stacked
+    vertically, so 2+ bots pushed the table and the player''s own hand below the fold
+    (the earlier ''only one opponent card'' symptom). Fix: one wrapping .bot-hands
+    row. 302/302, typecheck 0, build 0. Pool TASK; v0.7.3 redeployed. (Session resumed;
+    pause cleared.)'
+  evidence: e9bf3d2; tag v0.7.3; TASK-049; tests/play/mobile.test.tsx
+  severity: info
+  timestamp: '2026-12-11T14:52:00+00:00'
+  sprint: 7
+  summarized: false
+- axis: workflow_health
+  moment: activity_closure:/gse:task --quick (TASK-050/051)
+  observation: 'Two quick-path changes, one deploy. TASK-050 (REQ-020, design change
+    confirmed by the user via a Gate): round-1 blind now reveals ALL opponents'' hands
+    face-up in their own seat areas (was: only the seat to the left), fixing the multiplayer
+    ''only one opponent'' report. TASK-051: per-seat light tints on hands and cards
+    (theme.seatColors), TST-038 extended for contrast. 309/309, typecheck 0, build
+    0. v0.7.4 redeployed. Note: the round-1 reveal is a behavioural rule change (DES-023
+    superseded).'
+  evidence: b01a15d; tag v0.7.4; TASK-050, TASK-051; tests/theme.test.ts
+  severity: info
+  timestamp: '2026-12-11T15:05:00+00:00'
+  sprint: 7
+  summarized: false
+- axis: process_deviation
+  moment: activity_closure:/gse:go after recovery check
+  observation: '[coach advise, high] The measurement substrate - not code quality
+    - was the recurring weakness in all 7 sprints (ai_integrity 6/10, the only dimension
+    < 8; the 7th reverse-trace recurrence + the CSP x direct-LLM composition + an
+    inert checker). The response has been to accrete 18 ad-hoc review.custom_checks
+    rather than fix the source. Recommended: one canonical reverse-trace check + one
+    declared-vs-implemented check wired into sprint-close (candidate /gse:audit coverage),
+    then retire the checks it subsumes.'
+  evidence: coach advise; status.health.ai_integrity=6; .gse/config.yaml review.custom_checks
+    (18)
+  severity: high
+  timestamp: '2026-12-11T20:07:08+00:00'
+  sprint: 7
+  summarized: false
+- axis: process_deviation
+  moment: activity_closure:/gse:go after recovery check
+  observation: '[coach advise, medium] docs/moreideas.md grew with items #14-#22 (new
+    user feature requests) absent from the backlog, so the sprint-8 planning pass
+    would not see them. Recommended: capture them (e.g. /gse:backlog add) before /gse:plan
+    --strategic, so the pool reflects the real candidate set.'
+  evidence: coach advise; docs/moreideas.md lines 15-22
+  severity: medium
+  timestamp: '2026-12-11T20:07:08+00:00'
+  sprint: 7
+  summarized: false
+- axis: workflow_health
+  moment: activity_closure:/gse:go after recovery check
+  observation: '[coach advise, medium] Sprint 7 closed but the state carries unresolved
+    consistency signals - the RVW-843 release.md/backlog discrepancy (TASK-018/OQ-010)
+    and 4 carried OQs (OQ-007 LLM CORS, OQ-008 DB volume/TTL, OQ-009 live browser
+    verification, OQ-010 compaction). Recommended: resolve them at the sprint-8 entry
+    Gate; treat OQ-007 as scope-shaping.'
+  evidence: coach advise; docs/sprints/sprint-07/open-questions.md; RVW-843
+  severity: medium
+  timestamp: '2026-12-11T20:07:08+00:00'
+  sprint: 7
+  summarized: false
+- axis: workflow_health
+  moment: activity_closure:/gse:go after recovery check
+  observation: '[coach skip] profile_calibration, sprint_velocity, quality_trends,
+    engagement_pattern, sustainability suppressed as already recorded (advise 2026-12-11T14:31)
+    under the non-saturation rule; the budget recalibration belongs to /gse:hug --update
+    and stays pending.'
+  evidence: coach skip
+  severity: info
+  timestamp: '2026-12-11T20:07:08+00:00'
+  sprint: 7
+  summarized: false
+- axis: sprint_velocity
+  moment: sprint_promotion:/gse:plan --strategic (sprint 8)
+  observation: '[coach advise, medium] Velocity is bimodal (4/4/4/4 then 13/13/37
+    vs budget_per_sprint 4). The sprint-8 pool (TASK-052..059) is entirely unestimated
+    (complexity null) so the velocity-vs-budget check cannot be computed. Also flagged:
+    TWO health dims sit at 6 (complexity_budget AND ai_integrity). Recommendation:
+    estimate the 8 items before assigning them; then size a coherent ~4-pt slice,
+    or re-anchor budget via /gse:hug --update.'
+  evidence: coach advise; plan-summary sprint 7; backlog TASK-052..059 complexity
+    null; status.yaml health L22/L25
+  severity: medium
+  timestamp: '2026-12-11T20:10:42+00:00'
+  sprint: 8
+  summarized: false
+- axis: quality_trends
+  moment: sprint_promotion:/gse:plan --strategic (sprint 8)
+  observation: '[coach advise, medium] The sprint-8 pool is almost entirely the substrate-blind
+    UI/layout class jsdom cannot see (TASK-053/055/057 overlay/blind-pane/history,
+    054/056 tints/format); TASK-047/049 both shipped green and were caught only by
+    a user report. TASK-058''s AC already names a real-browser check; OQ-009 (live-browser
+    verification) is carried. Recommendation: promote a real-browser check (Playwright/OQ-009)
+    to a first-class sprint-8 deliverable and require a visibility assertion per layout
+    item.'
+  evidence: coach advise; status.yaml L675/L723; docs/sprints/sprint-07/open-questions.md
+    OQ-009
+  severity: medium
+  timestamp: '2026-12-11T20:10:42+00:00'
+  sprint: 8
+  summarized: false
+- axis: workflow_health
+  moment: sprint_promotion:/gse:plan --strategic (sprint 8)
+  observation: '[coach advise, medium] The captured pool reverses/amends just-delivered
+    intent without a corresponding OQ (TASK-052 amends REQ-020; TASK-054 reverses
+    part of TASK-045/REQ-014; TASK-058 overlaps delivered TASK-040). Recommendation:
+    at the entry Gate or sprint-8 REQS, raise one OQ per reversal + a REQ amendment
+    for REQ-020/REQ-014 (the project''s ''Scoped reversal'' check + LRN-009 precedent);
+    the same Gate consumes the 4 carried OQs.'
+  evidence: coach advise; TASK-052/054/058; .gse/config.yaml review.custom_checks
+    (scoped reversal)
+  severity: medium
+  timestamp: '2026-12-11T20:10:42+00:00'
+  sprint: 8
+  summarized: false
+- axis: sustainability
+  moment: sprint_promotion:/gse:plan --strategic (sprint 8)
+  observation: '[coach skip] cadence/oversized-sprint already recorded (coach advise
+    2026-12-11T14:31). No new cadence signal since.'
+  evidence: coach skip
+  severity: info
+  timestamp: '2026-12-11T20:10:42+00:00'
+  sprint: 8
+  summarized: false
+- axis: workflow_health
+  moment: activity_closure:/gse:plan (sprint 8 promotion)
+  observation: '[coach skip] The coach already ran at sprint_promotion:/gse:plan --strategic
+    (Step 0.6) this session and returned 3 advisories (sprint_velocity, quality_trends,
+    workflow_health) plus a sustainability skip. Closure re-invocation suppressed
+    as redundant under the non-saturation rule.'
+  evidence: coach skip; status.yaml workflow_observations 2026-12-11T20:10:42
+  severity: info
+  timestamp: '2026-12-11T20:10:42+00:00'
+  sprint: 8
+  summarized: false
+- axis: workflow_health
+  moment: activity_closure:/gse:reqs (sprint 8)
+  observation: '[coach skip] Sprint-8 requirements amended and approved (6 REQs);
+    no new workflow signal beyond the sprint-promotion advisories and the requirements-analyst
+    pass (8 findings, all resolved). No cross-sprint trend change.'
+  evidence: coach skip; docs/sprints/sprint-08/reqs.md
+  severity: info
+  timestamp: '2026-12-11T20:22:35+00:00'
+  sprint: 8
+  summarized: false
+- axis: quality_trends
+  moment: activity_closure:/gse:design (sprint 8)
+  observation: "[coach advise, low] The security design pass caught 2 HIGH findings\
+    \ that are NEW instances of the project's recurring 'composition' class \u2014\
+    \ the extended blind reveal composed badly with the online hidden-state invariant,\
+    \ and a rule change silently opened an LLM egress path. Both were fixed at design\
+    \ (DEC-041/042), which is the cheapest slot. Positive signal: the design-time\
+    \ security pass is working. Trend: unchanged substrate theme, now pre-empted rather\
+    \ than found at REVIEW."
+  evidence: design.md Security Notes RVW-909..913; .gse/decisions.md DEC-041/042
+  severity: low
+  timestamp: '2026-12-11T20:29:01+00:00'
+  sprint: 8
+  summarized: false
+- axis: process_deviation
+  moment: activity_closure:/gse:preview (sprint 8)
+  observation: "[coach advise, info] Scope changed at PREVIEW: the user added a new\
+    \ feature during the preview review (TASK-060, bid-vs-max indicator, +1 pt ->\
+    \ budget 11->12, tactical replan) and requested a permanent seat-identity invariant\
+    \ (DES-026). The review was conducted point-by-point (7 modifications M1-M7) \u2014\
+    \ the user shaped the UI before PRODUCE. Note: this is the 2nd sprint running\
+    \ where a preview/UX pass changed scope (cf. sprint 5 TASK-029)."
+  evidence: coach advise; .gse/plan.yaml scope_changes; TASK-060; DES-026
+  severity: info
+  timestamp: '2026-12-11T20:57:46+00:00'
+  sprint: 8
+  summarized: false
+- axis: workflow_health
+  moment: activity_closure:/gse:tests (sprint 8)
+  observation: '[coach skip] Test strategy approved (16 TSTs); the ''no PRODUCE without
+    a test strategy'' guardrail is satisfied. No new workflow signal.'
+  evidence: coach skip; docs/sprints/sprint-08/test-strategy.md
+  severity: info
+  timestamp: '2026-12-11T20:59:14+00:00'
+  sprint: 8
+  summarized: false
+- axis: workflow_health
+  moment: 'sprint_close (compound, sprint 8): condensed'
+  observation: 'Full-mode flow: collect/assess satisfied inline at the /gse:go capture
+    (FC01); plan -> reqs -> design -> preview -> tests -> produce -> review -> fix
+    -> deliver; one review-driven FIX round; no activity silently skipped (two closure
+    re-invocations suppressed under the non-saturation rule).'
+  summary_text: "Sprint 8 ran the full lifecycle with a review-driven fix. The coach's\
+    \ salient signal: the captured pool REVERSED/amended just-delivered intent (TASK-052\
+    \ amends REQ-020; TASK-054 reverses part of TASK-045) without a corresponding\
+    \ OQ at first \u2014 reconciled at REQS/DESIGN."
+  key_observations:
+  - captured pool reverses intent 2026-12-11T20:10:42
+  - tests skip 20:59:14
+  severity_trend: stable
+  count_raw_entries: 4
+  sprint: 8
+  timestamp: '2026-12-11T22:29:00+00:00'
+  summarized: true
+- axis: quality_trends
+  moment: 'sprint_close (compound, sprint 8): condensed'
+  observation: '0 HIGH; 19 MEDIUM + 16 LOW + 1 INFO; tests 302->409; coverage ~96%.
+    Recurring classes: rule re-derived in a view (RVW-924, DA-falsified) + online-parity
+    drift (RVW-926) + artefact lag (RVW-929..935). The sprint-promotion advisory (the
+    pool is the jsdom-blind UI/layout class) proved out: 5 layout/visibility MEDs
+    were green.'
+  summary_text: "Quality stayed high (0 HIGH, 409/409); the residual is the measuring\
+    \ substrate \u2014 a policy scan blind to the rule class it enforces, and jsdom-blind\
+    \ layout caught only by review. The design-time security pass pre-empted 2 HIGH\
+    \ at the cheapest slot."
+  key_observations:
+  - design security pass RVW-909/910 -> DEC-041/042
+  - RVW-924/926
+  - RVW-938..942
+  severity_trend: stable
+  count_raw_entries: 2
+  sprint: 8
+  timestamp: '2026-12-11T22:29:00+00:00'
+  summarized: true
+- axis: sprint_velocity
+  moment: 'sprint_close (compound, sprint 8): condensed'
+  observation: "13 pts delivered vs budget_per_sprint 4 (DEC-036) \u2014 the 4th consecutive\
+    \ over-budget sprint (4/4/4/4 -> 13 -> 7 -> 37 -> 13). Three mid-sprint additions\
+    \ via tactical replan (TASK-060/061/062, +1/+1/+2). The pool was unestimated at\
+    \ promotion (coach flag)."
+  summary_text: "Velocity remains bimodal and the 4-point calibration is 4-for-4 wrong\
+    \ since sprint 4; the over-scope is recorded (DEC-036) but budget_per_sprint is\
+    \ un-reanchored \u2014 a pending /gse:hug --update."
+  key_observations:
+  - DEC-036
+  - coach 2026-12-11T20:10:42
+  severity_trend: degrading
+  count_raw_entries: 1
+  sprint: 8
+  timestamp: '2026-12-11T22:29:00+00:00'
+  summarized: true
+- axis: process_deviation
+  moment: 'sprint_close (compound, sprint 8): condensed'
+  observation: "Scope changed at PREVIEW (the user added TASK-060, +1 pt, and the\
+    \ permanent DES-026 seat-identity invariant) \u2014 the 2nd sprint running where\
+    \ a preview/UX pass changed scope (cf. sprint 5 TASK-029). No other deviation;\
+    \ the design-time security pass pre-empted 2 HIGH."
+  summary_text: The only process deviation is a sanctioned, user-driven scope addition
+    at PREVIEW; the activity sequence held and the security pass worked at design.
+  key_observations:
+  - coach 2026-12-11T20:57:46
+  - TASK-060
+  - DES-026
+  severity_trend: stable
+  count_raw_entries: 1
+  sprint: 8
+  timestamp: '2026-12-11T22:29:00+00:00'
+  summarized: true
+- axis: sustainability
+  moment: 'sprint_close (compound, sprint 8): condensed'
+  observation: '[coach skip] No new session-cadence or long-absence signal; the oversize-sprint
+    signal is already carried under sprint_velocity.'
+  summary_text: "No new sustainability signal \u2014 cadence/oversize patterns already\
+    \ recorded; sprint 8 adds nothing further."
+  key_observations:
+  - coach 2026-12-11T20:10:42 (skip)
+  severity_trend: stable
+  count_raw_entries: 1
+  sprint: 8
+  timestamp: '2026-12-11T22:29:00+00:00'
+  summarized: true
+- axis: sustainability
+  moment: /gse:pause (sprint 9, post-COMPOUND)
+  observation: "[coach advise] Sprint 9 ran as one extended session with 12 ad-hoc\
+    \ tasks (20 pts vs a 4-pt budget) and an attended FIX \u2014 a long, high-volume\
+    \ session with the 5th consecutive over-budget sprint. Sustainability signal:\
+    \ session length and ad-hoc scope drift from the intermediate/collaborative profile;\
+    \ the budget constant itself is mis-anchored (Theme A)."
+  summary_text: Long single-session, 5th consecutive over-budget sprint; recommend
+    re-anchoring budget_per_sprint and/or running the next sprint as a fixed-scope
+    plan.
+  key_observations:
+  - DEC-047
+  - DEC-049
+  - methodology-feedback.md Theme A
+  severity_trend: degrading
+  count_raw_entries: 1
+  sprint: 9
+  timestamp: '2026-12-12T00:30:30+00:00'
+  summarized: false
+last_activity: /gse:integrate
+last_activity_timestamp: '2026-12-12T00:15:54+00:00'
 activity_history:
-  - activity: /gse:plan
-    completed_at: "2026-12-11T22:31:25+00:00"
-    sprint: 9
-    notes: "Sprint 9 (PLN-009) opened: the Leave a like feature (TASK-065, 3 pts)."
-sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change
-task_status_snapshot:                  # map TASK-id -> status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress
+- activity: /gse:plan
+  completed_at: '2026-12-11T22:31:25+00:00'
+  sprint: 9
+  notes: 'Sprint 9 (PLN-009) opened: the Leave a like feature (TASK-065, 3 pts).'
+sessions_without_progress: 0
+task_status_snapshot:
   TASK-001: delivered
   TASK-002: delivered
   TASK-003: delivered
@@ -951,10 +1330,5 @@ task_status_snapshot:                  # map TASK-id -> status at the end of the
   TASK-049: delivered
   TASK-050: delivered
   TASK-051: delivered
-# Review findings counter (used by hooks)
 review_findings_open: 0
-
-# /gse:audit history — appended by /gse:audit Step 6 after each audit execution.
-# Used for trend analysis (spec §14 Methodology Audit) and /gse:audit --auto cooldown checks.
-# Capped at last 20 entries; older entries are summarized per audit.md Step 6.
-audit_history: []                      # list of { timestamp, trigger, findings_total, findings_applied, findings_deferred, report_ref }
+audit_history: []
