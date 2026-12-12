@@ -209,7 +209,15 @@ export default function PlayPage({
   const humanBidding = bidding && actingSide(session) === session.human;
   const tallies = tricksWon(session);
   const points = scoredPoints(session);
+  // Keep the completed round's scored results for the trick overlay. At `roundOver`,
+  // the session already contains the NEXT round's hand, actor and empty bids, while
+  // roundResults deliberately describes the PREVIOUS round for the overlay.
   const results = roundResults(session);
+  const panelResults = session.phase === "roundOver"
+    ? Object.fromEntries(session.players.map((seat) => [seat, {
+        bid: null, tricks: 0, outcome: null, scored: false,
+      }])) as ReturnType<typeof roundResults>
+    : results;
   // RVW-926: the finished tricks, the opponent seats and the round-scored flag come from the
   // SHARED selectors (the online view consumes the same ones), so the two views cannot drift.
   const finished = finishedTricks(session);
@@ -383,7 +391,7 @@ export default function PlayPage({
     session.human,
     displayNames,
   );
-  const humanResult = results[session.human];
+  const humanResult = panelResults[session.human];
 
   // TASK-053 (REQ-007 AC9): the just-resolved trick the overlay shows — read from the session
   // selector, never reached for directly (REQ-007 AC6). Null before a trick has resolved.
@@ -481,7 +489,7 @@ export default function PlayPage({
             session.human,
             displayNames,
           );
-          const result = results[seat];
+          const result = panelResults[seat];
           return (
             <BotHand
               key={seat}
