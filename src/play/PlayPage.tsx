@@ -24,6 +24,7 @@ import {
   placeBid,
   playerPlay,
   resolvedTrickNumber,
+  roundComplete,
   roundProgress,
   roundResults,
   roundSize,
@@ -407,6 +408,7 @@ export default function PlayPage({
           during bidding the bid-run paragraph below carries it (no duplicate). */}
       <BoardChrome
         progress={progress}
+        turn={turnText(session)}
         bidVsMax={!bidding ? bidVsMax(session) : null}
         onOpenMenu={(opener) => onOpenMenu?.(opener)}
         onHelp={(opener) => onHelp?.(opener)}
@@ -600,6 +602,9 @@ export default function PlayPage({
           names={displayNames}
           results={results}
           round={displayedRound(session)}
+          // RVW-1027: the single round-level COMPLETE flag (the engine selector), read through
+          // `displayedRound` so a boundary shows the just-completed round's scored equation.
+          roundComplete={roundComplete(session)}
           // RVW-928: the round's FINAL trick still reads as its last trick (roundTricks is
           // emptied into history at the boundary), so the shared selector is used here.
           trickNumber={resolvedTrickNumber(session)}

@@ -40,6 +40,7 @@ import {
   type Rng,
 } from "../../src/game/index.js";
 import type { OnlineStore } from "./db.js";
+import { envNumber } from "../http/rate-limit.js";
 // The projection types have ONE source of truth (RVW-705): the protocol module the client also
 // renders. `room.ts` re-exports them below so existing server-side imports keep working.
 import type { Projection, SeatView, SessionView } from "../../src/online/protocol.js";
@@ -66,12 +67,6 @@ export function normalizeRoomCode(code: unknown): string {
 export const DEFAULT_ROOM_TTL_MS = 30 * 60 * 1000;
 /** The default cap on simultaneously stored rooms — the create-capacity guard (RVW-703). */
 export const DEFAULT_MAX_ROOMS = 500;
-
-/** Read a positive number from the environment, falling back when unset or malformed. */
-function envNumber(raw: string | undefined, fallback: number): number {
-  const parsed = Number(raw);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
-}
 
 /**
  * Thrown by {@link RoomService.createRoom} when the store is at capacity (RVW-703). The router

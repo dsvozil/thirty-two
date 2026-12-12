@@ -372,6 +372,23 @@ export function roundResults(session: MatchSession): Record<PlayerId, RoundResul
   return results;
 }
 
+/**
+ * The round-level **complete/scored** flag for the round the view is DISPLAYING (RVW-1027).
+ * Every seat's `RoundResult.scored` carries the same value — the round is scored as a whole — so
+ * the view passes THIS single boolean to the sumup overlay instead of scanning the per-seat
+ * results (`.some(...)`). It reads through {@link displayedRound}, so at a round/match boundary
+ * it reports the just-completed round (the one the overlay shows), not the already-advanced
+ * `session.round`.
+ */
+export function roundComplete(session: {
+  readonly round: number;
+  readonly phase: Phase;
+  readonly history: readonly Round[];
+}): boolean {
+  const shown = displayedRound(session);
+  return session.history.some((round) => round.number === shown);
+}
+
 /** The **running points total** (REQ-011) — the points of the completed rounds, keyed by seat. */
 export function scoredPoints(session: MatchSession): Record<PlayerId, number> {
   const points: Record<PlayerId, number> = {};

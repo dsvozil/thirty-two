@@ -90,6 +90,17 @@ export function cardColor(suit: Suit): string {
   return suit === "H" || suit === "D" ? colors.cardRed : colors.text;
 }
 
+/**
+ * The single outcome→colour mapping for a round's trick count (RVW-1025): GREEN on a HIT
+ * (`colors.trickHit`), RED on a MISS (`colors.trickMiss`), the neutral text colour otherwise
+ * (before the round is scored, or before a seat has bid). Both the compact pane (`SeatPane`)
+ * and the trick-result overlay read this one helper, so the two mappings cannot drift. The
+ * numeric values stay the non-colour cue (REQ-103 — never colour alone).
+ */
+export function trickColor(outcome: "hit" | "miss" | null | undefined): string {
+  return outcome === "hit" ? colors.trickHit : outcome === "miss" ? colors.trickMiss : colors.text;
+}
+
 /** The scrim as a CSS `rgba()` colour — the declared token composited at its alpha. */
 export function scrimColor(): string {
   const clean = colors.scrim.replace("#", "");
@@ -129,7 +140,7 @@ export function seatColor(index: number): string {
 export const seatTextColors = [
   "#1a5fb4", // seat 1 — blue (the same hue as `colors.bid`)
   "#b3261e", // seat 2 — red (the same hue as `colors.cardRed`)
-  "#18742f", // seat 3 — green (the same value as `colors.trickHit` — kept one source, TASK-076)
+  colors.trickHit, // seat 3 — green (the SAME token as `colors.trickHit`, so the two cannot drift — RVW-1023)
   "#7a4f01", // seat 4 — amber / brown
   "#5b21b6", // seat 5 — violet
 ] as const;

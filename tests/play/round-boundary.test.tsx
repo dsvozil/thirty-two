@@ -101,6 +101,7 @@ describe("RVW-1036 the trick-result overlay renders the scored sumup at the boun
         results={roundResults(BOUNDARY)}
         round={displayedRound(BOUNDARY)}
         trickNumber={resolvedTrickNumber(BOUNDARY)}
+        roundComplete
         tintFor={(seat) => seatColor([Player1, Player2].indexOf(seat))}
         onDismiss={vi.fn()}
       />,

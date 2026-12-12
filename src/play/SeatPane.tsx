@@ -11,7 +11,8 @@
 // `null` until the round is SCORED — so the live indicator stays NEUTRAL mid-round and never
 // implies the +10 bonus (that stays gated to the round's completion on the sumup overlay).
 import type { CSSProperties } from "react";
-import { colors } from "../theme";
+import { colors, trickColor } from "../theme";
+import { SeatSwatch } from "./SeatChip";
 
 export interface SeatPaneProps {
   /** The seat's display name shown in the pane (REQ-007 AC10). */
@@ -52,23 +53,7 @@ function paneStyle(tint?: string): CSSProperties {
   };
 }
 
-/** The seat swatch — the seat tint as a colour cue, paired with the name/tag (DES-026). */
-function swatchStyle(tint?: string): CSSProperties {
-  return {
-    display: "inline-block",
-    width: 10,
-    height: 10,
-    borderRadius: "50%",
-    background: tint ?? colors.cardFace,
-    border: `1px solid ${colors.cardBorder}`,
-    marginRight: 6,
-  };
-}
-
-/** The tricks colour from the engine's outcome (REQ-007 AC10 / TASK-068). */
-function trickColor(outcome: "hit" | "miss" | null | undefined): string {
-  return outcome === "hit" ? colors.trickHit : outcome === "miss" ? colors.trickMiss : colors.text;
-}
+/** The seat swatch is shared with `SeatChip` (RVW-1022) — one seat-swatch style, no local copy. */
 
 export function SeatPane({
   name,
@@ -83,8 +68,10 @@ export function SeatPane({
     <div className="seat-pane" style={paneStyle(tint)}>
       <div className="seat-pane-name" style={{ fontWeight: 700, display: "flex", alignItems: "center" }}>
         {/* The seat tint + the (Pn) tag are the non-colour/colour cues (DES-026); the accessible
-            name of the pane stays the seat name (the hosting section's aria-label). */}
-        <span aria-hidden="true" style={swatchStyle(tint)} />
+            name of the pane stays the seat name (the hosting section's aria-label).
+            RVW-1022: the swatch is the SHARED `SeatSwatch` (`SeatChip`), so there is one
+            seat-swatch style — never a second hand-rolled copy. */}
+        <SeatSwatch tint={tint ?? colors.cardFace} />
         {tag !== undefined && (
           <span aria-hidden="true" style={{ fontWeight: 600, marginRight: 6 }}>
             {tag}

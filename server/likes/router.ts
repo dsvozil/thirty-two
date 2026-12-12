@@ -14,6 +14,7 @@
 // proxy — see `app.ts` (RVW-1019/1040).
 import express, { type NextFunction, type Request, type Response, type Router } from "express";
 import { requireSameOrigin } from "../http/origin.js";
+import { createRateLimiter, envNumber } from "../http/rate-limit.js";
 import { RECENT_LIKES, type Hearts, type LikesStore } from "./store.js";
 
 /** The write bucket: <= 5 writes per IP per minute (RVW-967) → 429. */
@@ -44,36 +45,6 @@ export interface LikesRouterLimits {
 export interface LikesRouterOptions extends LikesRouterLimits {
   /** The JSON-file store (owns the atomic write + the last-60 retention). */
   readonly store: LikesStore;
-}
-
-/** Read a positive number from the environment, falling back when unset or malformed. */
-function envNumber(raw: string | undefined, fallback: number): number {
-  const parsed = Number(raw);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
-}
-
-/** A per-IP token bucket — tiny, in-process, bounded (the same shape the online router uses). */
-function createRateLimiter(capacity: number, refillPerSecond: number): (key: string) => boolean {
-  const buckets = new Map<string, { tokens: number; updatedMs: number }>();
-  const MAX_BUCKETS = 10_000;
-  return (key) => {
-    const nowMs = Date.now();
-    if (buckets.size >= MAX_BUCKETS && !buckets.has(key)) {
-      const oldest = [...buckets.entries()].sort((a, b) => a[1].updatedMs - b[1].updatedMs);
-      for (let i = 0; i < Math.ceil(oldest.length / 2); i++) buckets.delete(oldest[i][0]);
-    }
-    const bucket = buckets.get(key) ?? { tokens: capacity, updatedMs: nowMs };
-    const elapsedSeconds = Math.max(0, nowMs - bucket.updatedMs) / 1000;
-    bucket.tokens = Math.min(capacity, bucket.tokens + elapsedSeconds * refillPerSecond);
-    bucket.updatedMs = nowMs;
-    if (bucket.tokens < 1) {
-      buckets.set(key, bucket);
-      return false;
-    }
-    bucket.tokens -= 1;
-    buckets.set(key, bucket);
-    return true;
-  };
 }
 
 /**

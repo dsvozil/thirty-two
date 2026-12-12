@@ -62,7 +62,7 @@ function seatCell(dialog: HTMLElement, seat: string, attr: string): HTMLElement 
   return cell!;
 }
 
-function renderOverlay(results: Record<PlayerId, RoundResult>): void {
+function renderOverlay(results: Record<PlayerId, RoundResult>, roundComplete: boolean): void {
   render(
     <TrickResultOverlay
       trick={trick}
@@ -71,6 +71,7 @@ function renderOverlay(results: Record<PlayerId, RoundResult>): void {
       results={results}
       round={4}
       trickNumber={3}
+      roundComplete={roundComplete}
       tintFor={(seat) => seatColor([Player1, Player2, Player3].indexOf(seat))}
       onDismiss={vi.fn()}
     />,
@@ -89,7 +90,7 @@ describe("TASK-069 — the sumup Bid column + the achieved/over/under colour (RE
   };
 
   it("shows a Bid column (the value in blue) and a Status column", () => {
-    renderOverlay(COMPLETE);
+    renderOverlay(COMPLETE, true);
     const dialog = screen.getByRole("dialog", { name: /trick won by/i });
 
     expect(within(dialog).getByText("Bid")).toBeTruthy();
@@ -104,7 +105,7 @@ describe("TASK-069 — the sumup Bid column + the achieved/over/under colour (RE
   });
 
   it("marks tricks === bid GREEN ('achieved') and over/under RED ('over'/'under')", () => {
-    renderOverlay(COMPLETE);
+    renderOverlay(COMPLETE, true);
     const dialog = screen.getByRole("dialog", { name: /trick won by/i });
 
     const achieved = seatCell(dialog, "You", "data-status");
@@ -133,7 +134,7 @@ describe("TASK-069 — the bid/status colour is LIVE mid-round, the bonus still 
   };
 
   it("colours the running equal count green with an 'on track' label (not 'achieved')", () => {
-    renderOverlay(MID_ROUND);
+    renderOverlay(MID_ROUND, false);
     const dialog = screen.getByRole("dialog", { name: /trick won by/i });
 
     const onTrack = seatCell(dialog, "You", "data-status");
@@ -148,7 +149,7 @@ describe("TASK-069 — the bid/status colour is LIVE mid-round, the bonus still 
   });
 
   it("does not apply the hit bonus: no equation appears mid-round (TASK-068 gate holds)", () => {
-    renderOverlay(MID_ROUND);
+    renderOverlay(MID_ROUND, false);
     const dialog = screen.getByRole("dialog", { name: /trick won by/i });
     expect(within(dialog).queryAllByText(/^\d+ \+ \d+ = \d+$/)).toHaveLength(0);
     expect(within(dialog).getByText(/not final/i)).toBeTruthy();

@@ -18,6 +18,12 @@ export interface BoardChromeProps {
   /** The engine's round/trick progress (`roundProgress`) — drives the meta line. */
   readonly progress: RoundProgress;
   /**
+   * The viewer's SHORT turn/status cue (RVW-1015), e.g. "You lead" / "Player2's turn" — from the
+   * shared `phrases` builder. `null` at match over (no turn). One short cue on the always-visible
+   * progress line, so a disabled hand never reads as broken while the lean UI keeps it terse.
+   */
+  readonly turn?: string | null;
+  /**
    * The bid-vs-max indicator to show on the progress line, or `null`/omitted to hide it. The
    * caller passes it only while PLAYING the round's bids are final (during bidding the bidding
    * step / bid-run line carries the badge instead) — REQ-010 AC7 / TASK-077.
@@ -36,17 +42,26 @@ export function headerButtonStyle(): CSSProperties {
   return { padding: "0.4rem 0.8rem", minHeight: 44, cursor: "pointer" };
 }
 
-export function BoardChrome({ progress, bidVsMax = null, onOpenMenu, onHelp, onNewMatch }: BoardChromeProps) {
+export function BoardChrome({ progress, turn = null, bidVsMax = null, onOpenMenu, onHelp, onNewMatch }: BoardChromeProps) {
   return (
     <header className="game-header">
       <h1 style={{ margin: 0 }}>Thirty-Two</h1>
       {/* RVW-948: the in-match appbar meta — the round of the match and the trick of the round
           (REQ-008 header; the same pyramid/round arithmetic as the status region).
+          RVW-1015: a SHORT visible turn cue (from the shared `phrases`) so the player can see
+          whose turn it is — the lean UI keeps only this one cue, the sr-only live region stays
+          for AT. Its visible text is `turn`, never a live region, so it does not double-announce.
           TASK-077 (REQ-010 AC7 / REQ-103): while PLAYING the round's bids are final — keep the
           bid-vs-max pressure visible on the round line (the shared `BidVsMaxBadge`, no rule
           re-derived). Hidden before bidding starts (the bid-run paragraph carries it then). */}
       <p className="game-header-meta" style={{ margin: 0, color: colors.text, fontSize: "0.85rem" }}>
         Round {progress.round} of {progress.rounds} · trick {progress.trick}/{progress.tricks}
+        {turn !== null && (
+          <>
+            {" · "}
+            <span className="game-header-turn">{turn}</span>
+          </>
+        )}
         {bidVsMax !== null && (
           <>
             {" · "}

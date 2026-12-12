@@ -514,6 +514,20 @@ describe("TST-130 behavioural parity — the online view behaves like the local 
     expect(screen.getByRole("dialog", { name: "How to play" })).toBeTruthy();
   });
 
+  it("RVW-1015 shows the VISIBLE turn cue on the shared header progress line (parity with local)", async () => {
+    const fake = fakeClient();
+    const container = await openRoom(fake);
+    act(() => fake.push(PLAYING));
+    await screen.findByRole("region", { name: "Your hand" }, { timeout: 5000 });
+
+    const cue = container.querySelector<HTMLElement>(".game-header-turn");
+    expect(cue, "the online header must carry the visible turn cue").not.toBeNull();
+    // PLAYING: the viewer (Player1) leads round 2 → "You lead"
+    expect(cue!.textContent).toBe("You lead");
+    // VISIBLE — not the sr-only clip pattern the StatusRegion uses for the live region
+    expect(cue!.style.position).not.toBe("absolute");
+  });
+
   it("RVW-1008/TASK-077 shows the bid-vs-max badge on the progress line while PLAYING", async () => {
     const fake = fakeClient();
     const container = await openRoom(fake);

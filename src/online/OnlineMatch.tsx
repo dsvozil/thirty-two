@@ -20,6 +20,7 @@ import {
   finishedTricks,
   isBidding,
   resolvedTrickNumber,
+  roundComplete,
   roundProgress,
   type Card,
   type PlayerId,
@@ -177,6 +178,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, onNewMa
             breakpoint (REQ-018) targets. */}
       <BoardChrome
         progress={progress}
+        turn={turnText(session, seat)}
         bidVsMax={playingBadge}
         onHelp={onHelp}
         onNewMatch={onNewMatch}
@@ -331,6 +333,8 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, onNewMa
           // just-completed one), not the session's already-advanced `round`.
           round={displayedRound(session)}
           trickNumber={resolvedTrickNumber(session)}
+          // RVW-1027: the single round-level COMPLETE flag (the engine selector), same as local.
+          roundComplete={roundComplete(session)}
           tintFor={tintFor}
           onDismiss={handleDismiss}
         />

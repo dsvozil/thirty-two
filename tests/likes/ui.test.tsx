@@ -154,6 +154,40 @@ describe("TST-117 the overlay shows the last 10, newest first (REQ-021 AC3)", ()
   });
 });
 
+describe("RVW-1014 the list row carries its rating as TEXT, not only an aria-hidden glyph (REQ-021 AC3/AC5 / REQ-103)", () => {
+  it("each of the last-10 rows exposes its heart count as sr-only text", async () => {
+    const initial: Like[] = [
+      { name: "Ada", hearts: 2, date: "2026-12-11T00:02:00.000Z" },
+      { name: "Bo", hearts: 1, date: "2026-12-11T00:01:00.000Z" },
+      { name: "Cy", hearts: 3, date: "2026-12-11T00:00:00.000Z" },
+    ];
+    openLikes(fakeClient(initial));
+    const dialog = await screen.findByRole("dialog", { name: "Leave a like" });
+    const region = await within(dialog).findByRole("region", { name: /last 10/i });
+    const items = within(region).getAllByRole("listitem");
+    expect(items).toHaveLength(3);
+
+    // the rating is in the row's TEXT (sr-only): "2 hearts" / "1 heart" / "3 hearts"
+    expect(items[0]!.textContent).toContain("2 hearts");
+    expect(items[1]!.textContent).toContain("1 heart");
+    expect(items[2]!.textContent).toContain("3 hearts");
+
+    // the glyph stays decorative (aria-hidden), so it is NOT what conveys the rating
+    const glyph = items[0]!.querySelector<HTMLElement>('[aria-hidden="true"]');
+    expect(glyph).not.toBeNull();
+    expect(glyph!.textContent).toBe("♥♥");
+
+    // the textual rating is present but clipped (sr-only, never display:none)
+    const rating = Array.from(items[0]!.querySelectorAll<HTMLElement>("span")).find((span) =>
+      (span.textContent ?? "").includes("2 hearts"),
+    ) as HTMLElement;
+    expect(rating).toBeTruthy();
+    expect(rating.style.position).toBe("absolute");
+    expect(rating.style.width).toBe("1px");
+    expect(rating.style.display).not.toBe("none");
+  });
+});
+
 describe("TST-119 the overlay is keyboard-operable; the rating is not colour-only (REQ-021 AC5 / REQ-103)", () => {
   it("Name, the three hearts radios and Send are keyboard-reachable; hearts are labelled as text", async () => {
     openLikes(fakeClient());

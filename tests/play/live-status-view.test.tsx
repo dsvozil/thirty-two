@@ -51,6 +51,7 @@ describe("RVW-1011 the overlay's status is the engine's trickStatus (REQ-007 AC6
         results={RESULTS}
         round={4}
         trickNumber={3}
+        roundComplete
         tintFor={(seat) => seatColor([Player1, Player2, Player3].indexOf(seat))}
         onDismiss={vi.fn()}
       />,
