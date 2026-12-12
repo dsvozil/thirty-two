@@ -172,3 +172,24 @@ RVW-1043 [LOW] — FALSIFIED (not a bug): the online leaderboard `roundScores` v
 | TASK-066, 067 | — clean | reviewed |
 
 Plus cross-cutting: RVW-1003/1004 (matrix + TST links), RVW-1016/1017/1019/1020 (artefacts + security), the doc LOWs.
+
+## Fix resolution (sprint 9)
+
+FIX on `gse/sprint-09/fix/review-findings` (merged into integration) + the artefact/REQ fixes on `main`. Attended: the user chose the scope at a Gate per group (all parity · both DA bugs with regression tests · trace sync + behavioural TST-130 · amend all three REQs · backfill the 076/077 tests · rule-in-view → engine · all three security · MEDIUMs + cheap LOWs).
+
+| Findings | Resolution |
+|---|---|
+| RVW-1000/1034, 1007–1010, 1013, 1037, 1038 (parity) | **fixed** — the online overlay at a boundary; a shared `BoardChrome` (header/progress/help/new-match); a unified badge window; the live region gets bid+result; an `inert` board + focus; shared `phrases.ts` |
+| RVW-1035 (store write), 1036 (round boundary) | **fixed** — memory commits only after a successful persist (a bounded JSON 503); `displayedRound()` resolves the displayed round at a boundary. Regression tests RED-first |
+| RVW-1011, 1012 (rule-in-view) | **fixed** — `trickStatus()` + `orderedSeats()` in the engine; the views consume them |
+| RVW-1019/1040, 1020, 1039 (security) | **fixed** — explicit `TRUST_PROXY` (default safe); the Dockerfile provisions/chowns `/data`; a pre-validation request bucket |
+| RVW-1002, 1018, 1041 (REQs) | **fixed** — REQ-014 AC1 + DEC-048 corrected; REQ-007 AC10 de-scoped + **AC11**/DEC-050; REQ-021 AC2 → ephemeral |
+| RVW-1003, 1004, 1042 (traceability) | **fixed** — the matrix rows + tested_by bullets synced (TST-126..131); TST-130 made behavioural |
+| RVW-1005, 1006 (076/077 tests) | **fixed** — backfilled (local + online pane-in-blind-round; play-phase badge) |
+| RVW-1014, 1015 (UX MEDIUMs) | **fixed** — an sr-only rating per likes row; one short visible turn cue in the header |
+| RVW-1021–1023, 1025, 1027 (LOWs) | **fixed** — shared `rate-limit.ts`; one `SeatSwatch`; `seatTextColors[2]` references `colors.trickHit`; one `trickColor`; a `roundComplete` engine selector |
+| RVW-1016, 1017, 1028–1031 (artefacts) | **fixed** — the quality matrix + REQ-108/021; OQ-009 kept `pending`; the design overview refreshed to v0.9.0 |
+| RVW-1001 / 1043 | **falsified** — the two leaderboards are equal (`scoredPoints` is a `roundScores` accessor) |
+| RVW-1024, 1026, 1032, 1033 | **accepted/deferred** — a test-only seam, a code smell, a cosmetic `clip`, a redundant static case |
+
+**Outcome:** all HIGH + MEDIUM resolved; the LOWs fixed or accepted. **541/541 tests** (78 files); typecheck 0; build 0; check-docs 0.

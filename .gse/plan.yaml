@@ -52,8 +52,12 @@ workflow:
     - activity: review
       completed_at: "2026-12-11T23:43:58+00:00"
       notes: "Sprint 9 review: 8 HIGH/21 MED/13 LOW via 6 perspectives + DA. Themes: online-parity wiring drift (definitively falsified by the DA), traceability lag, the untested 076/077 (DEC-049), rule-in-view, security residuals (store write / trust proxy), a round-boundary sumup bug. 10 tasks -> fixing, 2 -> reviewed. FIX inserted."
-  active: fix
-  pending: [deliver]
+    - activity: fix
+      completed_at: "2026-12-12T00:07:24+00:00"
+      notes: "Sprint 9 FIX (attended, 8 groups): all HIGH+MEDIUM resolved. Parity structural; the 2 DA bugs regression-fixed; the engine owns rule/order; the store fail-closed + /data provisioned + TRUST_PROXY explicit; the trace synced; 076/077 backfilled. 541/541 (78 files). 10 tasks -> done."
+  active: deliver
+  pending: []
+  skipped: []
   skipped: []
   # FC01 opening note: COLLECT/ASSESS satisfied inline by /gse:go (this sprint's request is a user directive captured in docs/ideas.md).
 
