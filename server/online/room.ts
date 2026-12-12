@@ -151,6 +151,14 @@ export function project(room: RoomState, seat: PlayerId): Projection {
   const handCounts: Record<PlayerId, number> = {};
   for (const player of session.players) handCounts[player] = (session.hands[player] ?? []).length;
   const yourTurn = session.actor === seat;
+  // The engine's phase is relative to its single `human` seat. In an online room,
+  // every occupied human seat must see a playable phase on its own turn.
+  const actingHuman = session.actor !== null && room.seats.some(
+    (entry) => entry.seat === session.actor && entry.tokenHash !== null && !entry.bot,
+  );
+  const projectedPhase = session.phase === "othersTurn" && actingHuman
+    ? "playerTurn"
+    : session.phase;
   const bidding = isBidding(session);
   const bids = yourTurn && bidding ? legalBids({ ...session, human: seat }) : [];
   // The per-viewer bidding context (REQ-010 AC2/AC3) — computed by the engine, never re-derived.
@@ -175,7 +183,7 @@ export function project(room: RoomState, seat: PlayerId): Projection {
       round: session.round,
       rounds: matchRounds(session),
       roundFirstLeader: session.roundFirstLeader,
-      phase: session.phase,
+      phase: projectedPhase,
       actor: session.actor,
       hand: session.hands[seat] ?? [],
       handCounts,
