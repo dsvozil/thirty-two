@@ -181,7 +181,7 @@ export default function Menu({
   // the chosen player count. RVW-166: the "in progress" prefix must not survive to match over.
   const roundTotal = rounds ?? matchRoundCount(playerCount);
   const contextLine = !inMatch
-    ? "Thirty-Two — a trick-taking card game for 2 to 5 players."
+    ? "Thirty-Two — a trick-taking card game for 2 to 5 players. v1"
     : matchOver
       ? `Match over — Round ${round ?? "?"} of ${roundTotal}. Start a new match to play again.`
       : `Match in progress — Round ${round ?? "?"} of ${roundTotal}${turn !== undefined ? ` · ${turn}` : ""}`;
