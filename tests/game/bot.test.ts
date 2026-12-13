@@ -368,7 +368,7 @@ describe("TST-068 — the bot's card choice generalises to the strongest card pl
         play(Player2, card(10, "D")),
       ]),
     ).toEqual(card(10, "D"));
-    // 5 plays: equal rank -> the higher suit rank wins (♦ < ♥ < ♣ < ♠)
+    // 5 plays: equal rank -> the higher suit rank wins (♦ < ♥ < ♠ < ♣)
     expect(
       strongestPlayed([
         play(Player1, card(14, "H")),

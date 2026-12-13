@@ -29,9 +29,9 @@ describe("sortByValueDescending (REQ-007 AC6)", () => {
     expect(ids(sortByValueDescending(hand))).toEqual(["AC", "10S", "KH", "7D"]);
   });
 
-  it("breaks equal ranks by suit rank (D < H < C < S)", () => {
+  it("breaks equal ranks by suit rank (D < H < S < C)", () => {
     const hand = [card(10, "H"), card(10, "C"), card(10, "D"), card(10, "S")];
-    expect(ids(sortByValueDescending(hand))).toEqual(["10S", "10C", "10H", "10D"]);
+    expect(ids(sortByValueDescending(hand))).toEqual(["10C", "10S", "10H", "10D"]);
   });
 
   it("does not mutate its input (pure)", () => {
@@ -49,8 +49,8 @@ describe("beatsCurrentTrick (REQ-002)", () => {
   });
 
   it("breaks equal ranks by suit rank", () => {
-    expect(beatsCurrentTrick(card(10, "S"), card(10, "C"))).toBe(true);
-    expect(beatsCurrentTrick(card(10, "C"), card(10, "S"))).toBe(false);
+    expect(beatsCurrentTrick(card(10, "S"), card(10, "C"))).toBe(false);
+    expect(beatsCurrentTrick(card(10, "C"), card(10, "S"))).toBe(true);
   });
 
   it("never reports a card as beating itself (total predicate, no throw)", () => {

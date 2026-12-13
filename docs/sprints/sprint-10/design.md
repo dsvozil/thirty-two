@@ -83,7 +83,7 @@ _Module `src/game/` (re-exported from `index.ts`):_
 ```
 // --- the deck (DEC-027) ---
 type Rank = 7|8|9|10|11|12|13|14        // 10=10, J=11, Q=12, K=13, A=14
-type Suit = 'D'|'H'|'C'|'S'             // strength order: ♦ < ♥ < ♣ < ♠
+type Suit = 'D'|'H'|'S'|'C'             // strength order: ♦ < ♥ < ♠ < ♣
 RANKS = [7,8,9,11,12,13,10,14]          // low-to-high strength; used for deck order
 RANK_STRENGTH: 7<8<9<J<Q<K<10<A         // ordinal strength for comparison and bot averages
 SUITS = ['D','H','C','S']                // low-to-high suit strength
@@ -175,7 +175,7 @@ POST /api/likes      // body { name, hearts } → 201 { like }
 
 | Type | Shape | Notes |
 |------|-------|-------|
-| `Suit` | `'D' \| 'H' \| 'C' \| 'S'` | strength order: ♦ < ♥ < ♣ < ♠ |
+| `Suit` | `'D' \| 'H' \| 'S' \| 'C'` | strength order: ♦ < ♥ < ♠ < ♣ |
 | `Rank` | `7..14` | strength order: 7 < 8 < 9 < J < Q < K < 10 < A; display via `rankLabel` |
 | `Card` | `{ suit: Suit; rank: Rank }` | unique id `rankLabel+suit` e.g. `"7H"`, `"JH"` |
 | `PlayerId` | `string` (alias) | role-agnostic `Player1`…`Player5` (DEC-009/DEC-028) |

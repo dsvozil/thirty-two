@@ -23,7 +23,7 @@ that answers immediately and does not cheat.
 
 The rules are pinned here because every rule is a test.
 
-**Deck.** 32 cards: four suits (♣ ♦ ♥ ♠) × values **1 to 8**. Suits carry a rank — **♥ (1) < ♦ (2) < ♠ (3) < ♣ (4)**.
+**Deck.** 32 cards: four suits (♣ ♦ ♥ ♠) × values **1 to 8**. Suits carry a rank — **♦ (1) < ♥ (2) < ♠ (3) < ♣ (4)**.
 A card is compared by its value first and its suit second: a higher value always wins, and between equal
 values the higher suit wins. Every card is unique, so **no two cards are ever equal — there is no tie rule**.
 
@@ -56,7 +56,7 @@ with 3; no card appears twice in a match; hands never exceed the 32-card deck.
 *Check:* deal 1 000 matches, assert hand sizes (r, r) and zero duplicate card IDs.
 
 **R2 — Trick resolution (value, then suit).** The leader plays a card; the opponent sees it and then plays.
-The higher value takes the trick; between equal values the higher suit wins (♣ > ♠ > ♦ > ♥); both hands shrink
+The higher value takes the trick; between equal values the higher suit wins (♣ > ♠ > ♥ > ♦); both hands shrink
 by one. Every card is unique, so there is no tie.
 *Example:* `7♥` against `4♣` → the 7 takes it (value first); `5♥` against `5♣` → the `5♣` takes it (equal value,
 higher suit); `2♣` against `8♥` → the 8 takes it.
@@ -152,8 +152,8 @@ stays playable and deployable.
    card and answers, and the second player exploits it. The earlier "both choose blind" idea — which protected
    the bot from seeing your card — was dropped; its fairness cost is recorded as an open question for the
    trainer.
-2. **Card order:** ranks ascend 7 < 8 < 9 < J < Q < K < 10 < A; equal ranks use suits D < H < C < S
-   (♦ < ♥ < ♣ < ♠). The higher card value wins; every card is unique, so the tie rule ("the leader
+2. **Card order:** ranks ascend 7 < 8 < 9 < J < Q < K < 10 < A; equal ranks use suits D < H < S < C
+   (♦ < ♥ < ♠ < ♣). The higher card value wins; every card is unique, so the tie rule ("the leader
    keeps the stack") is gone.
 3. **A drawn round was undefined** → no round point; the match falls back to tricks, then to a draw.
 4. **Why 32 cards when a 3-round match uses 12?** → the deck is the game's identity, and `ROUNDS` should be
@@ -172,4 +172,5 @@ stays playable and deployable.
 | 2026-12-10 | Technology reconciled with the course `webapp-ts` starter: one container where a Node (Express) server serves the built React client; the starter's SQLite is left unused (no persistence). |
 | 2026-12-10 | Rules revised during Intent Capture: suits now rank (♥ < ♦ < ♠ < ♣; value first, then suit) so ties no longer exist; play is sequential and the second player exploits what it sees; round leaders alternate (first leader random); the bot gains a two-role rule; the tie rule is removed; round prediction added for a later sprint. The earlier blind-reveal decision is reversed, with the fairness cost recorded as an open question. |
 | 2026-12-13 | Card strength order updated: 7 < 8 < 9 < J < Q < K < 10 < A, then ♦ < ♥ < ♣ < ♠ for equal ranks. |
+| 2026-12-13 | Equal-rank suit strength updated to ♦ < ♥ < ♠ < ♣. |
 | 2026-12-10 | Scope update: rounds confirmed at 3 (a configurable count and round-related features planned for a later sprint); an LLM opponent added for the last sprint, reached with a player-entered API key (mechanism to settle). |

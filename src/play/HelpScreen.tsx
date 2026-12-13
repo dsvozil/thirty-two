@@ -49,7 +49,7 @@ export default function HelpScreen({ onBack, rounds }: HelpScreenProps) {
               decision (♥/♦ red, ♣/♠ dark); the glyph stays the non-colour cue. */}
           <li>
             Suits, from low to high: <SuitGlyph suit="D" /> &lt; <SuitGlyph suit="H" /> &lt;{" "}
-            <SuitGlyph suit="C" /> &lt; <SuitGlyph suit="S" />
+            <SuitGlyph suit="S" /> &lt; <SuitGlyph suit="C" />
           </li>
           <li>A match plays a <strong>pyramid</strong> of rounds: the deal grows one card per seat each round up to a peak, then shrinks back down to one.</li>
           <li>
@@ -65,7 +65,7 @@ export default function HelpScreen({ onBack, rounds }: HelpScreenProps) {
         <ul style={listStyle}>
           <li>The higher rank first, then the higher suit.</li>
           <li><CardLabel card={{ rank: 8, suit: "H" }} /> vs <CardLabel card={{ rank: 7, suit: "C" }} /> → <CardLabel card={{ rank: 8, suit: "H" }} /> wins (the higher rank takes it)</li>
-          <li><CardLabel card={{ rank: 8, suit: "S" }} /> vs <CardLabel card={{ rank: 8, suit: "C" }} /> → <CardLabel card={{ rank: 8, suit: "S" }} /> wins (equal rank, the higher suit takes it)</li>
+          <li><CardLabel card={{ rank: 8, suit: "C" }} /> vs <CardLabel card={{ rank: 8, suit: "S" }} /> → <CardLabel card={{ rank: 8, suit: "C" }} /> wins (equal rank, the higher suit takes it)</li>
         </ul>
       </section>
 

@@ -5,8 +5,8 @@
 // player aliases stay role-agnostic (`Player1`…`Player5`), a deal becomes a per-seat map,
 // and a trick records the played cards in turn order.
 
-/** The four suits. Strength order is D < H < C < S (see SUIT_RANK). */
-export type Suit = "D" | "H" | "C" | "S";
+/** The four suits. Strength order is D < H < S < C (see SUIT_RANK). */
+export type Suit = "D" | "H" | "S" | "C";
 
 /**
  * The common deck's numeric rank remains its label value (10=10, J=11, Q=12, K=13, A=14),
@@ -148,7 +148,7 @@ export interface MatchResult {
   result: PlayerId | "draw";
 }
 
-export const SUITS: readonly Suit[] = ["D", "H", "C", "S"];
+export const SUITS: readonly Suit[] = ["D", "H", "S", "C"];
 
 /** The eight ranks of the common deck, low to high. */
 export const RANKS: readonly Rank[] = [7, 8, 9, 11, 12, 13, 10, 14];
@@ -165,8 +165,8 @@ export const RANK_STRENGTH: Readonly<Record<Rank, number>> = {
   14: 8,
 };
 
-/** Suit strength: diamonds 1 < hearts 2 < clubs 3 < spades 4. */
-export const SUIT_RANK: Readonly<Record<Suit, number>> = { D: 1, H: 2, C: 3, S: 4 };
+/** Suit strength: diamonds 1 < hearts 2 < spades 3 < clubs 4. */
+export const SUIT_RANK: Readonly<Record<Suit, number>> = { D: 1, H: 2, S: 3, C: 4 };
 
 /** 32 distinct cards = 4 suits × 8 ranks. */
 export const DECK_SIZE = SUITS.length * RANKS.length;

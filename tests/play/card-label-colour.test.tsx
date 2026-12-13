@@ -89,7 +89,7 @@ describe("REQ-007 / REQ-103 (TASK-067) — suit glyphs in TEXT labels are colour
     expectSuitColour(container, "S", "♠", "help");
     expectSuitColour(container, "C", "♣", "help");
     // the text itself is unchanged (the accessible/search strings stay identical)
-    expect(container.textContent).toContain("♦ < ♥ < ♣ < ♠");
+    expect(container.textContent).toContain("♦ < ♥ < ♠ < ♣");
     expect(container.textContent).toContain("8♥ vs 7♣");
   });
 

@@ -20,7 +20,7 @@ import {
 
 /**
  * Compare two distinct cards: the higher rank wins in 7 < 8 < 9 < J < Q < K < 10 < A order;
- * between equal ranks, the higher suit wins (♦ < ♥ < ♣ < ♠). A trick can never be a
+ * between equal ranks, the higher suit wins (♦ < ♥ < ♠ < ♣). A trick can never be a
  * tie because every card of the 32-card deck is unique.
  *
  * @param a the first card.

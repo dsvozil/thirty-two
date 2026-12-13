@@ -83,7 +83,7 @@ gse:
 - **Priority:** Must
 - **Acceptance Criteria:**
   1. Given the leader plays `8♥` and a player plays `7♣`, when the trick resolves, then `8♥` takes it (the higher rank wins).
-  2. Given equal ranks, when their suits are compared, then the higher suit wins for **every** suit pair (♦<♥<♣<♠) — checked table-driven over all equal-rank pairs.
+  2. Given equal ranks, when their suits are compared, then the higher suit wins for **every** suit pair (♦<♥<♠<♣) — checked table-driven over all equal-rank pairs.
   3. Given ranks `10` and `K`, when compared, then `10` is higher; the complete rank order is 7<8<9<J<Q<K<10<A.
   4. Given a trick whose played cards number 2–5 (one per player), when it resolves, then the single highest card by (rank strength, then suit strength) takes the trick.
   5. Given a trick, when a player chooses, then its card is chosen **with the cards already played known**, and afterwards every player's hand has shrunk by exactly one card.
@@ -136,7 +136,7 @@ gse:
 - **Rationale:** the duel needs opponents that answer immediately and do not cheat — local, rule-based, no network, no model
 - **Priority:** Must
 - **Definitions:**
-  - **Card order** — "lowest"/"highest" mean smallest/largest under the engine's `compareCards` order (7<8<9<J<Q<K<10<A, then ♦<♥<♣<♠).
+  - **Card order** — "lowest"/"highest" mean smallest/largest under the engine's `compareCards` order (7<8<9<J<Q<K<10<A, then ♦<♥<♠<♣).
   - **Unseen set** — the 32 cards **minus the bot's own hand**. It is the public set the bot can enumerate; it does **not** reveal how the unseen cards split between the other players' hands and the undrawn deck. *(Marked for a later version: also subtracting the cards already played — the bot-difficulty setting, TASK-015.)*
   - **Beats the average** — a card beats the average when its ordinal rank-strength value is **strictly greater** than the arithmetic mean of the unseen set's rank-strength values; equal does not beat; suit strength is not used against the mean.
 - **Acceptance Criteria:**
@@ -213,8 +213,8 @@ gse:
 - **Priority:** Should
 - **Test layer:** Vitest + **Testing Library** (jsdom) — render `<HelpScreen/>` and assert the **rendered text** contains the strings named below.
 - **Acceptance Criteria:**
-  1. Given the help screen, when it renders, then its rendered text contains the card order — the ranks `7 8 9 J Q K 10 A` (A highest) and the suit order `♦ < ♥ < ♣ < ♠` — and a statement that a match deals a **pyramid** of rounds — ascending 1..M then descending M..1 (M = min(8, floor(32/players)); e.g. 4 players -> 16 rounds) — and can have **2–5 players**.
-  2. Given the help screen, then its rendered text explains **who takes a trick** (rank first, then suit) and includes at least two worked examples (`8♥ vs 7♣ → 8♥ wins`; `8♠ vs 8♣ → 8♠ wins`, equal rank → higher suit).
+  1. Given the help screen, when it renders, then its rendered text contains the card order — the ranks `7 8 9 J Q K 10 A` (A highest) and the suit order `♦ < ♥ < ♠ < ♣` — and a statement that a match deals a **pyramid** of rounds — ascending 1..M then descending M..1 (M = min(8, floor(32/players)); e.g. 4 players -> 16 rounds) — and can have **2–5 players**.
+  2. Given the help screen, then its rendered text explains **who takes a trick** (rank first, then suit) and includes at least two worked examples (`8♥ vs 7♣ → 8♥ wins`; `8♣ vs 8♠ → 8♣ wins`, equal rank → higher suit).
   3. Given the help screen, then its rendered text explains **round prediction and points**: bidding before each round, the no-total-hits rule, and the scoring (a hit = 10 + tricks, a miss = tricks; the match is won by points).
   4. Given the help screen, when the player activates a control whose accessible name is **Back to menu**, then the menu appears (REQ-008).
   5. Given any control on the help screen, when the player uses only the keyboard, then it is reachable and operable — per **REQ-103**.

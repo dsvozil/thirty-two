@@ -82,8 +82,9 @@ describe("trick resolution (REQ-002)", () => {
     }
     // table-driven over all equal-rank pairs: 8 ranks × 12 ordered suit pairs
     expect(checked).toBe(RANKS.length * SUITS.length * (SUITS.length - 1));
-    // Equal ranks use the new suit order: K♠ beats K♣.
-    expect(compareCards(card(13, "S"), card(13, "C"))).toBe(1);
+    // Equal ranks use the new suit order: K♣ beats K♠.
+    expect(compareCards(card(13, "S"), card(13, "C"))).toBe(-1);
+    expect(compareCards(card(13, "C"), card(13, "S"))).toBe(1);
     expect(compareCards(card(13, "H"), card(13, "C"))).toBe(-1);
   });
 

@@ -58,7 +58,8 @@ describe("TST-061 — the deck is the 32 common cards, ranks 7–A (REQ-001 AC5,
 
   it("exposes the requested rank and suit strength orders", () => {
     expect(RANKS.map(rankLabel)).toEqual(["7", "8", "9", "J", "Q", "K", "10", "A"]);
-    expect(SUITS).toEqual(["D", "H", "C", "S"]);
+    expect(SUITS).toEqual(["D", "H", "S", "C"]);
+    expect(SUIT_RANK).toEqual({ D: 1, H: 2, S: 3, C: 4 });
   });
 
   it("rankLabel maps numeric ranks to their display labels", () => {
@@ -76,7 +77,7 @@ describe("TST-061 — the deck is the 32 common cards, ranks 7–A (REQ-001 AC5,
 });
 
 describe("TST-063 — a trick resolves by rank, then suit (REQ-002, DEC-027)", () => {
-  it("between equal ranks the higher suit wins for every suit pair (♦<♥<♣<♠); never a tie", () => {
+  it("between equal ranks the higher suit wins for every suit pair (♦<♥<♠<♣); never a tie", () => {
     let checked = 0;
     for (const rank of RANKS) {
       for (const a of SUITS) {
@@ -101,9 +102,10 @@ describe("TST-063 — a trick resolves by rank, then suit (REQ-002, DEC-027)", (
     expect(compareCards({ rank: 10, suit: "D" }, { rank: 13, suit: "S" })).toBe(1);
     expect(compareCards({ rank: 13, suit: "S" }, { rank: 11, suit: "D" })).toBe(1);
     expect(compareCards({ rank: 14, suit: "D" }, { rank: 10, suit: "S" })).toBe(1);
-    // At equal rank, spades outrank clubs under the requested suit order.
+    // At equal rank, clubs outrank spades under the requested suit order.
     expect(compareCards({ rank: 8, suit: "H" }, { rank: 8, suit: "C" })).toBe(-1);
-    expect(compareCards({ rank: 8, suit: "S" }, { rank: 8, suit: "C" })).toBe(1);
+    expect(compareCards({ rank: 8, suit: "S" }, { rank: 8, suit: "C" })).toBe(-1);
+    expect(compareCards({ rank: 8, suit: "C" }, { rank: 8, suit: "S" })).toBe(1);
   });
 });
 

@@ -1189,3 +1189,27 @@
 - **Traces:** derives_from [TASK-076, REQ-007]; impacts [REQ-007 AC10/AC11]; supersedes [].
 - **Status:** accepted
 - **Decided by:** user
+
+### DEC-051 — Direct-to-main override for suit-order bugfix
+
+- **Sprint:** 10
+- **Type:** methodology-deviation
+- **Tier:** Gate
+- **Date:** 2026-12-13
+- **Activity:** user-directed commit/push
+- **Branch:** main
+- **Decision:** Commit and push the suit-strength order change (♦ < ♥ < ♠ < ♣) directly to `main`, overriding the branch-first guardrail.
+- **Context:** The main-branch Gate was presented; the user chose the direct-commit override and gave the reason: "bugfix suits values."
+- **Options considered:** (A) commit and push a dedicated branch, then merge it; (B) commit directly to `main`.
+- **Chosen:** B.
+- **Excluded alternative:** A — the user explicitly selected the direct-commit override.
+- **Rationale:** Apply the user's requested suit-order bugfix directly while recording the guardrail deviation.
+- **Consequence horizon:**
+  - **Now:** the suit-order fix is on `main` with a traceable override record.
+  - **3 months:** future changes inherit the corrected order and can identify the direct-main exception.
+  - **1 year:** the decision remains auditable and the code change can be reverted independently.
+- **Reversibility:** Low cost.
+- **Review trigger:** the next project review.
+- **Traces:** derives_from [REQ-002, REQ-009]; impacts [REQ-002, REQ-009]; supersedes [].
+- **Status:** accepted
+- **Decided by:** user

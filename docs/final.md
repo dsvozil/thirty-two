@@ -30,7 +30,7 @@ Presented in **7 minutes**. Source of every number: this project's `.gse/`, `doc
 **Domain** — a browser **card game**: a trick-taking game, playable start-to-finish in a couple
 of minutes. It **began as a two-player duel** (you versus one bot) and is **multiplayer now** —
 **2–5 seats**, locally against bots or **online against other humans**. A **32-card deck**
-(♣ ♦ ♥ ♠ × values 1–8); suits carry a rank (**♥ < ♦ < ♠ < ♣**); a card is compared **value
+(♣ ♦ ♥ ♠ × values 1–8); suits carry a rank (**♦ < ♥ < ♠ < ♣**); a card is compared **value
 first, then suit**; every card is unique, so there are **no ties**.
 
 **User** — **originally** one person **with two spare minutes** who wants a duel against the
