@@ -32,7 +32,7 @@ const DIFFICULTIES = ["expected", "simple", "advanced"] as const;
 const DIFFICULTY_LABELS: Readonly<Record<Difficulty, string>> = {
   expected: "Expected — the bot bids to its tricks",
   simple: "Simple — the bot bids a fixed amount",
-  advanced: "Advanced — the bot also remembers the cards already played (TASK-015)",
+  advanced: "Advanced — the bot also remembers the cards already played",
 };
 
 const fieldsetStyle: CSSProperties = { border: "none", padding: 0, margin: "0 0 1rem" };
