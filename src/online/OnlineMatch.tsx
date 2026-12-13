@@ -19,6 +19,7 @@ import {
   displayedRound,
   finishedTricks,
   isBidding,
+  isLeading,
   resolvedTrickNumber,
   roundComplete,
   roundProgress,
@@ -124,6 +125,16 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, onNewMa
   }
 
   const seat = projection.seat;
+  const activePlayer = session.phase === "matchOver" ? null : session.actor;
+  let botNumber = 0;
+  const displayNames = Object.fromEntries(session.players.map((player) => {
+    const seatView = projection.seats.find((entry) => entry.seat === player);
+    const fallback = player === seat ? "You" : player;
+    const botFallback = seatView?.isBot ? `Bot${++botNumber}` : fallback;
+    const name = seatView?.displayName?.trim() || botFallback;
+    return [player, name];
+  })) as Record<PlayerId, string>;
+  const ownDisplayName = projection.seats.find((entry) => entry.seat === seat)?.displayName ?? seat;
   // Gate on the server-pushed `phase` (RVW-710), never on `legalBids.length`: an empty bid
   // list during bidding must not be read as "play is allowed".
   const bidPhase = isBidding(session);
@@ -145,8 +156,15 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, onNewMa
   // opponents' hidden hands show, rendered in the SHARED `PlayerHand` (below), so the online view
   // is at parity with the local hand panel (REQ-016 AC6). The values come from the server's
   // `roundResults`; the seat index drives both the swatch and the name (DES-026).
-  const humanIdentity = seatIdentity(session.players.indexOf(seat), seat, seat);
-  const humanResult = session.roundResults[seat];
+  const humanIdentity = seatIdentity(session.players.indexOf(seat), seat, seat, displayNames);
+  // Keep the completed round's results for the trick overlay, but don't carry its bids/tricks
+  // into the next round's seat panes while the session is at the round boundary.
+  const panelResults = session.phase === "roundOver"
+    ? Object.fromEntries(session.players.map((player) => [player, {
+        bid: null, tricks: 0, outcome: null, scored: false,
+      }])) as typeof session.roundResults
+    : session.roundResults;
+  const humanResult = panelResults[seat];
   // TASK-077 / RVW-1008: the bid-vs-max total is kept visible while PLAYING (progress line) and
   // while the bots bid (the bid-run line below) — exactly like the local game (REQ-010 AC7).
   const playingBadge = !bidPhase ? bidVsMaxFromBids(session.bids, session.roundSize) : null;
@@ -181,14 +199,14 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, onNewMa
             breakpoint (REQ-018) targets. */}
       <BoardChrome
         progress={progress}
-        turn={turnText(session, seat)}
+        turn={turnText(session, seat, displayNames)}
         bidVsMax={playingBadge}
         onHelp={onHelp}
         onNewMatch={onNewMatch}
       />
 
       <p style={{ margin: 0, color: colors.text }}>
-        Room <strong style={{ letterSpacing: "0.15em" }}>{projection.code}</strong> · you are {seat}
+        Room <strong style={{ letterSpacing: "0.15em" }}>{projection.code}</strong> · you are {ownDisplayName}
       </p>
 
       {/* The shared status region (DES-008) — the same live region as the local game.
@@ -199,10 +217,10 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, onNewMa
         regionRef={statusRef}
         round={session.round}
         rounds={session.rounds}
-        turn={turnText(session, seat)}
-        bid={latestBidText(session, seat)}
-        result={resultText(session, seat)}
-        summary={summaryText(session, seat)}
+        turn={turnText(session, seat, displayNames)}
+        bid={latestBidText(session, seat, displayNames)}
+        result={resultText(session, seat, displayNames)}
+        summary={summaryText(session, seat, displayNames)}
       />
 
       {/* TASK-077 / RVW-1008 (REQ-010 AC7 / REQ-007 / REQ-103 / REQ-016 AC6): while the round is
@@ -221,8 +239,8 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, onNewMa
           server sent a scoped blind reveal, otherwise the compact pane (REQ-007 AC10). */}
       <div className="bot-hands">
         {opponents.map((player) => {
-          const identity = seatIdentity(session.players.indexOf(player), player, seat);
-          const result = session.roundResults[player];
+          const identity = seatIdentity(session.players.indexOf(player), player, seat, displayNames);
+          const result = panelResults[player];
           return (
             <BotHand
               key={player}
@@ -235,6 +253,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, onNewMa
               tricks={result?.tricks ?? 0}
               // RVW-924: the engine's outcome, never re-derived from bid/tricks in the view.
               outcome={result?.outcome ?? null}
+              isActive={activePlayer === player}
               label={`${identity.name} hand`}
             />
           );
@@ -255,9 +274,10 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, onNewMa
         />
       ) : (
         <Table
-          plays={session.trick?.plays ?? []}
+          plays={isLeading(session) ? [] : session.trick?.plays ?? []}
           players={session.players}
           human={seat}
+          names={displayNames}
           tintFor={tintFor}
         />
       )}
@@ -274,6 +294,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, onNewMa
           bid={humanResult?.bid ?? null}
           tricks={humanResult?.tricks ?? 0}
           outcome={humanResult?.outcome ?? null}
+          isActive={activePlayer === seat}
         />
       ) : (
         // TASK-074 / REQ-016 AC6 (DES-027): the viewer's hand is the SHARED `PlayerHand` — the
@@ -302,6 +323,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, onNewMa
             bid: humanResult?.bid ?? null,
             tricks: humanResult?.tricks ?? 0,
             outcome: humanResult?.outcome ?? null,
+            isActive: activePlayer === seat,
           }}
         />
       )}
@@ -314,9 +336,10 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, onNewMa
         points={session.roundScores}
         tricksWon={session.tricksWon}
         result={session.result}
+        names={displayNames}
       />
 
-      <TrickHistory tricks={finished} human={seat} players={session.players} />
+      <TrickHistory tricks={finished} human={seat} players={session.players} names={displayNames} />
 
       {error !== null && error !== undefined && (
         <p role="alert" style={{ margin: 0, color: colors.text }}>
@@ -334,6 +357,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, onNewMa
           trick={resolved}
           players={session.players}
           human={seat}
+          names={displayNames}
           results={session.roundResults}
           // RVW-1036: at a round/match boundary the overlay shows the round being DISPLAYED (the
           // just-completed one), not the session's already-advanced `round`.

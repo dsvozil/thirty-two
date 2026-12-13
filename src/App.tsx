@@ -183,7 +183,7 @@ export default function App({ createSession, botMoveDelayMs, likesClient }: AppP
       {screen === "help" && (
         <HelpScreen onBack={handleBackToMenu} rounds={started ? context?.rounds : undefined} />
       )}
-      {screen === "online" && <OnlinePage onBack={handleBackToMenu} />}
+      {screen === "online" && <OnlinePage onBack={handleBackToMenu} displayName={displayName} />}
       {screen === "likes" && <LikesDialog client={likes} onClose={handleBackToMenu} />}
     </>
   );

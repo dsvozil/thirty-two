@@ -27,6 +27,8 @@ export interface BlindHandProps {
   readonly bid?: number | null;
   /** The seat's current-round tricks — green on a hit, red on a miss, neutral otherwise. */
   readonly tricks?: number;
+  /** Whether this seat is currently expected to act. */
+  readonly isActive?: boolean;
   /** The engine's outcome (`RoundResult.outcome`); null while the round is UNSCORED (TASK-068). */
   readonly outcome?: "hit" | "miss" | null;
 }
@@ -53,6 +55,7 @@ export function BlindHand({
   bid = null,
   tricks = 0,
   outcome = null,
+  isActive = false,
 }: BlindHandProps) {
   return (
     <div className="blind-hand">
@@ -66,6 +69,7 @@ export function BlindHand({
           bid={bid}
           tricks={tricks}
           outcome={outcome}
+          isActive={isActive}
         />
       </div>
       <p role="note" style={noteStyle}>

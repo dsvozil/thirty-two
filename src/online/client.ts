@@ -12,9 +12,9 @@ export interface OnlineClient {
    * Create a room (REQ-016 AC1 / TASK-046). `playerCount` seats (2–5, default 2); `bots` of them
    * are run by the server (default 0), and the rest are FREE human seats others can join.
    */
-  createRoom(playerCount?: number, bots?: number): Promise<CreatedRoom>;
+  createRoom(playerCount?: number, bots?: number, displayName?: string): Promise<CreatedRoom>;
   /** Join a room by code (REQ-016 AC1). */
-  joinRoom(code: string): Promise<JoinedRoom>;
+  joinRoom(code: string, displayName?: string): Promise<JoinedRoom>;
   /** Play a card (REQ-016 AC2) — validated server-side by the engine. */
   play(code: string, token: string, card: Card): Promise<void>;
   /** Place a bid (REQ-016 AC2) — validated server-side by the engine. */
@@ -51,15 +51,15 @@ export function createHttpClient(base = ""): OnlineClient {
   }
 
   return {
-    async createRoom(playerCount = 2, bots = 0) {
+    async createRoom(playerCount = 2, bots = 0, displayName) {
       // TASK-046: the creator picks the table size and how many seats the server runs as bots.
-      const res = await postJson(`${api}/rooms`, { playerCount, bots });
+      const res = await postJson(`${api}/rooms`, { playerCount, bots, displayName });
       if (!res.ok) throw new Error(`could not create a room (${res.status})`);
       return (await res.json()) as CreatedRoom;
     },
 
-    async joinRoom(code) {
-      const res = await postJson(`${api}/rooms/${encodeURIComponent(code)}/join`, {});
+    async joinRoom(code, displayName) {
+      const res = await postJson(`${api}/rooms/${encodeURIComponent(code)}/join`, { displayName });
       if (res.status === 404) throw new Error("room not found");
       if (res.status === 409) throw new Error("that room is already full");
       if (!res.ok) throw new Error(`could not join the room (${res.status})`);

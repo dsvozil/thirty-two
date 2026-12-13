@@ -32,7 +32,7 @@ const DIFFICULTIES = ["expected", "simple", "advanced"] as const;
 const DIFFICULTY_LABELS: Readonly<Record<Difficulty, string>> = {
   expected: "Expected — the bot bids to its tricks",
   simple: "Simple — the bot bids a fixed amount",
-  advanced: "Advanced — the bot also remembers the cards already played (TASK-015)",
+  advanced: "Advanced — the bot also remembers the cards already played",
 };
 
 const fieldsetStyle: CSSProperties = { border: "none", padding: 0, margin: "0 0 1rem" };
@@ -181,7 +181,7 @@ export default function Menu({
   // the chosen player count. RVW-166: the "in progress" prefix must not survive to match over.
   const roundTotal = rounds ?? matchRoundCount(playerCount);
   const contextLine = !inMatch
-    ? "Thirty-Two — a trick-taking card game for 2 to 5 players. v1"
+    ? "Thirty-Two — a trick-taking card game for 2 to 5 players."
     : matchOver
       ? `Match over — Round ${round ?? "?"} of ${roundTotal}. Start a new match to play again.`
       : `Match in progress — Round ${round ?? "?"} of ${roundTotal}${turn !== undefined ? ` · ${turn}` : ""}`;

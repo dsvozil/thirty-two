@@ -96,6 +96,8 @@ export interface RoomSeat {
   readonly tokenHash: string | null;
   /** True when the seat is filled by the server-run bot (`botStep`). */
   readonly bot: boolean;
+  /** Optional public name chosen by a human; bot names are assigned in the projection. */
+  readonly displayName?: string;
 }
 
 /** A persisted room: the full authoritative state (never sent to a client verbatim). */
@@ -132,11 +134,19 @@ function tokenMatches(candidateHash: string, storedHash: string): boolean {
  * viewer's own hand — it never spreads the session, so a full `hands` map cannot leak.
  */
 export function project(room: RoomState, seat: PlayerId): Projection {
-  const seats: SeatView[] = room.seats.map((entry) => ({
-    seat: entry.seat,
-    occupied: entry.bot || entry.tokenHash !== null,
-    you: entry.seat === seat,
-  }));
+  let botNumber = 0;
+  const seats: SeatView[] = room.seats.map((entry) => {
+    const displayName = entry.bot
+      ? `Bot${++botNumber}`
+      : entry.displayName?.trim() || undefined;
+    return {
+      seat: entry.seat,
+      occupied: entry.bot || entry.tokenHash !== null,
+      you: entry.seat === seat,
+      isBot: entry.bot,
+      ...(displayName === undefined ? {} : { displayName }),
+    };
+  });
   const base = {
     type: "state" as const,
     code: room.code,
@@ -274,6 +284,8 @@ export interface CreateRoomOptions {
   readonly playerCount?: number;
   /** Seats filled by the server-run bot at creation (solo play). Default 0. */
   readonly bots?: number;
+  /** The creator's public name; blank names use the seat alias. */
+  readonly displayName?: string;
 }
 
 /** A freshly created room: the code to share and the creator's bearer token + seat. */
@@ -295,7 +307,7 @@ export type IntentOutcome = { readonly ok: true } | { readonly ok: false; readon
 
 export interface RoomService {
   createRoom(options?: CreateRoomOptions): CreatedRoom;
-  joinRoom(code: string): JoinedRoom | "not-found" | "full";
+  joinRoom(code: string, displayName?: string): JoinedRoom | "not-found" | "full";
   authenticate(code: string, token: string): { room: RoomState; seat: PlayerId } | null;
   project(code: string, seat: PlayerId): Projection | null;
   play(code: string, token: string, card: Card): IntentOutcome;
@@ -366,12 +378,14 @@ export function createRoomService(options: RoomServiceOptions): RoomService {
     if (room.status !== "waiting" && room.status !== "active" && room.status !== "over") return false;
     if (typeof room.createdAt !== "string" || typeof room.updatedAt !== "string") return false;
     if (!Array.isArray(room.seats)) return false;
-    const seatsOk = room.seats.every(
-      (entry) =>
-        typeof entry === "object" &&
-        entry !== null &&
-        typeof (entry as Record<string, unknown>).seat === "string",
-    );
+    const seatsOk = room.seats.every((entry) => {
+      if (typeof entry !== "object" || entry === null) return false;
+      const seat = entry as Record<string, unknown>;
+      return typeof seat.seat === "string" &&
+        typeof seat.bot === "boolean" &&
+        (typeof seat.tokenHash === "string" || seat.tokenHash === null) &&
+        (seat.displayName === undefined || typeof seat.displayName === "string");
+    });
     if (!seatsOk) return false;
     if (room.session !== null && typeof room.session !== "object") return false;
     return true;
@@ -424,6 +438,9 @@ export function createRoomService(options: RoomServiceOptions): RoomService {
         seat: seatAlias(index),
         tokenHash: index === 0 ? tokenHash : null,
         bot: index > 0 && index <= bots,
+        ...(index === 0 && opts.displayName?.trim()
+          ? { displayName: opts.displayName.trim() }
+          : {}),
       });
     }
     const timestamp = now();
@@ -442,7 +459,7 @@ export function createRoomService(options: RoomServiceOptions): RoomService {
     return { code, token, seat: seats[0]!.seat, playerCount };
   }
 
-  function joinRoom(code: string): JoinedRoom | "not-found" | "full" {
+  function joinRoom(code: string, displayName?: string): JoinedRoom | "not-found" | "full" {
     sweep(); // a cheap check on join too, so an aged room is reclaimed before it is served
     const room = load(code);
     if (room === null) return "not-found";
@@ -450,7 +467,13 @@ export function createRoomService(options: RoomServiceOptions): RoomService {
     if (free === undefined) return "full";
     const token = randomBytes(32).toString("base64url");
     const seats = room.seats.map((entry) =>
-      entry.seat === free.seat ? { ...entry, tokenHash: hashToken(token) } : entry,
+      entry.seat === free.seat
+        ? {
+            ...entry,
+            tokenHash: hashToken(token),
+            ...(displayName?.trim() ? { displayName: displayName.trim() } : {}),
+          }
+        : entry,
     );
     let updated: RoomState = { ...room, seats, updatedAt: now() };
     updated = startWhenFull(updated, rng);
