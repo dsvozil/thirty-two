@@ -505,6 +505,7 @@ export default function PlayPage({
               // RVW-924: the engine's outcome drives the hit/miss colour (no re-derivation).
               outcome={result?.outcome ?? null}
               isActive={activeSeat === seat}
+              isLeader={session.roundFirstLeader === seat}
               label={`${identity.name} hand`}
             />
           );
@@ -556,6 +557,7 @@ export default function PlayPage({
           tricks={humanResult?.tricks ?? 0}
           outcome={humanResult?.outcome ?? null}
           isActive={activeSeat === session.human}
+          isLeader={session.roundFirstLeader === session.human}
         />
       ) : (
         <PlayerHand
@@ -579,6 +581,7 @@ export default function PlayPage({
             tricks: humanResult?.tricks ?? 0,
             outcome: humanResult?.outcome ?? null,
             isActive: activeSeat === session.human,
+            isLeader: session.roundFirstLeader === session.human,
           }}
           onSelect={setSelected}
           onPlay={handlePlay}

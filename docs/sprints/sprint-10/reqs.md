@@ -67,7 +67,7 @@ gse:
   2. Given a full 3-round match with N players, when all rounds have been dealt, then the 6N cards dealt are distinct (no card id dealt twice) and 6N ≤ 32.
   3. Given a full match played to the end, when it finishes, then each player has played exactly 6 distinct cards.
   4. Given 1 000 simulated matches (across the player counts 2–5), when dealt and played, then every hand size is *r* and zero duplicate card ids occur.
-  5. Given the deck, then it is the 32 common cards — ranks **7, 8, 9, 10, J, Q, K, A** across the four suits **♥ ♦ ♠ ♣** (the comparison order is in REQ-002).
+  5. Given the deck, then it is the 32 common cards — ranks **7, 8, 9, J, Q, K, 10, A** across the four suits **♦ ♥ ♣ ♠** (the comparison order is in REQ-002).
 - **Traces:** derives_from (TASK-001, TASK-019, TASK-025) | tested_by (TST-001, TST-002, TST-003, TST-004, TST-015, TST-017, TST-061, TST-062) | supersedes (—) | superseded_by (—)
 
 ### REQ-002 — Resolve a trick (rank, then suit)
@@ -75,7 +75,7 @@ gse:
 - **Feature:** trick-resolution
 - **Status:** approved
 - **Since:** sprint 1
-- **Changed:** sprint 5 — comparison is by **rank** (7..A) then suit; a trick may hold **2–5** played cards
+- **Changed:** sprint 5 — comparison is by rank then suit, for **2–5** played cards; sprint 10 — explicit rank/suit strength order
 - **Type:** functional
 - **Actor:** player
 - **Capability:** have the strongest card take the trick — higher rank first, higher suit between equal ranks — when the other players play after seeing the cards already played
@@ -83,10 +83,11 @@ gse:
 - **Priority:** Must
 - **Acceptance Criteria:**
   1. Given the leader plays `8♥` and a player plays `7♣`, when the trick resolves, then `8♥` takes it (the higher rank wins).
-  2. Given two cards of equal rank, when their suits are compared, then the higher suit wins for **every** suit pair (♥<♦<♠<♣) — checked table-driven over all equal-rank pairs, not only the extremes.
-  3. Given a trick whose played cards number 2–5 (one per player), when it resolves, then the single highest card by (rank, then suit) takes the trick.
-  4. Given a trick, when a player chooses, then its card is chosen **with the cards already played known**, and afterwards every player's hand has shrunk by exactly one card.
-  5. Given any two distinct cards, when compared, then exactly one is stronger — a comparison is never a tie.
+  2. Given equal ranks, when their suits are compared, then the higher suit wins for **every** suit pair (♦<♥<♣<♠) — checked table-driven over all equal-rank pairs.
+  3. Given ranks `10` and `K`, when compared, then `10` is higher; the complete rank order is 7<8<9<J<Q<K<10<A.
+  4. Given a trick whose played cards number 2–5 (one per player), when it resolves, then the single highest card by (rank strength, then suit strength) takes the trick.
+  5. Given a trick, when a player chooses, then its card is chosen **with the cards already played known**, and afterwards every player's hand has shrunk by exactly one card.
+  6. Given any two distinct cards, when compared, then exactly one is stronger — a comparison is never a tie.
 - **Traces:** derives_from (TASK-002, TASK-019, TASK-025) | tested_by (TST-005, TST-006, TST-007, TST-008, TST-016, TST-017, TST-063, TST-114) | supersedes (—) | superseded_by (—)
 
 ### REQ-004 — Per-sprint feature document
@@ -128,16 +129,16 @@ gse:
 - **Feature:** bot-opponent
 - **Status:** approved
 - **Since:** sprint 2
-- **Changed:** sprint 5 — the mean is over **ranks** (7..A); the bot also **bids** (a rule-based bid, policy fixed in DESIGN); it may face 1–4 opponents
+- **Changed:** sprint 5 — the mean is over card ranks and the bot also bids; sprint 10 — rank strength follows 7<8<9<J<Q<K<10<A
 - **Type:** functional
 - **Actor:** player
 - **Capability:** face a rule-based opponent that always plays a legal card, decides from public information only, bids legally, and answers in under one second
 - **Rationale:** the duel needs opponents that answer immediately and do not cheat — local, rule-based, no network, no model
 - **Priority:** Must
 - **Definitions:**
-  - **Card order** — "lowest"/"highest" mean smallest/largest under the engine's `compareCards` order (lower rank, then lower suit rank ♥<♦<♠<♣).
+  - **Card order** — "lowest"/"highest" mean smallest/largest under the engine's `compareCards` order (7<8<9<J<Q<K<10<A, then ♦<♥<♣<♠).
   - **Unseen set** — the 32 cards **minus the bot's own hand**. It is the public set the bot can enumerate; it does **not** reveal how the unseen cards split between the other players' hands and the undrawn deck. *(Marked for a later version: also subtracting the cards already played — the bot-difficulty setting, TASK-015.)*
-  - **Beats the average** — a card beats the average when its **rank** is **strictly greater** than the arithmetic mean of the **ranks** of the unseen set; equal does not beat; suit rank is not used against the mean.
+  - **Beats the average** — a card beats the average when its ordinal rank-strength value is **strictly greater** than the arithmetic mean of the unseen set's rank-strength values; equal does not beat; suit strength is not used against the mean.
 - **Acceptance Criteria:**
   1. Given the bot plays after at least one card has been played to the current trick, when it chooses, then it plays the lowest card that beats the **strongest card played so far in the trick** (by `compareCards`); if none beats it, it plays its lowest card.
   2. Given the bot **leads**, when it chooses, then it plays the lowest card whose rank strictly beats the average rank of the unseen set; if none beats that average, it plays its lowest card.
@@ -212,8 +213,8 @@ gse:
 - **Priority:** Should
 - **Test layer:** Vitest + **Testing Library** (jsdom) — render `<HelpScreen/>` and assert the **rendered text** contains the strings named below.
 - **Acceptance Criteria:**
-  1. Given the help screen, when it renders, then its rendered text contains the card order — the ranks `7 8 9 10 J Q K A` (A highest) and the suit order `♥ < ♦ < ♠ < ♣` — and a statement that a match deals a **pyramid** of rounds — ascending 1..M then descending M..1 (M = min(8, floor(32/players)); e.g. 4 players -> 16 rounds) — and can have **2–5 players**.
-  2. Given the help screen, then its rendered text explains **who takes a trick** (rank first, then suit) and includes at least two worked examples (`8♥ vs 7♣ → 8♥ wins`; `8♥ vs 8♣ → 8♣ wins`, equal rank → higher suit).
+  1. Given the help screen, when it renders, then its rendered text contains the card order — the ranks `7 8 9 J Q K 10 A` (A highest) and the suit order `♦ < ♥ < ♣ < ♠` — and a statement that a match deals a **pyramid** of rounds — ascending 1..M then descending M..1 (M = min(8, floor(32/players)); e.g. 4 players -> 16 rounds) — and can have **2–5 players**.
+  2. Given the help screen, then its rendered text explains **who takes a trick** (rank first, then suit) and includes at least two worked examples (`8♥ vs 7♣ → 8♥ wins`; `8♠ vs 8♣ → 8♠ wins`, equal rank → higher suit).
   3. Given the help screen, then its rendered text explains **round prediction and points**: bidding before each round, the no-total-hits rule, and the scoring (a hit = 10 + tricks, a miss = tricks; the match is won by points).
   4. Given the help screen, when the player activates a control whose accessible name is **Back to menu**, then the menu appears (REQ-008).
   5. Given any control on the help screen, when the player uses only the keyboard, then it is reachable and operable — per **REQ-103**.

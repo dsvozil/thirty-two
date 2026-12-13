@@ -25,9 +25,9 @@ describe("REQ-009 AC1–AC3 (TST-075) — the help teaches the revised rules", (
     const { container } = render(<HelpScreen />);
     const body = text(container);
 
-    // the card order — ranks 7 8 9 10 J Q K A (A highest), suit order ♥ < ♦ < ♠ < ♣ (REQ-009 AC1)
-    expect(body).toContain("7 8 9 10 J Q K A");
-    expect(body).toContain("♥ < ♦ < ♠ < ♣");
+    // the card order — ranks 7 8 9 J Q K 10 A (A highest), suit order ♦ < ♥ < ♣ < ♠ (REQ-009 AC1)
+    expect(body).toContain("7 8 9 J Q K 10 A");
+    expect(body).toContain("♦ < ♥ < ♣ < ♠");
 
     // the pyramid round structure (RVW-801/806) — the retired "3 rounds / 1, 2 then 3 cards"
     // copy is gone, and a match can have 2–5 players (REQ-009 AC1)
@@ -40,8 +40,8 @@ describe("REQ-009 AC1–AC3 (TST-075) — the help teaches the revised rules", (
     // the worked examples (REQ-009 AC2): rank first, then suit on an equal rank
     expect(body).toContain("8♥ vs 7♣");
     expect(body).toContain("8♥ wins");
-    expect(body).toContain("8♥ vs 8♣");
-    expect(body).toContain("8♣ wins");
+    expect(body).toContain("8♠ vs 8♣");
+    expect(body).toContain("8♠ wins");
 
     // round prediction — bidding before each round, the no-total-hits rule, the leader bids last (REQ-009 AC3)
     expect(body).toMatch(/bid/i);

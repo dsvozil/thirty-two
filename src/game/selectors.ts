@@ -14,7 +14,16 @@
 // imports `MatchSession`, breaking the old `bidding.ts ↔ session.ts` type cycle.
 import type { Bid, PlayerId, Round, Trick } from "./types.js";
 import { allBidValues, biddingOrder, equalisingBid, legalBidsFor } from "./bidding.js";
-import { matchRounds, roundSize, type MatchSession, type Phase } from "./session.js";
+import {
+  displayedRound,
+  matchRounds,
+  roundComplete,
+  roundResultsForRound,
+  roundSize,
+  type MatchSession,
+  type Phase,
+  type RoundResult,
+} from "./session.js";
 
 /** The round's bidding context for the human seat (RVW-501: the view reads this verbatim). */
 export interface BiddingContext {
@@ -140,6 +149,44 @@ export function resolvedTrickNumber(session: {
   if (session.roundTricks.length > 0) return session.roundTricks.length;
   const lastRound = session.history[session.history.length - 1];
   return lastRound?.tricks.length ?? 0;
+}
+
+/** Values for the overlay associated with the latest resolved trick. */
+export interface ResolvedRoundSummary {
+  readonly round: number;
+  readonly trickNumber: number;
+  readonly results: Readonly<Record<PlayerId, RoundResult>>;
+  readonly roundComplete: boolean;
+}
+
+/**
+ * Resolve the round details that belong to `lastResolvedTrick`. The server may advance bot bids
+ * before publishing a round-boundary state; during that next-round bidding window, the latest
+ * resolved trick still belongs to the previous round even though current-round results have begun.
+ */
+export function resolvedRoundSummary(session: {
+  readonly players: readonly PlayerId[];
+  readonly round: number;
+  readonly phase: Phase;
+  readonly history: readonly Round[];
+  readonly roundTricks: readonly Trick[];
+  readonly roundResults: Readonly<Record<PlayerId, RoundResult>>;
+}): ResolvedRoundSummary {
+  const lastRound = session.history[session.history.length - 1];
+  if (lastRound !== undefined && session.round > lastRound.number && session.roundTricks.length === 0) {
+    return {
+      round: lastRound.number,
+      trickNumber: lastRound.tricks.length,
+      results: roundResultsForRound(session.players, lastRound),
+      roundComplete: true,
+    };
+  }
+  return {
+    round: displayedRound(session),
+    trickNumber: resolvedTrickNumber(session),
+    results: session.roundResults,
+    roundComplete: roundComplete(session),
+  };
 }
 
 /** The in-match header's round/trick progress ("Round N of M · trick x/y"). */

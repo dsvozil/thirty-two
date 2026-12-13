@@ -8,9 +8,9 @@
 // Generalised to 2–5 players (TASK-025 / DEC-028), the bot's two roles are:
 //   * playing after ≥ 1 card (`playedCard` present) — the lowest card that beats the
 //     **strongest card played so far**, else the lowest card;
-//   * leading (`playedCard` absent) — the lowest card whose rank strictly beats the
-//     average rank of the unseen set, else the lowest card.
-import { RuleError, type Bid, type Card, type Difficulty } from "./types.js";
+//   * leading (`playedCard` absent) — the lowest card whose rank strength strictly beats
+//     the average strength of the unseen set, else the lowest card.
+import { RANK_STRENGTH, RuleError, type Bid, type Card, type Difficulty } from "./types.js";
 import { equalisingBid } from "./bidding.js";
 import { compareCards, lowestCardOf } from "./trick.js";
 
@@ -32,12 +32,11 @@ export interface BotInput {
 }
 
 /**
- * The arithmetic mean of the ranks of `cards` (REQ-006 AC2) — the reference the
- * leading rule compares against: a card "beats the average" when its rank is
- * strictly greater than this mean (`card.rank > mean(unseen ranks)`, DEC-027).
+ * The arithmetic mean of the ranks' strength values (REQ-006 AC2) — a card "beats
+ * the average" when its strength is strictly greater than this mean.
  *
  * @param cards the cards to average (the unseen set when the bot leads).
- * @returns the mean of the card ranks.
+ * @returns the mean of the card rank-strength values.
  * @throws {RuleError} when `cards` is empty — an empty set has no defined mean, and
  *   returning a silent `0` would mask the boundary (RVW-071 / RVW-011). This cannot
  *   happen in play: when the bot leads, at least one other player holds a card, so the
@@ -49,7 +48,7 @@ export function meanRank(cards: readonly Card[]): number {
     throw new RuleError("cannot average an empty set of cards");
   }
   let sum = 0;
-  for (const card of cards) sum += card.rank;
+  for (const card of cards) sum += RANK_STRENGTH[card.rank];
   return sum / cards.length;
 }
 
@@ -58,7 +57,7 @@ export function meanRank(cards: readonly Card[]): number {
  *
  * - **playing after others** (`playedCard` present) — the lowest card, by `compareCards`,
  *   that beats the strongest card played so far; when nothing beats it, the lowest card;
- * - **leading** (`playedCard` absent) — the lowest card whose **rank** strictly
+ * - **leading** (`playedCard` absent) — the lowest card whose **rank strength** strictly
  *   exceeds `meanRank(unseen)`; when nothing beats that average, the lowest card.
  *
  * Suit rank is never compared against the average (REQ-006 "Beats the average").
@@ -88,7 +87,7 @@ export function decideCard(input: BotInput): Card {
     const qualifies =
       playedCard !== undefined
         ? compareCards(candidate, playedCard) === 1
-        : candidate.rank > average;
+        : RANK_STRENGTH[candidate.rank] > average;
     if (!qualifies) continue;
     if (best === undefined || compareCards(candidate, best) === -1) best = candidate;
   }
@@ -114,8 +113,8 @@ export interface BidInput {
  * The bot's bid (REQ-006 AC8 / REQ-015). A pure function of `BidInput`:
  *
  * - **`simple`** — the fixed `⌊r/2⌋`;
- * - **`expected`** / **`advanced`** — the count of the bot's cards whose **rank** strictly
- *   beats the mean rank of the `unseen` set (the same "beats the average" signal as the
+ * - **`expected`** / **`advanced`** — the count of the bot's cards whose **rank strength** strictly
+ *   beats the mean rank strength of the `unseen` set (the same "beats the average" signal as the
  *   leading rule, REQ-006). The harder `advanced` difficulty differs only in the `unseen`
  *   set the session passes (it also excludes the cards already played — TASK-015).
  *
@@ -139,7 +138,7 @@ export function decideBid(input: BidInput): number {
     // the `unseen` set the session builds.
     const average = meanRank(unseen);
     bid = 0;
-    for (const card of hand) if (card.rank > average) bid++;
+    for (const card of hand) if (RANK_STRENGTH[card.rank] > average) bid++;
   }
   // clamp to the legal range 0..r
   bid = Math.min(Math.max(bid, 0), r);

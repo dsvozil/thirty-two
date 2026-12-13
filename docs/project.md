@@ -152,8 +152,9 @@ stays playable and deployable.
    card and answers, and the second player exploits it. The earlier "both choose blind" idea — which protected
    the bot from seeing your card — was dropped; its fairness cost is recorded as an open question for the
    trainer.
-2. **Suits now rank** (♥ < ♦ < ♠ < ♣). The higher card value wins; the higher suit breaks equal values. Every
-   card is unique, so the tie rule ("the leader keeps the stack") is gone.
+2. **Card order:** ranks ascend 7 < 8 < 9 < J < Q < K < 10 < A; equal ranks use suits D < H < C < S
+   (♦ < ♥ < ♣ < ♠). The higher card value wins; every card is unique, so the tie rule ("the leader
+   keeps the stack") is gone.
 3. **A drawn round was undefined** → no round point; the match falls back to tricks, then to a draw.
 4. **Why 32 cards when a 3-round match uses 12?** → the deck is the game's identity, and `ROUNDS` should be
    able to grow (a configurable count is planned) without touching the deal. The deck costs nothing; it is data.
@@ -170,4 +171,5 @@ stays playable and deployable.
 | 2026-12-10 | Card created. 8 rounds reduced to 3 after the 72-card arithmetic; blind-commit reveal replaces sequential turns; tie and drawn-round rules pinned; headings aligned with the trainer's check list. |
 | 2026-12-10 | Technology reconciled with the course `webapp-ts` starter: one container where a Node (Express) server serves the built React client; the starter's SQLite is left unused (no persistence). |
 | 2026-12-10 | Rules revised during Intent Capture: suits now rank (♥ < ♦ < ♠ < ♣; value first, then suit) so ties no longer exist; play is sequential and the second player exploits what it sees; round leaders alternate (first leader random); the bot gains a two-role rule; the tie rule is removed; round prediction added for a later sprint. The earlier blind-reveal decision is reversed, with the fairness cost recorded as an open question. |
+| 2026-12-13 | Card strength order updated: 7 < 8 < 9 < J < Q < K < 10 < A, then ♦ < ♥ < ♣ < ♠ for equal ranks. |
 | 2026-12-10 | Scope update: rounds confirmed at 3 (a configurable count and round-related features planned for a later sprint); an LLM opponent added for the last sprint, reached with a player-entered API key (mechanism to settle). |
