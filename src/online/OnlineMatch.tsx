@@ -125,6 +125,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, onNewMa
   }
 
   const seat = projection.seat;
+  const activePlayer = session.phase === "matchOver" ? null : session.actor;
   // Gate on the server-pushed `phase` (RVW-710), never on `legalBids.length`: an empty bid
   // list during bidding must not be read as "play is allowed".
   const bidPhase = isBidding(session);
@@ -243,6 +244,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, onNewMa
               tricks={result?.tricks ?? 0}
               // RVW-924: the engine's outcome, never re-derived from bid/tricks in the view.
               outcome={result?.outcome ?? null}
+              isActive={activePlayer === player}
               label={`${identity.name} hand`}
             />
           );
@@ -282,6 +284,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, onNewMa
           bid={humanResult?.bid ?? null}
           tricks={humanResult?.tricks ?? 0}
           outcome={humanResult?.outcome ?? null}
+          isActive={activePlayer === seat}
         />
       ) : (
         // TASK-074 / REQ-016 AC6 (DES-027): the viewer's hand is the SHARED `PlayerHand` — the
@@ -310,6 +313,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, onNewMa
             bid: humanResult?.bid ?? null,
             tricks: humanResult?.tricks ?? 0,
             outcome: humanResult?.outcome ?? null,
+            isActive: activePlayer === seat,
           }}
         />
       )}
