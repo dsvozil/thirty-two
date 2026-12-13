@@ -206,6 +206,7 @@ export default function PlayPage({
   const [confirmingNew, setConfirmingNew] = useState(false);
   const { session, error } = state;
   const bidding = isBidding(session);
+  const activeSeat = session.phase === "matchOver" ? null : actingSide(session);
   const humanTurn = !bidding && actingSide(session) === session.human;
   const humanBidding = bidding && actingSide(session) === session.human;
   const tallies = tricksWon(session);
@@ -503,6 +504,7 @@ export default function PlayPage({
               tricks={result?.tricks ?? 0}
               // RVW-924: the engine's outcome drives the hit/miss colour (no re-derivation).
               outcome={result?.outcome ?? null}
+              isActive={activeSeat === seat}
               label={`${identity.name} hand`}
             />
           );
@@ -553,6 +555,7 @@ export default function PlayPage({
           bid={humanResult?.bid ?? null}
           tricks={humanResult?.tricks ?? 0}
           outcome={humanResult?.outcome ?? null}
+          isActive={activeSeat === session.human}
         />
       ) : (
         <PlayerHand
@@ -575,6 +578,7 @@ export default function PlayPage({
             bid: humanResult?.bid ?? null,
             tricks: humanResult?.tricks ?? 0,
             outcome: humanResult?.outcome ?? null,
+            isActive: activeSeat === session.human,
           }}
           onSelect={setSelected}
           onPlay={handlePlay}
