@@ -147,7 +147,14 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, onNewMa
   // is at parity with the local hand panel (REQ-016 AC6). The values come from the server's
   // `roundResults`; the seat index drives both the swatch and the name (DES-026).
   const humanIdentity = seatIdentity(session.players.indexOf(seat), seat, seat);
-  const humanResult = session.roundResults[seat];
+  // Keep the completed round's results for the trick overlay, but don't carry its bids/tricks
+  // into the next round's seat panes while the session is at the round boundary.
+  const panelResults = session.phase === "roundOver"
+    ? Object.fromEntries(session.players.map((player) => [player, {
+        bid: null, tricks: 0, outcome: null, scored: false,
+      }])) as typeof session.roundResults
+    : session.roundResults;
+  const humanResult = panelResults[seat];
   // TASK-077 / RVW-1008: the bid-vs-max total is kept visible while PLAYING (progress line) and
   // while the bots bid (the bid-run line below) — exactly like the local game (REQ-010 AC7).
   const playingBadge = !bidPhase ? bidVsMaxFromBids(session.bids, session.roundSize) : null;
@@ -223,7 +230,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, onNewMa
       <div className="bot-hands">
         {opponents.map((player) => {
           const identity = seatIdentity(session.players.indexOf(player), player, seat);
-          const result = session.roundResults[player];
+          const result = panelResults[player];
           return (
             <BotHand
               key={player}
