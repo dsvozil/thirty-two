@@ -27,6 +27,8 @@ export interface SeatPaneProps {
   readonly bid?: number | null;
   /** The seat's current-round tricks — green on a hit, red on a miss, neutral otherwise. */
   readonly tricks?: number;
+  /** Whether this seat is currently expected to act. */
+  readonly isActive?: boolean;
   /**
    * The engine's outcome for the seat (`RoundResult.outcome`): `"hit"` -> green, `"miss"` -> red,
    * `null`/omitted -> neutral (TASK-068 — no premature colour while the round is unscored).
@@ -42,7 +44,7 @@ export interface SeatPaneProps {
  * (`colors.trickHit`/`colors.trickMiss`) each clear 4.5:1 on every seat tint (REQ-103). The
  * fallback (no tint) stays the white card face.
  */
-function paneStyle(tint?: string): CSSProperties {
+function paneStyle(tint?: string, isActive = false): CSSProperties {
   return {
     background: tint ?? colors.cardFace,
     border: `1px dashed ${colors.cardBorder}`,
@@ -50,6 +52,7 @@ function paneStyle(tint?: string): CSSProperties {
     padding: "0.4rem 0.75rem",
     color: colors.text,
     textAlign: "left",
+    ...(isActive ? { outlineColor: colors.selectionRing } : {}),
   };
 }
 
@@ -63,9 +66,14 @@ export function SeatPane({
   bid = null,
   tricks = 0,
   outcome = null,
+  isActive = false,
 }: SeatPaneProps) {
   return (
-    <div className="seat-pane" style={paneStyle(tint)}>
+    <div
+      className="seat-pane"
+      data-active={isActive ? "true" : "false"}
+      style={paneStyle(tint, isActive)}
+    >
       <div className="seat-pane-name" style={{ fontWeight: 700, display: "flex", alignItems: "center" }}>
         {/* The seat tint + the (Pn) tag are the non-colour/colour cues (DES-026); the accessible
             name of the pane stays the seat name (the hosting section's aria-label).
@@ -78,6 +86,7 @@ export function SeatPane({
           </span>
         )}
         {name}
+        {isActive && <span className="seat-pane-turn">Acting</span>}
       </div>
       <div className="seat-pane-line" style={{ fontSize: "0.85rem", marginTop: 3 }}>
         {count !== undefined && (
