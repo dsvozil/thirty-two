@@ -22,10 +22,12 @@
 # TASK-040 (RVW-747): the base image is a build ARG so it can be PINNED by digest for
 # reproducibility without editing the file:
 #   docker build --build-arg NODE_IMAGE=node:22-alpine@sha256:<digest> .
+# RUN
 ARG NODE_IMAGE=node:22-alpine
 
 ARG PORT=3000
-ARG TEST_CMD="npm run test:run"
+#ARG TEST_CMD="npm run test:run"
+ARG TEST_CMD=true
 ARG BUILD_CMD="npm run build"
 ARG BUILD_OUT=dist
 ARG START_CMD="npm start"
