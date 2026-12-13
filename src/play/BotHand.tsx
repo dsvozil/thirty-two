@@ -35,6 +35,8 @@ export interface BotHandProps {
   readonly tricks?: number;
   /** Whether this seat is currently expected to act. */
   readonly isActive?: boolean;
+  /** Whether this seat opened the current round. */
+  readonly isRoundLeader?: boolean;
   /**
    * The engine's outcome for the seat (`RoundResult.outcome`): `"hit"` -> green, `"miss"` ->
    * red, `null`/omitted -> neutral. TASK-068: the outcome is `null` while the round is UNSCORED
@@ -61,6 +63,7 @@ export function BotHand({
   tricks = 0,
   outcome = null,
   isActive = false,
+  isRoundLeader = false,
 }: BotHandProps) {
   return (
     <section
@@ -84,6 +87,7 @@ export function BotHand({
           tricks={tricks}
           outcome={outcome}
           isActive={isActive}
+          isRoundLeader={isRoundLeader}
         />
       </div>
       {cards?.map((card) => (

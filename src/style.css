@@ -90,6 +90,16 @@ body {
   white-space: nowrap;
 }
 
+.seat-pane-round-leader {
+  display: inline-block;
+  flex: 0 0 0.65rem;
+  width: 0.65rem;
+  height: 0.65rem;
+  border: 1px solid #7a4f01;
+  border-radius: 50%;
+  background: #facc15;
+}
+
 .seat-pane[data-active="true"] {
   outline-width: 3px;
   outline-style: solid;

@@ -254,6 +254,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, onNewMa
               // RVW-924: the engine's outcome, never re-derived from bid/tricks in the view.
               outcome={result?.outcome ?? null}
               isActive={activePlayer === player}
+              isRoundLeader={session.roundFirstLeader === player}
               label={`${identity.name} hand`}
             />
           );
@@ -295,6 +296,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, onNewMa
           tricks={humanResult?.tricks ?? 0}
           outcome={humanResult?.outcome ?? null}
           isActive={activePlayer === seat}
+          isRoundLeader={session.roundFirstLeader === seat}
         />
       ) : (
         // TASK-074 / REQ-016 AC6 (DES-027): the viewer's hand is the SHARED `PlayerHand` — the
@@ -324,6 +326,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, onNewMa
             tricks: humanResult?.tricks ?? 0,
             outcome: humanResult?.outcome ?? null,
             isActive: activePlayer === seat,
+            isRoundLeader: session.roundFirstLeader === seat,
           }}
         />
       )}

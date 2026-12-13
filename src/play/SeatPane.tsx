@@ -29,6 +29,8 @@ export interface SeatPaneProps {
   readonly tricks?: number;
   /** Whether this seat is currently expected to act. */
   readonly isActive?: boolean;
+  /** Whether this seat opened the current round. */
+  readonly isRoundLeader?: boolean;
   /**
    * The engine's outcome for the seat (`RoundResult.outcome`): `"hit"` -> green, `"miss"` -> red,
    * `null`/omitted -> neutral (TASK-068 — no premature colour while the round is unscored).
@@ -67,6 +69,7 @@ export function SeatPane({
   tricks = 0,
   outcome = null,
   isActive = false,
+  isRoundLeader = false,
 }: SeatPaneProps) {
   return (
     <div
@@ -86,6 +89,9 @@ export function SeatPane({
           </span>
         )}
         {name}
+        {isRoundLeader && (
+          <span className="seat-pane-round-leader" role="img" aria-label="Round leader" />
+        )}
         {isActive && <span className="seat-pane-turn">Acting</span>}
       </div>
       <div className="seat-pane-line" style={{ fontSize: "0.85rem", marginTop: 3 }}>
