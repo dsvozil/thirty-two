@@ -56,6 +56,7 @@ export interface PlayerHandProps {
     readonly tricks?: number;
     readonly outcome?: "hit" | "miss" | null;
     readonly isActive?: boolean;
+    readonly isRoundLeader?: boolean;
     readonly isLeader?: boolean;
   };
 }
@@ -158,6 +159,7 @@ export function PlayerHand({
             tricks={status.tricks ?? 0}
             outcome={status.outcome ?? null}
             isActive={status.isActive}
+            isRoundLeader={status.isRoundLeader}
             isLeader={status.isLeader}
           />
         </div>

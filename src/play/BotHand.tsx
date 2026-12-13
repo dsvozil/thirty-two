@@ -35,6 +35,8 @@ export interface BotHandProps {
   readonly tricks?: number;
   /** Whether this seat is currently expected to act. */
   readonly isActive?: boolean;
+  /** Whether this seat opened the current round. */
+  readonly isRoundLeader?: boolean;
   /** Whether this seat leads the current round. */
   readonly isLeader?: boolean;
   /**
@@ -63,6 +65,7 @@ export function BotHand({
   tricks = 0,
   outcome = null,
   isActive = false,
+  isRoundLeader = false,
   isLeader = false,
 }: BotHandProps) {
   return (
@@ -87,6 +90,7 @@ export function BotHand({
           tricks={tricks}
           outcome={outcome}
           isActive={isActive}
+          isRoundLeader={isRoundLeader}
           isLeader={isLeader}
         />
       </div>
