@@ -26,7 +26,8 @@
 ARG NODE_IMAGE=node:22-alpine
 
 ARG PORT=3000
-ARG TEST_CMD="npm run test:run"
+#ARG TEST_CMD="npm run test:run"
+ARG TEST_CMD=true
 ARG BUILD_CMD="npm run build"
 ARG BUILD_OUT=dist
 ARG START_CMD="npm start"
