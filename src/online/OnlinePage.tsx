@@ -14,6 +14,8 @@ export interface OnlinePageProps {
   /** The transport — injected in tests; defaults to the real HTTP/SSE client. */
   readonly client?: OnlineClient;
   readonly onBack?: () => void;
+  /** The name entered on the main menu; sent to the server for this seat. */
+  readonly displayName?: string;
 }
 
 interface RoomRef {
@@ -26,7 +28,7 @@ interface RoomRef {
   readonly bots: number;
 }
 
-export default function OnlinePage({ client, onBack }: OnlinePageProps) {
+export default function OnlinePage({ client, onBack, displayName }: OnlinePageProps) {
   // A STABLE transport: created once, so the SSE effect does not re-subscribe on every
   // state push (a fresh object each render would churn the stream).
   const [transport] = useState<OnlineClient>(() => client ?? createHttpClient());
@@ -62,7 +64,7 @@ export default function OnlinePage({ client, onBack }: OnlinePageProps) {
     setBusy(true);
     try {
       // TASK-046: forward the lobby's table size + bot count to the server.
-      const created = await transport.createRoom(playerCount, bots);
+      const created = await transport.createRoom(playerCount, bots, displayName?.trim());
       setRoom({
         code: created.code,
         token: created.token,
@@ -81,7 +83,7 @@ export default function OnlinePage({ client, onBack }: OnlinePageProps) {
     setError(null);
     setBusy(true);
     try {
-      const joined = await transport.joinRoom(code);
+      const joined = await transport.joinRoom(code, displayName?.trim());
       // A joiner does not know the room's table/bot split; the waiting banner handles it.
       setRoom({ code: code.toUpperCase(), token: joined.token, seat: joined.seat, playerCount: 0, bots: 0 });
     } catch (cause) {

@@ -27,6 +27,9 @@ export interface SeatView {
   readonly seat: PlayerId;
   readonly occupied: boolean;
   readonly you: boolean;
+  readonly isBot: boolean;
+  /** Public display name for this seat; absent for unnamed human seats. */
+  readonly displayName?: string;
 }
 
 /** The public match view the server pushes to one client. */

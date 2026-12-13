@@ -37,6 +37,17 @@ import {
 } from "./room.js";
 
 const SUITS: readonly Suit[] = ["H", "D", "S", "C"];
+const MAX_DISPLAY_NAME_LENGTH = 20;
+
+function parseDisplayName(
+  value: unknown,
+): { readonly valid: true; readonly name?: string } | { readonly valid: false } {
+  if (value === undefined) return { valid: true };
+  if (typeof value !== "string") return { valid: false };
+  const name = value.trim();
+  if (name.length > MAX_DISPLAY_NAME_LENGTH) return { valid: false };
+  return name === "" ? { valid: true } : { valid: true, name };
+}
 
 /** Default live SSE streams allowed per room (RVW-722) — override with ONLINE_MAX_SSE_PER_ROOM. */
 export const DEFAULT_MAX_SSE_PER_ROOM = 8;
@@ -144,11 +155,16 @@ export function createOnlineRouter({ service, heartbeatMs = 15_000, ...limits }:
       res.status(429).json({ error: "too many room requests — try again shortly" });
       return;
     }
-    const body = (req.body ?? {}) as { playerCount?: unknown; bots?: unknown };
+    const body = (req.body ?? {}) as { playerCount?: unknown; bots?: unknown; displayName?: unknown };
     const playerCount = typeof body.playerCount === "number" ? body.playerCount : undefined;
     const bots = typeof body.bots === "number" ? body.bots : undefined;
+    const displayName = parseDisplayName(body.displayName);
+    if (!displayName.valid) {
+      res.status(400).json({ error: "display name must be 20 characters or fewer" });
+      return;
+    }
     try {
-      const created = service.createRoom({ playerCount, bots });
+      const created = service.createRoom({ playerCount, bots, displayName: displayName.name });
       res.status(201).json(created);
     } catch (error) {
       if (error instanceof RoomCapacityError) {
@@ -169,7 +185,13 @@ export function createOnlineRouter({ service, heartbeatMs = 15_000, ...limits }:
       res.status(400).json({ error: "invalid room code" });
       return;
     }
-    const joined = service.joinRoom(code);
+    const body = (req.body ?? {}) as { displayName?: unknown };
+    const displayName = parseDisplayName(body.displayName);
+    if (!displayName.valid) {
+      res.status(400).json({ error: "display name must be 20 characters or fewer" });
+      return;
+    }
+    const joined = service.joinRoom(code, displayName.name);
     if (joined === "not-found") {
       res.status(404).json({ error: "room not found" });
       return;
