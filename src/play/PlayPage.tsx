@@ -18,6 +18,7 @@ import {
   finishedTricks,
   isBidding,
   isBlindRound,
+  isLeading,
   lastResolvedTrick,
   legalBids,
   matchRounds,
@@ -531,7 +532,7 @@ export default function PlayPage({
         ) : null
       ) : (
         <Table
-          plays={session.trick?.plays ?? []}
+          plays={isLeading(session) ? [] : session.trick?.plays ?? []}
           players={session.players}
           human={session.human}
           names={displayNames}
