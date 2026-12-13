@@ -307,6 +307,35 @@ export interface RoundResult {
   readonly scored: boolean;
 }
 
+/** The scored result rows for a round already stored in match history. */
+export function roundResultsForRound(
+  players: readonly PlayerId[],
+  round: Round,
+): Record<PlayerId, RoundResult> {
+  const bidBySeat: Record<PlayerId, number | null> = {};
+  const takenBySeat: Record<PlayerId, number> = {};
+  for (const player of players) {
+    bidBySeat[player] = null;
+    takenBySeat[player] = 0;
+  }
+  for (const bid of round.bids) bidBySeat[bid.player] = bid.amount;
+  for (const trick of round.tricks) {
+    if (trick.winner !== undefined) takenBySeat[trick.winner] = (takenBySeat[trick.winner] ?? 0) + 1;
+  }
+  const results: Record<PlayerId, RoundResult> = {};
+  for (const player of players) {
+    const bid = bidBySeat[player] ?? null;
+    const taken = takenBySeat[player] ?? 0;
+    results[player] = {
+      bid,
+      tricks: taken,
+      outcome: bid === null ? null : bid === taken ? "hit" : "miss",
+      scored: true,
+    };
+  }
+  return results;
+}
+
 /**
  * The **current round's** per-seat prediction outcome (REQ-014). The "current round" is the
  * round in progress; once it has been scored and rolled into `history` (the match's last round)
@@ -344,9 +373,9 @@ export function roundResults(session: MatchSession): Record<PlayerId, RoundResul
   // (the last history entry) instead, so the overlay's sumup reads the CORRECT (scored) round.
   const shown = displayedRound(session);
   const scoredRound = session.history.find((round) => round.number === shown);
-  const scored = scoredRound !== undefined;
-  const bids = scoredRound?.bids ?? session.bids;
-  const tricks = scoredRound?.tricks ?? session.roundTricks;
+  if (scoredRound !== undefined) return roundResultsForRound(session.players, scoredRound);
+  const bids = session.bids;
+  const tricks = session.roundTricks;
   const bidBySeat: Record<PlayerId, number | null> = {};
   const takenBySeat: Record<PlayerId, number> = {};
   for (const player of session.players) {
@@ -365,8 +394,8 @@ export function roundResults(session: MatchSession): Record<PlayerId, RoundResul
       bid,
       tricks: taken,
       // TASK-068: a hit/miss is final ONLY for a scored round — never derived from a partial count.
-      outcome: !scored || bid === null ? null : bid === taken ? "hit" : "miss",
-      scored,
+      outcome: bid === null ? null : bid === taken ? "hit" : "miss",
+      scored: false,
     };
   }
   return results;

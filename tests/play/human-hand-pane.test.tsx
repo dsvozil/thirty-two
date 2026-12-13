@@ -134,4 +134,12 @@ describe("TST-129 the play page shows the human's pane and only there (TASK-075 
     expect(within(scoreboard).queryByText(/bid/i)).toBeNull();
     expect(within(scoreboard).queryByText(/trick/i)).toBeNull();
   });
+
+  it("marks the current round leader in the local match", () => {
+    render(<PlayPage createSession={() => HAND_SESSION} botMoveDelayMs={100000} />);
+
+    const marker = screen.getByRole("img", { name: "Round leader" });
+    expect(marker.closest(".seat-pane")?.textContent).toContain("You");
+    expect(screen.getAllByRole("img", { name: "Round leader" })).toHaveLength(1);
+  });
 });

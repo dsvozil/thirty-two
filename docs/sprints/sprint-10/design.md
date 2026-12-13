@@ -38,7 +38,7 @@ and — since sprint 9 — a **server-side public guestbook**.
 
 **The LLM opponent (sprint 7)** — a **client-side adapter** `src/game/llm.ts` (DES-022) sits **behind the existing bot seam**: it exposes the same card-choice signature as `decideCard`, calls the model provider **directly from the browser** with a **player-supplied key held in memory only** (never stored, logged, rendered, put in a URL, or proxied through the project's server — REQ-107), and on **any** failure (no key / network error / non-2xx / unparsable / out-of-hand) **falls back to the rule-based bot**. The outgoing prompt carries **public information only** (never the human's hand). The browser-direct call requires the served **CSP** to allow the provider origin (`connect-src … https://api.openai.com`) — and the provider's **CORS** policy is the remaining gate (OQ-007 **resolved** at sprint 8: keep browser-direct, verify at TESTS — DEC-037).
 
-**The view layer (sprints 8–9)** — sprint 8 added a **trick-result overlay** (REQ-007 AC9), a **compact pane** for hands hidden from the viewer (REQ-007 AC10), a **newest-first scrollable history** (REQ-013 AC2), an **in-match "How to play"** control (REQ-008 AC8), **seat-coloured points** (REQ-014 AC4), and extended the **blind rule** to round 1 **and the final round** (REQ-020); the online view reuses the local `src/play/` components (REQ-016 AC6). Sprint 9 made **parity structural**: a shared **`BoardChrome`** (header / progress line / How-to-play / New match) and a shared **`phrases.ts`**, the round-boundary overlay shown **online** too, an **`inert`** board + focus discipline under the overlay, and a **live region** that announces the bid and the trick result online (REQ-016 AC6). The in-match UI was made **lean**: the turn/bid/result lines are **sr-only** (only "Round N of M" is visible — TASK-071), the **history** colours every player by their seat colour (TASK-072), the **points panel** became a lean **leaderboard** (seat identity + total points — TASK-073/DEC-048), the **bid/tricks pane** is shown in **every** round incl. blind with a seat-coloured background (TASK-076/DEC-050), the human's own bid/tricks show in the **hand pane** (TASK-075) and the **bid-vs-max** badge shows during play (TASK-077).
+**The view layer (sprints 8–9)** — sprint 8 added a **trick-result overlay** (REQ-007 AC9), a **compact pane** for hands hidden from the viewer (REQ-007 AC10), a **newest-first scrollable history** (REQ-013 AC2), an **in-match "How to play"** control (REQ-008 AC8), **seat-coloured points** (REQ-014 AC4), and extended the **blind rule** to round 1 **and the final round** (REQ-020); the online view reuses the local `src/play/` components (REQ-016 AC6). Sprint 9 made **parity structural**: a shared **`BoardChrome`** (header / progress line / How-to-play / New match) and a shared **`phrases.ts`**, the round-boundary overlay shown **online** too, an **`inert`** board + focus discipline under the overlay, and a **live region** that announces the bid and the trick result online (REQ-016 AC6). The in-match UI was made **lean**: the turn/bid/result lines are **sr-only** (only "Round N of M" is visible — TASK-071), the **history** colours every player by their seat colour (TASK-072), the **points panel** became a lean **leaderboard** (seat identity + total points — TASK-073/DEC-048), the **bid/tricks pane** is shown in **every** round incl. blind with a seat-coloured background (TASK-076/DEC-050), a small yellow marker identifies the current round's leader, the human's own bid/tricks show in the **hand pane** (TASK-075) and the **bid-vs-max** badge shows during play (TASK-077).
 
 **The guestbook (sprint 9)** — a public, unauthenticated **"Leave a like"** overlay (`src/play/LikesDialog.tsx` + `src/likes/client.ts`) POSTs to a same-origin **`/api/likes`** served by `server/likes/` (`store.ts`, `router.ts`, on a now-shared `server/http/origin.ts` same-origin guard). Entries `{name, hearts, date}` are stored as a **JSON file on a persistent volume** (`LIKES_FILE`, default `/data/likes.json`) — the project's first **persistent** server data (DEC-045; the online rooms stay ephemeral), capped at the last **60** and served newest-first (the last **10**). It is **bounded**: server-authoritative validation, a 4 KB body cap, a per-IP token bucket and text-node rendering (DEC-046/REQ-108).
 
@@ -83,16 +83,20 @@ _Module `src/game/` (re-exported from `index.ts`):_
 ```
 // --- the deck (DEC-027) ---
 type Rank = 7|8|9|10|11|12|13|14        // 10=10, J=11, Q=12, K=13, A=14
+type Suit = 'D'|'H'|'C'|'S'             // strength order: ♦ < ♥ < ♣ < ♠
+RANKS = [7,8,9,11,12,13,10,14]          // low-to-high strength; used for deck order
+RANK_STRENGTH: 7<8<9<J<Q<K<10<A         // ordinal strength for comparison and bot averages
+SUITS = ['D','H','C','S']                // low-to-high suit strength
 type Card = { suit: Suit; rank: Rank }  // unique id = rankLabel(rank) + suit ("7H","JH","AH")
 rankLabel(rank: Rank): string           // '7'|'8'|'9'|'10'|'J'|'Q'|'K'|'A' — the display label
 createDeck(): Card[]                    // 4 suits × 8 ranks = 32 cards
 shuffle(deck, rng): Card[]              // Fisher–Yates (DEC-002); RE-RUN after each round (pyramid reshuffle)
 dealRound(deck, round, players): Record<PlayerId, Card[]>   // r cards per seat (DEC-028)
-compareCards(a, b): 1 | -1              // rank, then suit rank — never equal for distinct cards
+compareCards(a, b): 1 | -1              // rank strength, then suit strength — never equal for distinct cards
 
 // --- the trick and the match (DEC-028) ---
 type Trick = { leader: PlayerId; plays: { player: PlayerId; card: Card }[]; winner?: PlayerId }
-resolveTrick(plays): PlayerId           // the highest card (rank, then suit) wins
+resolveTrick(plays): PlayerId           // the highest card (rank strength, then suit strength) wins
 roundFirstLeader(round, matchFirstLeader, players): PlayerId  // ROTATES around the table (REQ-005)
 nextLeader(trick): PlayerId             // the winner leads the next trick
 
@@ -171,8 +175,8 @@ POST /api/likes      // body { name, hearts } → 201 { like }
 
 | Type | Shape | Notes |
 |------|-------|-------|
-| `Suit` | `'H' \| 'D' \| 'S' \| 'C'` | rank: ♥=1 < ♦=2 < ♠=3 < ♣=4 |
-| `Rank` | `7..14` | 10=10, J=11, Q=12, K=13, A=14 (DEC-027); display via `rankLabel` |
+| `Suit` | `'D' \| 'H' \| 'C' \| 'S'` | strength order: ♦ < ♥ < ♣ < ♠ |
+| `Rank` | `7..14` | strength order: 7 < 8 < 9 < J < Q < K < 10 < A; display via `rankLabel` |
 | `Card` | `{ suit: Suit; rank: Rank }` | unique id `rankLabel+suit` e.g. `"7H"`, `"JH"` |
 | `PlayerId` | `string` (alias) | role-agnostic `Player1`…`Player5` (DEC-009/DEC-028) |
 | `Deal` | `Record<PlayerId, Card[]>` | per-seat hands (DEC-028) |

@@ -48,10 +48,10 @@ describe("trick resolution (REQ-002)", () => {
   it("TST-005 the higher rank takes the trick (REQ-002 AC1)", () => {
     const leader = card(13, "H"); // K♥
     const opponent = card(10, "C"); // 10♣
-    expect(compareCards(leader, opponent)).toBe(1);
-    // Player1 leads this trick: the owner of K♥ takes it
-    expect(resolveTrick(trick({ player: Player1, card: leader }, { player: Player2, card: opponent }))).toBe(Player1);
-    // rank beats suit: A♥ beats 8♣ even though clubs rank above hearts
+    expect(compareCards(leader, opponent)).toBe(-1);
+    // Player1 leads, but 10♣ is higher than K♥ in the new rank order.
+    expect(resolveTrick(trick({ player: Player1, card: leader }, { player: Player2, card: opponent }))).toBe(Player2);
+    // rank strength beats suit: A♥ beats 8♣.
     expect(compareCards(card(8, "C"), card(14, "H"))).toBe(-1);
     // the same cards with Player2 leading first: Player1's A♥ (played second) takes it
     expect(
@@ -60,8 +60,8 @@ describe("trick resolution (REQ-002)", () => {
   });
 
   it("TST-005b a Player2-led trick Player2 wins returns Player2's alias (DEC-008 / REQ-005)", () => {
-    // K♥ beats 10♣, and Player2 led: the winner's alias is Player2's
-    const plays = trick({ player: Player2, card: card(13, "H") }, { player: Player1, card: card(10, "C") });
+    // 10♣ beats K♥, and Player2 led with the 10: the winner's alias is Player2's.
+    const plays = trick({ player: Player2, card: card(10, "C") }, { player: Player1, card: card(13, "H") });
     expect(resolveTrick(plays)).toBe(Player2);
     expect(resolveTrick(plays)).toBe("Player2");
   });
@@ -82,7 +82,8 @@ describe("trick resolution (REQ-002)", () => {
     }
     // table-driven over all equal-rank pairs: 8 ranks × 12 ordered suit pairs
     expect(checked).toBe(RANKS.length * SUITS.length * (SUITS.length - 1));
-    // the worked example (REQ-002 / the preview): K♣ beats K♥ — equal rank, higher suit
+    // Equal ranks use the new suit order: K♠ beats K♣.
+    expect(compareCards(card(13, "S"), card(13, "C"))).toBe(1);
     expect(compareCards(card(13, "H"), card(13, "C"))).toBe(-1);
   });
 
@@ -93,7 +94,7 @@ describe("trick resolution (REQ-002)", () => {
 
     // the follower chooses after seeing the leader's card: the lowest card that beats it
     const reply = chooseLowestThatBeats(leaderCard, player2Hand);
-    expect(reply).toEqual(card(14, "D")); // 10♣ cannot beat K♥; A♦ can — the leader's card drove the choice
+    expect(reply).toEqual(card(10, "C")); // 10♣ beats K♥ and is lower than A♦
     expect(
       resolveTrick(trick({ player: Player1, card: leaderCard }, { player: Player2, card: reply })),
     ).toBe(Player2);

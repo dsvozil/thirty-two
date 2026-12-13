@@ -217,6 +217,17 @@ describe("TST-106 the online view reuses the local game's components (REQ-016 AC
     expect(screen.getByRole("region", { name: "History" })).toBeTruthy();
   });
 
+  it("uses the projected last-bidder legal bids and explains the excluded equalising bid", async () => {
+    const fake = fakeClient();
+    await openRoom(fake);
+    act(() => fake.push(LAST_BIDDER));
+
+    const bidding = await screen.findByRole("region", { name: "Bidding" }, { timeout: 5000 });
+    expect(within(bidding).getByRole("button", { name: "Bid 0" })).toBeTruthy();
+    expect(within(bidding).queryByRole("button", { name: "Bid 1" })).toBeNull();
+    expect(within(bidding).getByText(/You bid last.*equal 1.*1 is removed/i)).toBeTruthy();
+  });
+
   it("TST-106 mounts the shared trick-result overlay when a trick resolves", async () => {
     const fake = fakeClient();
     await openRoom(fake);
@@ -462,6 +473,36 @@ const ROUND_OVER: Projection = {
   },
 };
 
+/** A bot has already bid in round 2, while the last resolved trick is still round 1's. */
+const NEXT_ROUND_BIDDING: Projection = {
+  ...ROUND_OVER,
+  session: {
+    ...ROUND_OVER.session!,
+    phase: "bidding",
+    actor: "Player1",
+    yourTurn: true,
+    bids: [{ player: "Player2", amount: 0 }],
+    trick: null,
+    lastResolvedTrick: TRICK1,
+    roundResults: {
+      Player1: { bid: null, tricks: 0, outcome: null, scored: false },
+      Player2: { bid: 0, tricks: 0, outcome: null, scored: false },
+    },
+  },
+};
+
+/** Player1 is the round leader (last bidder); bid 1 would equalise the total of 1. */
+const LAST_BIDDER: Projection = {
+  ...BASE,
+  session: {
+    ...BASE.session!,
+    bids: [{ player: "Player2", amount: 0 }],
+    legalBids: [0],
+    isLastBidder: true,
+    bidEqualiser: 1,
+  },
+};
+
 /** A BLIND round 1 mid-bidding: the opponents' hands are scoped-revealed (DES-030). */
 const BLIND: Projection = {
   ...BASE,
@@ -493,6 +534,20 @@ describe("TST-130 behavioural parity — the online view behaves like the local 
     // …and it shows the SCORED round's sumup (RVW-1036 via the server projection), not "not final".
     expect(within(dialog).getByText("10 + 1 = 11")).toBeTruthy();
     expect(within(dialog).getByText(/Trick 1 of round 1/)).toBeTruthy();
+  });
+
+  it("keeps the completed round's sumup when next-round bot bidding advances the projection", async () => {
+    const fake = fakeClient();
+    await openRoom(fake);
+    act(() => fake.push(BASE));
+    await screen.findByRole("region", { name: "Bidding" }, { timeout: 5000 });
+
+    act(() => fake.push(NEXT_ROUND_BIDDING));
+    const dialog = await screen.findByRole("dialog", { name: /Trick won by/i }, { timeout: 5000 });
+
+    expect(within(dialog).getByText("10 + 1 = 11")).toBeTruthy();
+    expect(within(dialog).getByText(/Trick 1 of round 1/)).toBeTruthy();
+    expect(within(dialog).queryByText(/points not final yet/i)).toBeNull();
   });
 
   it("RVW-1007 mounts the shared board chrome (header + Round N of M progress + How to play/New match)", async () => {

@@ -138,4 +138,18 @@ describe("the online match view renders the server's projection and dispatches i
     await act(async () => {});
     expect(fake.calls.play).toEqual([{ suit: "H", rank: 14 }]);
   });
+
+  it("marks the current round leader from the server projection", async () => {
+    const fake = fakeClient();
+    await openRoom(fake);
+
+    act(() => fake.push({
+      ...BASE,
+      session: { ...BASE.session!, roundFirstLeader: "Player2" },
+    }));
+
+    const marker = await screen.findByRole("img", { name: "Round leader" }, { timeout: 5000 });
+    expect(marker.closest(".seat-pane")?.textContent).toContain("Player2");
+    expect(screen.getAllByRole("img", { name: "Round leader" })).toHaveLength(1);
+  });
 });
