@@ -253,7 +253,6 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, onNewMa
               // RVW-924: the engine's outcome, never re-derived from bid/tricks in the view.
               outcome={result?.outcome ?? null}
               isActive={activePlayer === player}
-              isRoundLeader={session.roundFirstLeader === player}
               isLeader={session.roundFirstLeader === player}
               label={`${identity.name} hand`}
             />
@@ -296,7 +295,6 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, onNewMa
           tricks={humanResult?.tricks ?? 0}
           outcome={humanResult?.outcome ?? null}
           isActive={activePlayer === seat}
-          isRoundLeader={session.roundFirstLeader === seat}
           isLeader={session.roundFirstLeader === seat}
         />
       ) : (
@@ -327,7 +325,6 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, onNewMa
             tricks: humanResult?.tricks ?? 0,
             outcome: humanResult?.outcome ?? null,
             isActive: activePlayer === seat,
-            isRoundLeader: session.roundFirstLeader === seat,
             isLeader: session.roundFirstLeader === seat,
           }}
         />
@@ -367,13 +364,6 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, onNewMa
           trickNumber={resolvedSummary.trickNumber}
           roundComplete={resolvedSummary.roundComplete}
           names={displayNames}
-          results={session.roundResults}
-          // RVW-1036: at a round/match boundary the overlay shows the round being DISPLAYED (the
-          // just-completed one), not the session's already-advanced `round`.
-          round={displayedRound(session)}
-          trickNumber={resolvedTrickNumber(session)}
-          // RVW-1027: the single round-level COMPLETE flag (the engine selector), same as local.
-          roundComplete={roundComplete(session)}
           tintFor={tintFor}
           onDismiss={handleDismiss}
         />
