@@ -55,6 +55,7 @@ export interface PlayerHandProps {
     readonly bid?: number | null;
     readonly tricks?: number;
     readonly outcome?: "hit" | "miss" | null;
+    readonly isActive?: boolean;
   };
 }
 
@@ -155,6 +156,7 @@ export function PlayerHand({
             bid={status.bid ?? null}
             tricks={status.tricks ?? 0}
             outcome={status.outcome ?? null}
+            isActive={status.isActive}
           />
         </div>
       )}
