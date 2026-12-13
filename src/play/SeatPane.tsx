@@ -29,8 +29,6 @@ export interface SeatPaneProps {
   readonly tricks?: number;
   /** Whether this seat is currently expected to act. */
   readonly isActive?: boolean;
-  /** Whether this seat opened the current round. */
-  readonly isRoundLeader?: boolean;
   /** Whether this seat leads the current round. */
   readonly isLeader?: boolean;
   /**
@@ -71,7 +69,6 @@ export function SeatPane({
   tricks = 0,
   outcome = null,
   isActive = false,
-  isRoundLeader = false,
   isLeader = false,
 }: SeatPaneProps) {
   return (
@@ -92,8 +89,6 @@ export function SeatPane({
           </span>
         )}
         {name}
-        {isRoundLeader && (
-          <span className="seat-pane-round-leader" role="img" aria-label="Round leader" />
         {isLeader && (
           <span
             role="img"
