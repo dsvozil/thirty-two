@@ -5,14 +5,12 @@
 // player aliases stay role-agnostic (`Player1`…`Player5`), a deal becomes a per-seat map,
 // and a trick records the played cards in turn order.
 
-/** The four suits. Rank order is H < D < S < C (see SUIT_RANK). */
-export type Suit = "H" | "D" | "S" | "C";
+/** The four suits. Strength order is D < H < C < S (see SUIT_RANK). */
+export type Suit = "D" | "H" | "C" | "S";
 
 /**
- * A card rank on the common 32-card deck (DEC-027 / DES-013): a numeric rank 7..14 where
- * 10=10, J=11, Q=12, K=13, A=14. It replaces the old abstract value 1..8. The comparison
- * rule is unchanged — rank first, then suit rank (DES-003) — and the arithmetic (the bot's
- * mean) stays numeric.
+ * The common deck's numeric rank remains its label value (10=10, J=11, Q=12, K=13, A=14),
+ * while card strength order is defined separately by `RANK_STRENGTH`.
  */
 export type Rank = 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14;
 
@@ -128,7 +126,7 @@ export interface Bid {
 
 /**
  * The difficulty of the bots (REQ-015 / DEC-030, extended by TASK-015 / REQ-006):
- * - `expected` — bids the count of its cards whose rank strictly beats the unseen mean;
+ * - `expected` — bids the count of its cards whose rank strength strictly beats the unseen mean;
  * - `simple`   — bids the fixed ⌊r/2⌋;
  * - `advanced` — the **harder** bot: like `expected`, but its *unseen* set also excludes the
  *   cards already played this match, so its average (and thus its bid and lead) is sharper.
@@ -150,13 +148,25 @@ export interface MatchResult {
   result: PlayerId | "draw";
 }
 
-export const SUITS: readonly Suit[] = ["H", "D", "S", "C"];
+export const SUITS: readonly Suit[] = ["D", "H", "C", "S"];
 
-/** The eight ranks of the common deck, low to high (DEC-027). */
-export const RANKS: readonly Rank[] = [7, 8, 9, 10, 11, 12, 13, 14];
+/** The eight ranks of the common deck, low to high. */
+export const RANKS: readonly Rank[] = [7, 8, 9, 11, 12, 13, 10, 14];
 
-/** Suit rank: hearts 1 < diamonds 2 < spades 3 < clubs 4 (DES-003). */
-export const SUIT_RANK: Readonly<Record<Suit, number>> = { H: 1, D: 2, S: 3, C: 4 };
+/** Rank strength: 7 < 8 < 9 < J < Q < K < 10 < A. */
+export const RANK_STRENGTH: Readonly<Record<Rank, number>> = {
+  7: 1,
+  8: 2,
+  9: 3,
+  10: 7,
+  11: 4,
+  12: 5,
+  13: 6,
+  14: 8,
+};
+
+/** Suit strength: diamonds 1 < hearts 2 < clubs 3 < spades 4. */
+export const SUIT_RANK: Readonly<Record<Suit, number>> = { D: 1, H: 2, C: 3, S: 4 };
 
 /** 32 distinct cards = 4 suits × 8 ranks. */
 export const DECK_SIZE = SUITS.length * RANKS.length;
@@ -258,8 +268,8 @@ const RANK_LABELS: Readonly<Record<Rank, string>> = {
 };
 
 /**
- * The display label of a rank — `"7"`, `"8"`, `"9"`, `"10"`, `"J"`, `"Q"`, `"K"`, `"A"`
- * (DEC-027). The function is the single home of the rank→label mapping, so card ids and
+ * The display label of a rank, independent of strength order. The function is the single home
+ * of the rank→label mapping, so card ids and
  * the card faces agree. The rendering is text only — no card asset or font (DEC-018/027).
  *
  * @param rank a rank of the common deck (7..14).

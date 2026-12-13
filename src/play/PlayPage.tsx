@@ -506,6 +506,7 @@ export default function PlayPage({
               outcome={result?.outcome ?? null}
               isActive={activeSeat === seat}
               isRoundLeader={session.roundFirstLeader === seat}
+              isLeader={session.roundFirstLeader === seat}
               label={`${identity.name} hand`}
             />
           );
@@ -558,6 +559,7 @@ export default function PlayPage({
           outcome={humanResult?.outcome ?? null}
           isActive={activeSeat === session.human}
           isRoundLeader={session.roundFirstLeader === session.human}
+          isLeader={session.roundFirstLeader === session.human}
         />
       ) : (
         <PlayerHand
@@ -582,6 +584,7 @@ export default function PlayPage({
             outcome: humanResult?.outcome ?? null,
             isActive: activeSeat === session.human,
             isRoundLeader: session.roundFirstLeader === session.human,
+            isLeader: session.roundFirstLeader === session.human,
           }}
           onSelect={setSelected}
           onPlay={handlePlay}

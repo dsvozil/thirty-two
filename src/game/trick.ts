@@ -1,4 +1,4 @@
-// Trick resolution — the stronger card takes the trick: higher rank first, then higher suit
+// Trick resolution — the stronger card takes the trick: higher rank strength first, then higher suit
 // rank (REQ-002 / TASK-002), generalised to 2–5 played cards in turn order (TASK-025 /
 // DEC-028). Framework-free (DES-001); pure functions: inputs are never mutated, outputs are
 // new values.
@@ -8,11 +8,19 @@
 // "each player chooses after seeing the cards already played"); this module compares them and
 // provides the per-trick bookkeeping that shrinks a hand by one card. The bot's own choice is
 // the bot module; scoring is the scoring module.
-import { RuleError, SUIT_RANK, cardId, type Card, type PlayerId, type TrickPlay } from "./types.js";
+import {
+  RANK_STRENGTH,
+  RuleError,
+  SUIT_RANK,
+  cardId,
+  type Card,
+  type PlayerId,
+  type TrickPlay,
+} from "./types.js";
 
 /**
- * Compare two distinct cards: the higher rank wins; between equal ranks, the
- * higher suit rank wins (♥ < ♦ < ♠ < ♣ — DES-003 / DEC-027). A trick can never be a
+ * Compare two distinct cards: the higher rank wins in 7 < 8 < 9 < J < Q < K < 10 < A order;
+ * between equal ranks, the higher suit wins (♦ < ♥ < ♣ < ♠). A trick can never be a
  * tie because every card of the 32-card deck is unique.
  *
  * @param a the first card.
@@ -23,7 +31,7 @@ import { RuleError, SUIT_RANK, cardId, type Card, type PlayerId, type TrickPlay 
  */
 export function compareCards(a: Card, b: Card): 1 | -1 {
   if (a.rank !== b.rank) {
-    return a.rank > b.rank ? 1 : -1;
+    return RANK_STRENGTH[a.rank] > RANK_STRENGTH[b.rank] ? 1 : -1;
   }
   if (a.suit === b.suit) {
     throw new RuleError(`two cards are the same (${cardId(a)}): a trick has no tie`);
@@ -50,7 +58,7 @@ export function beatsCurrentTrick(card: Card, currentBest: Card): boolean {
 }
 
 /**
- * A hand ordered by value, **highest first** (rank, then suit — `compareCards`), returned as a
+ * A hand ordered by value, **highest first** (rank strength, then suit — `compareCards`), returned as a
  * new array (pure; the input is never mutated). The human's hand is drawn in this order so the
  * strongest cards sit at the left (TASK-062 / REQ-007 AC6) and the "beats the trick" prefix the
  * view splits off stays contiguous. The order is itself a rule, so it lives here, not in the view.
@@ -63,7 +71,7 @@ export function sortByValueDescending(hand: readonly Card[]): Card[] {
 }
 
 /**
- * Resolve a trick: the single highest card (rank first, then suit rank) takes it and its
+ * Resolve a trick: the single highest card (rank strength first, then suit rank) takes it and its
  * owner is returned (REQ-002 AC3 / DEC-028). `plays` holds one card per player, in turn
  * order — the order the cards were laid down, each after seeing the ones before it.
  *
@@ -85,7 +93,7 @@ export function resolveTrick(plays: readonly TrickPlay[]): PlayerId {
 }
 
 /**
- * The strongest card played to an open trick (rank, then suit) — the reference the bot's
+ * The strongest card played to an open trick (rank strength, then suit) — the reference the bot's
  * "playing second" rule beats (REQ-006 AC1). The single home of "the strongest card played
  * so far", so the session and the bot never drift apart.
  *
@@ -127,7 +135,7 @@ export function removeCard(hand: readonly Card[], card: Card): Card[] {
 }
 
 /**
- * The lowest card of a hand under the engine's `compareCards` order (rank first,
+ * The lowest card of a hand under the engine's `compareCards` order (rank strength first,
  * then suit rank) — the **single source** of the "lowest" rule, co-located with the
  * comparison it is built on. It is shared by the play policy (`lowestCard` in
  * `play.ts`) and the bot's baseline move (`bot.ts`), so the two never drift apart

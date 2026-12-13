@@ -24,14 +24,14 @@ const card = (rank: Card["rank"], suit: Card["suit"]): Card => ({ rank, suit });
 const ids = (hand: readonly Card[]): string[] => hand.map(cardId);
 
 describe("sortByValueDescending (REQ-007 AC6)", () => {
-  it("orders a hand by rank then suit, highest first", () => {
+  it("orders a hand by rank strength then suit, highest first", () => {
     const hand = [card(7, "D"), card(14, "C"), card(10, "S"), card(13, "H")];
-    expect(ids(sortByValueDescending(hand))).toEqual(["AC", "KH", "10S", "7D"]);
+    expect(ids(sortByValueDescending(hand))).toEqual(["AC", "10S", "KH", "7D"]);
   });
 
-  it("breaks equal ranks by suit rank (H < D < S < C)", () => {
+  it("breaks equal ranks by suit rank (D < H < C < S)", () => {
     const hand = [card(10, "H"), card(10, "C"), card(10, "D"), card(10, "S")];
-    expect(ids(sortByValueDescending(hand))).toEqual(["10C", "10S", "10D", "10H"]);
+    expect(ids(sortByValueDescending(hand))).toEqual(["10S", "10C", "10H", "10D"]);
   });
 
   it("does not mutate its input (pure)", () => {
@@ -49,8 +49,8 @@ describe("beatsCurrentTrick (REQ-002)", () => {
   });
 
   it("breaks equal ranks by suit rank", () => {
-    expect(beatsCurrentTrick(card(10, "C"), card(10, "H"))).toBe(true);
-    expect(beatsCurrentTrick(card(10, "H"), card(10, "C"))).toBe(false);
+    expect(beatsCurrentTrick(card(10, "S"), card(10, "C"))).toBe(true);
+    expect(beatsCurrentTrick(card(10, "C"), card(10, "S"))).toBe(false);
   });
 
   it("never reports a card as beating itself (total predicate, no throw)", () => {

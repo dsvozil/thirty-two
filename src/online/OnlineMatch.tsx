@@ -16,12 +16,10 @@ import {
   bidVsMaxFromBids,
   botSeats,
   currentTrickBest,
-  displayedRound,
   finishedTricks,
   isBidding,
   isLeading,
-  resolvedTrickNumber,
-  roundComplete,
+  resolvedRoundSummary,
   roundProgress,
   type Card,
   type PlayerId,
@@ -176,6 +174,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, onNewMa
     resolved !== null && resolved.winner !== undefined
       ? `${session.round}:${resolved.plays.map((play) => `${play.player}${cardLabel(play.card)}`).join(",")}`
       : null;
+  const resolvedSummary = resolvedRoundSummary(session);
   // RVW-1000 / RVW-1034: the overlay is shown UNCONDITIONALLY (REQ-007 AC9) — including for a
   // round's FINAL trick and the match's last one — mirroring the local page (RVW-928). The old
   // `roundOver`/`matchOver` suppression is gone; `lastResolvedTrick` still returns the
@@ -255,6 +254,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, onNewMa
               outcome={result?.outcome ?? null}
               isActive={activePlayer === player}
               isRoundLeader={session.roundFirstLeader === player}
+              isLeader={session.roundFirstLeader === player}
               label={`${identity.name} hand`}
             />
           );
@@ -297,6 +297,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, onNewMa
           outcome={humanResult?.outcome ?? null}
           isActive={activePlayer === seat}
           isRoundLeader={session.roundFirstLeader === seat}
+          isLeader={session.roundFirstLeader === seat}
         />
       ) : (
         // TASK-074 / REQ-016 AC6 (DES-027): the viewer's hand is the SHARED `PlayerHand` — the
@@ -327,6 +328,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, onNewMa
             outcome: humanResult?.outcome ?? null,
             isActive: activePlayer === seat,
             isRoundLeader: session.roundFirstLeader === seat,
+            isLeader: session.roundFirstLeader === seat,
           }}
         />
       )}
@@ -360,6 +362,10 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, onNewMa
           trick={resolved}
           players={session.players}
           human={seat}
+          results={resolvedSummary.results}
+          round={resolvedSummary.round}
+          trickNumber={resolvedSummary.trickNumber}
+          roundComplete={resolvedSummary.roundComplete}
           names={displayNames}
           results={session.roundResults}
           // RVW-1036: at a round/match boundary the overlay shows the round being DISPLAYED (the

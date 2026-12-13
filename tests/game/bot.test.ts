@@ -6,9 +6,8 @@
 // `{ hand, unseen, playedCard? }` and returns a card of its hand. It never sees the
 // opponent's hand — the `unseen` set is the whole public information (REQ-006 AC3).
 //
-// Sprint 5 (TASK-019 / DEC-027): the deck is the common ranks 7–A, so the mean is over
-// **ranks**. Every old value v maps to the same-ordered rank v+6 (1→7 … 8→14); the rank
-// sums below are recomputed (the full deck sums 336, mean 10.5 — was 144 / 4.5).
+// The bot averages the common deck's ordinal rank strengths (7,8,9,J,Q,K,10,A), whose full-deck
+// sum is 144 and mean is 4.5.
 import { describe, expect, it } from "vitest";
 import {
   Player1,
@@ -70,52 +69,48 @@ describe("bot heuristic (REQ-006 / TASK-004)", () => {
   });
 
   it("TST-021 playing second: falls back to the lowest card when nothing beats it (REQ-006 AC1)", () => {
-    const hand = [card(14, "S"), card(12, "H"), card(8, "D")]; // A♠, Q♥, 8♦
+    const hand = [card(14, "C"), card(12, "H"), card(8, "D")]; // A♣, Q♥, 8♦
     const unseen = unseenFor(hand);
-    // A♣ is the strongest card of the deck: nothing in the hand can beat it
-    expect(decideCard({ hand, unseen, playedCard: card(14, "C") })).toEqual(card(8, "D"));
-    // K♣ beats Q♥ and 8♦, but A♠ beats it — so the lowest beating card is A♠
-    expect(decideCard({ hand, unseen, playedCard: card(13, "C") })).toEqual(card(14, "S"));
+    // A♠ is the strongest card of the deck: nothing in the hand can beat it
+    expect(decideCard({ hand, unseen, playedCard: card(14, "S") })).toEqual(card(8, "D"));
+    // K♠ beats Q♥ and 8♦, but A♣ beats it — so the lowest beating card is A♣
+    expect(decideCard({ hand, unseen, playedCard: card(13, "S") })).toEqual(card(14, "C"));
   });
 
   it("TST-022 leading: returns the lowest card whose rank beats the unseen average (REQ-006 AC2)", () => {
     const hand = [card(14, "S"), card(8, "D"), card(12, "H")]; // A♠, 8♦, Q♥
     const unseen = unseenFor(hand);
-    // mean(unseen) = (336 - 34) / 29 = 302 / 29 ≈ 10.41 (REQ-006 definition "beats the average")
-    expect(meanRank(unseen)).toBeGreaterThan(10.4);
-    expect(meanRank(unseen)).toBeLessThan(10.5);
-    // 8♦ (8) does not beat 10.41; Q♥ and A♠ do — the lowest of them is Q♥
+    // mean(unseen) = (144 - 15) / 29 = 129 / 29 ≈ 4.45
+    expect(meanRank(unseen)).toBeGreaterThan(4.4);
+    expect(meanRank(unseen)).toBeLessThan(4.5);
+    // 8♦ (strength 2) does not beat the mean; Q♥ and A♠ do — the lower is Q♥
     expect(decideCard({ hand, unseen })).toEqual(card(12, "H"));
   });
 
   it("TST-022 boundary — a card whose rank equals the unseen mean does not qualify (strict >, REQ-006 AC2 / RVW-073)", () => {
-    // A crafted, *non-dealable* hand: no real deal (sizes 1/2/3, distinct cards) yields it,
-    // but `decideCard` accepts any hand. Four 7s (sum 28) plus a J (11) remove 39 from the
-    // deck's total 336, so the 27 unseen cards sum 297 → mean exactly 11 (an integer).
-    // REQ-006 says a card beats the average only if its rank is *strictly* greater: a
-    // rank-11 card equals the mean and must NOT qualify, so the bot falls back to its
-    // lowest card (7♥). A `>`→`>=` mutation would wrongly return the J♥ here.
-    const hand = [card(7, "H"), card(7, "D"), card(7, "S"), card(7, "C"), card(11, "H")];
+    // Four 7s (strength 1) plus a Q (strength 5) leave a mean strength of exactly 5.
+    // The Q equals the mean and must NOT qualify, so the bot falls back to 7♦. A `>`→`>=`
+    // mutation would wrongly return the Q♥ here.
+    const hand = [card(7, "H"), card(7, "D"), card(7, "S"), card(7, "C"), card(12, "H")];
     const unseen = unseenFor(hand);
     expect(unseen).toHaveLength(27);
-    expect(meanRank(unseen)).toBe(11);
-    expect(decideCard({ hand, unseen })).toEqual(card(7, "H"));
+    expect(meanRank(unseen)).toBe(5);
+    expect(decideCard({ hand, unseen })).toEqual(card(7, "D"));
 
-    // One card fewer: [7,7,7,11] → unseen sum 304 / 28 ≈ 10.857, so the J (11) now *strictly*
-    // beats the mean and is chosen — the boundary is pinned from both sides.
-    const justAbove = [card(7, "H"), card(7, "D"), card(7, "S"), card(11, "H")];
+    // One card fewer gives mean strength 136 / 28 ≈ 4.86, so the Q (strength 5) now beats it.
+    const justAbove = [card(7, "H"), card(7, "D"), card(7, "S"), card(12, "H")];
     const unseenAbove = unseenFor(justAbove);
-    expect(meanRank(unseenAbove)).toBeGreaterThan(10.8);
-    expect(meanRank(unseenAbove)).toBeLessThan(11);
-    expect(decideCard({ hand: justAbove, unseen: unseenAbove })).toEqual(card(11, "H"));
+    expect(meanRank(unseenAbove)).toBeGreaterThan(4.8);
+    expect(meanRank(unseenAbove)).toBeLessThan(5);
+    expect(decideCard({ hand: justAbove, unseen: unseenAbove })).toEqual(card(12, "H"));
   });
 
   it("TST-023 leading: falls back to the lowest card when nothing beats the average (REQ-006 AC2)", () => {
     const hand = [card(10, "S"), card(9, "H"), card(8, "D")]; // 10♠, 9♥, 8♦
     const unseen = unseenFor(hand);
-    // mean(unseen) = (336 - 27) / 29 = 309 / 29 ≈ 10.66; every card in hand is ≤ 10
-    expect(meanRank(unseen)).toBeGreaterThan(10.6);
-    expect(decideCard({ hand, unseen })).toEqual(card(8, "D"));
+    // mean(unseen) = (144 - 12) / 29 ≈ 4.55; the 10 is the only card above the mean.
+    expect(meanRank(unseen)).toBeGreaterThan(4.5);
+    expect(decideCard({ hand, unseen })).toEqual(card(10, "S"));
   });
 
   it("TST-024 over many random hands and both roles, the returned card is always in the hand (REQ-006 AC3a)", () => {
@@ -255,7 +250,7 @@ describe("bot within a full match (TST-028 / REQ-006, REQ-002, REQ-005)", () => 
 
 // ---------------------------------------------------------------------------
 // TASK-007 — the bot's BID (REQ-006 AC8, REQ-015 / DEC-030). Two deterministic policies:
-// "expected" (the count of the bot's cards whose rank strictly beats the unseen mean) and
+// "expected" (the count of the bot's cards whose rank strength strictly beats the unseen mean) and
 // "simple" (⌊r/2⌋); both clamp to 0..r and adjust off an equalising total when bidding last.
 // ---------------------------------------------------------------------------
 describe("TST-069 — the bot's bid follows the selected policy and the constraint (REQ-006 AC8, REQ-015)", () => {
@@ -274,14 +269,14 @@ describe("TST-069 — the bot's bid follows the selected policy and the constrai
     ...overrides,
   });
 
-  it('TST-069 expected: bids the count of its cards whose rank strictly beats the unseen mean', () => {
-    // hand [A♠, 8♦, Q♥]: mean(unseen) ≈ 10.41; Q (12) and A (14) strictly beat it -> 2
+  it('TST-069 expected: bids the count of its cards whose rank strength beats the unseen mean', () => {
+    // hand [A♠, 8♦, Q♥]: mean strength ≈ 4.45; Q and A strictly beat it -> 2
     const hand = [card(14, "S"), card(8, "D"), card(12, "H")];
-    expect(meanRank(unseenOf(hand))).toBeGreaterThan(10.4);
+    expect(meanRank(unseenOf(hand))).toBeGreaterThan(4.4);
     expect(decideBid(input({ hand, r: 3, difficulty: "expected" }))).toBe(2);
-    // hand [10♠, 9♥, 8♦]: mean ≈ 10.66; nothing strictly beats it -> 0
+    // hand [10♠, 9♥, 8♦]: mean strength ≈ 4.55; the high 10 alone beats it -> 1
     const low = [card(10, "S"), card(9, "H"), card(8, "D")];
-    expect(decideBid(input({ hand: low, r: 3, difficulty: "expected" }))).toBe(0);
+    expect(decideBid(input({ hand: low, r: 3, difficulty: "expected" }))).toBe(1);
   });
 
   it("TST-069 expected clamps the count to 0..r", () => {
@@ -360,10 +355,10 @@ describe("TST-068 — the bot's card choice generalises to the strongest card pl
     expect(
       strongestPlayed([play(Player1, card(9, "H")), play(Player2, card(12, "D"))]),
     ).toEqual(card(12, "D"));
-    // 3 plays: a middling card between two lower ones is the strongest
+    // 3 plays: 10 outranks K in the requested strength order
     expect(
       strongestPlayed([play(Player1, card(7, "C")), play(Player2, card(12, "D")), play(Player1, card(10, "S"))]),
-    ).toEqual(card(12, "D"));
+    ).toEqual(card(10, "S"));
     // 4 plays: the strongest need not be the last laid down
     expect(
       strongestPlayed([
@@ -372,8 +367,8 @@ describe("TST-068 — the bot's card choice generalises to the strongest card pl
         play(Player1, card(8, "C")),
         play(Player2, card(10, "D")),
       ]),
-    ).toEqual(card(11, "S"));
-    // 5 plays: equal rank -> the higher suit rank wins (♥ < ♦ < ♠ < ♣)
+    ).toEqual(card(10, "D"));
+    // 5 plays: equal rank -> the higher suit rank wins (♦ < ♥ < ♣ < ♠)
     expect(
       strongestPlayed([
         play(Player1, card(14, "H")),
@@ -386,23 +381,23 @@ describe("TST-068 — the bot's card choice generalises to the strongest card pl
   });
 
   it("TST-068 with ≥2 cards already played the bot beats the strongest, else plays its lowest", () => {
-    const hand = [card(14, "S"), card(12, "H"), card(8, "D")]; // A♠, Q♥, 8♦
+    const hand = [card(14, "C"), card(12, "H"), card(8, "D")]; // A♣, Q♥, 8♦
     const unseen = unseenFor(hand);
 
     // two cards played (9♥ then J♥): the strongest is J♥ -> the lowest card that beats it is Q♥
     const twoPlayed = [play(Player2, card(9, "H")), play(Player1, card(11, "H"))];
     expect(decideCard({ hand, unseen, playedCard: strongestPlayed(twoPlayed) })).toEqual(card(12, "H"));
 
-    // three cards played, the strongest K♥ -> only A♠ beats it (Q♥ does not)
+    // three cards played, the strongest K♥ -> only A♣ beats it (Q♥ does not)
     const threePlayed = [
       play(Player2, card(9, "H")),
       play(Player2, card(13, "H")),
-      play(Player1, card(10, "D")),
+      play(Player1, card(9, "D")),
     ];
-    expect(decideCard({ hand, unseen, playedCard: strongestPlayed(threePlayed) })).toEqual(card(14, "S"));
+    expect(decideCard({ hand, unseen, playedCard: strongestPlayed(threePlayed) })).toEqual(card(14, "C"));
 
-    // the strongest card played is A♣ -> nothing can beat it, so the bot plays its lowest (8♦)
-    const strongPlayed = [play(Player2, card(14, "C")), play(Player1, card(12, "D"))];
+    // the strongest card played is A♠ -> nothing can beat it, so the bot plays its lowest (8♦)
+    const strongPlayed = [play(Player2, card(14, "S")), play(Player1, card(12, "D"))];
     expect(decideCard({ hand, unseen, playedCard: strongestPlayed(strongPlayed) })).toEqual(card(8, "D"));
   });
 });

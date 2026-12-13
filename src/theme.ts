@@ -30,6 +30,8 @@ export const colors = {
    * focus OUTLINE is a user-agent style and is intentionally NOT tokenised (DES-008/DEC-018).
    */
   selectionRing: "#1d4ed8",
+  /** The filled round-leader marker (yellow with a dark outline in the seat pane). */
+  roundLeader: "#facc15",
   /**
    * The dimmed surface of a disabled hand card (RVW-109). Only the SURFACE dims — the label
    * keeps `colors.text`; dimming the text with opacity dropped it below 4.5:1.

@@ -31,6 +31,8 @@ export interface BlindHandProps {
   readonly isActive?: boolean;
   /** Whether this seat opened the current round. */
   readonly isRoundLeader?: boolean;
+  /** Whether this seat leads the current round. */
+  readonly isLeader?: boolean;
   /** The engine's outcome (`RoundResult.outcome`); null while the round is UNSCORED (TASK-068). */
   readonly outcome?: "hit" | "miss" | null;
 }
@@ -59,6 +61,7 @@ export function BlindHand({
   outcome = null,
   isActive = false,
   isRoundLeader = false,
+  isLeader = false,
 }: BlindHandProps) {
   return (
     <div className="blind-hand">
@@ -74,6 +77,7 @@ export function BlindHand({
           outcome={outcome}
           isActive={isActive}
           isRoundLeader={isRoundLeader}
+          isLeader={isLeader}
         />
       </div>
       <p role="note" style={noteStyle}>

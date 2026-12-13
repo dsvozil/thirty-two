@@ -44,10 +44,13 @@ export default function HelpScreen({ onBack, rounds }: HelpScreenProps) {
       <section>
         <h3 style={sectionHeadingStyle}>The cards and the match</h3>
         <ul style={listStyle}>
-          <li>{"Ranks, from low to high: 7 8 9 10 J Q K A (A highest)."}</li>
+          <li>{"Ranks, from low to high: 7 8 9 J Q K 10 A (A highest)."}</li>
           {/* TASK-067 / REQ-103: each suit glyph is coloured from the ONE suit→colour
               decision (♥/♦ red, ♣/♠ dark); the glyph stays the non-colour cue. */}
-          <li>Suits, from low to high: <SuitGlyph suit="H" /> &lt; <SuitGlyph suit="D" /> &lt; <SuitGlyph suit="S" /> &lt; <SuitGlyph suit="C" /></li>
+          <li>
+            Suits, from low to high: <SuitGlyph suit="D" /> &lt; <SuitGlyph suit="H" /> &lt;{" "}
+            <SuitGlyph suit="C" /> &lt; <SuitGlyph suit="S" />
+          </li>
           <li>A match plays a <strong>pyramid</strong> of rounds: the deal grows one card per seat each round up to a peak, then shrinks back down to one.</li>
           <li>
             {rounds === undefined
@@ -62,7 +65,7 @@ export default function HelpScreen({ onBack, rounds }: HelpScreenProps) {
         <ul style={listStyle}>
           <li>The higher rank first, then the higher suit.</li>
           <li><CardLabel card={{ rank: 8, suit: "H" }} /> vs <CardLabel card={{ rank: 7, suit: "C" }} /> → <CardLabel card={{ rank: 8, suit: "H" }} /> wins (the higher rank takes it)</li>
-          <li><CardLabel card={{ rank: 8, suit: "H" }} /> vs <CardLabel card={{ rank: 8, suit: "C" }} /> → <CardLabel card={{ rank: 8, suit: "C" }} /> wins (equal rank, the higher suit takes it)</li>
+          <li><CardLabel card={{ rank: 8, suit: "S" }} /> vs <CardLabel card={{ rank: 8, suit: "C" }} /> → <CardLabel card={{ rank: 8, suit: "S" }} /> wins (equal rank, the higher suit takes it)</li>
         </ul>
       </section>
 
