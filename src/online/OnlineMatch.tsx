@@ -19,6 +19,7 @@ import {
   displayedRound,
   finishedTricks,
   isBidding,
+  isLeading,
   resolvedTrickNumber,
   roundComplete,
   roundProgress,
@@ -255,7 +256,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, onNewMa
         />
       ) : (
         <Table
-          plays={session.trick?.plays ?? []}
+          plays={isLeading(session) ? [] : session.trick?.plays ?? []}
           players={session.players}
           human={seat}
           tintFor={tintFor}
