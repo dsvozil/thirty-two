@@ -73,7 +73,7 @@ export function OnlineNewsTicker({ projection }: { readonly projection: Projecti
   }, [items.length]);
   const message = items[index % Math.max(1, items.length)]?.text ?? "Waiting for the next move…";
   return (
-    <section aria-label="Match news" className="online-news-ticker" style={{ position: "relative", overflow: "hidden", borderRadius: 8, background: "#17243a", color: "#fff", minHeight: 44, display: "flex", alignItems: "center" }}>
+    <section aria-label="Match news" className="online-news-ticker" style={{ position: "relative", overflow: "hidden", borderRadius: 8, background: "#17243a", color: "#fff", minHeight: 44, display: "flex", flex-wrap: "wrap", width: "5em", alignItems: "center" }}>
       <style>{`
         .online-news-ticker .news-moving { display: inline-block; white-space: nowrap; animation: online-news-scroll 5s linear both; padding-left: 100%; }
         @keyframes online-news-scroll { from { transform: translateX(0); } to { transform: translateX(-100%); } }
