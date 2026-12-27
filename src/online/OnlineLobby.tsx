@@ -50,7 +50,7 @@ export function OnlineLobby({
   busy = false,
 }: OnlineLobbyProps) {
   const [code, setCode] = useState("");
-  const [name, setName] = useState(initialName?.trim() || "Player1");
+  const [name, setName] = useState(initialName?.trim() || "");
   // TASK-046: the table size and how many of its seats the server runs as bots. At least one
   // seat stays human (the creator's), so `bots` is bounded to 0..playerCount − 1.
   const [playerCount, setPlayerCount] = useState(MIN_PLAYERS);
@@ -72,7 +72,7 @@ export function OnlineLobby({
         before starting.
       </p>
 
-      <label htmlFor="online-player-name" style={labelStyle}>Your name</label>
+      <label htmlFor="online-player-name" style={labelStyle}>Your name (optional)</label>
       <input
         id="online-player-name"
         value={name}

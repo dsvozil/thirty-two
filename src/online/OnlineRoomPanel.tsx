@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { colors } from "../theme";
 import { overlayButtonStyle } from "../play/overlay";
 import type { HostRoomView, Projection } from "./protocol";
@@ -33,6 +34,7 @@ export function OnlineRoomPanel({
   const [order, setOrder] = useState<string[]>([]);
   const [orderDirty, setOrderDirty] = useState(false);
   const [confirmClose, setConfirmClose] = useState(false);
+  const [handledRequestIds, setHandledRequestIds] = useState<string[]>([]);
   const code = projection?.code ?? hostView?.code ?? "";
   const status = projection?.status ?? hostView?.status ?? "waiting";
 
@@ -41,6 +43,19 @@ export function OnlineRoomPanel({
     setOrder(hostView.seats.filter((seat) => seat.connection !== "dismissed").map((seat) => seat.seatId));
   }, [hostView, orderDirty]);
 
+  // Render the draft order, not the original server array.
+  const activeSeats = hostView?.seats.filter((seat) => seat.connection !== "dismissed") ?? [];
+  const orderedSeats = [...activeSeats].sort((a, b) => {
+    const ai = order.indexOf(a.seatId);
+    const bi = order.indexOf(b.seatId);
+    return (ai < 0 ? activeSeats.indexOf(a) : ai) - (bi < 0 ? activeSeats.indexOf(b) : bi);
+  });
+  const pendingRequests = hostView?.requests.filter((request) => !handledRequestIds.includes(request.requestId)) ?? [];
+  function resolveRequest(requestId: string, accept: boolean): void {
+    if (accept) onApprove?.(requestId);
+    else onDismissRequest?.(requestId);
+    setHandledRequestIds((ids) => [...ids, requestId]);
+  }
   function moveSeat(index: number, direction: -1 | 1): void {
     const destination = index + direction;
     if (destination < 0 || destination >= order.length) return;
@@ -54,6 +69,20 @@ export function OnlineRoomPanel({
 
   return (
     <section aria-label="Online room" style={{ display: "grid", gap: "0.75rem" }}>
+      {pendingRequests.length > 0 && createPortal(
+        <div role="alertdialog" aria-modal="true" aria-label="Pending room request"
+          style={{ position: "fixed", inset: 0, zIndex: 1000, background: "#0009", display: "grid", placeItems: "center", padding: "1rem" }}>
+          <div style={{ background: "Canvas", color: "CanvasText", borderRadius: 8, padding: "1.25rem", width: "min(100%, 420px)", display: "grid", gap: "0.75rem" }}>
+            <h2 style={{ margin: 0 }}>Room request</h2>
+            <p style={{ margin: 0 }}>{pendingRequests[0].displayName} · {pendingRequests[0].kind}
+              {pendingRequests[0].seatId ? ` · seat ${pendingRequests[0].seatId}` : ""}</p>
+            <div style={{ display: "flex", gap: "0.5rem" }}>
+              <button type="button" autoFocus disabled={busy} onClick={() => resolveRequest(pendingRequests[0].requestId, true)} style={overlayButtonStyle()}>Accept</button>
+              <button type="button" disabled={busy} onClick={() => resolveRequest(pendingRequests[0].requestId, false)} style={overlayButtonStyle()}>Dismiss</button>
+            </div>
+          </div>
+        </div>, document.body
+      )}
       <p style={label}>
         Room <strong style={{ letterSpacing: "0.15em" }}>{code}</strong> ·{" "}
         {status === "waiting" ? "Waiting for the host to start" : status}
@@ -85,7 +114,7 @@ export function OnlineRoomPanel({
                     <button
                       type="button"
                       disabled={busy}
-                      onClick={() => onApprove?.(request.requestId)}
+                      onClick={() => resolveRequest(request.requestId, true)}
                       style={overlayButtonStyle()}
                     >
                       Accept
@@ -93,7 +122,7 @@ export function OnlineRoomPanel({
                     <button
                       type="button"
                       disabled={busy}
-                      onClick={() => onDismissRequest?.(request.requestId)}
+                      onClick={() => resolveRequest(request.requestId, false)}
                       style={overlayButtonStyle()}
                     >
                       Dismiss
