@@ -50,11 +50,27 @@ function fakeClient(): {
   let pending: Projection | null = null;
   const client: OnlineClient = {
     async createRoom() {
-      return { code: "TESTROOM", token: "tok", seat: "Player1", playerCount: 2 };
+      return { code: "TESTROOM", token: "tok", hostToken: "host", seat: "Player1", seatId: "seat-1", playerCount: 2 };
     },
     async joinRoom() {
-      return { token: "tok", seat: "Player2" };
+      return { token: "tok", requestId: "request-1", status: "pending" };
     },
+    async listRooms() { return []; },
+    async requestRejoin() { return { token: "tok", requestId: "request-1", status: "pending" }; },
+    async getJoinRequest() { return { status: "pending" as const, code: "TESTROOM" }; },
+    async getHostRoom() {
+      return {
+        code: "TESTROOM", status: "waiting" as const, playerCount: 2, seats: [], requests: [],
+        canStart: false, orderSelected: false, orderLocked: false,
+      };
+    },
+    async approveRequest() {},
+    async dismissRequest() {},
+    async dismissSeat() {},
+    async setSeatOrder() {},
+    async startRoom() {},
+    async closeRoom() {},
+    async heartbeat() {},
     async play() {},
     async bid() {},
     openEvents(_code, _token, handlers) {
@@ -95,8 +111,8 @@ const BASE: Projection = {
   status: "active",
   playerCount: 2,
   seats: [
-    { seat: "Player1", occupied: true, you: true },
-    { seat: "Player2", occupied: true, you: false },
+    { seat: "Player1", seatId: "seat-1", occupied: true, you: true, isBot: false, connection: "connected" },
+    { seat: "Player2", seatId: "seat-2", occupied: true, you: false, isBot: false, connection: "disconnected" },
   ],
   session: {
     players: ["Player1", "Player2"],
@@ -194,7 +210,7 @@ const OVERLAY: Projection = {
 async function openRoom(fake: ReturnType<typeof fakeClient>): Promise<HTMLElement> {
   const { container } = render(<OnlinePage client={fake.client} />);
   fireEvent.click(screen.getByRole("button", { name: "Create room" }));
-  await screen.findByText(/share this code/i, undefined, { timeout: 5000 });
+  await screen.findByText(/TESTROOM/, undefined, { timeout: 5000 });
   return container;
 }
 
@@ -304,13 +320,14 @@ describe("TST-130 online parity includes the sprint-9 UI (REQ-016 AC6 / TASK-074
     act(() => fake.push(PLAYING));
     await screen.findByRole("region", { name: "Your hand" }, { timeout: 5000 });
 
-    // ONE role=status live region (the shared StatusRegion)
-    const regions = screen.getAllByRole("status");
-    expect(regions).toHaveLength(1);
-    const status = regions[0];
-    expect(status.textContent).toContain("Round 2 of 3");
+    // The host management panel also exposes its own status; target the shared game live region.
+    const status = screen.getAllByRole("status").find((region) =>
+      region.textContent?.includes("Round 2 of 3"),
+    );
+    expect(status).toBeTruthy();
+    expect(status!.textContent).toContain("Round 2 of 3");
     // the turn line is present but clipped (sr-only) — the sprint-9 lean status, same as local
-    const turnLine = Array.from(status.querySelectorAll("p")).find((p) =>
+    const turnLine = Array.from(status!.querySelectorAll("p")).find((p) =>
       /Your turn|You lead/i.test(p.textContent ?? ""),
     ) as HTMLElement;
     expect(turnLine).toBeTruthy();
@@ -599,19 +616,21 @@ describe("TST-130 behavioural parity — the online view behaves like the local 
     const fake = fakeClient();
     await openRoom(fake);
     act(() => fake.push(PLAYING));
-    const status = await screen.findByRole("status", undefined, { timeout: 5000 });
+    const announcement = await screen.findByText(/Player2 bids 0/, undefined, { timeout: 5000 });
+    const status = announcement.closest('[role="status"]');
+    expect(status).not.toBeNull();
     // the latest bid (Player2's 0) is now announced (the projection's `bids`), not dropped (was null)
-    expect(status.textContent).toContain("Player2 bids 0");
+    expect(status!.textContent).toContain("Player2 bids 0");
   });
 
   it("RVW-1037 announces the trick result (from the projection's lastResolvedTrick)", async () => {
     const fake = fakeClient();
-    await openRoom(fake);
+    const container = await openRoom(fake);
     // Push the resolved trick as the FIRST projection: no overlay opens (the reconnect guard), so
     // the live region is reachable and its announced result can be asserted.
     act(() => fake.push(OVERLAY));
-    const status = await screen.findByRole("status", undefined, { timeout: 5000 });
-    expect(status.textContent).toMatch(/You take the trick with K♥/);
+    const status = container.querySelector(".status-region");
+    expect(status?.textContent).toMatch(/You take the trick with K♥/);
   });
 
   it("RVW-1010/1038 makes the online board inert while the overlay is open", async () => {

@@ -18,7 +18,7 @@
 // holds its own Map and its subscribers would miss the other process's broadcasts — they would
 // render stale state until their next reconnect poll. Horizontal scale-out therefore needs a
 // shared broker (or sticky routing + polling) and is explicitly out of scope for this sprint.
-import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import {
   RuleError,
   biddingContext,
@@ -43,8 +43,26 @@ import type { OnlineStore } from "./db.js";
 import { envNumber } from "../http/rate-limit.js";
 // The projection types have ONE source of truth (RVW-705): the protocol module the client also
 // renders. `room.ts` re-exports them below so existing server-side imports keep working.
-import type { Projection, SeatView, SessionView } from "../../src/online/protocol.js";
-export type { Projection, SeatView, SessionView } from "../../src/online/protocol.js";
+import type {
+  HostRoomView,
+  HostRequestView,
+  HostSeatView,
+  JoinRequestStatus,
+  Projection,
+  PublicRoom,
+  SeatView,
+  SessionView,
+} from "../../src/online/protocol.js";
+export type {
+  HostRoomView,
+  HostRequestView,
+  HostSeatView,
+  JoinRequestStatus,
+  Projection,
+  PublicRoom,
+  SeatView,
+  SessionView,
+} from "../../src/online/protocol.js";
 
 /** How long a room code is (chars from {@link ROOM_CODE_ALPHABET}). */
 export const ROOM_CODE_LENGTH = 8;
@@ -92,21 +110,41 @@ export function generateRoomCode(random: (size: number) => Buffer = randomBytes)
 /** One seat of a room: its alias, and whether a human (token hash) or a bot holds it. */
 export interface RoomSeat {
   readonly seat: PlayerId;
+  /** Stable player identity, independent of the engine alias and host-defined seat order. */
+  readonly seatId: string;
   /** SHA-256 of the seat's bearer token; `null` for a bot or a free seat. */
   readonly tokenHash: string | null;
   /** True when the seat is filled by the server-run bot (`botStep`). */
   readonly bot: boolean;
   /** Optional public name chosen by a human; bot names are assigned in the projection. */
   readonly displayName?: string;
+  readonly lastSeenAt: string | null;
+  readonly dismissed: boolean;
+  readonly rejoinPending: boolean;
+}
+
+export interface RoomJoinRequest {
+  readonly id: string;
+  readonly tokenHash: string;
+  readonly displayName: string;
+  readonly kind: "join" | "rejoin";
+  readonly seatId?: string;
+  readonly status: "pending" | "approved" | "dismissed";
+  readonly createdAt: string;
 }
 
 /** A persisted room: the full authoritative state (never sent to a client verbatim). */
 export interface RoomState {
-  readonly version: 1;
+  readonly version: 2;
   readonly code: string;
   readonly playerCount: number;
   readonly status: "waiting" | "active" | "over";
   readonly seats: readonly RoomSeat[];
+  readonly dismissedSeats: readonly RoomSeat[];
+  readonly joinRequests: readonly RoomJoinRequest[];
+  readonly hostSeatId: string;
+  readonly hostTokenHash: string;
+  readonly seatOrderSet: boolean;
   /** The authoritative match, or `null` while the room is waiting for players. */
   readonly session: MatchSession | null;
   readonly createdAt: string;
@@ -133,7 +171,21 @@ function tokenMatches(candidateHash: string, storedHash: string): boolean {
  * Build the per-player projection (DES-019). Explicitly copies each public field and the
  * viewer's own hand — it never spreads the session, so a full `hands` map cannot leak.
  */
-export function project(room: RoomState, seat: PlayerId): Projection {
+function connected(entry: RoomSeat, at: string): boolean {
+  if (entry.bot) return true;
+  if (entry.dismissed || entry.rejoinPending || entry.tokenHash === null || entry.lastSeenAt === null) return false;
+  return Date.parse(at) - Date.parse(entry.lastSeenAt) <= 60_000;
+}
+
+function connectionState(entry: RoomSeat, at: string): SeatView["connection"] {
+  if (entry.bot) return "connected";
+  if (entry.dismissed) return "dismissed";
+  if (entry.rejoinPending) return "pending";
+  if (entry.tokenHash === null) return "empty";
+  return connected(entry, at) ? "connected" : "disconnected";
+}
+
+export function project(room: RoomState, seat: PlayerId, at = new Date().toISOString()): Projection {
   let botNumber = 0;
   const seats: SeatView[] = room.seats.map((entry) => {
     const displayName = entry.bot
@@ -141,9 +193,11 @@ export function project(room: RoomState, seat: PlayerId): Projection {
       : entry.displayName?.trim() || undefined;
     return {
       seat: entry.seat,
-      occupied: entry.bot || entry.tokenHash !== null,
+      seatId: entry.seatId,
+      occupied: entry.bot || (entry.tokenHash !== null && !entry.dismissed),
       you: entry.seat === seat,
       isBot: entry.bot,
+      connection: connectionState(entry, at),
       ...(displayName === undefined ? {} : { displayName }),
     };
   });
@@ -221,7 +275,7 @@ export function project(room: RoomState, seat: PlayerId): Projection {
 
 /** True when every seat is filled (a human token or a bot) — the room can start. */
 function isFull(room: RoomState): boolean {
-  return room.seats.every((entry) => entry.bot || entry.tokenHash !== null);
+  return room.seats.every((entry) => entry.bot || (entry.tokenHash !== null && !entry.dismissed && !entry.rejoinPending));
 }
 
 /**
@@ -233,7 +287,9 @@ function advanceBots(room: RoomState): RoomState {
   let session = room.session;
   if (session === null) return room;
   const botSeats = new Set(room.seats.filter((entry) => entry.bot).map((entry) => entry.seat));
-  const humanSeats = room.seats.filter((entry) => entry.tokenHash !== null).map((e) => e.seat);
+  const humanSeats = room.seats
+    .filter((entry) => entry.tokenHash !== null && !entry.dismissed && !entry.rejoinPending)
+    .map((entry) => entry.seat);
   const fallback = humanSeats[0] ?? session.players[0]!;
   let guard = 0;
   while (session.phase !== "matchOver" && session.actor !== null && botSeats.has(session.actor)) {
@@ -247,11 +303,13 @@ function advanceBots(room: RoomState): RoomState {
   return { ...room, session, status: session.phase === "matchOver" ? "over" : room.status };
 }
 
-/** Start the match once the room is full (deal the seats, then let any bots move). */
-function startWhenFull(room: RoomState, rng: Rng): RoomState {
+/** Start only after the host confirms the full, ordered roster. */
+function startOrderedMatch(room: RoomState, rng: Rng): RoomState {
   if (room.session !== null || !isFull(room)) return room;
   const players = room.seats.map((entry) => entry.seat);
-  const firstHuman = room.seats.find((entry) => entry.tokenHash !== null)?.seat ?? players[0]!;
+  const firstHuman = room.seats.find(
+    (entry) => entry.tokenHash !== null && !entry.dismissed && !entry.rejoinPending,
+  )?.seat ?? players[0]!;
   const session = startMatch(rng, players.length, firstHuman, "expected");
   return advanceBots({ ...room, status: "active", session });
 }
@@ -292,14 +350,17 @@ export interface CreateRoomOptions {
 export interface CreatedRoom {
   readonly code: string;
   readonly token: string;
+  readonly hostToken: string;
   readonly seat: PlayerId;
+  readonly seatId: string;
   readonly playerCount: number;
 }
 
 /** The result of joining: a bearer token bound to the joining seat. */
 export interface JoinedRoom {
+  readonly requestId: string;
   readonly token: string;
-  readonly seat: PlayerId;
+  readonly status: "pending";
 }
 
 /** The outcome of an intent: success, or a transport status + reason. */
@@ -307,7 +368,18 @@ export type IntentOutcome = { readonly ok: true } | { readonly ok: false; readon
 
 export interface RoomService {
   createRoom(options?: CreateRoomOptions): CreatedRoom;
-  joinRoom(code: string, displayName?: string): JoinedRoom | "not-found" | "full";
+  listPublicRooms(): readonly PublicRoom[];
+  joinRoom(code: string, displayName?: string): JoinedRoom | "not-found" | "full" | "closed";
+  requestRejoin(code: string, token: string, displayName?: string): { requestId: string } | "not-found" | "unauthorized" | "closed";
+  getJoinRequest(code: string, requestId: string, token: string): JoinRequestStatus | null;
+  hostView(code: string, hostToken: string): HostRoomView | null;
+  approveRequest(code: string, hostToken: string, requestId: string): "ok" | "unauthorized" | "not-found" | "full" | "closed";
+  dismissRequest(code: string, hostToken: string, requestId: string): "ok" | "unauthorized" | "not-found" | "closed";
+  dismissSeat(code: string, hostToken: string, seatId: string): "ok" | "unauthorized" | "not-found" | "closed";
+  setSeatOrder(code: string, hostToken: string, seatIds: readonly string[]): "ok" | "unauthorized" | "invalid" | "closed";
+  startRoom(code: string, hostToken: string): "ok" | "unauthorized" | "not-ready" | "closed";
+  closeRoom(code: string, hostToken: string): "ok" | "unauthorized" | "not-found";
+  heartbeat(code: string, token: string): boolean;
   authenticate(code: string, token: string): { room: RoomState; seat: PlayerId } | null;
   project(code: string, seat: PlayerId): Projection | null;
   play(code: string, token: string, card: Card): IntentOutcome;
@@ -337,6 +409,7 @@ export interface RoomServiceOptions {
 
 const MAX_PLAYERS = 5;
 const MIN_PLAYERS = 2;
+const MAX_SAVED_JOIN_REQUESTS = 50;
 /** The bot-advance guard (RVW-707): a stuck loop throws rather than truncating silently. */
 const BOT_STEP_LIMIT = 1000;
 
@@ -355,40 +428,94 @@ export function createRoomService(options: RoomServiceOptions): RoomService {
   const maxRooms = options.maxRooms ?? envNumber(process.env.ONLINE_MAX_ROOMS, DEFAULT_MAX_ROOMS);
   const listeners = new Map<string, Set<(room: RoomState) => void>>();
 
-  /**
-   * Reclaim every room whose hold window has elapsed (RVW-700/746 — the bounded hold REQ-106
-   * promises). Cheap: one indexed-free `updated_at < ?` scan, then a delete per stale code.
-   * Runs on create and on join, so a long-lived process never accumulates dead rooms.
-   */
+  /** Waiting and completed rooms expire; unfinished active matches remain recoverable. */
   function sweep(): void {
     const cutoff = new Date(Date.parse(now()) - ttlMs).toISOString();
-    for (const code of store.listStale(cutoff)) store.deleteRoom(code);
+    for (const code of store.listStale(cutoff)) {
+      const room = load(code);
+      if (room !== null && room.status !== "active") store.deleteRoom(code);
+    }
   }
 
-  /**
-   * Structural validation of a persisted room (RVW-708): a JSON-parsesable payload is NOT
-   * enough — a row missing `seats`, carrying an unknown `status`, or a non-object session
-   * would crash the projection. Only a well-formed room V1 is accepted; anything else → null.
-   */
   function isRoomState(value: unknown): value is RoomState {
     if (typeof value !== "object" || value === null) return false;
     const room = value as Record<string, unknown>;
-    if (room.version !== 1 || typeof room.code !== "string") return false;
+    if (room.version !== 2 || typeof room.code !== "string") return false;
     if (typeof room.playerCount !== "number") return false;
     if (room.status !== "waiting" && room.status !== "active" && room.status !== "over") return false;
     if (typeof room.createdAt !== "string" || typeof room.updatedAt !== "string") return false;
-    if (!Array.isArray(room.seats)) return false;
+    if (!Array.isArray(room.seats) || !Array.isArray(room.dismissedSeats) || !Array.isArray(room.joinRequests)) return false;
     const seatsOk = room.seats.every((entry) => {
       if (typeof entry !== "object" || entry === null) return false;
       const seat = entry as Record<string, unknown>;
       return typeof seat.seat === "string" &&
+        typeof seat.seatId === "string" &&
         typeof seat.bot === "boolean" &&
         (typeof seat.tokenHash === "string" || seat.tokenHash === null) &&
-        (seat.displayName === undefined || typeof seat.displayName === "string");
+        (seat.displayName === undefined || typeof seat.displayName === "string") &&
+        (typeof seat.lastSeenAt === "string" || seat.lastSeenAt === null) &&
+        typeof seat.dismissed === "boolean" &&
+        typeof seat.rejoinPending === "boolean";
     });
-    if (!seatsOk) return false;
+    const dismissedOk = room.dismissedSeats.every((entry) => {
+      if (typeof entry !== "object" || entry === null) return false;
+      const seat = entry as Record<string, unknown>;
+      return typeof seat.seat === "string" &&
+        typeof seat.seatId === "string" &&
+        typeof seat.bot === "boolean" &&
+        (typeof seat.tokenHash === "string" || seat.tokenHash === null) &&
+        typeof seat.lastSeenAt === "string" &&
+        seat.dismissed === true &&
+        typeof seat.rejoinPending === "boolean";
+    });
+    const requestsOk = room.joinRequests.every((entry) => {
+      if (typeof entry !== "object" || entry === null) return false;
+      const request = entry as Record<string, unknown>;
+      return typeof request.id === "string" &&
+        typeof request.tokenHash === "string" &&
+        typeof request.displayName === "string" &&
+        (request.kind === "join" || request.kind === "rejoin") &&
+        (request.seatId === undefined || typeof request.seatId === "string") &&
+        (request.status === "pending" || request.status === "approved" || request.status === "dismissed") &&
+        typeof request.createdAt === "string";
+    });
+    if (!seatsOk || !dismissedOk || !requestsOk) return false;
+    if (typeof room.hostSeatId !== "string" || typeof room.hostTokenHash !== "string") return false;
+    if (typeof room.seatOrderSet !== "boolean") return false;
     if (room.session !== null && typeof room.session !== "object") return false;
     return true;
+  }
+
+  function migrateLegacy(value: unknown, code: string): RoomState | null {
+    if (typeof value !== "object" || value === null) return null;
+    const legacy = value as Record<string, unknown>;
+    if (legacy.version !== 1 || legacy.code !== code || !Array.isArray(legacy.seats)) return null;
+    const oldSeats = legacy.seats as Record<string, unknown>[];
+    const seats = oldSeats.map((entry) => ({
+      seat: entry.seat as PlayerId,
+      seatId: `legacy-${code}-${String(entry.seat)}`,
+      tokenHash: entry.tokenHash as string | null,
+      bot: entry.bot as boolean,
+      ...(typeof entry.displayName === "string" ? { displayName: entry.displayName } : {}),
+      lastSeenAt: null,
+      dismissed: false,
+      rejoinPending: false,
+    }));
+    return {
+      version: 2,
+      code,
+      playerCount: legacy.playerCount as number,
+      status: legacy.status as RoomState["status"],
+      seats,
+      dismissedSeats: [],
+      joinRequests: [],
+      hostSeatId: "",
+      hostTokenHash: "",
+      seatOrderSet: false,
+      session: legacy.session as MatchSession | null,
+      createdAt: legacy.createdAt as string,
+      updatedAt: legacy.updatedAt as string,
+    };
   }
 
   function load(code: string): RoomState | null {
@@ -396,8 +523,9 @@ export function createRoomService(options: RoomServiceOptions): RoomService {
     if (row === null) return null;
     try {
       const parsed: unknown = JSON.parse(row.state);
-      if (!isRoomState(parsed) || parsed.code !== code) return null;
-      return parsed;
+      if (isRoomState(parsed) && parsed.code === code) return parsed;
+      const legacy = migrateLegacy(parsed, code);
+      return legacy !== null && isRoomState(legacy) ? legacy : null;
     } catch {
       return null;
     }
@@ -424,6 +552,15 @@ export function createRoomService(options: RoomServiceOptions): RoomService {
     throw new Error("could not allocate a unique room code");
   }
 
+  function appendJoinRequest(
+    requests: readonly RoomJoinRequest[],
+    next: RoomJoinRequest,
+  ): readonly RoomJoinRequest[] {
+    const pending = requests.filter((entry) => entry.status === "pending");
+    const history = requests.filter((entry) => entry.status !== "pending").slice(-MAX_SAVED_JOIN_REQUESTS);
+    return [...history, ...pending, next];
+  }
+
   function createRoom(opts: CreateRoomOptions = {}): CreatedRoom {
     sweep(); // reclaim any expired rooms before we measure capacity (RVW-700/746)
     if (store.countRooms() >= maxRooms) throw new RoomCapacityError(maxRooms);
@@ -431,13 +568,19 @@ export function createRoomService(options: RoomServiceOptions): RoomService {
     const bots = Math.min(Math.max(Math.trunc(opts.bots ?? 0), 0), playerCount - 1);
     const code = freshCode();
     const token = randomBytes(32).toString("base64url");
+    const hostToken = randomBytes(32).toString("base64url");
+    const hostSeatId = randomUUID();
     const tokenHash = hashToken(token);
     const seats: RoomSeat[] = [];
     for (let index = 0; index < playerCount; index++) {
       seats.push({
         seat: seatAlias(index),
+        seatId: index === 0 ? hostSeatId : randomUUID(),
         tokenHash: index === 0 ? tokenHash : null,
         bot: index > 0 && index <= bots,
+        lastSeenAt: index === 0 ? now() : null,
+        dismissed: false,
+        rejoinPending: false,
         ...(index === 0 && opts.displayName?.trim()
           ? { displayName: opts.displayName.trim() }
           : {}),
@@ -445,41 +588,49 @@ export function createRoomService(options: RoomServiceOptions): RoomService {
     }
     const timestamp = now();
     let room: RoomState = {
-      version: 1,
+      version: 2,
       code,
       playerCount,
       status: "waiting",
       seats,
+      dismissedSeats: [],
+      joinRequests: [],
+      hostSeatId,
+      hostTokenHash: hashToken(hostToken),
+      seatOrderSet: false,
       session: null,
       createdAt: timestamp,
       updatedAt: timestamp,
     };
-    room = startWhenFull(room, rng);
     save(room);
-    return { code, token, seat: seats[0]!.seat, playerCount };
+    return { code, token, hostToken, seat: seats[0]!.seat, seatId: hostSeatId, playerCount };
   }
 
-  function joinRoom(code: string, displayName?: string): JoinedRoom | "not-found" | "full" {
-    sweep(); // a cheap check on join too, so an aged room is reclaimed before it is served
+  function joinRoom(code: string, displayName?: string): JoinedRoom | "not-found" | "full" | "closed" {
+    sweep();
     const room = load(code);
     if (room === null) return "not-found";
-    const free = room.seats.find((entry) => !entry.bot && entry.tokenHash === null);
-    if (free === undefined) return "full";
+    if (room.status !== "waiting") return "closed";
+    const available = room.seats.filter((entry) => !entry.bot && entry.tokenHash === null).length;
+    const pending = room.joinRequests.filter((entry) => entry.kind === "join" && entry.status === "pending").length;
+    if (available <= pending) return "full";
     const token = randomBytes(32).toString("base64url");
-    const seats = room.seats.map((entry) =>
-      entry.seat === free.seat
-        ? {
-            ...entry,
-            tokenHash: hashToken(token),
-            ...(displayName?.trim() ? { displayName: displayName.trim() } : {}),
-          }
-        : entry,
-    );
-    let updated: RoomState = { ...room, seats, updatedAt: now() };
-    updated = startWhenFull(updated, rng);
+    const request: RoomJoinRequest = {
+      id: randomUUID(),
+      tokenHash: hashToken(token),
+      displayName: displayName?.trim() || "Player",
+      kind: "join",
+      status: "pending",
+      createdAt: now(),
+    };
+    const updated: RoomState = {
+      ...room,
+      joinRequests: appendJoinRequest(room.joinRequests, request),
+      updatedAt: now(),
+    };
     save(updated);
     broadcast(code);
-    return { token, seat: free.seat };
+    return { requestId: request.id, token, status: "pending" };
   }
 
   function authenticate(code: string, token: string): { room: RoomState; seat: PlayerId } | null {
@@ -487,11 +638,372 @@ export function createRoomService(options: RoomServiceOptions): RoomService {
     if (room === null || token === "") return null;
     const candidate = hashToken(token);
     for (const entry of room.seats) {
-      if (entry.tokenHash !== null && tokenMatches(candidate, entry.tokenHash)) {
+      if (
+        entry.tokenHash !== null &&
+        !entry.dismissed &&
+        !entry.rejoinPending &&
+        tokenMatches(candidate, entry.tokenHash)
+      ) {
         return { room, seat: entry.seat };
       }
     }
     return null;
+  }
+
+  function isHost(room: RoomState, token: string): boolean {
+    return room.hostTokenHash !== "" && token !== "" &&
+      tokenMatches(hashToken(token), room.hostTokenHash);
+  }
+
+  function listPublicRooms(): readonly PublicRoom[] {
+    sweep();
+    return store.listRooms().flatMap((row) => {
+      const room = load(row.code);
+      if (room === null) return [];
+      const occupied = room.seats.filter((entry) => entry.bot || (entry.tokenHash !== null && !entry.dismissed));
+      const connectedCount = room.seats.filter((entry) => connected(entry, now())).length;
+      const pendingCount = room.joinRequests.filter((entry) => entry.status === "pending").length;
+      return [{
+        code: room.code,
+        status: room.status,
+        playerCount: room.playerCount,
+        occupiedCount: occupied.length,
+        connectedCount,
+        disconnectedCount: occupied.length - connectedCount,
+        pendingCount,
+        canJoin: room.status === "waiting" &&
+          room.seats.filter((entry) => !entry.bot && entry.tokenHash === null).length >
+            room.joinRequests.filter((entry) => entry.kind === "join" && entry.status === "pending").length,
+        updatedAt: room.updatedAt,
+      }];
+    });
+  }
+
+  function hostView(code: string, hostToken: string): HostRoomView | null {
+    const room = load(code);
+    if (room === null || !isHost(room, hostToken)) return null;
+    const seats: HostSeatView[] = room.seats.map((entry) => ({
+      seat: entry.seat,
+      seatId: entry.seatId,
+      isBot: entry.bot,
+      displayName: entry.bot ? `Bot ${entry.seat.slice(-1)}` : entry.displayName?.trim() || "Open seat",
+      connection: entry.bot
+        ? "connected"
+        : entry.dismissed
+          ? "dismissed"
+          : entry.tokenHash === null
+            ? "empty"
+            : entry.rejoinPending
+              ? "pending"
+              : connected(entry, now()) ? "connected" : "disconnected",
+    }));
+    for (const entry of room.dismissedSeats) {
+      seats.push({
+        seat: entry.seat,
+        seatId: entry.seatId,
+        isBot: false,
+        displayName: entry.displayName?.trim() || "Dismissed player",
+        connection: "dismissed",
+      });
+    }
+    const requests: HostRequestView[] = room.joinRequests
+      .filter((entry) => entry.status === "pending")
+      .map((entry) => ({
+        requestId: entry.id,
+        displayName: entry.displayName,
+        kind: entry.kind,
+        ...(entry.seatId === undefined ? {} : { seatId: entry.seatId }),
+        createdAt: entry.createdAt,
+      }));
+    return {
+      code: room.code,
+      status: room.status,
+      playerCount: room.playerCount,
+      seats,
+      requests,
+      canStart: room.status === "waiting" && isFull(room),
+      orderSelected: room.seatOrderSet,
+      orderLocked: room.status !== "waiting",
+    };
+  }
+
+  function getJoinRequest(code: string, requestId: string, token: string): JoinRequestStatus | null {
+    const room = load(code);
+    if (room === null || token === "") return null;
+    const candidate = hashToken(token);
+    const request = room.joinRequests.find((entry) =>
+      entry.id === requestId && tokenMatches(candidate, entry.tokenHash),
+    );
+    if (request === undefined) return null;
+    if (request.status !== "approved" || request.seatId === undefined) {
+      return { status: request.status, code };
+    }
+    const seat = room.seats.find((entry) => entry.seatId === request.seatId);
+    return seat === undefined
+      ? { status: "dismissed", code }
+      : { status: "approved", code, seat: seat.seat, seatId: seat.seatId };
+  }
+
+  function requestRejoin(
+    code: string,
+    token: string,
+    displayName?: string,
+  ): { requestId: string } | "not-found" | "unauthorized" | "closed" {
+    const room = load(code);
+    if (room === null) return "not-found";
+    if (room.status === "over") return "closed";
+    if (token === "") return "unauthorized";
+    const candidate = hashToken(token);
+    const existing = [...room.seats, ...room.dismissedSeats].find(
+      (entry) => entry.tokenHash !== null && tokenMatches(candidate, entry.tokenHash),
+    );
+    if (existing === undefined) return "unauthorized";
+    const pending = room.joinRequests.find(
+      (entry) => entry.kind === "rejoin" && entry.seatId === existing.seatId && entry.status === "pending",
+    );
+    if (pending !== undefined) return { requestId: pending.id };
+
+    const request: RoomJoinRequest = {
+      id: randomUUID(),
+      tokenHash: hashToken(token),
+      displayName: displayName?.trim() || existing.displayName?.trim() || "Player",
+      kind: "rejoin",
+      seatId: existing.seatId,
+      status: "pending",
+      createdAt: now(),
+    };
+    const seats = room.seats.map((entry) =>
+      entry.seatId === existing.seatId ? { ...entry, rejoinPending: true } : entry,
+    );
+    const dismissedSeats = room.dismissedSeats.map((entry) =>
+      entry.seatId === existing.seatId ? { ...entry, rejoinPending: true } : entry,
+    );
+    save({
+      ...room,
+      seats,
+      dismissedSeats,
+      joinRequests: appendJoinRequest(room.joinRequests, request),
+      updatedAt: now(),
+    });
+    broadcast(code);
+    return { requestId: request.id };
+  }
+
+  function approveRequest(
+    code: string,
+    hostToken: string,
+    requestId: string,
+  ): "ok" | "unauthorized" | "not-found" | "full" | "closed" {
+    const room = load(code);
+    if (room === null) return "not-found";
+    if (!isHost(room, hostToken)) return "unauthorized";
+    const request = room.joinRequests.find((entry) => entry.id === requestId && entry.status === "pending");
+    if (request === undefined) return "not-found";
+    if (request.kind === "join") {
+      if (room.status !== "waiting") return "closed";
+      const free = room.seats.find((entry) => !entry.bot && entry.tokenHash === null);
+      if (free === undefined) return "full";
+      const seat = {
+        ...free,
+        seatId: request.id,
+        tokenHash: request.tokenHash,
+        displayName: request.displayName,
+        lastSeenAt: now(),
+        dismissed: false,
+        rejoinPending: false,
+      };
+      save({
+        ...room,
+        seats: room.seats.map((entry) => entry.seat === free.seat ? seat : entry),
+        joinRequests: room.joinRequests.map((entry) =>
+          entry.id === request.id ? { ...entry, status: "approved", seatId: seat.seatId } : entry,
+        ),
+        updatedAt: now(),
+      });
+      broadcast(code);
+      return "ok";
+    }
+
+    const current = room.seats.find((entry) => entry.seatId === request.seatId);
+    if (current !== undefined && !current.dismissed) {
+      const seats = room.seats.map((entry) => entry.seatId === current.seatId
+        ? { ...entry, displayName: request.displayName, lastSeenAt: now(), rejoinPending: false }
+        : entry);
+      save({
+        ...room,
+        seats,
+        joinRequests: room.joinRequests.map((entry) =>
+          entry.id === request.id ? { ...entry, status: "approved" } : entry,
+        ),
+        updatedAt: now(),
+      });
+      broadcast(code);
+      return "ok";
+    }
+    const dismissed = room.dismissedSeats.find((entry) => entry.seatId === request.seatId);
+    const free = room.seats.find((entry) => !entry.bot && entry.tokenHash === null);
+    if (dismissed === undefined) return "not-found";
+    if (free === undefined) return "full";
+    const restored: RoomSeat = {
+      ...dismissed,
+      seat: free.seat,
+      displayName: request.displayName,
+      lastSeenAt: now(),
+      dismissed: false,
+      rejoinPending: false,
+    };
+    save({
+      ...room,
+      seats: room.seats.map((entry) => entry.seat === free.seat ? restored : entry),
+      dismissedSeats: room.dismissedSeats.filter((entry) => entry.seatId !== dismissed.seatId),
+      joinRequests: room.joinRequests.map((entry) =>
+        entry.id === request.id ? { ...entry, status: "approved" } : entry,
+      ),
+      updatedAt: now(),
+    });
+    broadcast(code);
+    return "ok";
+  }
+
+  function dismissRequest(
+    code: string,
+    hostToken: string,
+    requestId: string,
+  ): "ok" | "unauthorized" | "not-found" | "closed" {
+    const room = load(code);
+    if (room === null) return "not-found";
+    if (!isHost(room, hostToken)) return "unauthorized";
+    const request = room.joinRequests.find((entry) => entry.id === requestId && entry.status === "pending");
+    if (request === undefined) return "not-found";
+    if (request.kind === "rejoin" && room.status === "active") return "closed";
+    let seats = room.seats;
+    let dismissedSeats = room.dismissedSeats;
+    if (request.kind === "rejoin") {
+      const current = room.seats.find((entry) => entry.seatId === request.seatId);
+      if (current !== undefined && current.seatId !== room.hostSeatId) {
+        const free: RoomSeat = {
+          seat: current.seat,
+          seatId: randomUUID(),
+          tokenHash: null,
+          bot: false,
+          lastSeenAt: null,
+          dismissed: false,
+          rejoinPending: false,
+        };
+        seats = room.seats.map((entry) => entry.seatId === current.seatId ? free : entry);
+        dismissedSeats = [
+          ...room.dismissedSeats,
+          { ...current, lastSeenAt: current.lastSeenAt ?? now(), dismissed: true, rejoinPending: false },
+        ];
+      } else {
+        dismissedSeats = room.dismissedSeats.map((entry) => entry.seatId === request.seatId
+          ? { ...entry, rejoinPending: false }
+          : entry);
+      }
+    }
+    save({
+      ...room,
+      seats,
+      dismissedSeats,
+      joinRequests: room.joinRequests.map((entry) =>
+        entry.id === request.id ? { ...entry, status: "dismissed" } : entry,
+      ),
+      updatedAt: now(),
+    });
+    broadcast(code);
+    return "ok";
+  }
+
+  function dismissSeat(
+    code: string,
+    hostToken: string,
+    seatId: string,
+  ): "ok" | "unauthorized" | "not-found" | "closed" {
+    const room = load(code);
+    if (room === null) return "not-found";
+    if (!isHost(room, hostToken)) return "unauthorized";
+    if (room.status !== "waiting") return "closed";
+    const seat = room.seats.find((entry) => entry.seatId === seatId && !entry.bot);
+    if (seat === undefined || seat.tokenHash === null || seat.seatId === room.hostSeatId) return "not-found";
+    const free: RoomSeat = {
+      seat: seat.seat,
+      seatId: randomUUID(),
+      tokenHash: null,
+      bot: false,
+      lastSeenAt: null,
+      dismissed: false,
+      rejoinPending: false,
+    };
+    const dismissed = { ...seat, lastSeenAt: seat.lastSeenAt ?? now(), dismissed: true, rejoinPending: false };
+    save({
+      ...room,
+      seats: room.seats.map((entry) => entry.seatId === seatId ? free : entry),
+      dismissedSeats: [...room.dismissedSeats, dismissed],
+      updatedAt: now(),
+    });
+    broadcast(code);
+    return "ok";
+  }
+
+  function setSeatOrder(
+    code: string,
+    hostToken: string,
+    seatIds: readonly string[],
+  ): "ok" | "unauthorized" | "invalid" | "closed" {
+    const room = load(code);
+    if (room === null) return "invalid";
+    if (!isHost(room, hostToken)) return "unauthorized";
+    if (room.status !== "waiting") return "closed";
+    const expected = room.seats.map((entry) => entry.seatId);
+    if (
+      !isFull(room) ||
+      seatIds.length !== expected.length ||
+      new Set(seatIds).size !== expected.length ||
+      seatIds.some((id) => !expected.includes(id))
+    ) return "invalid";
+    const byId = new Map(room.seats.map((entry) => [entry.seatId, entry]));
+    const seats = seatIds.map((id, index) => ({ ...byId.get(id)!, seat: seatAlias(index) }));
+    save({ ...room, seats, seatOrderSet: true, updatedAt: now() });
+    broadcast(code);
+    return "ok";
+  }
+
+  function startRoom(
+    code: string,
+    hostToken: string,
+  ): "ok" | "unauthorized" | "not-ready" | "closed" {
+    const room = load(code);
+    if (room === null) return "not-ready";
+    if (!isHost(room, hostToken)) return "unauthorized";
+    if (room.status !== "waiting") return "closed";
+    if (!isFull(room) || !room.seatOrderSet) return "not-ready";
+    const started = { ...startOrderedMatch(room, rng), updatedAt: now() };
+    save(started);
+    broadcast(code);
+    return "ok";
+  }
+
+  function closeRoom(code: string, hostToken: string): "ok" | "unauthorized" | "not-found" {
+    const room = load(code);
+    if (room === null) return "not-found";
+    if (!isHost(room, hostToken)) return "unauthorized";
+    store.deleteRoom(code);
+    return "ok";
+  }
+
+  function heartbeat(code: string, token: string): boolean {
+    const auth = authenticate(code, token);
+    if (auth === null) return false;
+    const updated: RoomState = {
+      ...auth.room,
+      seats: auth.room.seats.map((entry) => entry.seat === auth.seat
+        ? { ...entry, lastSeenAt: now() }
+        : entry),
+      updatedAt: now(),
+    };
+    save(updated);
+    broadcast(code);
+    return true;
   }
 
   function mutate(code: string, token: string, run: (room: RoomState, seat: PlayerId) => RoomState): IntentOutcome {
@@ -499,7 +1011,14 @@ export function createRoomService(options: RoomServiceOptions): RoomService {
     if (auth === null) return { ok: false, status: 401, reason: "unauthorized" };
     if (auth.room.status !== "active") return { ok: false, status: 409, reason: "the match is not active" };
     try {
-      const next = { ...run(auth.room, auth.seat), updatedAt: now() };
+      const timestamp = now();
+      const next: RoomState = {
+        ...run(auth.room, auth.seat),
+        seats: auth.room.seats.map((entry) => entry.seat === auth.seat
+          ? { ...entry, lastSeenAt: timestamp }
+          : entry),
+        updatedAt: timestamp,
+      };
       save(next);
       broadcast(code);
       return { ok: true };
@@ -520,10 +1039,21 @@ export function createRoomService(options: RoomServiceOptions): RoomService {
   return {
     createRoom,
     joinRoom,
+    listPublicRooms,
+    requestRejoin,
+    getJoinRequest,
+    hostView,
+    approveRequest,
+    dismissRequest,
+    dismissSeat,
+    setSeatOrder,
+    startRoom,
+    closeRoom,
+    heartbeat,
     authenticate,
     project(code, seat) {
       const room = load(code);
-      return room === null ? null : project(room, seat);
+      return room === null ? null : project(room, seat, now());
     },
     play,
     bid,

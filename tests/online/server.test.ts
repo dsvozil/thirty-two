@@ -140,8 +140,58 @@ async function createRoom(app: ReturnType<typeof createApp>, body?: Record<strin
   return res;
 }
 
+async function admitPlayer(
+  app: ReturnType<typeof createApp>,
+  code: string,
+  hostToken: string,
+  displayName = "Player",
+): Promise<{ token: string; seat: PlayerId; seatId: string }> {
+  const pending = await request(app)
+    .post(`/api/online/rooms/${code}/join`)
+    .send({ displayName });
+  expect(pending.status).toBe(202);
+  const approved = await request(app)
+    .post(`/api/online/rooms/${code}/host/requests/${pending.body.requestId}/approve`)
+    .set("Authorization", `Bearer ${hostToken}`)
+    .send({});
+  expect(approved.status).toBe(200);
+  const state = await request(app)
+    .get(`/api/online/rooms/${code}/requests/${pending.body.requestId}`)
+    .set("Authorization", `Bearer ${pending.body.token}`);
+  expect(state.body.status).toBe("approved");
+  return {
+    token: pending.body.token as string,
+    seat: state.body.seat as PlayerId,
+    seatId: state.body.seatId as string,
+  };
+}
+
+async function startRoom(
+  app: ReturnType<typeof createApp>,
+  code: string,
+  hostToken: string,
+): Promise<void> {
+  const host = await request(app)
+    .get(`/api/online/rooms/${code}/host`)
+    .set("Authorization", `Bearer ${hostToken}`);
+  expect(host.status).toBe(200);
+  const seatIds = (host.body.seats as { seatId: string; connection: string }[])
+    .filter((seat) => seat.connection !== "dismissed")
+    .map((seat) => seat.seatId);
+  const order = await request(app)
+    .post(`/api/online/rooms/${code}/host/order`)
+    .set("Authorization", `Bearer ${hostToken}`)
+    .send({ seatIds });
+  expect(order.status).toBe(200);
+  const started = await request(app)
+    .post(`/api/online/rooms/${code}/host/start`)
+    .set("Authorization", `Bearer ${hostToken}`)
+    .send({});
+  expect(started.status).toBe(200);
+}
+
 describe("TST-079 two players create + join the same room (REQ-016 AC1)", () => {
-  it("TST-079 create returns { code, token, seat }; join seats the second player in the same match", async () => {
+  it("TST-079 a public join request requires host approval and explicit ordered start", async () => {
     const app = createApp({ clientDir: null, online: service });
     const created = await createRoom(app);
     expect(created.status).toBe(201);
@@ -153,12 +203,20 @@ describe("TST-079 two players create + join the same room (REQ-016 AC1)", () => 
     expect(service.getRoom(created.body.code)?.status).toBe("waiting");
     expect(service.getRoom(created.body.code)?.session).toBeNull();
 
-    const joined = await request(app).post(`/api/online/rooms/${created.body.code}/join`).send({});
-    expect(joined.status).toBe(200);
-    expect(joined.body.seat).toBe("Player2");
+    const joined = await request(app).post(`/api/online/rooms/${created.body.code}/join`).send({ displayName: "Second" });
+    expect(joined.status).toBe(202);
     expect(typeof joined.body.token).toBe("string");
+    expect(typeof joined.body.requestId).toBe("string");
+    expect(service.getRoom(created.body.code)?.status).toBe("waiting");
 
-    // both seated, the match is active
+    const accepted = await request(app)
+      .post(`/api/online/rooms/${created.body.code}/host/requests/${joined.body.requestId}/approve`)
+      .set("Authorization", `Bearer ${created.body.hostToken}`)
+      .send({});
+    expect(accepted.status).toBe(200);
+    expect(service.getRoom(created.body.code)?.status).toBe("waiting");
+    await startRoom(app, created.body.code, created.body.hostToken);
+
     const room = service.getRoom(created.body.code);
     expect(room?.status).toBe("active");
     expect(room?.seats.map((s) => s.seat)).toEqual(["Player1", "Player2"]);
@@ -175,10 +233,12 @@ describe("TST-079 two players create + join the same room (REQ-016 AC1)", () => 
     expect(missing.status).toBe(404);
   });
 
-  it("TST-079 a room with a bot seat starts immediately and the server advances the bot (REQ-016)", async () => {
+  it("TST-079 a room with a bot seat starts only after host order confirmation (REQ-016)", async () => {
     const app = createApp({ clientDir: null, online: service });
     const created = await createRoom(app, { playerCount: 2, bots: 1 });
     expect(created.status).toBe(201);
+    expect(service.getRoom(created.body.code)?.status).toBe("waiting");
+    await startRoom(app, created.body.code, created.body.hostToken);
     const room = service.getRoom(created.body.code)!;
     expect(room.status).toBe("active");
     expect(room.seats.filter((s) => s.bot).map((s) => s.seat)).toEqual(["Player2"]);
@@ -199,6 +259,7 @@ describe("TST-080 a solo player completes a full match through the API, bots run
     const created = await createRoom(app, { playerCount: 2, bots: 1 });
     const code: string = created.body.code;
     const token: string = created.body.token;
+    await startRoom(app, code, created.body.hostToken);
 
     const getView = async (): Promise<Projection> =>
       (await request(app).get(`/api/online/rooms/${code}`).query({ token })).body as Projection;
@@ -227,9 +288,10 @@ describe("TST-080 an intent relays to the other client (REQ-016 AC2)", () => {
   it("TST-080 a bid by the acting seat appears on the opponent's stream within the bound", async () => {
     const app = createApp({ clientDir: null, online: service });
     const created = await createRoom(app);
-    const joined = await request(app).post(`/api/online/rooms/${created.body.code}/join`).send({});
+    const joined = await admitPlayer(app, created.body.code, created.body.hostToken);
+    await startRoom(app, created.body.code, created.body.hostToken);
     const code: string = created.body.code;
-    const tokens: Record<string, string> = { Player1: created.body.token, Player2: joined.body.token };
+    const tokens: Record<string, string> = { Player1: created.body.token, Player2: joined.token };
 
     const p1 = await openSse(code, tokens.Player1!);
     const p2 = await openSse(code, tokens.Player2!);
@@ -261,12 +323,13 @@ describe("TST-080 an intent relays to the other client (REQ-016 AC2)", () => {
   it("TST-080 an out-of-turn or illegal intent is refused by the engine (400) — REQ-016 AC5", async () => {
     const app = createApp({ clientDir: null, online: service });
     const created = await createRoom(app);
-    const joined = await request(app).post(`/api/online/rooms/${created.body.code}/join`).send({});
+    const joined = await admitPlayer(app, created.body.code, created.body.hostToken);
+    await startRoom(app, created.body.code, created.body.hostToken);
     const code: string = created.body.code;
     const room = service.getRoom(code)!;
     const actor = room.session!.actor!;
     const notActor: PlayerId = actor === "Player1" ? "Player2" : "Player1";
-    const tokens: Record<string, string> = { Player1: created.body.token, Player2: joined.body.token };
+    const tokens: Record<string, string> = { Player1: created.body.token, Player2: joined.token };
 
     // the non-acting seat cannot bid
     const wrong = await request(app).post(`/api/online/rooms/${code}/bid`).send({ token: tokens[notActor], amount: 0 });
@@ -281,7 +344,8 @@ describe("TST-081 a disconnect holds and a reconnect resumes the state (REQ-016 
   it("TST-081 re-opening the SSE with the same token yields the same state", async () => {
     const app = createApp({ clientDir: null, online: service });
     const created = await createRoom(app);
-    await request(app).post(`/api/online/rooms/${created.body.code}/join`).send({});
+    await admitPlayer(app, created.body.code, created.body.hostToken);
+    await startRoom(app, created.body.code, created.body.hostToken);
     const code: string = created.body.code;
 
     const first = await openSse(code, created.body.token);
@@ -302,7 +366,8 @@ describe("TST-082 the opponent's hand never crosses the wire outside the scoped 
   it("TST-082 player X's payload carries X's hand; Y's hand only under the scoped blindReveal (never the token hashes)", async () => {
     const app = createApp({ clientDir: null, online: service });
     const created = await createRoom(app);
-    const joined = await request(app).post(`/api/online/rooms/${created.body.code}/join`).send({});
+    const joined = await admitPlayer(app, created.body.code, created.body.hostToken);
+    await startRoom(app, created.body.code, created.body.hostToken);
     const code: string = created.body.code;
     const room = service.getRoom(code)!;
     const hands = room.session!.hands;
@@ -345,9 +410,10 @@ describe("TST-084 the match state is persisted server-side (REQ-106)", () => {
   it("TST-084 after an intent, a FRESH store over the same file recovers the room state", async () => {
     const app = createApp({ clientDir: null, online: service });
     const created = await createRoom(app);
-    const joined = await request(app).post(`/api/online/rooms/${created.body.code}/join`).send({});
+    const joined = await admitPlayer(app, created.body.code, created.body.hostToken);
+    await startRoom(app, created.body.code, created.body.hostToken);
     const code: string = created.body.code;
-    const tokens: Record<string, string> = { Player1: created.body.token, Player2: joined.body.token };
+    const tokens: Record<string, string> = { Player1: created.body.token, Player2: joined.token };
     const actor = service.getRoom(code)!.session!.actor!;
     const bidBefore = service.getRoom(code)!.session!.bids.length;
 
@@ -390,17 +456,19 @@ describe("TST-087 a room is reclaimed after the held window (REQ-016 AC3, REQ-10
     expect(ttlService.getRoom(second.code)).not.toBeNull();
   });
 
-  it("TST-087 a finished room is reclaimed once its window elapses too", () => {
+  it("TST-087 an active match remains recoverable after the waiting-room TTL", () => {
     let clock = "2026-12-11T00:00:00.000Z";
     const ttlService = createRoomService({ store, now: () => clock, ttlMs: 30 * 60 * 1000 });
-    // a solo room with a bot finishes; its `updatedAt` then stops advancing.
+    // A one-human match cannot finish without that player, but it must not expire during inactivity.
     const solo = ttlService.createRoom({ playerCount: 2, bots: 1 });
-    const finished = ttlService.getRoom(solo.code)!;
-    expect(finished.status === "over" || finished.status === "active").toBe(true);
+    const soloState = ttlService.getRoom(solo.code)!;
+    expect(ttlService.setSeatOrder(solo.code, solo.hostToken, soloState.seats.map((seat) => seat.seatId))).toBe("ok");
+    expect(ttlService.startRoom(solo.code, solo.hostToken)).toBe("ok");
+    expect(ttlService.getRoom(solo.code)!.status).toBe("active");
 
     clock = new Date(Date.parse("2026-12-11T00:00:00.000Z") + 31 * 60 * 1000).toISOString();
     ttlService.createRoom();
-    expect(ttlService.getRoom(solo.code)).toBeNull();
+    expect(ttlService.getRoom(solo.code)).not.toBeNull();
   });
 });
 
@@ -432,7 +500,9 @@ describe("RVW-703/722 the create / join / stream surface is bounded (DoS guards)
       onlineLimits: { maxSsePerRoom: 1 },
     });
     const created = await request(capped).post("/api/online/rooms").send({});
-    await request(capped).post(`/api/online/rooms/${created.body.code}/join`).send({});
+    const admitted = await admitPlayer(capped, created.body.code, created.body.hostToken);
+    await startRoom(capped, created.body.code, created.body.hostToken);
+    expect(admitted.seat).toBe("Player2");
     const code: string = created.body.code;
     const cappedServer = await new Promise<Server>((resolve) => {
       const s = capped.listen(0, "127.0.0.1", () => resolve(s));
@@ -513,6 +583,7 @@ describe("RVW-723/724/725 the online responses carry the private / hardened base
     const created = await createRoom(app, { playerCount: 2, bots: 1 });
     const code: string = created.body.code;
     const token: string = created.body.token;
+    await startRoom(app, code, created.body.hostToken);
     // the first intent passes the limiter (the invalid bid is rejected by the engine, 400)
     const first = await request(app)
       .post(`/api/online/rooms/${code}/bid`)
@@ -532,6 +603,7 @@ describe("RVW-723/724/725 the online responses carry the private / hardened base
     const created = await createRoom(app, { playerCount: 2, bots: 1 });
     const code: string = created.body.code;
     const token: string = created.body.token;
+    await startRoom(app, code, created.body.hostToken);
 
     const view = (await request(app).get(`/api/online/rooms/${code}`).query({ token })).body as Projection;
     // The header carries the token; the body does NOT (the hardened client transport).
@@ -557,11 +629,12 @@ describe("RVW-951 the SSE wire carries no opponent card outside the blind window
   it("RVW-951 a reconnected stream outside the bidding window leaks no opponent hand card", async () => {
     const app = createApp({ clientDir: null, online: service });
     const created = await createRoom(app);
-    const joined = await request(app).post(`/api/online/rooms/${created.body.code}/join`).send({});
+    const joined = await admitPlayer(app, created.body.code, created.body.hostToken);
+    await startRoom(app, created.body.code, created.body.hostToken);
     const code: string = created.body.code;
     const tokens: Record<string, string> = {
       Player1: created.body.token,
-      Player2: joined.body.token,
+      Player2: joined.token,
     };
 
     // During the blind window (round 1, bidding) the stream is live.

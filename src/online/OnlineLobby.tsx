@@ -7,11 +7,15 @@ import { useState, type CSSProperties } from "react";
 import { MAX_PLAYERS, MIN_PLAYERS } from "../game";
 import { colors } from "../theme";
 import { overlayButtonStyle } from "../play/overlay";
+import type { PublicRoom } from "./protocol";
 
 export interface OnlineLobbyProps {
   /** Create a room of `playerCount` seats, `bots` of them server-run (TASK-046). */
-  readonly onCreate: (playerCount: number, bots: number) => void;
-  readonly onJoin: (code: string) => void;
+  readonly onCreate: (playerCount: number, bots: number, name: string) => void;
+  readonly onJoin: (code: string, name: string) => void;
+  readonly initialName?: string;
+  readonly rooms?: readonly PublicRoom[];
+  readonly onRefreshRooms?: () => void;
   readonly onBack?: () => void;
   readonly error?: string | null;
   readonly busy?: boolean;
@@ -35,8 +39,18 @@ const selectStyle: CSSProperties = {
 };
 const hintStyle: CSSProperties = { margin: 0, color: colors.text, fontSize: "0.85rem" };
 
-export function OnlineLobby({ onCreate, onJoin, onBack, error, busy = false }: OnlineLobbyProps) {
+export function OnlineLobby({
+  onCreate,
+  onJoin,
+  initialName,
+  rooms = [],
+  onRefreshRooms,
+  onBack,
+  error,
+  busy = false,
+}: OnlineLobbyProps) {
   const [code, setCode] = useState("");
+  const [name, setName] = useState(initialName?.trim() || "Player1");
   // TASK-046: the table size and how many of its seats the server runs as bots. At least one
   // seat stays human (the creator's), so `bots` is bounded to 0..playerCount − 1.
   const [playerCount, setPlayerCount] = useState(MIN_PLAYERS);
@@ -54,9 +68,49 @@ export function OnlineLobby({ onCreate, onJoin, onBack, error, busy = false }: O
   return (
     <div style={{ display: "grid", gap: "1rem" }}>
       <p style={{ margin: 0, color: colors.text }}>
-        Play a live match. Create a room — choose the table size and how many seats the computer
-        plays — then share the code; or enter a code to join.
+        Browse public rooms or create a room. The host approves players and sets the seat order
+        before starting.
       </p>
+
+      <label htmlFor="online-player-name" style={labelStyle}>Your name</label>
+      <input
+        id="online-player-name"
+        value={name}
+        onChange={(event) => setName(event.target.value)}
+        maxLength={20}
+        autoComplete="nickname"
+        style={selectStyle}
+      />
+
+      <section aria-label="Public rooms" style={{ display: "grid", gap: "0.5rem" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <strong style={labelStyle}>Public rooms</strong>
+          <button type="button" onClick={onRefreshRooms} disabled={busy} style={overlayButtonStyle()}>
+            Refresh
+          </button>
+        </div>
+        {rooms.length === 0 ? (
+          <p style={hintStyle}>No public rooms are open right now.</p>
+        ) : rooms.map((room) => (
+          <div
+            key={room.code}
+            style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: "0.5rem", alignItems: "center" }}
+          >
+            <p style={hintStyle}>
+              <strong>{room.code}</strong> · {room.status} · {room.connectedCount} connected ·{" "}
+              {room.disconnectedCount} disconnected · {room.pendingCount} pending
+            </p>
+            <button
+              type="button"
+              onClick={() => onJoin(room.code, name)}
+              disabled={busy || !room.canJoin}
+              style={overlayButtonStyle()}
+            >
+              {room.canJoin ? "Request seat" : "Unavailable"}
+            </button>
+          </div>
+        ))}
+      </section>
 
       <fieldset style={{ border: "none", padding: 0, margin: 0, display: "grid", gap: "0.5rem" }}>
         <legend style={{ ...labelStyle, padding: 0 }}>Table</legend>
@@ -103,7 +157,7 @@ export function OnlineLobby({ onCreate, onJoin, onBack, error, busy = false }: O
 
       <button
         type="button"
-        onClick={() => onCreate(playerCount, bots)}
+        onClick={() => onCreate(playerCount, bots, name)}
         disabled={busy}
         style={overlayButtonStyle()}
       >
@@ -113,7 +167,7 @@ export function OnlineLobby({ onCreate, onJoin, onBack, error, busy = false }: O
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          if (code.trim().length > 0) onJoin(code.trim().toUpperCase());
+          if (code.trim().length > 0) onJoin(code.trim().toUpperCase(), name);
         }}
         style={{ display: "grid", gap: "0.5rem" }}
       >

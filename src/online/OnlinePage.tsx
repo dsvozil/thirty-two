@@ -8,7 +8,14 @@ import { dialogPanelStyle, scrimStyle } from "../play/overlay";
 import { createHttpClient, type OnlineClient } from "./client";
 import { OnlineLobby } from "./OnlineLobby";
 import { OnlineMatch } from "./OnlineMatch";
-import type { Projection } from "./protocol";
+import { OnlineRoomPanel } from "./OnlineRoomPanel";
+import {
+  clearOnlineCredentials,
+  readOnlineCredentials,
+  writeOnlineCredentials,
+  type StoredOnlineCredentials,
+} from "./credentials";
+import type { HostRoomView, Projection, PublicRoom } from "./protocol";
 
 export interface OnlinePageProps {
   /** The transport — injected in tests; defaults to the real HTTP/SSE client. */
@@ -21,11 +28,23 @@ export interface OnlinePageProps {
 interface RoomRef {
   readonly code: string;
   readonly token: string;
-  readonly seat: string;
+  readonly hostToken?: string;
+  readonly seat?: string;
+  readonly seatId?: string;
   /** The table size the creator chose (0 for a joiner — unknown). TASK-046. */
   readonly playerCount: number;
   /** How many seats are server-run bots (0 for a joiner). TASK-046. */
   readonly bots: number;
+}
+
+interface PendingRoom {
+  readonly code: string;
+  readonly token: string;
+  readonly hostToken?: string;
+  readonly requestId: string;
+  readonly requestKind: "join" | "rejoin";
+  readonly displayName: string;
+  readonly status: "pending" | "dismissed";
 }
 
 export default function OnlinePage({ client, onBack, displayName }: OnlinePageProps) {
@@ -33,6 +52,10 @@ export default function OnlinePage({ client, onBack, displayName }: OnlinePagePr
   // state push (a fresh object each render would churn the stream).
   const [transport] = useState<OnlineClient>(() => client ?? createHttpClient());
   const [room, setRoom] = useState<RoomRef | null>(null);
+  const [credentials, setCredentials] = useState<StoredOnlineCredentials | null>(null);
+  const [pendingRoom, setPendingRoom] = useState<PendingRoom | null>(null);
+  const [hostView, setHostView] = useState<HostRoomView | null>(null);
+  const [publicRooms, setPublicRooms] = useState<readonly PublicRoom[]>([]);
   const [projection, setProjection] = useState<Projection | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -42,8 +65,166 @@ export default function OnlinePage({ client, onBack, displayName }: OnlinePagePr
   // lobby so the player can create/join again.
   const [help, setHelp] = useState(false);
   const [confirmNew, setConfirmNew] = useState(false);
-  // TASK-046: how many humans can still join the created room (seats − bots − the creator).
-  const openHumanSeats = room === null ? 0 : Math.max(0, room.playerCount - room.bots - 1);
+  function persistCredentials(next: StoredOnlineCredentials): void {
+    setCredentials(next);
+    try {
+      writeOnlineCredentials(next);
+    } catch (cause) {
+      setError(cause instanceof Error
+        ? `Room is active, but the reconnect credential could not be saved: ${cause.message}`
+        : "Room is active, but the reconnect credential could not be saved.");
+    }
+  }
+
+  function clearSavedCredentials(): void {
+    try {
+      clearOnlineCredentials();
+      setCredentials(null);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "could not clear saved room credentials");
+    }
+  }
+
+  useEffect(() => {
+    let active = true;
+    async function restore(): Promise<void> {
+      try {
+        const saved = readOnlineCredentials();
+        if (!active) return;
+        if (saved === null) return;
+        setCredentials(saved);
+        const name = displayName?.trim() || saved.displayName || "Player1";
+        if (saved.requestId !== undefined) {
+          setPendingRoom({
+            code: saved.code,
+            token: saved.token,
+            hostToken: saved.hostToken,
+            requestId: saved.requestId,
+            requestKind: saved.requestKind ?? "join",
+            displayName: name,
+            status: "pending",
+          });
+          return;
+        }
+        if (transport.requestRejoin === undefined) {
+          throw new Error("this client cannot restore a saved online seat");
+        }
+        const request = await transport.requestRejoin(saved.code, saved.token, name);
+        if (!active) return;
+        const next: StoredOnlineCredentials = {
+          ...saved,
+          requestId: request.requestId,
+          requestKind: "rejoin",
+          displayName: name,
+        };
+        persistCredentials(next);
+        setPendingRoom({
+          code: saved.code,
+          token: saved.token,
+          hostToken: saved.hostToken,
+          requestId: request.requestId,
+          requestKind: "rejoin",
+          displayName: name,
+          status: "pending",
+        });
+      } catch (cause) {
+        if (active) setError(cause instanceof Error ? cause.message : "could not restore the saved room");
+      }
+    }
+    void restore();
+    return () => {
+      active = false;
+    };
+  }, [displayName, transport]);
+
+  useEffect(() => {
+    if (room !== null || pendingRoom !== null || transport.listRooms === undefined) return undefined;
+    let active = true;
+    const refresh = async (): Promise<void> => {
+      try {
+        const rooms = await transport.listRooms!();
+        if (active) setPublicRooms(rooms);
+      } catch (cause) {
+        if (active) setError(cause instanceof Error ? cause.message : "could not load public rooms");
+      }
+    };
+    void refresh();
+    const timer = setInterval(() => void refresh(), 5000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, [pendingRoom, room, transport]);
+
+  useEffect(() => {
+    if (pendingRoom === null || pendingRoom.status !== "pending" || transport.getJoinRequest === undefined) {
+      return undefined;
+    }
+    let active = true;
+    const check = async (): Promise<void> => {
+      try {
+        const result = await transport.getJoinRequest!(
+          pendingRoom.code,
+          pendingRoom.requestId,
+          pendingRoom.token,
+        );
+        if (!active) return;
+        if (result.status === "dismissed") {
+          setPendingRoom((current) => current === null ? null : { ...current, status: "dismissed" });
+          return;
+        }
+        if (result.status !== "approved" || result.seat === undefined || result.seatId === undefined) return;
+        const nextCredentials: StoredOnlineCredentials = {
+          code: pendingRoom.code,
+          token: pendingRoom.token,
+          ...(pendingRoom.hostToken === undefined ? {} : { hostToken: pendingRoom.hostToken }),
+          seatId: result.seatId,
+          displayName: pendingRoom.displayName,
+        };
+        persistCredentials(nextCredentials);
+        setPendingRoom(null);
+        setRoom({
+          code: pendingRoom.code,
+          token: pendingRoom.token,
+          hostToken: pendingRoom.hostToken,
+          seat: result.seat,
+          seatId: result.seatId,
+          playerCount: 0,
+          bots: 0,
+        });
+      } catch (cause) {
+        if (active) setError(cause instanceof Error ? cause.message : "could not check the join request");
+      }
+    };
+    void check();
+    const timer = setInterval(() => void check(), 2000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, [pendingRoom, transport]);
+
+  useEffect(() => {
+    if (credentials?.hostToken === undefined || transport.getHostRoom === undefined) {
+      setHostView(null);
+      return undefined;
+    }
+    let active = true;
+    const refresh = async (): Promise<void> => {
+      try {
+        const view = await transport.getHostRoom!(credentials.code, credentials.hostToken!);
+        if (active) setHostView(view);
+      } catch (cause) {
+        if (active) setError(cause instanceof Error ? cause.message : "could not load host controls");
+      }
+    };
+    void refresh();
+    const timer = setInterval(() => void refresh(), 3000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, [credentials, transport]);
 
   // Subscribe to the server's stream once a room is held (REQ-016 AC2). A dropped stream is
   // re-opened by the transport (the browser retries the stream), so a reconnect resumes the
@@ -56,22 +237,44 @@ export default function OnlinePage({ client, onBack, displayName }: OnlinePagePr
         setError(null);
       },
       onError: (message) => setError(message),
+      onRevoked: (message) => setError(message),
     });
   }, [room, transport]);
 
-  async function handleCreate(playerCount: number, bots: number): Promise<void> {
+  useEffect(() => {
+    if (room === null) return undefined;
+    const beat = (): void => {
+      void transport.heartbeat?.(room.code, room.token).catch((cause: unknown) => {
+        setError(cause instanceof Error ? cause.message : "the room heartbeat failed");
+      });
+    };
+    beat();
+    const timer = setInterval(beat, 15_000);
+    return () => clearInterval(timer);
+  }, [room, transport]);
+
+  async function handleCreate(playerCount: number, bots: number, name: string): Promise<void> {
     setError(null);
     setBusy(true);
     try {
-      // TASK-046: forward the lobby's table size + bot count to the server.
-      const created = await transport.createRoom(playerCount, bots, displayName?.trim());
-      setRoom({
+      const created = await transport.createRoom(playerCount, bots, name.trim());
+      const nextRoom: RoomRef = {
         code: created.code,
         token: created.token,
+        hostToken: created.hostToken,
         seat: created.seat,
+        seatId: created.seatId,
         playerCount: created.playerCount,
         bots,
+      };
+      persistCredentials({
+        code: created.code,
+        token: created.token,
+        hostToken: created.hostToken,
+        seatId: created.seatId,
+        displayName: name.trim(),
       });
+      setRoom(nextRoom);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "could not create a room");
     } finally {
@@ -79,13 +282,27 @@ export default function OnlinePage({ client, onBack, displayName }: OnlinePagePr
     }
   }
 
-  async function handleJoin(code: string): Promise<void> {
+  async function handleJoin(code: string, name: string): Promise<void> {
     setError(null);
     setBusy(true);
     try {
-      const joined = await transport.joinRoom(code, displayName?.trim());
-      // A joiner does not know the room's table/bot split; the waiting banner handles it.
-      setRoom({ code: code.toUpperCase(), token: joined.token, seat: joined.seat, playerCount: 0, bots: 0 });
+      const joined = await transport.joinRoom(code, name.trim());
+      const normalizedCode = code.toUpperCase();
+      persistCredentials({
+        code: normalizedCode,
+        token: joined.token,
+        requestId: joined.requestId,
+        requestKind: "join",
+        displayName: name.trim(),
+      });
+      setPendingRoom({
+        code: normalizedCode,
+        token: joined.token,
+        requestId: joined.requestId,
+        requestKind: "join",
+        displayName: name.trim(),
+        status: "pending",
+      });
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "could not join the room");
     } finally {
@@ -117,6 +334,55 @@ export default function OnlinePage({ client, onBack, displayName }: OnlinePagePr
     setConfirmNew(false);
     setProjection(null);
     setRoom(null);
+    setHostView(null);
+    clearSavedCredentials();
+  }
+
+  async function hostAction(action: (code: string, token: string) => Promise<void>): Promise<void> {
+    if (credentials?.hostToken === undefined) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await action(credentials.code, credentials.hostToken);
+      if (transport.getHostRoom !== undefined) {
+        setHostView(await transport.getHostRoom(credentials.code, credentials.hostToken));
+      }
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "the host action failed");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleDismissedPending(): Promise<void> {
+    if (pendingRoom === null) return;
+    if (pendingRoom.requestKind === "rejoin" && transport.requestRejoin !== undefined) {
+      setBusy(true);
+      try {
+        const request = await transport.requestRejoin(
+          pendingRoom.code,
+          pendingRoom.token,
+          displayName?.trim() || pendingRoom.displayName,
+        );
+        const retry: PendingRoom = { ...pendingRoom, requestId: request.requestId, status: "pending" };
+        persistCredentials({
+          code: retry.code,
+          token: retry.token,
+          ...(retry.hostToken === undefined ? {} : { hostToken: retry.hostToken }),
+          requestId: retry.requestId,
+          requestKind: "rejoin",
+          displayName: retry.displayName,
+        });
+        setPendingRoom(retry);
+      } catch (cause) {
+        setError(cause instanceof Error ? cause.message : "could not request to rejoin");
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
+    clearSavedCredentials();
+    setPendingRoom(null);
   }
 
   return (
@@ -129,16 +395,72 @@ export default function OnlinePage({ client, onBack, displayName }: OnlinePagePr
         style={dialogPanelStyle()}
       >
         <h2 style={{ marginTop: 0, color: colors.text }}>Play online</h2>
-        {room === null ? (
-          <OnlineLobby onCreate={handleCreate} onJoin={handleJoin} onBack={onBack} error={error} busy={busy} />
-        ) : projection === null ? (
+        {room === null && pendingRoom !== null ? (
           <div style={{ display: "grid", gap: "0.75rem" }}>
             <p role="status" style={{ color: colors.text }}>
-              Room <strong style={{ letterSpacing: "0.15em" }}>{room.code}</strong> — share this code.{" "}
-              {room.playerCount > 0
-                ? `${openHumanSeats} ${openHumanSeats === 1 ? "player" : "players"} can still join.`
-                : "Waiting for the other players…"}
+              {pendingRoom.status === "pending"
+                ? `Your ${pendingRoom.requestKind} request for ${pendingRoom.code} is waiting for host approval.`
+                : "The host dismissed this request."}
             </p>
+            {pendingRoom.status === "dismissed" && (
+              <button type="button" disabled={busy} onClick={() => void handleDismissedPending()} style={{ padding: "0.5rem" }}>
+                {pendingRoom.requestKind === "rejoin" ? "Request rejoin again" : "Back to public lobby"}
+              </button>
+            )}
+            {hostView !== null && (
+              <OnlineRoomPanel
+                hostView={hostView}
+                busy={busy}
+                onApprove={(requestId) => void hostAction((code, token) => transport.approveRequest!(code, token, requestId))}
+                onDismissRequest={(requestId) => void hostAction((code, token) => transport.dismissRequest!(code, token, requestId))}
+                onDismissSeat={(seatId) => void hostAction((code, token) => transport.dismissSeat!(code, token, seatId))}
+                onSetOrder={(seatIds) => void hostAction((code, token) => transport.setSeatOrder!(code, token, seatIds))}
+                onStart={() => void hostAction((code, token) => transport.startRoom!(code, token))}
+                onClose={() => void hostAction(async (code, token) => {
+                  await transport.closeRoom!(code, token);
+                  clearSavedCredentials();
+                  setPendingRoom(null);
+                  setHostView(null);
+                })}
+              />
+            )}
+            {error !== null && <p role="alert" style={{ color: colors.text }}>{error}</p>}
+          </div>
+        ) : room === null ? (
+          <OnlineLobby
+            onCreate={handleCreate}
+            onJoin={handleJoin}
+            initialName={displayName}
+            rooms={publicRooms}
+            onRefreshRooms={() => void transport.listRooms?.().then(setPublicRooms).catch((cause: unknown) =>
+              setError(cause instanceof Error ? cause.message : "could not load public rooms"))}
+            onBack={onBack}
+            error={error}
+            busy={busy}
+          />
+        ) : projection === null ? (
+          <div style={{ display: "grid", gap: "0.75rem" }}>
+            {hostView !== null ? (
+              <OnlineRoomPanel
+                hostView={hostView}
+                busy={busy}
+                onApprove={(requestId) => void hostAction((code, token) => transport.approveRequest!(code, token, requestId))}
+                onDismissRequest={(requestId) => void hostAction((code, token) => transport.dismissRequest!(code, token, requestId))}
+                onDismissSeat={(seatId) => void hostAction((code, token) => transport.dismissSeat!(code, token, seatId))}
+                onSetOrder={(seatIds) => void hostAction((code, token) => transport.setSeatOrder!(code, token, seatIds))}
+                onStart={() => void hostAction((code, token) => transport.startRoom!(code, token))}
+                onClose={() => void hostAction(async (code, token) => {
+                  await transport.closeRoom!(code, token);
+                  clearSavedCredentials();
+                  setRoom(null);
+                  setHostView(null);
+                })}
+              />
+            ) : (
+              <p role="status" style={{ color: colors.text }}>
+                Reconnecting to room <strong style={{ letterSpacing: "0.15em" }}>{room.code}</strong>…
+              </p>
+            )}
             {error !== null && (
               <p role="alert" style={{ color: colors.text }}>
                 {error}
@@ -147,6 +469,41 @@ export default function OnlinePage({ client, onBack, displayName }: OnlinePagePr
           </div>
         ) : (
           <>
+            {projection.session === null ? (
+              <OnlineRoomPanel
+                projection={projection}
+                hostView={hostView}
+                busy={busy}
+                onApprove={(requestId) => void hostAction((code, token) => transport.approveRequest!(code, token, requestId))}
+                onDismissRequest={(requestId) => void hostAction((code, token) => transport.dismissRequest!(code, token, requestId))}
+                onDismissSeat={(seatId) => void hostAction((code, token) => transport.dismissSeat!(code, token, seatId))}
+                onSetOrder={(seatIds) => void hostAction((code, token) => transport.setSeatOrder!(code, token, seatIds))}
+                onStart={() => void hostAction((code, token) => transport.startRoom!(code, token))}
+                onClose={() => void hostAction(async (code, token) => {
+                  await transport.closeRoom!(code, token);
+                  clearSavedCredentials();
+                  setRoom(null);
+                  setHostView(null);
+                })}
+              />
+            ) : (
+              <>
+                {hostView !== null && (
+                  <OnlineRoomPanel
+                    projection={projection}
+                    hostView={hostView}
+                    busy={busy}
+                    onApprove={(requestId) => void hostAction((code, token) => transport.approveRequest!(code, token, requestId))}
+                    onDismissRequest={(requestId) => void hostAction((code, token) => transport.dismissRequest!(code, token, requestId))}
+                    onDismissSeat={(seatId) => void hostAction((code, token) => transport.dismissSeat!(code, token, seatId))}
+                    onClose={() => void hostAction(async (code, token) => {
+                      await transport.closeRoom!(code, token);
+                      clearSavedCredentials();
+                      setRoom(null);
+                      setHostView(null);
+                    })}
+                  />
+                )}
             <OnlineMatch
               projection={projection}
               onPlay={handlePlay}
@@ -190,6 +547,8 @@ export default function OnlinePage({ client, onBack, displayName }: OnlinePagePr
                   </button>
                 </div>
               </div>
+            )}
+              </>
             )}
           </>
         )}

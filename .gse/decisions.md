@@ -1213,3 +1213,49 @@
 - **Traces:** derives_from [REQ-002, REQ-009]; impacts [REQ-002, REQ-009]; supersedes [].
 - **Status:** accepted
 - **Decided by:** user
+
+### DEC-052 — Keep active online matches until finished or host-closed
+
+- **Sprint:** 10
+- **Type:** data-retention
+- **Tier:** Gate
+- **Date:** 2026-12-13
+- **Activity:** PLAN / DESIGN
+- **Decision:** Preserve waiting-room expiry at 30 minutes and finished-room retention at 30 minutes, but do not expire an unfinished active match for inactivity. The host can explicitly close any room.
+- **Context:** The player must be able to return after a browser/device restart; the previous 30-minute idle TTL could otherwise remove an unfinished match while the player was away. Server redeploy persistence remains out of scope.
+- **Options considered:** (A) preserve the existing 30-minute idle expiry; (B) retain active matches until finished or host-closed; (C) apply a seven-day inactivity limit to every room; (D) retain every room forever.
+- **Chosen:** B.
+- **Excluded alternative:** D — unbounded retention of abandoned rooms is not acceptable.
+- **Rationale:** An unfinished game remains resumable regardless of device downtime while the host retains explicit cleanup control and waiting/finished rooms stay bounded.
+- **Consequence horizon:**
+  - **Now:** active rooms no longer expire during offline periods; they occupy bounded room capacity until completed or closed.
+  - **3 months:** players can return to unfinished matches after extended downtime; abandoned active rooms may require host cleanup.
+  - **1 year:** the lifecycle remains clear and recoverable, while server redeploys can still remove rooms.
+- **Reversibility:** Moderate; changing retention later is possible but may discard or preserve existing rooms differently.
+- **Review trigger:** capacity pressure or reports of abandoned active rooms.
+- **Traces:** derives_from [REQ-016 AC3, DEC-038]; impacts [server/online/room.ts]; supersedes [DEC-038] for active-match expiry only.
+- **Status:** accepted
+- **Decided by:** user
+
+### DEC-053 — Accept the integrated online lobby feature over budget
+
+- **Sprint:** 10
+- **Type:** methodology-deviation
+- **Tier:** Gate
+- **Date:** 2026-12-13
+- **Activity:** PLAN
+- **Decision:** Implement public room discovery, host-controlled admission and seat order, presence, and restart-safe player/host credentials as one integrated feature despite the 4-point sprint budget.
+- **Context:** The estimated 15–20 points exceed the configured budget. The user explicitly accepted the overrun and gave the rationale: "The admission and reconnect flows are interdependent and should be validated as one integrated feature."
+- **Options considered:** (A) split delivery across focused cycles; (B) implement together with the accepted overrun.
+- **Chosen:** B.
+- **Excluded alternative:** A — the user chose one integrated delivery.
+- **Rationale:** Admission and reconnect behavior share the same room and seat lifecycle and should be validated together.
+- **Consequence horizon:**
+  - **Now:** a larger, more coupled implementation is developed and verified as one feature.
+  - **3 months:** the integrated behavior has one traceable lifecycle and test surface, with higher regression exposure than smaller increments.
+  - **1 year:** maintenance can follow a single documented contract, though the accepted budget deviation remains part of sprint history.
+- **Reversibility:** Moderate.
+- **Review trigger:** sprint review and any regression related to room admission or recovery.
+- **Traces:** derives_from [REQ-016]; impacts [REQ-016, DEC-052]; supersedes [].
+- **Status:** accepted
+- **Decided by:** user

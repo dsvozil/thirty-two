@@ -133,6 +133,9 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, onNewMa
     return [player, name];
   })) as Record<PlayerId, string>;
   const ownDisplayName = projection.seats.find((entry) => entry.seat === seat)?.displayName ?? seat;
+  const unavailableSeats = projection.seats.filter(
+    (entry) => entry.connection === "disconnected" || entry.connection === "pending" || entry.connection === "dismissed",
+  );
   // Gate on the server-pushed `phase` (RVW-710), never on `legalBids.length`: an empty bid
   // list during bidding must not be read as "play is allowed".
   const bidPhase = isBidding(session);
@@ -207,6 +210,13 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, onNewMa
       <p style={{ margin: 0, color: colors.text }}>
         Room <strong style={{ letterSpacing: "0.15em" }}>{projection.code}</strong> · you are {ownDisplayName}
       </p>
+      {unavailableSeats.length > 0 && (
+        <p role="status" style={{ margin: 0, color: colors.text }}>
+          Player status: {unavailableSeats.map((entry) =>
+            `${entry.displayName ?? entry.seat} (${entry.connection})`,
+          ).join(", ")}.
+        </p>
+      )}
 
       {/* The shared status region (DES-008) — the same live region as the local game.
           RVW-1009 / RVW-1037: the turn, the latest BID and the trick RESULT are announced (the

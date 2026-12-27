@@ -4,7 +4,14 @@
 // listed exception (see the policy scan TST-057). It is a thin transport: POST intents, read
 // the SSE stream, hand the server's projection to the view — it derives no rule (REQ-007 AC6).
 import type { Card } from "../game";
-import type { CreatedRoom, JoinedRoom, Projection } from "./protocol";
+import type {
+  CreatedRoom,
+  HostRoomView,
+  JoinRequestStatus,
+  JoinedRoom,
+  Projection,
+  PublicRoom,
+} from "./protocol";
 
 /** The transport the online views use (injectable, so a test can render without a network). */
 export interface OnlineClient {
@@ -13,8 +20,19 @@ export interface OnlineClient {
    * are run by the server (default 0), and the rest are FREE human seats others can join.
    */
   createRoom(playerCount?: number, bots?: number, displayName?: string): Promise<CreatedRoom>;
-  /** Join a room by code (REQ-016 AC1). */
+  /** Request a seat in a public room; the host must approve it. */
   joinRoom(code: string, displayName?: string): Promise<JoinedRoom>;
+  listRooms(): Promise<readonly PublicRoom[]>;
+  requestRejoin(code: string, token: string, displayName?: string): Promise<JoinedRoom>;
+  getJoinRequest(code: string, requestId: string, token: string): Promise<JoinRequestStatus>;
+  getHostRoom(code: string, hostToken: string): Promise<HostRoomView>;
+  approveRequest(code: string, hostToken: string, requestId: string): Promise<void>;
+  dismissRequest(code: string, hostToken: string, requestId: string): Promise<void>;
+  dismissSeat(code: string, hostToken: string, seatId: string): Promise<void>;
+  setSeatOrder(code: string, hostToken: string, seatIds: readonly string[]): Promise<void>;
+  startRoom(code: string, hostToken: string): Promise<void>;
+  closeRoom(code: string, hostToken: string): Promise<void>;
+  heartbeat(code: string, token: string): Promise<void>;
   /** Play a card (REQ-016 AC2) — validated server-side by the engine. */
   play(code: string, token: string, card: Card): Promise<void>;
   /** Place a bid (REQ-016 AC2) — validated server-side by the engine. */
@@ -26,7 +44,11 @@ export interface OnlineClient {
   openEvents(
     code: string,
     token: string,
-    handlers: { onState: (projection: Projection) => void; onError?: (message: string) => void },
+    handlers: {
+      onState: (projection: Projection) => void;
+      onError?: (message: string) => void;
+      onRevoked?: (message: string) => void;
+    },
   ): () => void;
 }
 
@@ -50,6 +72,19 @@ export function createHttpClient(base = ""): OnlineClient {
     });
   }
 
+  async function getJson<T>(url: string, token?: string): Promise<T> {
+    const headers: Record<string, string> = {};
+    if (token !== undefined && token !== "") headers.Authorization = `Bearer ${token}`;
+    const res = await fetch(url, { headers });
+    if (!res.ok) throw new Error(`request failed (${res.status})`);
+    return (await res.json()) as T;
+  }
+
+  async function hostPost(code: string, hostToken: string, path: string, body: unknown = {}): Promise<void> {
+    const res = await postJson(`${api}/rooms/${encodeURIComponent(code)}/host/${path}`, body, hostToken);
+    if (!res.ok) throw new Error(`host request failed (${res.status})`);
+  }
+
   return {
     async createRoom(playerCount = 2, bots = 0, displayName) {
       // TASK-046: the creator picks the table size and how many seats the server runs as bots.
@@ -66,6 +101,56 @@ export function createHttpClient(base = ""): OnlineClient {
       return (await res.json()) as JoinedRoom;
     },
 
+    async listRooms() {
+      return getJson<readonly PublicRoom[]>(`${api}/rooms`);
+    },
+
+    async requestRejoin(code, token, displayName) {
+      const res = await postJson(`${api}/rooms/${encodeURIComponent(code)}/rejoin`, { displayName }, token);
+      if (!res.ok) throw new Error(`could not request to rejoin (${res.status})`);
+      return (await res.json()) as JoinedRoom;
+    },
+
+    async getJoinRequest(code, requestId, token) {
+      return getJson<JoinRequestStatus>(
+        `${api}/rooms/${encodeURIComponent(code)}/requests/${encodeURIComponent(requestId)}`,
+        token,
+      );
+    },
+
+    async getHostRoom(code, hostToken) {
+      return getJson<HostRoomView>(`${api}/rooms/${encodeURIComponent(code)}/host`, hostToken);
+    },
+
+    approveRequest(code, hostToken, requestId) {
+      return hostPost(code, hostToken, `requests/${encodeURIComponent(requestId)}/approve`);
+    },
+
+    dismissRequest(code, hostToken, requestId) {
+      return hostPost(code, hostToken, `requests/${encodeURIComponent(requestId)}/dismiss`);
+    },
+
+    dismissSeat(code, hostToken, seatId) {
+      return hostPost(code, hostToken, `seats/${encodeURIComponent(seatId)}/dismiss`);
+    },
+
+    setSeatOrder(code, hostToken, seatIds) {
+      return hostPost(code, hostToken, "order", { seatIds });
+    },
+
+    startRoom(code, hostToken) {
+      return hostPost(code, hostToken, "start");
+    },
+
+    closeRoom(code, hostToken) {
+      return hostPost(code, hostToken, "close");
+    },
+
+    async heartbeat(code, token) {
+      const res = await postJson(`${api}/rooms/${encodeURIComponent(code)}/heartbeat`, {}, token);
+      if (!res.ok) throw new Error(`heartbeat failed (${res.status})`);
+    },
+
     async play(code, token, card) {
       const res = await postJson(`${api}/rooms/${encodeURIComponent(code)}/play`, { card }, token);
       if (!res.ok) throw new Error("that move was not allowed");
@@ -76,7 +161,7 @@ export function createHttpClient(base = ""): OnlineClient {
       if (!res.ok) throw new Error("that bid was not allowed");
     },
 
-    openEvents(code, token, { onState, onError }) {
+    openEvents(code, token, { onState, onError, onRevoked }) {
       // The token MUST be a query parameter here: the browser `EventSource` API cannot set an
       // Authorization header (RVW-702/720). The server sets `Referrer-Policy: no-referrer` and
       // `Cache-Control: no-store` on the stream and never logs the query string, which is the
@@ -92,6 +177,10 @@ export function createHttpClient(base = ""): OnlineClient {
         }
       };
       source.addEventListener("state", handle as EventListener);
+      source.addEventListener("revoked", (() => {
+        source.close();
+        onRevoked?.("seat access is waiting for host approval");
+      }) as EventListener);
       source.onerror = () => onError?.("the connection dropped — reconnecting…");
       return () => source.close();
     },

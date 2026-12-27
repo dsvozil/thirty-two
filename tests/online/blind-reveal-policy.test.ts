@@ -43,6 +43,10 @@ function activeRoom(): { code: string; tokens: Record<string, string>; service: 
   const created = service.createRoom({ playerCount: 2, bots: 0 });
   const joined = service.joinRoom(created.code) as JoinedRoom;
   expect(typeof joined).toBe("object");
+  expect(service.approveRequest(created.code, created.hostToken, joined.requestId)).toBe("ok");
+  const room = service.getRoom(created.code)!;
+  expect(service.setSeatOrder(created.code, created.hostToken, room.seats.map((seat) => seat.seatId))).toBe("ok");
+  expect(service.startRoom(created.code, created.hostToken)).toBe("ok");
   return {
     code: created.code,
     tokens: { Player1: created.token, Player2: joined.token },

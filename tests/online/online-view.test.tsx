@@ -23,11 +23,27 @@ function fakeClient(): {
   let pending: Projection | null = null;
   const client: OnlineClient = {
     async createRoom() {
-      return { code: "TESTROOM", token: "tok", seat: "Player1", playerCount: 2 };
+      return { code: "TESTROOM", token: "tok", hostToken: "host", seat: "Player1", seatId: "seat-1", playerCount: 2 };
     },
     async joinRoom() {
-      return { token: "tok", seat: "Player2" };
+      return { token: "tok", requestId: "request-1", status: "pending" };
     },
+    async listRooms() { return []; },
+    async requestRejoin() { return { token: "tok", requestId: "request-1", status: "pending" }; },
+    async getJoinRequest() { return { status: "pending" as const, code: "TESTROOM" }; },
+    async getHostRoom() {
+      return {
+        code: "TESTROOM", status: "waiting" as const, playerCount: 2, seats: [], requests: [],
+        canStart: false, orderSelected: false, orderLocked: false,
+      };
+    },
+    async approveRequest() {},
+    async dismissRequest() {},
+    async dismissSeat() {},
+    async setSeatOrder() {},
+    async startRoom() {},
+    async closeRoom() {},
+    async heartbeat() {},
     async play(_code, _token, card) {
       calls.play.push(card);
     },
@@ -63,8 +79,8 @@ const BASE: Projection = {
   status: "active",
   playerCount: 2,
   seats: [
-    { seat: "Player1", occupied: true, you: true },
-    { seat: "Player2", occupied: true, you: false },
+    { seat: "Player1", seatId: "seat-1", occupied: true, you: true, isBot: false, connection: "connected" },
+    { seat: "Player2", seatId: "seat-2", occupied: true, you: false, isBot: false, connection: "disconnected" },
   ],
   session: {
     players: ["Player1", "Player2"],
@@ -100,7 +116,7 @@ const BASE: Projection = {
 async function openRoom(fake: ReturnType<typeof fakeClient>): Promise<void> {
   render(<OnlinePage client={fake.client} />);
   fireEvent.click(screen.getByRole("button", { name: "Create room" }));
-  await screen.findByText(/share this code/i, undefined, { timeout: 5000 });
+  await screen.findByText(/TESTROOM/, undefined, { timeout: 5000 });
 }
 
 describe("the online match view renders the server's projection and dispatches intents (TASK-038)", () => {

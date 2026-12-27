@@ -25,11 +25,66 @@ import type {
 /** One seat's public row: taken, and whether it is the viewer. */
 export interface SeatView {
   readonly seat: PlayerId;
+  /** Stable, room-unique identity; unlike `seat`, this does not change when order is set. */
+  readonly seatId: string;
   readonly occupied: boolean;
   readonly you: boolean;
   readonly isBot: boolean;
+  readonly connection: "connected" | "disconnected" | "pending" | "dismissed" | "empty";
   /** Public display name for this seat; absent for unnamed human seats. */
   readonly displayName?: string;
+}
+
+export interface PublicRoom {
+  readonly code: string;
+  readonly status: "waiting" | "active" | "over";
+  readonly playerCount: number;
+  readonly occupiedCount: number;
+  readonly connectedCount: number;
+  readonly disconnectedCount: number;
+  readonly pendingCount: number;
+  readonly canJoin: boolean;
+  readonly updatedAt: string;
+}
+
+export interface JoinRequestCreated {
+  readonly requestId: string;
+  readonly token: string;
+  readonly status: "pending";
+}
+
+export interface JoinRequestStatus {
+  readonly status: "pending" | "approved" | "dismissed";
+  readonly code: string;
+  readonly seat?: PlayerId;
+  readonly seatId?: string;
+}
+
+export interface HostSeatView {
+  readonly seat: PlayerId;
+  readonly seatId: string;
+  readonly isBot: boolean;
+  readonly displayName: string;
+  readonly connection: "connected" | "disconnected" | "pending" | "dismissed" | "empty";
+}
+
+export interface HostRequestView {
+  readonly requestId: string;
+  readonly displayName: string;
+  readonly kind: "join" | "rejoin";
+  readonly seatId?: string;
+  readonly createdAt: string;
+}
+
+export interface HostRoomView {
+  readonly code: string;
+  readonly status: "waiting" | "active" | "over";
+  readonly playerCount: number;
+  readonly seats: readonly HostSeatView[];
+  readonly requests: readonly HostRequestView[];
+  readonly canStart: boolean;
+  readonly orderSelected: boolean;
+  readonly orderLocked: boolean;
 }
 
 /** The public match view the server pushes to one client. */
@@ -88,12 +143,12 @@ export interface Projection {
 export interface CreatedRoom {
   readonly code: string;
   readonly token: string;
+  /** Separate credential for host-only room management. */
+  readonly hostToken: string;
   readonly seat: PlayerId;
+  readonly seatId: string;
   readonly playerCount: number;
 }
 
-/** The seat the server granted on join. */
-export interface JoinedRoom {
-  readonly token: string;
-  readonly seat: PlayerId;
-}
+/** The result of requesting a seat; admission is completed by the host. */
+export type JoinedRoom = JoinRequestCreated;

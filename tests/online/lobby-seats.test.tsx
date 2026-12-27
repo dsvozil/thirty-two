@@ -16,11 +16,27 @@ function spyClient(): { client: OnlineClient; created: { playerCount: number; bo
   const client: OnlineClient = {
     async createRoom(playerCount = 2, bots = 0): Promise<CreatedRoom> {
       created.push({ playerCount, bots });
-      return { code: "ROOM01", token: "tok", seat: "Player1", playerCount };
+      return { code: "ROOM01", token: "tok", hostToken: "host", seat: "Player1", seatId: "seat-1", playerCount };
     },
     async joinRoom() {
-      return { token: "tok", seat: "Player2" };
+      return { token: "tok", requestId: "request-1", status: "pending" };
     },
+    async listRooms() { return []; },
+    async requestRejoin() { return { token: "tok", requestId: "request-1", status: "pending" }; },
+    async getJoinRequest() { return { status: "pending" as const, code: "ROOM01" }; },
+    async getHostRoom() {
+      return {
+        code: "ROOM01", status: "waiting" as const, playerCount: 2, seats: [], requests: [],
+        canStart: false, orderSelected: false, orderLocked: false,
+      };
+    },
+    async approveRequest() {},
+    async dismissRequest() {},
+    async dismissSeat() {},
+    async setSeatOrder() {},
+    async startRoom() {},
+    async closeRoom() {},
+    async heartbeat() {},
     async play() {},
     async bid() {},
     openEvents() {
@@ -50,7 +66,7 @@ describe("TST-096 the online lobby picks the table size + bot count (TASK-046 / 
     fireEvent.change(screen.getByLabelText("Players at the table"), { target: { value: "4" } });
     fireEvent.change(screen.getByLabelText("Bots (run by the server)"), { target: { value: "2" } });
     fireEvent.click(screen.getByRole("button", { name: "Create room" }));
-    await screen.findByText(/share this code/i);
+    await screen.findByText(/ROOM01/);
 
     expect(spy.created).toEqual([{ playerCount: 4, bots: 2 }]);
   });
@@ -82,17 +98,15 @@ describe("TST-096 the online lobby picks the table size + bot count (TASK-046 / 
     expect(screen.getByText(/Free human seats: 1/)).toBeTruthy();
   });
 
-  it("after create, shows the room code and how many humans can still join", async () => {
+  it("after create, keeps the room code visible for host management", async () => {
     const spy = spyClient();
     render(<OnlinePage client={spy.client} />);
 
     fireEvent.change(screen.getByLabelText("Players at the table"), { target: { value: "4" } });
     fireEvent.change(screen.getByLabelText("Bots (run by the server)"), { target: { value: "1" } });
     fireEvent.click(screen.getByRole("button", { name: "Create room" }));
-    await screen.findByText(/share this code/i);
+    await screen.findByText(/ROOM01/);
 
-    // 4 seats − 1 bot − the creator = 2 humans can still join
     expect(screen.getByText(/ROOM01/)).toBeTruthy();
-    expect(screen.getByText(/2 players can still join/i)).toBeTruthy();
   });
 });

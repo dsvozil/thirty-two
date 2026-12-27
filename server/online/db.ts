@@ -35,6 +35,8 @@ export interface OnlineStore {
   saveRoom(code: string, state: string, now: string): void;
   /** Read a room by code, or `null` when it does not exist. */
   loadRoom(code: string): RoomRow | null;
+  /** Read every stored room; the service projects only public summary fields. */
+  listRooms(): RoomRow[];
   /** True when a room row exists for `code`. */
   roomExists(code: string): boolean;
   /** Delete a room; returns true when a row was removed. */
@@ -85,6 +87,9 @@ export function openStore(dbPath: string = process.env.ONLINE_DB ?? DEFAULT_DB_P
   const selectByCode = db.prepare(
     `SELECT code, state, created_at, updated_at FROM rooms WHERE code = ?`,
   );
+  const selectAll = db.prepare(
+    `SELECT code, state, created_at, updated_at FROM rooms ORDER BY updated_at DESC`,
+  );
   const existsByCode = db.prepare(`SELECT 1 AS present FROM rooms WHERE code = ?`);
   const deleteByCode = db.prepare(`DELETE FROM rooms WHERE code = ?`);
   const countAll = db.prepare(`SELECT COUNT(*) AS n FROM rooms`);
@@ -105,6 +110,15 @@ export function openStore(dbPath: string = process.env.ONLINE_DB ?? DEFAULT_DB_P
         created_at: String(row.created_at),
         updated_at: String(row.updated_at),
       };
+    },
+    listRooms() {
+      const rows = selectAll.all() as { code: unknown; state: unknown; created_at: unknown; updated_at: unknown }[];
+      return rows.map((row) => ({
+        code: String(row.code),
+        state: String(row.state),
+        created_at: String(row.created_at),
+        updated_at: String(row.updated_at),
+      }));
     },
     roomExists(code) {
       return existsByCode.get(code) !== undefined;
