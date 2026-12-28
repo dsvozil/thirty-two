@@ -299,8 +299,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
       {/* The shared points panel (Scoreboard, REQ-014 / TASK-073 — a lean leaderboard) and
           history panel (TrickHistory, REQ-013). */}
       <div className="online-results-section" style={{ position: "relative", isolation: "isolate", display: "grid", gap: "0.5rem", minWidth: 0, width: "100%", maxWidth: "100%", overflow: "hidden", boxSizing: "border-box" }}>
-        <OnlineNewsTicker projection={projection} />
-      <Scoreboard
+        <Scoreboard
         players={session.players}
         human={seat}
         points={session.roundScores}
@@ -369,6 +368,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
 
       </div>
 
+      <footer className="online-news-footer" style={{ flex: "0 0 44px", height: 44, minWidth: 0, width: "100%", overflow: "hidden", position: "relative" }}><OnlineNewsTicker projection={projection} /></footer>
       {showOverlay && resolved !== null && resolved.winner !== undefined && (
         <TrickResultOverlay
           trick={resolved}

@@ -47,7 +47,7 @@ export function headerButtonStyle(): CSSProperties {
 export function BoardChrome({ progress, turn = null, bidVsMax = null, onOpenMenu, onHelp, roomCode, hostControls, onLeave }: BoardChromeProps) {
   return (
     <header className="game-header" style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "0.35rem 0.75rem", minWidth: 0 }}>
-      <h1 style={{ margin: 0, fontSize: "1rem", whiteSpace: "nowrap" }}>Thirty-Two <small>ONLINE</small></h1>
+      <h1 style={{ margin: 0, fontSize: "1rem", whiteSpace: "nowrap" }}>Thirty-Two <small>ONLINE</small> <small>· Round {progress.round} of {progress.rounds}</small></h1>
       {/* RVW-948: the in-match appbar meta — the round of the match and the trick of the round
           (REQ-008 header; the same pyramid/round arithmetic as the status region).
           RVW-1015: a SHORT visible turn cue (from the shared `phrases`) so the player can see
@@ -57,7 +57,7 @@ export function BoardChrome({ progress, turn = null, bidVsMax = null, onOpenMenu
           bid-vs-max pressure visible on the round line (the shared `BidVsMaxBadge`, no rule
           re-derived). Hidden before bidding starts (the bid-run paragraph carries it then). */}
       <p className="game-header-meta" style={{ margin: 0, color: colors.text, fontSize: "0.78rem", flex: "1 1 180px", minWidth: 0 }}>
-        Round {progress.round} of {progress.rounds} · trick {progress.trick}/{progress.tricks}
+        Trick {progress.trick}/{progress.tricks}
         {turn !== null && (
           <>
             {" · "}
