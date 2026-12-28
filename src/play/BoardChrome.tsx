@@ -9,7 +9,8 @@
 //
 // It renders no rule: the progress figures are the engine's `roundProgress` selector and the
 // bid-vs-max badge is the shared `BidVsMaxBadge` (REQ-007 AC6).
-import { useRef, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import type { BidVsMax, RoundProgress } from "../game";
 import { colors } from "../theme";
 import BidVsMaxBadge from "./BidVsMaxBadge";
@@ -46,16 +47,34 @@ export function headerButtonStyle(): CSSProperties {
 }
 
 function popupStyle(): CSSProperties {
-  return { position: "fixed", inset: "auto", top: "max(12px, env(safe-area-inset-top))",
+  return { position: "fixed", zIndex: 2147483647, top: "max(12px, env(safe-area-inset-top))",
     left: "12px", right: "12px", margin: "0 auto", width: "min(440px, calc(100vw - 24px))",
     maxHeight: "min(75dvh, 650px)", overflowY: "auto", overscrollBehavior: "contain",
     background: colors.dialogSurface, color: colors.text, border: `1px solid ${colors.dialogBorder}`,
     borderRadius: 10, padding: "0.75rem", boxSizing: "border-box", boxShadow: "0 12px 40px #0005" };
 }
 export function BoardChrome({ progress, turn = null, bidVsMax = null, onOpenMenu, onHelp, roomCode, hostControls, onLeave, historyContent }: BoardChromeProps) {
-  const historyRef = useRef<HTMLDivElement>(null);
-  const roomRef = useRef<HTMLDivElement>(null);
+  const [openPanel, setOpenPanel] = useState<"history" | "room" | null>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (openPanel === null) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") { setOpenPanel(null); triggerRef.current?.focus(); }
+    };
+    const closeOutside = (event: PointerEvent) => {
+      if (event.target instanceof Node && !panelRef.current?.contains(event.target) && !triggerRef.current?.contains(event.target)) setOpenPanel(null);
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    document.addEventListener("pointerdown", closeOutside);
+    return () => { document.removeEventListener("keydown", closeOnEscape); document.removeEventListener("pointerdown", closeOutside); };
+  }, [openPanel]);
+  const toggle = (panel: "history" | "room", button: HTMLButtonElement) => {
+    triggerRef.current = button;
+    setOpenPanel(current => current === panel ? null : panel);
+  };
   return (
+    <>
     <header className="game-header" style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "0.35rem 0.75rem", minWidth: 0 }}>
       <h1 style={{ margin: 0, fontSize: "1rem", whiteSpace: "nowrap" }}>Thirty-Two <small>ONLINE</small> <small>· Round {progress.round} of {progress.rounds}</small></h1>
       {/* RVW-948: the in-match appbar meta — the round of the match and the trick of the round
@@ -104,20 +123,30 @@ export function BoardChrome({ progress, turn = null, bidVsMax = null, onOpenMenu
             How to play
           </button>
         )}
-        {historyContent !== undefined && (<>
-          <button type="button" style={headerButtonStyle()} onClick={() => historyRef.current?.togglePopover()}>History</button>
-          <div ref={historyRef} popover="auto" aria-label="Trick history" style={popupStyle()}>{historyContent}</div>
-        </>)}
-        {roomCode !== undefined && (<>
-          <button type="button" style={headerButtonStyle()} onClick={() => roomRef.current?.togglePopover()}>Room</button>
-          <div ref={roomRef} popover="auto" aria-label="Room controls" style={popupStyle()}>
+        {historyContent !== undefined && (
+          <button type="button" aria-expanded={openPanel === "history"} style={headerButtonStyle()} onClick={e => toggle("history", e.currentTarget)}>History</button>
+        )}
+        {roomCode !== undefined && (
+          <button type="button" aria-expanded={openPanel === "room"} style={headerButtonStyle()} onClick={e => toggle("room", e.currentTarget)}>Room</button>
+        )}
+      </div>
+    </header>
+    {openPanel !== null && typeof document !== "undefined" && createPortal(
+      <div ref={panelRef} role="dialog" aria-modal="false" aria-label={openPanel === "history" ? "Trick history" : "Room controls"} style={popupStyle()}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 8 }}>
+          <strong>{openPanel === "history" ? "History" : "Room"}</strong>
+          <button type="button" onClick={() => { setOpenPanel(null); triggerRef.current?.focus(); }} style={headerButtonStyle()}>Close</button>
+        </div>
+        {openPanel === "history" ? historyContent : (
+          <div style={{ display: "grid", gap: "0.75rem" }}>
             <p style={{ margin: 0 }}>Room: <strong data-testid="room-code">{roomCode}</strong></p>
-            <button type="button" onClick={() => void navigator.clipboard?.writeText(roomCode)} style={headerButtonStyle()}>Copy room number</button>
+            <button type="button" onClick={() => { if (roomCode) void navigator.clipboard?.writeText(roomCode); }} style={headerButtonStyle()}>Copy room number</button>
             {hostControls}
             {onLeave && <button type="button" onClick={() => { if (window.confirm("Really leave?")) onLeave(); }} style={headerButtonStyle()}>Leave</button>}
           </div>
-        </>)}
-      </div>
-    </header>
+        )}
+      </div>, document.body
+    )}
+    </>
   );
 }
