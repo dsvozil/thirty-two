@@ -37,6 +37,7 @@ export interface BoardChromeProps {
   readonly roomCode?: string;
   readonly hostControls?: ReactNode;
   readonly onLeave?: () => void;
+  readonly historyContent?: ReactNode;
 }
 
 /** A header action button (keeps the >= 44px touch floor — REQ-018 AC2 / RVW-158). */
@@ -44,7 +45,7 @@ export function headerButtonStyle(): CSSProperties {
   return { padding: "0.4rem 0.8rem", minHeight: 44, cursor: "pointer" };
 }
 
-export function BoardChrome({ progress, turn = null, bidVsMax = null, onOpenMenu, onHelp, roomCode, hostControls, onLeave }: BoardChromeProps) {
+export function BoardChrome({ progress, turn = null, bidVsMax = null, onOpenMenu, onHelp, roomCode, hostControls, onLeave, historyContent }: BoardChromeProps) {
   return (
     <header className="game-header" style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "0.35rem 0.75rem", minWidth: 0 }}>
       <h1 style={{ margin: 0, fontSize: "1rem", whiteSpace: "nowrap" }}>Thirty-Two <small>ONLINE</small> <small>· Round {progress.round} of {progress.rounds}</small></h1>
@@ -88,6 +89,18 @@ export function BoardChrome({ progress, turn = null, bidVsMax = null, onOpenMenu
           <button
             type="button"
             onClick={(event) => onHelp(event.currentTarget)}
+        {historyContent !== undefined && (
+          <details style={{ position: "relative" }}>
+            <summary style={{ ...headerButtonStyle(), display: "flex", alignItems: "center",
+              border: "1px solid currentColor", borderRadius: 6, cursor: "pointer" }}>History</summary>
+            <div style={{ position: "absolute", right: 0, top: "100%", zIndex: 40,
+              width: "min(85vw, 440px)", maxHeight: "65dvh", overflowY: "auto",
+              background: colors.dialogSurface, border: `1px solid ${colors.dialogBorder}`,
+              borderRadius: 8, padding: "0.75rem", boxSizing: "border-box" }}>
+              {historyContent}
+            </div>
+          </details>
+        )}
             style={headerButtonStyle()}
           >
             How to play
