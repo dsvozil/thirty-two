@@ -5,6 +5,7 @@ import type { Projection } from "./protocol";
 import { defaultSeatName } from "./seatNames";
 
 const CREDIT = "32-inspired by Neanderthaler by dsvozil";
+const MACH_QA = "Q&A: Who is a dimensionless quantity in fluid dynamics representing the ratio of flow velocity past a boundary to the local speed of sound named after: Mach!";
 type News = { id: number; text: string };
 
 /** One-line, projection-driven match news. No game rules are recomputed. */
@@ -69,6 +70,7 @@ export function OnlineNewsTicker({ projection }: { readonly projection: Projecti
       additions.push({ id: nextId.current++, text });
       eventCount.current++;
       if (eventCount.current % 3 === 0) additions.push({ id: nextId.current++, text: CREDIT });
+      if (eventCount.current % 5 === 0) additions.push({ id: nextId.current++, text: MACH_QA });
     }
     setItems(existing => [...existing, ...additions].slice(-30));
   }, [projection, current]);

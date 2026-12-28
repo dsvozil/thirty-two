@@ -9,7 +9,7 @@
 //
 // It renders no rule: the progress figures are the engine's `roundProgress` selector and the
 // bid-vs-max badge is the shared `BidVsMaxBadge` (REQ-007 AC6).
-import type { CSSProperties, ReactNode } from "react";
+import { useRef, type CSSProperties, type ReactNode } from "react";
 import type { BidVsMax, RoundProgress } from "../game";
 import { colors } from "../theme";
 import BidVsMaxBadge from "./BidVsMaxBadge";
@@ -45,7 +45,16 @@ export function headerButtonStyle(): CSSProperties {
   return { padding: "0.4rem 0.8rem", minHeight: 44, cursor: "pointer" };
 }
 
+function popupStyle(): CSSProperties {
+  return { position: "fixed", inset: "auto", top: "max(12px, env(safe-area-inset-top))",
+    left: "12px", right: "12px", margin: "0 auto", width: "min(440px, calc(100vw - 24px))",
+    maxHeight: "min(75dvh, 650px)", overflowY: "auto", overscrollBehavior: "contain",
+    background: colors.dialogSurface, color: colors.text, border: `1px solid ${colors.dialogBorder}`,
+    borderRadius: 10, padding: "0.75rem", boxSizing: "border-box", boxShadow: "0 12px 40px #0005" };
+}
 export function BoardChrome({ progress, turn = null, bidVsMax = null, onOpenMenu, onHelp, roomCode, hostControls, onLeave, historyContent }: BoardChromeProps) {
+  const historyRef = useRef<HTMLDivElement>(null);
+  const roomRef = useRef<HTMLDivElement>(null);
   return (
     <header className="game-header" style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "0.35rem 0.75rem", minWidth: 0 }}>
       <h1 style={{ margin: 0, fontSize: "1rem", whiteSpace: "nowrap" }}>Thirty-Two <small>ONLINE</small> <small>· Round {progress.round} of {progress.rounds}</small></h1>
@@ -95,27 +104,19 @@ export function BoardChrome({ progress, turn = null, bidVsMax = null, onOpenMenu
             How to play
           </button>
         )}
-        {historyContent !== undefined && (
-          <details style={{ position: "relative" }}>
-            <summary style={{ ...headerButtonStyle(), display: "flex", alignItems: "center",
-              border: "1px solid currentColor", borderRadius: 6, cursor: "pointer" }}>History</summary>
-            <div style={{ position: "absolute", right: 0, top: "100%", zIndex: 40,
-              width: "min(85vw, 440px)", maxHeight: "65dvh", overflowY: "auto",
-              background: colors.dialogSurface, border: `1px solid ${colors.dialogBorder}`,
-              borderRadius: 8, padding: "0.75rem", boxSizing: "border-box" }}>
-              {historyContent}
-            </div>
-          </details>
-        )}
-        {roomCode !== undefined && <details style={{ position: "relative" }}>
-          <summary style={{ ...headerButtonStyle(), border: `1px solid ${colors.dialogBorder}`, borderRadius: 6, cursor: "pointer" }}>Room</summary>
-          <div style={{ position: "absolute", right: 0, top: "100%", zIndex: 30, width: "min(85vw, 370px)", maxHeight: "65dvh", overflowY: "auto", padding: "0.75rem", background: colors.dialogSurface, border: `1px solid ${colors.dialogBorder}`, borderRadius: 8, display: "grid", gap: "0.75rem", boxSizing: "border-box" }}>
+        {historyContent !== undefined && (<>
+          <button type="button" style={headerButtonStyle()} onClick={() => historyRef.current?.togglePopover()}>History</button>
+          <div ref={historyRef} popover="auto" aria-label="Trick history" style={popupStyle()}>{historyContent}</div>
+        </>)}
+        {roomCode !== undefined && (<>
+          <button type="button" style={headerButtonStyle()} onClick={() => roomRef.current?.togglePopover()}>Room</button>
+          <div ref={roomRef} popover="auto" aria-label="Room controls" style={popupStyle()}>
             <p style={{ margin: 0 }}>Room: <strong data-testid="room-code">{roomCode}</strong></p>
             <button type="button" onClick={() => void navigator.clipboard?.writeText(roomCode)} style={headerButtonStyle()}>Copy room number</button>
             {hostControls}
             {onLeave && <button type="button" onClick={() => { if (window.confirm("Really leave?")) onLeave(); }} style={headerButtonStyle()}>Leave</button>}
           </div>
-        </details>}
+        </>)}
       </div>
     </header>
   );

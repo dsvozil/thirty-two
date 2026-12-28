@@ -11,7 +11,7 @@
 // SECURITY (REQ-016 AC5 / DES-030): the view never derives a hidden hand. The only point at which
 // another player's hand is rendered is the server's SCOPED `blindReveal` payload, present during a
 // blind round's bidding window only — the view simply renders what the server chose to reveal.
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   bidVsMaxFromBids,
   botSeats,
@@ -61,14 +61,6 @@ export interface OnlineMatchProps {
 }
 
 export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostControls, error }: OnlineMatchProps) {
-  const ownPanelRef = useRef<HTMLDivElement>(null);
-  const [ownPanelBaseHeight, setOwnPanelBaseHeight] = useState<number | null>(null);
-  useLayoutEffect(() => {
-    const child = ownPanelRef.current?.querySelector(".player-hand, .blind-hand");
-    if (!(child instanceof HTMLElement)) return;
-    const natural = child.getBoundingClientRect().height;
-    if (natural > 0 && ownPanelBaseHeight === null) setOwnPanelBaseHeight(natural);
-  }, [ownPanelBaseHeight]);
   const session = projection.session;
   // TASK-053: remember the trick whose overlay the player dismissed, so a re-pushed projection
   // does not re-open it; a NEW resolved trick carries a new key and re-opens it.
@@ -217,7 +209,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
       </div>
       {/* RVW-1010 / RVW-1038: while the trick-result overlay is open the board is `inert` (SC
           2.4.3 / 1.3.2 — mirrors the local page). The overlay itself sits OUTSIDE this wrapper. */}
-      <div className="play-board online-game-scroll" inert={showOverlay} tabIndex={0} aria-label="Game board and results" style={{ flex: "1 1 auto", minHeight: 0, minWidth: 0, width: "100%", maxWidth: "100%", overflowY: "auto", overflowX: "hidden", overscrollBehavior: "contain", display: "grid", alignContent: "start", gap: "0.75rem", padding: "0.5rem", boxSizing: "border-box" }}>
+      <div className="play-board online-game-scroll" inert={showOverlay} tabIndex={0} aria-label="Game board and results" style={{ flex: "1 1 auto", minHeight: 0, minWidth: 0, width: "100%", maxWidth: "100%", overflowY: "auto", overflowX: "hidden", overscrollBehaviorY: "auto", WebkitOverflowScrolling: "touch", touchAction: "pan-y", scrollbarGutter: "stable", display: "grid", alignContent: "start", gap: "0.75rem", padding: "0.5rem", boxSizing: "border-box" }}>
         {/* RVW-1007 (REQ-008 AC8 / REQ-016 AC6): the SHARED board chrome — title, the "Round N of
             M · trick x/y" progress line and the in-match help / new-match controls — the SAME
             header the local page mounts, carrying the responsive `.game-header` classes the phone
@@ -309,21 +301,11 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
 
       {/* The shared points panel (Scoreboard, REQ-014 / TASK-073 — a lean leaderboard) and
           history panel (TrickHistory, REQ-013). */}
-      <section className="online-results-section" aria-label="Results" style={{ minWidth: 0, width: "100%", maxWidth: "100%" }}>
-        <Scoreboard
-        players={session.players}
-        human={seat}
-        points={session.roundScores}
-        tricksWon={session.tricksWon}
-        result={session.result}
-        names={displayNames}
-      />
-      </section>
+      
 
-      <div ref={ownPanelRef} className="own-player-panel-expanded"
+      <div className="own-player-panel-expanded"
         style={{ minWidth: 0, width: "100%", boxSizing: "border-box",
-          minHeight: ownPanelBaseHeight === null ? undefined : ownPanelBaseHeight * 3.5, display: "flex", flexDirection: "column" }}>
-        <style>{`.own-player-panel-expanded > .player-hand { flex: 1 0 auto; min-height: inherit; align-content: flex-start; box-sizing: border-box; }`}</style>
+          height: "auto" }}>
       {blind ? (
         // TASK-076 / REQ-016 AC6 (DES-027): the viewer's OWN bid/tricks pane is shown in a blind
         // round too — the SAME shared `BlindHand` (`SeatPane` + note) the local page uses, so the
@@ -373,6 +355,14 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
       )}
       </div>
 
+      <Scoreboard
+        players={session.players}
+        human={seat}
+        points={session.roundScores}
+        tricksWon={session.tricksWon}
+        result={session.result}
+        names={displayNames}
+      />
 
 
       {error !== null && error !== undefined && (
