@@ -296,6 +296,20 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
         />
       )}
 
+      {/* The shared points panel (Scoreboard, REQ-014 / TASK-073 — a lean leaderboard) and
+          history panel (TrickHistory, REQ-013). */}
+      <div className="online-results-section" style={{ position: "relative", isolation: "isolate", display: "grid", gap: "0.5rem", minWidth: 0, width: "100%", maxWidth: "100%", overflow: "hidden", boxSizing: "border-box" }}>
+        <OnlineNewsTicker projection={projection} />
+      <Scoreboard
+        players={session.players}
+        human={seat}
+        points={session.roundScores}
+        tricksWon={session.tricksWon}
+        result={session.result}
+        names={displayNames}
+      />
+      </div>
+
       {blind ? (
         // TASK-076 / REQ-016 AC6 (DES-027): the viewer's OWN bid/tricks pane is shown in a blind
         // round too — the SAME shared `BlindHand` (`SeatPane` + note) the local page uses, so the
@@ -343,18 +357,6 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
           }}
         />
       )}
-
-      {/* The shared points panel (Scoreboard, REQ-014 / TASK-073 — a lean leaderboard) and
-          history panel (TrickHistory, REQ-013). */}
-      <OnlineNewsTicker projection={projection} />
-      <Scoreboard
-        players={session.players}
-        human={seat}
-        points={session.roundScores}
-        tricksWon={session.tricksWon}
-        result={session.result}
-        names={displayNames}
-      />
 
       <TrickHistory tricks={finished} human={seat} players={session.players} names={displayNames} />
 
