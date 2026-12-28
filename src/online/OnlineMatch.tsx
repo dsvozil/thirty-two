@@ -11,7 +11,7 @@
 // SECURITY (REQ-016 AC5 / DES-030): the view never derives a hidden hand. The only point at which
 // another player's hand is rendered is the server's SCOPED `blindReveal` payload, present during a
 // blind round's bidding window only — the view simply renders what the server chose to reveal.
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import {
   bidVsMaxFromBids,
   botSeats,
@@ -64,7 +64,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
   const ownPanelRef = useRef<HTMLDivElement>(null);
   const [ownPanelBaseHeight, setOwnPanelBaseHeight] = useState<number | null>(null);
   useLayoutEffect(() => {
-    const child = ownPanelRef.current?.firstElementChild;
+    const child = ownPanelRef.current?.querySelector(".player-hand, .blind-hand");
     if (!(child instanceof HTMLElement)) return;
     const natural = child.getBoundingClientRect().height;
     if (natural > 0 && ownPanelBaseHeight === null) setOwnPanelBaseHeight(natural);
@@ -309,13 +309,21 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
 
       {/* The shared points panel (Scoreboard, REQ-014 / TASK-073 — a lean leaderboard) and
           history panel (TrickHistory, REQ-013). */}
-      <div className="online-results-section" style={{ position: "relative", isolation: "isolate", display: "grid", gap: "0.5rem", minWidth: 0, width: "100%", maxWidth: "100%", overflow: "hidden", boxSizing: "border-box" }}>
-
-      </div>
+      <section className="online-results-section" aria-label="Results" style={{ minWidth: 0, width: "100%", maxWidth: "100%" }}>
+        <Scoreboard
+        players={session.players}
+        human={seat}
+        points={session.roundScores}
+        tricksWon={session.tricksWon}
+        result={session.result}
+        names={displayNames}
+      />
+      </section>
 
       <div ref={ownPanelRef} className="own-player-panel-expanded"
         style={{ minWidth: 0, width: "100%", boxSizing: "border-box",
-          minHeight: ownPanelBaseHeight === null ? undefined : ownPanelBaseHeight * 3.5 }}>
+          minHeight: ownPanelBaseHeight === null ? undefined : ownPanelBaseHeight * 3.5, display: "flex", flexDirection: "column" }}>
+        <style>{`.own-player-panel-expanded > .player-hand { flex: 1 0 auto; min-height: inherit; align-content: flex-start; box-sizing: border-box; }`}</style>
       {blind ? (
         // TASK-076 / REQ-016 AC6 (DES-027): the viewer's OWN bid/tricks pane is shown in a blind
         // round too — the SAME shared `BlindHand` (`SeatPane` + note) the local page uses, so the
@@ -365,14 +373,6 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
       )}
       </div>
 
-      <Scoreboard
-        players={session.players}
-        human={seat}
-        points={session.roundScores}
-        tricksWon={session.tricksWon}
-        result={session.result}
-        names={displayNames}
-      />
 
 
       {error !== null && error !== undefined && (
