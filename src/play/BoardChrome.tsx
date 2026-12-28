@@ -9,7 +9,7 @@
 //
 // It renders no rule: the progress figures are the engine's `roundProgress` selector and the
 // bid-vs-max badge is the shared `BidVsMaxBadge` (REQ-007 AC6).
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties } from "react";
 import type { BidVsMax, RoundProgress } from "../game";
 import { colors } from "../theme";
 import BidVsMaxBadge from "./BidVsMaxBadge";
@@ -34,9 +34,7 @@ export interface BoardChromeProps {
   /** Opens the help overlay (REQ-008 AC8) — wired in both views. */
   readonly onHelp?: (opener: HTMLElement) => void;
   /** Asks to start a fresh match (REQ-008 AC6); omitted when the view has no such action. */
-  readonly roomCode?: string;
-  readonly hostControls?: ReactNode;
-  readonly onLeave?: () => void;
+  readonly onNewMatch?: () => void;
 }
 
 /** A header action button (keeps the >= 44px touch floor — REQ-018 AC2 / RVW-158). */
@@ -44,7 +42,7 @@ export function headerButtonStyle(): CSSProperties {
   return { padding: "0.4rem 0.8rem", minHeight: 44, cursor: "pointer" };
 }
 
-export function BoardChrome({ progress, turn = null, bidVsMax = null, onOpenMenu, onHelp, roomCode, hostControls, onLeave }: BoardChromeProps) {
+export function BoardChrome({ progress, turn = null, bidVsMax = null, onOpenMenu, onHelp, onNewMatch }: BoardChromeProps) {
   return (
     <header className="game-header">
       <h1 style={{ margin: 0 }}>Thirty-Two</h1>
@@ -93,15 +91,11 @@ export function BoardChrome({ progress, turn = null, bidVsMax = null, onOpenMenu
             How to play
           </button>
         )}
-        {roomCode !== undefined && <details style={{ position: "relative" }}>
-          <summary style={{ ...headerButtonStyle(), border: `1px solid ${colors.dialogBorder}`, borderRadius: 6 }}>Room</summary>
-          <div style={{ position: "absolute", right: 0, top: "100%", zIndex: 30, minWidth: 260, maxWidth: "90vw", maxHeight: "70vh", overflowY: "auto", padding: "0.75rem", background: colors.dialogSurface, border: `1px solid ${colors.dialogBorder}`, borderRadius: 8, display: "grid", gap: "0.75rem" }}>
-            <p>Room: <strong data-testid="room-code">{roomCode}</strong></p>
-            <button type="button" onClick={() => void navigator.clipboard?.writeText(roomCode)} style={headerButtonStyle()}>Copy room number</button>
-            {hostControls}
-            {onLeave && <button type="button" onClick={() => { if (window.confirm("Really leave?")) onLeave(); }} style={headerButtonStyle()}>Leave</button>}
-          </div>
-        </details>}
+        {onNewMatch !== undefined && (
+          <button type="button" onClick={() => onNewMatch()} style={headerButtonStyle()}>
+            New match
+          </button>
+        )}
       </div>
     </header>
   );

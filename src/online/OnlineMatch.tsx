@@ -11,7 +11,7 @@
 // SECURITY (REQ-016 AC5 / DES-030): the view never derives a hidden hand. The only point at which
 // another player's hand is rendered is the server's SCOPED `blindReveal` payload, present during a
 // blind round's bidding window only — the view simply renders what the server chose to reveal.
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   bidVsMaxFromBids,
   botSeats,
@@ -32,7 +32,6 @@ import { BoardChrome } from "../play/BoardChrome";
 import { BotHand } from "../play/BotHand";
 import { PlayerHand } from "../play/PlayerHand";
 import { Scoreboard } from "../play/Scoreboard";
-import { OnlineNewsTicker } from "./OnlineNewsTicker";
 import { StatusRegion } from "../play/StatusRegion";
 import { Table } from "../play/Table";
 import { TrickHistory } from "../play/TrickHistory";
@@ -46,7 +45,6 @@ import {
   turnText,
 } from "../play/phrases";
 import { seatIdentity, tintFor as makeTintFor } from "../play/seatIdentity";
-import { defaultSeatName } from "./seatNames";
 import type { Projection } from "./protocol";
 
 export interface OnlineMatchProps {
@@ -57,11 +55,11 @@ export interface OnlineMatchProps {
   /** Opens the help overlay (REQ-008 AC8) — the same in-match control as the local page. */
   readonly onHelp?: (opener: HTMLElement) => void;
   /** Asks to start a fresh match (REQ-008 AC6). */
-  readonly hostControls?: ReactNode;
+  readonly onNewMatch?: () => void;
   readonly error?: string | null;
 }
 
-export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostControls, error }: OnlineMatchProps) {
+export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, onNewMatch, error }: OnlineMatchProps) {
   const session = projection.session;
   // TASK-053: remember the trick whose overlay the player dismissed, so a re-pushed projection
   // does not re-open it; a NEW resolved trick carries a new key and re-opens it.
@@ -117,7 +115,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
         <p style={{ color: colors.text, letterSpacing: "0.15em" }} data-testid="room-code">
           {projection.code}
         </p>
-        <button type="button" onClick={() => { if (window.confirm("Really leave?")) onBack?.(); }} style={overlayButtonStyle()}>
+        <button type="button" onClick={onBack} style={overlayButtonStyle()}>
           Leave
         </button>
       </div>
@@ -129,12 +127,12 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
   let botNumber = 0;
   const displayNames = Object.fromEntries(session.players.map((player) => {
     const seatView = projection.seats.find((entry) => entry.seat === player);
-    const fallback = defaultSeatName(session.players.indexOf(player));
+    const fallback = player === seat ? "You" : player;
     const botFallback = seatView?.isBot ? `Bot${++botNumber}` : fallback;
     const name = seatView?.displayName?.trim() || botFallback;
     return [player, name];
   })) as Record<PlayerId, string>;
-  const ownDisplayName = displayNames[seat];
+  const ownDisplayName = projection.seats.find((entry) => entry.seat === seat)?.displayName ?? seat;
   const unavailableSeats = projection.seats.filter(
     (entry) => entry.connection === "disconnected" || entry.connection === "pending" || entry.connection === "dismissed",
   );
@@ -206,9 +204,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
         turn={turnText(session, seat, displayNames)}
         bidVsMax={playingBadge}
         onHelp={onHelp}
-        roomCode={projection.code}
-        hostControls={hostControls}
-        onLeave={onBack}
+        onNewMatch={onNewMatch}
       />
 
       <p style={{ margin: 0, color: colors.text }}>
@@ -346,7 +342,6 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
 
       {/* The shared points panel (Scoreboard, REQ-014 / TASK-073 — a lean leaderboard) and
           history panel (TrickHistory, REQ-013). */}
-      <OnlineNewsTicker projection={projection} />
       <Scoreboard
         players={session.players}
         human={seat}
@@ -364,7 +359,9 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
         </p>
       )}
 
-
+      <button type="button" onClick={onBack} style={overlayButtonStyle()}>
+        Leave
+      </button>
       </div>
 
       {showOverlay && resolved !== null && resolved.winner !== undefined && (

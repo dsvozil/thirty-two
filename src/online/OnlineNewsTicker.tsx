@@ -73,9 +73,9 @@ export function OnlineNewsTicker({ projection }: { readonly projection: Projecti
   }, [items.length]);
   const message = items[index % Math.max(1, items.length)]?.text ?? "Waiting for the next move…";
   return (
-    <section aria-label="Match news" className="online-news-ticker" style={{ position: "relative", overflow: "hidden", borderRadius: 8, background: "#17243a", color: "#fff", minHeight: 44, display: "flex", flex-wrap: "wrap", width: "5em", alignItems: "center" }}>
+    <section aria-label="Match news" className="online-news-ticker" style={{ position: "relative", overflow: "hidden", minWidth: 0, width: "100%", maxWidth: "100%", boxSizing: "border-box", contain: "inline-size", borderRadius: 8, background: "#17243a", color: "#fff", minHeight: 44, display: "flex", alignItems: "center" }}>
       <style>{`
-        .online-news-ticker .news-moving { display: inline-block; white-space: nowrap; animation: online-news-scroll 5s linear both; padding-left: 100%; }
+        .online-news-ticker .news-moving { display: inline-block; white-space: nowrap; max-width: none; width: max-content; animation: online-news-scroll 5s linear both; padding-left: 100%; }
         @keyframes online-news-scroll { from { transform: translateX(0); } to { transform: translateX(-100%); } }
         .online-news-ticker:hover .news-moving, .online-news-ticker:focus-within .news-moving { animation-play-state: paused; }
         @media (prefers-reduced-motion: reduce) { .online-news-ticker .news-moving { animation: none; padding-left: 0; white-space: normal; } }

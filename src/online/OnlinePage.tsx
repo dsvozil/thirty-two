@@ -54,6 +54,7 @@ export default function OnlinePage({ client, onBack, displayName }: OnlinePagePr
   const [room, setRoom] = useState<RoomRef | null>(null);
   const [credentials, setCredentials] = useState<StoredOnlineCredentials | null>(null);
   const [pendingRoom, setPendingRoom] = useState<PendingRoom | null>(null);
+  const [rejoinChoice, setRejoinChoice] = useState<StoredOnlineCredentials | null>(null);
   const [hostView, setHostView] = useState<HostRoomView | null>(null);
   const [publicRooms, setPublicRooms] = useState<readonly PublicRoom[]>([]);
   const [projection, setProjection] = useState<Projection | null>(null);
@@ -64,7 +65,7 @@ export default function OnlinePage({ client, onBack, displayName }: OnlinePagePr
   // opens OVER the online dialog so the room is preserved; a confirmed New match returns to the
   // lobby so the player can create/join again.
   const [help, setHelp] = useState(false);
-
+  const [confirmNew, setConfirmNew] = useState(false);
   function persistCredentials(next: StoredOnlineCredentials): void {
     setCredentials(next);
     try {
@@ -92,41 +93,9 @@ export default function OnlinePage({ client, onBack, displayName }: OnlinePagePr
         const saved = readOnlineCredentials();
         if (!active) return;
         if (saved === null) return;
-        setCredentials(saved);
-        const name = displayName?.trim() || saved.displayName || "";
-        if (saved.requestId !== undefined) {
-          setPendingRoom({
-            code: saved.code,
-            token: saved.token,
-            hostToken: saved.hostToken,
-            requestId: saved.requestId,
-            requestKind: saved.requestKind ?? "join",
-            displayName: name,
-            status: "pending",
-          });
-          return;
-        }
-        if (transport.requestRejoin === undefined) {
-          throw new Error("this client cannot restore a saved online seat");
-        }
-        const request = await transport.requestRejoin(saved.code, saved.token, name);
-        if (!active) return;
-        const next: StoredOnlineCredentials = {
-          ...saved,
-          requestId: request.requestId,
-          requestKind: "rejoin",
-          displayName: name,
-        };
-        persistCredentials(next);
-        setPendingRoom({
-          code: saved.code,
-          token: saved.token,
-          hostToken: saved.hostToken,
-          requestId: request.requestId,
-          requestKind: "rejoin",
-          displayName: name,
-          status: "pending",
-        });
+        // Do not contact an abandoned/corrupt room until the player opts in.
+        setRejoinChoice(saved);
+
       } catch (cause) {
         if (active) setError(cause instanceof Error ? cause.message : "could not restore the saved room");
       }
@@ -137,8 +106,47 @@ export default function OnlinePage({ client, onBack, displayName }: OnlinePagePr
     };
   }, [displayName, transport]);
 
+  async function chooseRejoin(): Promise<void> {
+    const saved = rejoinChoice;
+    if (saved === null || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const name = displayName?.trim() || saved.displayName || "";
+      if (saved.requestId !== undefined) {
+        setCredentials(saved);
+        setPendingRoom({ code: saved.code, token: saved.token, hostToken: saved.hostToken,
+          requestId: saved.requestId, requestKind: saved.requestKind ?? "join",
+          displayName: name, status: "pending" });
+      } else {
+        const request = await transport.requestRejoin(saved.code, saved.token, name);
+        const next: StoredOnlineCredentials = { ...saved, requestId: request.requestId,
+          requestKind: "rejoin", displayName: name };
+        persistCredentials(next);
+        setPendingRoom({ code: saved.code, token: saved.token, hostToken: saved.hostToken,
+          requestId: request.requestId, requestKind: "rejoin", displayName: name, status: "pending" });
+      }
+      setRejoinChoice(null);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not rejoin the saved room");
+      // Keep the choice visible so the player can discard broken credentials.
+    } finally {
+      setBusy(false);
+    }
+  }
+  function discardSavedGame(): void {
+    // This is a LOCAL discard, not a destructive server-side close.
+    setRejoinChoice(null);
+    setPendingRoom(null);
+    setRoom(null);
+    setProjection(null);
+    setHostView(null);
+    setError(null);
+    clearSavedCredentials();
+  }
+
   useEffect(() => {
-    if (room !== null || pendingRoom !== null || transport.listRooms === undefined) return undefined;
+    if (room !== null || pendingRoom !== null || rejoinChoice !== null || transport.listRooms === undefined) return undefined;
     let active = true;
     const refresh = async (): Promise<void> => {
       try {
@@ -154,7 +162,7 @@ export default function OnlinePage({ client, onBack, displayName }: OnlinePagePr
       active = false;
       clearInterval(timer);
     };
-  }, [pendingRoom, room, transport]);
+  }, [pendingRoom, rejoinChoice, room, transport]);
 
   useEffect(() => {
     if (pendingRoom === null || pendingRoom.status !== "pending" || transport.getJoinRequest === undefined) {
@@ -330,6 +338,14 @@ export default function OnlinePage({ client, onBack, displayName }: OnlinePagePr
 
   // RVW-1007 (REQ-008 AC6): a confirmed "New match" abandons this room and returns to the lobby
   // so the player can create or join a fresh one — never silently.
+  function handleConfirmedNewMatch(): void {
+    setConfirmNew(false);
+    setProjection(null);
+    setRoom(null);
+    setHostView(null);
+    clearSavedCredentials();
+  }
+
   async function hostAction(action: (code: string, token: string) => Promise<void>): Promise<void> {
     if (credentials?.hostToken === undefined) return;
     setBusy(true);
@@ -387,7 +403,20 @@ export default function OnlinePage({ client, onBack, displayName }: OnlinePagePr
         style={dialogPanelStyle()}
       >
         <h2 style={{ marginTop: 0, color: colors.text }}>Play online</h2>
-        {room === null && pendingRoom !== null ? (
+        {rejoinChoice !== null ? (
+          <section aria-label="Saved online game" style={{ display: "grid", gap: "0.75rem" }}>
+            <h3 style={{ margin: 0, color: colors.text }}>Saved game found</h3>
+            <p style={{ margin: 0, color: colors.text }}>
+              Room <strong>{rejoinChoice.code}</strong> was saved on this device.
+              You can request to rejoin, or discard this saved game and start fresh.
+            </p>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+              <button type="button" disabled={busy} onClick={() => void chooseRejoin()}>Rejoin game</button>
+              <button type="button" disabled={busy} onClick={discardSavedGame}>Discard saved game</button>
+            </div>
+            {error && <p role="alert" style={{ color: colors.text }}>{error}</p>}
+          </section>
+        ) : room === null && pendingRoom !== null ? (
           <div style={{ display: "grid", gap: "0.75rem" }}>
             <p role="status" style={{ color: colors.text }}>
               {pendingRoom.status === "pending"
@@ -480,14 +509,8 @@ export default function OnlinePage({ client, onBack, displayName }: OnlinePagePr
               />
             ) : (
               <>
-            <OnlineMatch
-              projection={projection}
-              onPlay={handlePlay}
-              onBid={handleBid}
-              onBack={() => { setRoom(null); setProjection(null); setHostView(null); clearSavedCredentials(); }}
-              onHelp={() => setHelp(true)}
-              hostControls={hostView !== null ? (
-<OnlineRoomPanel
+                {hostView !== null && (
+                  <OnlineRoomPanel
                     projection={projection}
                     hostView={hostView}
                     busy={busy}
@@ -501,9 +524,51 @@ export default function OnlinePage({ client, onBack, displayName }: OnlinePagePr
                       setHostView(null);
                     })}
                   />
-              ) : undefined}
+                )}
+            <OnlineMatch
+              projection={projection}
+              onPlay={handlePlay}
+              onBid={handleBid}
+              onBack={onBack}
+              onHelp={() => setHelp(true)}
+              onNewMatch={() => setConfirmNew(true)}
               error={error}
             />
+            {/* RVW-1007 (REQ-008 AC6): the New match asks first — the live room is never discarded
+                silently (mirrors the local page's confirmation). */}
+            {confirmNew && (
+              <div
+                role="alertdialog"
+                aria-label="Confirm new match"
+                style={{
+                  margin: "1rem 0",
+                  padding: "1rem",
+                  border: `1px solid ${colors.dialogBorder}`,
+                  borderRadius: 12,
+                  background: colors.dialogSurface,
+                }}
+              >
+                <p style={{ marginTop: 0, color: colors.text }}>
+                  Start a new match? This room will be left.
+                </p>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+                  <button
+                    type="button"
+                    onClick={handleConfirmedNewMatch}
+                    style={{ padding: "0.4rem 0.8rem", minHeight: 44, cursor: "pointer" }}
+                  >
+                    Start new match
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmNew(false)}
+                    style={{ padding: "0.4rem 0.8rem", minHeight: 44, cursor: "pointer" }}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
               </>
             )}
           </>
