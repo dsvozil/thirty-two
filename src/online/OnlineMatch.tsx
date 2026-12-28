@@ -355,6 +355,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
       )}
       </div>
 
+      <div>
       <Scoreboard
         players={session.players}
         human={seat}
@@ -363,7 +364,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
         result={session.result}
         names={displayNames}
       />
-
+      </div>
 
       {error !== null && error !== undefined && (
         <p role="alert" style={{ margin: 0, color: colors.text }}>
