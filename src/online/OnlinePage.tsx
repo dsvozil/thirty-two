@@ -65,7 +65,7 @@ export default function OnlinePage({ client, onBack, displayName }: OnlinePagePr
   // opens OVER the online dialog so the room is preserved; a confirmed New match returns to the
   // lobby so the player can create/join again.
   const [help, setHelp] = useState(false);
-  const [confirmNew, setConfirmNew] = useState(false);
+
   function persistCredentials(next: StoredOnlineCredentials): void {
     setCredentials(next);
     try {
@@ -338,14 +338,6 @@ export default function OnlinePage({ client, onBack, displayName }: OnlinePagePr
 
   // RVW-1007 (REQ-008 AC6): a confirmed "New match" abandons this room and returns to the lobby
   // so the player can create or join a fresh one — never silently.
-  function handleConfirmedNewMatch(): void {
-    setConfirmNew(false);
-    setProjection(null);
-    setRoom(null);
-    setHostView(null);
-    clearSavedCredentials();
-  }
-
   async function hostAction(action: (code: string, token: string) => Promise<void>): Promise<void> {
     if (credentials?.hostToken === undefined) return;
     setBusy(true);
@@ -400,9 +392,11 @@ export default function OnlinePage({ client, onBack, displayName }: OnlinePagePr
         aria-modal="true"
         aria-label="Play online"
         className="overlay-panel"
-        style={dialogPanelStyle()}
+        style={room !== null && projection?.session !== null && projection?.session !== undefined
+          ? { ...dialogPanelStyle(), display: "flex", flexDirection: "column", height: "min(92dvh, 980px)", maxHeight: "92dvh", width: "min(100%, 1100px)", maxWidth: "100%", minWidth: 0, overflow: "hidden", boxSizing: "border-box" }
+          : dialogPanelStyle()}
       >
-        <h2 style={{ marginTop: 0, color: colors.text }}>Play online</h2>
+        {(room === null || projection?.session == null) && <h2 style={{ marginTop: 0, color: colors.text }}>Play online</h2>}
         {rejoinChoice !== null ? (
           <section aria-label="Saved online game" style={{ display: "grid", gap: "0.75rem" }}>
             <h3 style={{ margin: 0, color: colors.text }}>Saved game found</h3>
@@ -509,8 +503,14 @@ export default function OnlinePage({ client, onBack, displayName }: OnlinePagePr
               />
             ) : (
               <>
-                {hostView !== null && (
-                  <OnlineRoomPanel
+            <OnlineMatch
+              projection={projection}
+              onPlay={handlePlay}
+              onBid={handleBid}
+              onBack={() => { setRoom(null); setProjection(null); setHostView(null); clearSavedCredentials(); }}
+              onHelp={() => setHelp(true)}
+              hostControls={hostView !== null ? (
+<OnlineRoomPanel
                     projection={projection}
                     hostView={hostView}
                     busy={busy}
@@ -524,51 +524,9 @@ export default function OnlinePage({ client, onBack, displayName }: OnlinePagePr
                       setHostView(null);
                     })}
                   />
-                )}
-            <OnlineMatch
-              projection={projection}
-              onPlay={handlePlay}
-              onBid={handleBid}
-              onBack={onBack}
-              onHelp={() => setHelp(true)}
-              onNewMatch={() => setConfirmNew(true)}
+              ) : undefined}
               error={error}
             />
-            {/* RVW-1007 (REQ-008 AC6): the New match asks first — the live room is never discarded
-                silently (mirrors the local page's confirmation). */}
-            {confirmNew && (
-              <div
-                role="alertdialog"
-                aria-label="Confirm new match"
-                style={{
-                  margin: "1rem 0",
-                  padding: "1rem",
-                  border: `1px solid ${colors.dialogBorder}`,
-                  borderRadius: 12,
-                  background: colors.dialogSurface,
-                }}
-              >
-                <p style={{ marginTop: 0, color: colors.text }}>
-                  Start a new match? This room will be left.
-                </p>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
-                  <button
-                    type="button"
-                    onClick={handleConfirmedNewMatch}
-                    style={{ padding: "0.4rem 0.8rem", minHeight: 44, cursor: "pointer" }}
-                  >
-                    Start new match
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setConfirmNew(false)}
-                    style={{ padding: "0.4rem 0.8rem", minHeight: 44, cursor: "pointer" }}
-                  >
-                    Cancel
-                  </button>
-                </div>
-              </div>
-            )}
               </>
             )}
           </>

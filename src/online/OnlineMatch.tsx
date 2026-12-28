@@ -11,7 +11,7 @@
 // SECURITY (REQ-016 AC5 / DES-030): the view never derives a hidden hand. The only point at which
 // another player's hand is rendered is the server's SCOPED `blindReveal` payload, present during a
 // blind round's bidding window only — the view simply renders what the server chose to reveal.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   bidVsMaxFromBids,
   botSeats,
@@ -32,6 +32,7 @@ import { BoardChrome } from "../play/BoardChrome";
 import { BotHand } from "../play/BotHand";
 import { PlayerHand } from "../play/PlayerHand";
 import { Scoreboard } from "../play/Scoreboard";
+import { OnlineNewsTicker } from "./OnlineNewsTicker";
 import { StatusRegion } from "../play/StatusRegion";
 import { Table } from "../play/Table";
 import { TrickHistory } from "../play/TrickHistory";
@@ -55,11 +56,11 @@ export interface OnlineMatchProps {
   /** Opens the help overlay (REQ-008 AC8) — the same in-match control as the local page. */
   readonly onHelp?: (opener: HTMLElement) => void;
   /** Asks to start a fresh match (REQ-008 AC6). */
-  readonly onNewMatch?: () => void;
+  readonly hostControls?: ReactNode;
   readonly error?: string | null;
 }
 
-export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, onNewMatch, error }: OnlineMatchProps) {
+export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostControls, error }: OnlineMatchProps) {
   const session = projection.session;
   // TASK-053: remember the trick whose overlay the player dismissed, so a re-pushed projection
   // does not re-open it; a NEW resolved trick carries a new key and re-opens it.
@@ -115,7 +116,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, onNewMa
         <p style={{ color: colors.text, letterSpacing: "0.15em" }} data-testid="room-code">
           {projection.code}
         </p>
-        <button type="button" onClick={onBack} style={overlayButtonStyle()}>
+        <button type="button" onClick={() => { if (window.confirm("Really leave?")) onBack?.(); }} style={overlayButtonStyle()}>
           Leave
         </button>
       </div>
@@ -191,25 +192,28 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, onNewMa
   }
 
   return (
-    <div style={{ display: "grid", gap: "0.75rem" }}>
-      {/* RVW-1010 / RVW-1038: while the trick-result overlay is open the board is `inert` (SC
-          2.4.3 / 1.3.2 — mirrors the local page). The overlay itself sits OUTSIDE this wrapper. */}
-      <div className="play-board" inert={showOverlay}>
-        {/* RVW-1007 (REQ-008 AC8 / REQ-016 AC6): the SHARED board chrome — title, the "Round N of
-            M · trick x/y" progress line and the in-match help / new-match controls — the SAME
-            header the local page mounts, carrying the responsive `.game-header` classes the phone
-            breakpoint (REQ-018) targets. */}
+    <div className="online-match-layout" style={{ display: "flex", flexDirection: "column", minWidth: 0, width: "100%", height: "100%", minHeight: 0 }}>
+      <div className="online-match-top" style={{ flex: "0 0 auto", minWidth: 0, padding: "0.35rem 0.5rem", borderBottom: `1px solid ${colors.dialogBorder}`, background: colors.dialogSurface }}>
       <BoardChrome
         progress={progress}
         turn={turnText(session, seat, displayNames)}
         bidVsMax={playingBadge}
         onHelp={onHelp}
-        onNewMatch={onNewMatch}
+        roomCode={projection.code}
+        hostControls={hostControls}
+        onLeave={onBack}
       />
+      </div>
+      {/* RVW-1010 / RVW-1038: while the trick-result overlay is open the board is `inert` (SC
+          2.4.3 / 1.3.2 — mirrors the local page). The overlay itself sits OUTSIDE this wrapper. */}
+      <div className="play-board online-game-scroll" inert={showOverlay} tabIndex={0} aria-label="Game board and results" style={{ flex: "1 1 auto", minHeight: 0, minWidth: 0, width: "100%", maxWidth: "100%", overflowY: "auto", overflowX: "hidden", overscrollBehavior: "contain", display: "grid", alignContent: "start", gap: "0.75rem", padding: "0.5rem", boxSizing: "border-box" }}>
+        {/* RVW-1007 (REQ-008 AC8 / REQ-016 AC6): the SHARED board chrome — title, the "Round N of
+            M · trick x/y" progress line and the in-match help / new-match controls — the SAME
+            header the local page mounts, carrying the responsive `.game-header` classes the phone
+            breakpoint (REQ-018) targets. */}
 
-      <p style={{ margin: 0, color: colors.text }}>
-        Room <strong style={{ letterSpacing: "0.15em" }}>{projection.code}</strong> · you are {ownDisplayName}
-      </p>
+
+      <p style={{ margin: 0, color: colors.text, fontSize: "0.85rem" }}>Playing as {ownDisplayName}</p>
       {unavailableSeats.length > 0 && (
         <p role="status" style={{ margin: 0, color: colors.text }}>
           Player status: {unavailableSeats.map((entry) =>
@@ -342,6 +346,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, onNewMa
 
       {/* The shared points panel (Scoreboard, REQ-014 / TASK-073 — a lean leaderboard) and
           history panel (TrickHistory, REQ-013). */}
+      <OnlineNewsTicker projection={projection} />
       <Scoreboard
         players={session.players}
         human={seat}
@@ -359,9 +364,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, onNewMa
         </p>
       )}
 
-      <button type="button" onClick={onBack} style={overlayButtonStyle()}>
-        Leave
-      </button>
+
       </div>
 
       {showOverlay && resolved !== null && resolved.winner !== undefined && (
