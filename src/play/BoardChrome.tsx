@@ -89,6 +89,12 @@ export function BoardChrome({ progress, turn = null, bidVsMax = null, onOpenMenu
           <button
             type="button"
             onClick={(event) => onHelp(event.currentTarget)}
+
+            style={headerButtonStyle()}
+          >
+            How to play
+          </button>
+        )}
         {historyContent !== undefined && (
           <details style={{ position: "relative" }}>
             <summary style={{ ...headerButtonStyle(), display: "flex", alignItems: "center",
@@ -100,11 +106,6 @@ export function BoardChrome({ progress, turn = null, bidVsMax = null, onOpenMenu
               {historyContent}
             </div>
           </details>
-        )}
-            style={headerButtonStyle()}
-          >
-            How to play
-          </button>
         )}
         {roomCode !== undefined && <details style={{ position: "relative" }}>
           <summary style={{ ...headerButtonStyle(), border: `1px solid ${colors.dialogBorder}`, borderRadius: 6, cursor: "pointer" }}>Room</summary>
