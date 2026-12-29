@@ -31,7 +31,7 @@ import { colors } from "../theme";
 import BidVsMaxBadge from "../play/BidVsMaxBadge";
 
 
-import { BoardChrome } from "../play/BoardChrome";
+import { createPortal } from "react-dom";
 
 
 import { Scoreboard } from "../play/Scoreboard";
@@ -76,6 +76,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
   // play — RVW-116), exactly like the local game. This holds the viewer's selected card id.
   const [selected, setSelected] = useState<string | null>(null);
   const [scoreOpen, setScoreOpen] = useState(false);
+  const [leanPanel, setLeanPanel] = useState<"history" | "room" | null>(null);
   // RVW-1010 / RVW-1038: the online board is `inert` behind the open overlay and focus is moved
   // in and RESTORED on dismiss, matching the local page (RVW-942 / RVW-115).
   const statusRef = useRef<HTMLDivElement>(null);
@@ -202,21 +203,17 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
 
   return (
     <div className="online-match-layout" style={{ display: "flex", flexDirection: "column", minWidth: 0, width: "100%", height: "100dvh", maxHeight: "100dvh", minHeight: 0, overflow: "hidden" }}>
-      <div className="online-match-top" style={{ flex: "0 0 auto", minWidth: 0, padding: "0.35rem 0.5rem", borderBottom: `1px solid ${colors.dialogBorder}`, background: colors.dialogSurface }}>
-      <BoardChrome
-        progress={progress}
-        turn={turnText(session, seat, displayNames)}
-        bidVsMax={playingBadge}
-        onHelp={onHelp}
-        roomCode={projection.code}
-        hostControls={hostControls}
-        onLeave={onBack}
-        historyContent={historyContent}
-      />
-      {/* GUI: Scores are accessible from the fixed header, not below the hand. */}
-      <button type="button" aria-expanded={scoreOpen} onClick={() => setScoreOpen(v => !v)}
-        style={{ minHeight: 44, marginTop: 4 }}>Scoreboard</button>
-      </div>
+      <style>{`.online-lean-actions button{min-height:32px;padding:3px 6px;border:1px solid #6b9279;border-radius:6px;background:#315e46;color:#fff;font-size:11px;white-space:nowrap;cursor:pointer}.online-lean-actions button:focus-visible{outline:3px solid #ffe18a}@media(max-width:360px){.online-lean-title{font-size:11px!important}.online-lean-actions{gap:2px!important}.online-lean-actions button{font-size:10px;padding:3px 4px}}.online-news-footer{line-height:1.1}.online-news-footer *{max-height:100%;box-sizing:border-box}`}</style>
+      {/* GUI V8: single-line online-only header. Shared BoardChrome remains untouched. */}
+      <header className="online-lean-header" style={{ flex: "0 0 auto", minWidth: 0, width: "100%", boxSizing: "border-box", display: "flex", alignItems: "center", gap: 4, padding: "2px 5px", background: colors.dialogSurface, borderBottom: `1px solid ${colors.dialogBorder}` }}>
+        <strong className="online-lean-title" style={{ fontSize: 13, lineHeight: 1.15, whiteSpace: "nowrap", marginRight: "auto" }}>Thirty-two online</strong>
+        <nav aria-label="Game controls" className="online-lean-actions" style={{ display: "flex", alignItems: "center", gap: 3, minWidth: 0 }}>
+          {onHelp && <button type="button" onClick={e => onHelp(e.currentTarget)} aria-label="How to play" title="How to play">?</button>}
+          <button type="button" aria-expanded={scoreOpen} onClick={() => { setLeanPanel(null); setScoreOpen(v => !v); }}>Scores</button>
+          <button type="button" aria-expanded={leanPanel === "history"} onClick={() => { setScoreOpen(false); setLeanPanel(v => v === "history" ? null : "history"); }}>History</button>
+          <button type="button" aria-expanded={leanPanel === "room"} onClick={() => { setScoreOpen(false); setLeanPanel(v => v === "room" ? null : "room"); }}>Room</button>
+        </nav>
+      </header>
       {/* RVW-1010 / RVW-1038: while the trick-result overlay is open the board is `inert` (SC
           2.4.3 / 1.3.2 — mirrors the local page). The overlay itself sits OUTSIDE this wrapper. */}
       <div className="play-board online-game-scroll" inert={false} tabIndex={0} aria-label="Game board and results" style={{ flex: "1 1 auto", minHeight: 0, minWidth: 0, width: "100%", maxWidth: "100%", overflowY: "auto", overflowX: "hidden", overscrollBehaviorY: "auto", WebkitOverflowScrolling: "touch", touchAction: "pan-y", display: "flex", flexDirection: "column", gap: "0.25rem", padding: "0.25rem", boxSizing: "border-box" }}>
@@ -290,13 +287,24 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
 
       </div>
 
+      {leanPanel && typeof document !== "undefined" && createPortal(
+        <div role="dialog" aria-label={leanPanel === "history" ? "Trick history" : "Room controls"}
+          className="online-lean-dialog" style={{ position: "fixed", zIndex: 9999, top: "max(8px, env(safe-area-inset-top))", left: 8, right: 8, margin: "0 auto", width: "min(440px, calc(100vw - 16px))", maxHeight: "75dvh", overflowY: "auto", background: colors.dialogSurface, color: colors.text, border: `1px solid ${colors.dialogBorder}`, borderRadius: 10, padding: 10, boxSizing: "border-box", boxShadow: "0 12px 40px #0007" }}>
+          <button type="button" onClick={() => setLeanPanel(null)} style={{ minHeight: 44, marginBottom: 6 }}>Close</button>
+          {leanPanel === "history" ? historyContent : <div style={{ display: "grid", gap: 8 }}>
+            <p style={{ margin: 0 }}>Room: <strong data-testid="room-code">{projection.code}</strong></p>
+            <button type="button" onClick={() => void navigator.clipboard?.writeText(projection.code)}>Copy room number</button>
+            {hostControls}
+            {onBack && <button type="button" onClick={() => { if (window.confirm("Really leave?")) onBack(); }}>Leave</button>}
+          </div>}
+        </div>, document.body)}
       {scoreOpen && <div role="dialog" aria-label="Scoreboard" className="online-score-dialog"
         style={{ position: "fixed", zIndex: 9999, inset: "max(12px, env(safe-area-inset-top)) 12px auto", margin: "auto", width: "min(440px, calc(100vw - 24px))", maxHeight: "75dvh", overflowY: "auto", background: colors.dialogSurface, border: `1px solid ${colors.dialogBorder}`, borderRadius: 12, padding: 12, boxSizing: "border-box", boxShadow: "0 12px 40px #0007" }}>
         <button type="button" onClick={() => setScoreOpen(false)} style={{ minHeight: 44, marginBottom: 8 }}>Close scoreboard</button>
         <Scoreboard players={session.players} human={seat} points={session.roundScores}
           tricksWon={session.tricksWon} result={session.result} names={displayNames} />
       </div>}
-      <footer className="online-news-footer" style={{ flex: "0 0 44px", height: 44, minWidth: 0, width: "100%", overflow: "hidden", position: "relative" }}><OnlineRoundTicker projection={projection} roundKey={roundKey} roundNumber={resolvedSummary.round} scores={roundScores} players={session.players} names={displayNames} /></footer>
+      <footer className="online-news-footer" style={{ flex: "0 0 auto", height: "calc(27px + env(safe-area-inset-bottom, 0px))", paddingBottom: "env(safe-area-inset-bottom, 0px)", boxSizing: "border-box", minWidth: 0, width: "100%", overflow: "hidden", position: "relative", margin: 0 }}><OnlineRoundTicker projection={projection} roundKey={roundKey} roundNumber={resolvedSummary.round} scores={roundScores} players={session.players} names={displayNames} /></footer>
       {false && showOverlay && resolved !== null && resolved.winner !== undefined && (
         <TrickResultOverlay
           trick={resolved}
@@ -383,7 +391,7 @@ function OnlineRoundTicker({ projection, roundKey, roundNumber, scores, players,
   }, [roundKey]);
   if (!scores || pass === 0) return <OnlineNewsTicker projection={projection} />;
   const summary = players.map(p => `${names[p]} ${scores[p] >= 0 ? "+" : ""}${scores[p]}`).join(" · ");
-  return <div role="status" style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", overflow: "hidden", padding: "0 10px", background: "#244637", color: "white", boxSizing: "border-box" }}>
+  return <div role="status" style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", overflow: "hidden", padding: "0 5px", background: "#244637", color: "white", fontSize: 11, boxSizing: "border-box" }}>
     <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }} title={summary}>Round {roundNumber}: {summary} ({pass}/3)</span>
   </div>;
 }
