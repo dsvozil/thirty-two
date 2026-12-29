@@ -63,10 +63,10 @@ export interface OnlineMatchProps {
   readonly error?: string | null;
 }
 
-export // GUI: Header button artwork is rendered entirely through inline React styles.
+// GUI: Header button artwork is rendered entirely through inline React styles.
 const headerButton = { minHeight:30, padding:"3px 9px", border:"1px solid #bd985b", borderRadius:8, background:"linear-gradient(180deg,#496b4c,#163d2c)", color:"#f7e6b9", fontSize:11, fontWeight:800, whiteSpace:"nowrap" as const, boxShadow:"inset 0 1px 0 #ffffff33,0 2px 5px #0006", cursor:"pointer" };
 
-function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostControls, error }: OnlineMatchProps) {
+export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostControls, error }: OnlineMatchProps) {
   const session = projection.session;
   // TASK-053: remember the trick whose overlay the player dismissed, so a re-pushed projection
   // does not re-open it; a NEW resolved trick carries a new key and re-opens it.
