@@ -219,7 +219,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
       </header>
       {/* RVW-1010 / RVW-1038: while the trick-result overlay is open the board is `inert` (SC
           2.4.3 / 1.3.2 — mirrors the local page). The overlay itself sits OUTSIDE this wrapper. */}
-      <div className="play-board online-game-scroll" inert={false} tabIndex={0} aria-label="Game board and results" style={{ flex: "1 1 auto", minHeight: 0, minWidth: 0, width: "100%", maxWidth: "100%", overflowY: "hidden", overflowX: "hidden", overscrollBehaviorY: "auto", WebkitOverflowScrolling: "touch", touchAction: "pan-y", display: "flex", flexDirection: "column", gap: 0, padding: 0, boxSizing: "border-box" }}>
+      <div className="play-board online-game-scroll" inert={false} tabIndex={0} aria-label="Game board and results" style={{ flex: "1 1 auto", minHeight: 0, minWidth: 0, width: "100%", maxWidth: "100%", overflowY: "auto", overflowX: "hidden", overscrollBehaviorY: "contain", WebkitOverflowScrolling: "touch", touchAction: "pan-y", display: "flex", flexDirection: "column", gap: 0, padding: 0, boxSizing: "border-box" }}>
         {/* RVW-1007 (REQ-008 AC8 / REQ-016 AC6): the SHARED board chrome — title, the "Round N of
             M · trick x/y" progress line and the in-match help / new-match controls — the SAME
             header the local page mounts, carrying the responsive `.game-header` classes the phone
@@ -262,6 +262,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
         bidTotal={`Bids toward ${session.roundSize} tricks`}
         resolvedKey={resolvedKey} resolvedPlays={resolved?.plays ?? []}
         winner={resolved?.winner ?? null} roundKey={roundKey} roundScores={roundScores}
+        roundNumber={progress.round}
         canBid={yourBid}
         bidPanel={yourBid ? <OnlineBidPanel legalBids={session.legalBids} bidVsMax={bidRunBadge} tricks={session.roundSize}
           isLast={session.isLastBidder} equaliser={session.bidEqualiser} onBid={amount => {
@@ -298,7 +299,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
           tricksWon={session.tricksWon} result={session.result} names={displayNames} />
       </div>}
 
-      {/* GUI: fixed-height, full-width felt ticker. Notifications never overlap the table. */}
+      {/* GUI: ticker is a sibling immediately BELOW the scrollable table pane, never inside its felt or South hand. */}
       <footer aria-label="Live game news" style={{flex:"0 0 auto",minWidth:0,width:"100%",height:"calc(43px + env(safe-area-inset-bottom, 0px))",padding:"3px 6px env(safe-area-inset-bottom, 0px)",boxSizing:"border-box",background:"#06291e"}}>
         <div style={{width:"100%",height:36,display:"flex",alignItems:"center",gap:8,minWidth:0,overflow:"hidden",padding:"0 12px",boxSizing:"border-box",border:"2px solid #a17a43",borderRadius:18,background:"linear-gradient(100deg,#083c2a,#176345,#083c2a)",boxShadow:"inset 0 2px 6px #001c16,0 1px 3px #0007",color:"#fff0c8",fontSize:12,fontWeight:700}}>
           <span aria-hidden="true" style={{color:"#e6c47e"}}>✦</span>
