@@ -34,7 +34,7 @@ import { PlayerHand } from "../play/PlayerHand";
 import { Scoreboard } from "../play/Scoreboard";
 import { OnlineNewsTicker } from "./OnlineNewsTicker";
 import { StatusRegion } from "../play/StatusRegion";
-import { Table } from "../play/Table";
+import { ResponsiveCardTable } from "./ResponsiveCardTable";
 import { TrickHistory } from "../play/TrickHistory";
 import TrickResultOverlay from "../play/TrickResultOverlay";
 import { cardLabel } from "../play/labels";
@@ -253,52 +253,73 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
 
       {/* The opponents' hands — the SAME component as the local game: face-up only when the
           server sent a scoped blind reveal, otherwise the compact pane (REQ-007 AC10). */}
-      <div className="bot-hands">
-        {opponents.map((player) => {
-          const identity = seatIdentity(session.players.indexOf(player), player, seat, displayNames);
-          const result = panelResults[player];
-  return (
-            <BotHand
-              key={player}
-              count={session.handCounts[player] ?? 0}
-              cards={session.blindReveal?.[player]}
-              tint={identity.color}
-              name={identity.name}
-              tag={identity.tag}
-              bid={result?.bid ?? null}
-              tricks={result?.tricks ?? 0}
-              // RVW-924: the engine's outcome, never re-derived from bid/tricks in the view.
-              outcome={result?.outcome ?? null}
-              isActive={activePlayer === player}
-              isLeader={session.roundFirstLeader === player}
-              label={`${identity.name} hand`}
-            />
-          );
-        })}
-      </div>
-
-      {yourBid ? (
-        <BiddingStep
-          tricks={session.roundSize}
-          legalBids={session.legalBids}
-          isLast={session.isLastBidder}
-          equaliser={session.bidEqualiser}
-          bidVsMax={bidRunBadge}
-          onBid={(amount) => {
-            // Never dispatch a value absent from the current server projection.
-            if (yourBid && session.legalBids.includes(amount)) onBid(amount);
-          }}
-        />
-      ) : (
-        <Table
-          plays={isLeading(session) ? [] : session.trick?.plays ?? []}
+        {/* GUI: Full-width, clockwise, viewer-relative table. Existing engine selectors supply every value. */}
+        <ResponsiveCardTable
           players={session.players}
-          human={seat}
-          names={displayNames}
-          tintFor={tintFor}
+          viewer={seat}
+          seats={session.players.map((player) => ({
+            id: player,
+            name: displayNames[player],
+            color: tintFor(player),
+            bid: panelResults[player]?.bid ?? null,
+            tricks: panelResults[player]?.tricks ?? 0,
+            points: Number((session.roundScores as Record<string, unknown>)[player] ?? 0),
+            active: activePlayer === player,
+            leader: session.roundFirstLeader === player,
+          }))}
+          plays={isLeading(session) ? [] : session.trick?.plays ?? []}
+          bidding={bidPhase}
+          turnText={turnText(session, seat, displayNames)}
+          bidTotal={`Total bids / ${session.roundSize} cards`}
+          resolvedWinner={resolved?.winner ?? null}
+          resolvedKey={resolvedKey}
         />
-      )}
-
+        {/* GUI: Scoped blind reveal remains available only when the server supplies it. */}
+        {blind && <div className="bot-hands">
+          {opponents.map((player) => {
+            const identity = seatIdentity(session.players.indexOf(player), player, seat, displayNames);
+            const result = panelResults[player];
+            return <BotHand key={player} count={session.handCounts[player] ?? 0}
+              cards={session.blindReveal?.[player]} tint={identity.color}
+              name={identity.name} tag={identity.tag} bid={result?.bid ?? null}
+              tricks={result?.tricks ?? 0} outcome={result?.outcome ?? null}
+              isActive={activePlayer === player} isLeader={session.roundFirstLeader === player}
+              label={`${identity.name} hand`} />;
+          })}
+        </div>}
+        {/* GUI: The original engine-connected bidding component is placed BELOW the table. */}
+        {yourBid && (
+          <div className="responsive-bidding-panel" style={{ width: "100%", minWidth: 0, boxSizing: "border-box" }}>
+            <BiddingStep
+              tricks={session.roundSize}
+              legalBids={session.legalBids}
+              isLast={session.isLastBidder}
+              equaliser={session.bidEqualiser}
+              bidVsMax={bidRunBadge}
+              onBid={(amount) => {
+                if (yourBid && session.legalBids.includes(amount)) onBid(amount);
+              }}
+            />
+          </div>
+        )}
+        {/* GUI: Preserve the existing two-step hand interaction and blind-round hand. */}
+        <div className="own-player-panel-expanded"
+          style={{ minWidth: 0, width: "100%", boxSizing: "border-box", height: "auto" }}>
+          {blind ? (
+            <BlindHand name={humanIdentity.name} tag={humanIdentity.tag} tint={tintFor(seat)}
+              count={session.handCounts[seat] ?? 0} bid={humanResult?.bid ?? null}
+              tricks={humanResult?.tricks ?? 0} outcome={humanResult?.outcome ?? null}
+              isActive={activePlayer === seat} isLeader={session.roundFirstLeader === seat} />
+          ) : (
+            <PlayerHand cards={session.hand} interactive={canPlay} selectedId={selected}
+              onSelect={setSelected} onPlay={(card) => { setSelected(null); onPlay(card); }}
+              tint={tintFor(seat)} currentBest={canPlay ? currentTrickBest(session) : null}
+              status={{ name: humanIdentity.name, tag: humanIdentity.tag,
+                bid: humanResult?.bid ?? null, tricks: humanResult?.tricks ?? 0,
+                outcome: humanResult?.outcome ?? null, isActive: activePlayer === seat,
+                isLeader: session.roundFirstLeader === seat }} />
+          )}
+        </div>
       {/* The shared points panel (Scoreboard, REQ-014 / TASK-073 — a lean leaderboard) and
           history panel (TrickHistory, REQ-013). */}
       
