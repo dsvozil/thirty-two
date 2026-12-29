@@ -219,7 +219,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
       </header>
       {/* RVW-1010 / RVW-1038: while the trick-result overlay is open the board is `inert` (SC
           2.4.3 / 1.3.2 — mirrors the local page). The overlay itself sits OUTSIDE this wrapper. */}
-      <div className="play-board online-game-scroll" inert={false} tabIndex={0} aria-label="Game board and results" style={{ flex: "1 1 auto", minHeight: 0, minWidth: 0, width: "100%", maxWidth: "100%", overflowY: "auto", overflowX: "hidden", overscrollBehaviorY: "contain", WebkitOverflowScrolling: "touch", touchAction: "pan-y", display: "flex", flexDirection: "column", gap: 0, padding: 0, boxSizing: "border-box" }}>
+      <div className="play-board online-game-scroll" inert={false} tabIndex={0} aria-label="Game board and results" style={{ flex: "1 1 auto", minHeight: 0, minWidth: 0, width: "100%", maxWidth: "100%", overflowY: "hidden", overflowX: "hidden", overscrollBehaviorY: "contain", WebkitOverflowScrolling: "touch", touchAction: "pan-y", display: "flex", flexDirection: "column", gap: 0, padding: 0, boxSizing: "border-box" }}>
         {/* RVW-1007 (REQ-008 AC8 / REQ-016 AC6): the SHARED board chrome — title, the "Round N of
             M · trick x/y" progress line and the in-match help / new-match controls — the SAME
             header the local page mounts, carrying the responsive `.game-header` classes the phone
@@ -260,9 +260,11 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
         blindReveal={bidPhase ? session.blindReveal : undefined}
         bidding={bidPhase} turn={turnText(session, seat, displayNames)}
         bidTotal={`Bids toward ${session.roundSize} tricks`}
+        bidBadge={<BidVsMaxBadge bidVsMax={bidRunBadge} />}
         resolvedKey={resolvedKey} resolvedPlays={resolved?.plays ?? []}
         winner={resolved?.winner ?? null} roundKey={roundKey} roundScores={roundScores}
         roundNumber={progress.round}
+        roundSize={session.roundSize}
         canBid={yourBid}
         bidPanel={yourBid ? <OnlineBidPanel legalBids={session.legalBids} bidVsMax={bidRunBadge} tricks={session.roundSize}
           isLast={session.isLastBidder} equaliser={session.bidEqualiser} onBid={amount => {
@@ -346,7 +348,7 @@ function OnlineSouthHand({ cards, interactive, selectedId, onSelect, onPlay, cur
           <span className="online-south-splitlabel" aria-hidden="true">beats the trick</span></>}
         <button type="button" className="online-south-card" disabled={!interactive} aria-pressed={selected}
           aria-label={cardLabel(card)} onClick={() => selected ? onPlay(card) : onSelect(id)}
-          style={{ color: red ? "#b51e2c" : "#192d22",background:"#fff9e9",border:"1px solid #bd9b64",borderRadius:5,minWidth:32,height:49,flex:"0 0 32px",fontSize:14,fontWeight:800,marginLeft:-3,boxShadow:selected?"0 0 0 3px #ffe08a":"0 2px 5px #0007",transform:selected?"translateY(-9px)":"none",cursor:interactive?"pointer":"default",opacity:interactive?1:0.8 }}><span style={{display:"flex",flexDirection:"column",alignItems:"center",lineHeight:1.05}}><span>{cardLabel(card).replace(/[♥♦♣♠]/g, "")}</span><span style={{fontSize:22}}>{cardSuitOnline(card)}</span></span></button>
+          style={{ color: red ? "#b51e2c" : "#192d22",background:"#fff9e9",border:"1px solid #bd9b64",borderRadius:5,minWidth:42,height:62,flex:"0 0 42px",fontSize:16,fontWeight:800,marginLeft:-3,boxShadow:selected?"0 0 0 3px #ffe08a":"0 2px 5px #0007",transform:selected?"translateY(-9px)":"none",cursor:interactive?"pointer":"default",opacity:interactive?1:0.8 }}><span style={{display:"flex",flexDirection:"column",alignItems:"center",lineHeight:1.05}}><span>{cardLabel(card).replace(/[♥♦♣♠]/g, "")}</span><span style={{fontSize:27}}>{cardSuitOnline(card)}</span></span></button>
       </ReactFragment>;
     })}
   </div>;

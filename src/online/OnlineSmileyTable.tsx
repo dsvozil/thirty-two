@@ -14,17 +14,17 @@ const AV4 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQCAwMDAgQD
 type Play = { player: PlayerId; card: Card };
 export type SmileySeat = { id: PlayerId; name: string; color: string; bid: number | null; tricks: number; points: number; active: boolean; leader: boolean };
 type Props = { players: readonly PlayerId[]; viewer: PlayerId; seats: readonly SmileySeat[]; plays: readonly Play[];
-  blindReveal?: Partial<Record<PlayerId, readonly Card[]>>; bidding: boolean; turn: string; bidTotal: string;
+  blindReveal?: Partial<Record<PlayerId, readonly Card[]>>; bidding: boolean; turn: string; bidTotal: string; bidBadge: ReactNode;
   resolvedKey: string | null; resolvedPlays: readonly Play[]; winner: PlayerId | null;
   roundKey: string | null; roundScores: Readonly<Record<PlayerId, number>> | null;
-  southHand: ReactNode; roundNumber: number; canBid: boolean; bidPanel?: ReactNode };
+  southHand: ReactNode; roundNumber: number; roundSize: number; canBid: boolean; bidPanel?: ReactNode };
 // GUI 1: Rotate clockwise engine seat order to South. No game rule changes.
 const layouts: Record<number, readonly string[]> = {
   2: ["south", "north"], 3: ["south", "northwest", "northeast"],
   4: ["south", "west", "north", "east"],
   5: ["south", "west", "northwest", "northeast", "east"],
 };
-export function OnlineSmileyTable({ players, viewer, seats, plays, blindReveal, bidding, turn, bidTotal, resolvedKey, resolvedPlays, winner, roundKey, roundScores, southHand, roundNumber, canBid, bidPanel }: Props) {
+export function OnlineSmileyTable({ players, viewer, seats, plays, blindReveal, bidding, turn, bidTotal, bidBadge, resolvedKey, resolvedPlays, winner, roundKey, roundScores, southHand, roundNumber, roundSize, canBid, bidPanel }: Props) {
   const start = Math.max(0, players.indexOf(viewer));
   const ordered = [...players.slice(start), ...players.slice(0, start)];
   const positions = layouts[players.length] ?? layouts[5];
@@ -121,16 +121,19 @@ export function OnlineSmileyTable({ players, viewer, seats, plays, blindReveal, 
   };
   const button: CSSProperties = {border:"1px solid #caa66b",borderRadius:9,background:"linear-gradient(145deg,#1a5a3d,#073522)",color:"#fff4d6",fontWeight:800,padding:"8px 10px",minHeight:44,cursor:"pointer",boxShadow:"0 2px 7px #001d15"};
   const visibleCards = frozen?.plays ?? plays;
-  return <section aria-label="Online card table" style={{width:"100%",height:"100%",minWidth:0,minHeight:0,display:"flex",flexDirection:"column",background:"#06291d"}}>
+  return <section aria-label="Online card table" style={{width:"100%",height:"100%",minWidth:0,minHeight:0,overflowY:"auto",overflowX:"hidden",overscrollBehaviorY:"contain",WebkitOverflowScrolling:"touch",display:"flex",flexDirection:"column",background:"#06291d"}}>
     {/* Generated wood/felt asset, embedded as a data URI. No CSS dependency. */}
-    <div ref={board} style={{position:"relative",width:"100%",flex:"1 1 auto",minHeight:480,flexShrink:0,overflow:"hidden",backgroundColor:"#063b28",backgroundImage:`url(${TABLE})`,backgroundPosition:"center",backgroundSize:"100% 100%",backgroundRepeat:"no-repeat",boxSizing:"border-box"}}>
+    <div ref={board} style={{position:"relative",width:"100%",flex:"1 1 auto",minHeight:Math.min(490, 350 + Math.max(0, roundSize - 3) * 12),flexShrink:0,overflow:"hidden",backgroundColor:"#063b28",backgroundImage:`url(${TABLE})`,backgroundPosition:"center",backgroundSize:"100% 100%",backgroundRepeat:"no-repeat",boxSizing:"border-box"}}>
+      {/* GUI: current bid surplus (+X) or deficit (-X), at the top of the table.
+          Reuse the shared BidVsMaxBadge, so no scoring or bidding logic is duplicated. */}
+      <div aria-label="Current bid difference" style={{position:"absolute",top:7,left:"50%",transform:"translateX(-50%)",zIndex:8,background:"#072c25ed",border:"2px solid #a98b54",borderRadius:20,padding:"3px 13px",fontWeight:900,fontSize:18,boxShadow:"0 2px 8px #001c16",whiteSpace:"nowrap"}}>{bidBadge}</div>
       {/* Gold tribal emblem: image is decoration only and never intercepts a click. */}
-      <div aria-hidden="true" style={{position:"absolute",left:"50%",top:"48%",transform:"translate(-50%,-50%)",width:"min(66%,430px)",pointerEvents:"none",zIndex:0,textAlign:"center",color:"#e6c47b",opacity:.42,textShadow:"0 1px 2px #241609,0 0 14px #b18a42",fontFamily:"Georgia,serif",fontWeight:900,letterSpacing:2}}><div style={{fontSize:"clamp(24px,7vw,54px)"}}>♣</div><div style={{borderTop:"2px solid #bd934e",borderBottom:"2px solid #bd934e",padding:"6px 0",fontSize:"clamp(16px,4vw,32px)"}}>32 online</div><div style={{fontSize:"clamp(10px,2vw,17px)",marginTop:4}}>by dsvozil</div><div style={{fontSize:"clamp(20px,5vw,40px)"}}>♣</div></div>
+      <div aria-hidden="true" style={{position:"absolute",left:"50%",top:"48%",transform:"translate(-50%,-50%)",width:"min(66%,430px)",pointerEvents:"none",zIndex:0,textAlign:"center",color:"#e6c47b",opacity:.42,textShadow:"0 1px 2px #241609,0 0 14px #b18a42",fontFamily:"Georgia,serif",fontWeight:900,letterSpacing:2}}><div style={{fontSize:"clamp(24px,7vw,54px)"}}>♣ ❧ ♣</div><div style={{borderTop:"2px solid #bd934e",borderBottom:"2px solid #bd934e",padding:"6px 0",fontSize:"clamp(16px,4vw,32px)"}}>32 online</div><div style={{fontSize:"clamp(10px,2vw,17px)",marginTop:4}}>by dsvozil</div><div style={{fontSize:"clamp(20px,5vw,40px)"}}>♣ ❧ ♣</div></div>
       {ordered.map((id,index)=>{const seat=seats.find(x=>x.id===id);if(!seat)return null;
         const where=positions[index]??"east";const loc=location[where];const revealed=id===viewer?undefined:blindReveal?.[id];
         // Avatars are fixed for this version. Future versions can map each player to a chosen avatar.
         const avatarIndex=players.indexOf(id)%5;
-        return <div key={id} data-compass={where} style={{position:"absolute",left:loc.left,top:loc.top,transform:"translate(-50%,-50%)",width:"clamp(54px,17%,110px)",display:"flex",flexDirection:"column",alignItems:"center",gap:2,textAlign:"center",zIndex:3,color:"white",textShadow:"0 1px 3px #00180f"}}>
+        return <div key={id} data-compass={where} style={{position:"absolute",left:loc.left,top:where==="south"?undefined:loc.top,bottom:where==="south"?84:undefined,transform:where==="south"?"translateX(-50%)":"translate(-50%,-50%)",width:"clamp(54px,17%,110px)",display:"flex",flexDirection:"column",alignItems:"center",gap:2,textAlign:"center",zIndex:3,color:"white",textShadow:"0 1px 3px #00180f"}}>
           <img className="smile-avatar" src={[AV0,AV1,AV2,AV3,AV4][avatarIndex]} alt="" style={{width:"clamp(35px,10vw,66px)",height:"clamp(35px,10vw,66px)",maxWidth:"70%",objectFit:"cover",borderRadius:"50%",border:seat.active?"3px solid #ffdf71":"2px solid "+seat.color,boxShadow:seat.active?"0 0 0 4px #ffdf7166,0 0 16px #ffd65e":"0 2px 7px #001c12"}} />
           {seat.leader && <span aria-label={`Round ${roundNumber} leader`} title={`Round ${roundNumber} leader`} style={{position:"absolute",top:-9,right:4,zIndex:5,background:"linear-gradient(#ffe9a6,#b68a2e)",border:"1px solid #6b4b18",color:"#3b290e",fontSize:11,fontWeight:900,borderRadius:10,padding:"2px 5px",boxShadow:"0 2px 5px #001c12"}}>{roundNumber}</span>}
           <strong title={seat.name} style={{fontSize:"clamp(10px,2.5vw,15px)",maxWidth:"100%",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{seat.name}{seat.active?" ◀":""}</strong>
@@ -141,7 +144,7 @@ export function OnlineSmileyTable({ players, viewer, seats, plays, blindReveal, 
       })}
       {/* Played cards stay at the owner's compass position. No compass text is shown. */}
       {visibleCards.map((p,i)=>{const seat=seats.find(x=>x.id===p.player);const where=compass(p.player);const loc=cardLocation[where];const moving=!frozen&&flight?.key===playKey&&i===visibleCards.length-1;
-        return <div key={`${p.player}-${i}`} className="smile-play" data-owner={String(p.player)} data-compass={where} aria-label={`${seat?.name??p.player} played ${cardLabel(p.card)}`} style={{position:"absolute",left:loc.left,top:loc.top,transform:"translate(-50%,-50%)",zIndex:2,width:"clamp(27px,8%,52px)",boxShadow:"0 2px 6px #001c13",borderRadius:4,overflow:"hidden"}}>
+        return <div key={`${p.player}-${i}`} className="smile-play" data-owner={String(p.player)} data-compass={where} aria-label={`${seat?.name??p.player} played ${cardLabel(p.card)}`} style={{position:"absolute",left:loc.left,top:where==="south"?undefined:loc.top,bottom:where==="south"?84:undefined,transform:where==="south"?"translateX(-50%)":"translate(-50%,-50%)",zIndex:2,width:"clamp(27px,8%,52px)",boxShadow:"0 2px 6px #001c13",borderRadius:4,overflow:"hidden"}}>
           <div style={{height:9,background:deepSeatColor(p.player,players),border:"1px solid #071f18",boxShadow:"inset 0 1px 2px #ffffff44"}} />
           <div style={{minHeight:58,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",background:"linear-gradient(135deg,#fffdf4,#f0dfb9)",color:isRed(p.card)?"#ae182b":"#172b24",fontWeight:900,border:"2px double #c4a66a",textShadow:"0 1px 0 #fff",lineHeight:1}}><span style={{fontSize:"clamp(12px,2.8vw,18px)"}}>{cardRank(p.card)}</span><span aria-hidden="true" style={{fontSize:"clamp(19px,5vw,29px)",lineHeight:1.1}}>{cardSuit(p.card)}</span></div>
         </div>;
@@ -153,7 +156,7 @@ export function OnlineSmileyTable({ players, viewer, seats, plays, blindReveal, 
         :null}
       </div>
       {/* Interactive South hand on the felt. */}
-      <div style={{position:"absolute",left:"8%",right:"8%",bottom:"3%",zIndex:5,display:"flex",justifyContent:"center",minWidth:0}}>{southHand}</div>
+      <div style={{position:"absolute",left:"8%",right:"8%",bottom:8,zIndex:5,display:"flex",justifyContent:"center",minWidth:0}}>{southHand}</div>
       {bidding&&canBid&&bidOpen&&<div style={{position:"absolute",inset:0,zIndex:10,background:"#03271fdf",display:"grid",placeItems:"center",padding:10}}>
         <div role="group" aria-label="Bid selection" style={{width:"min(100%,370px)",maxHeight:"90%",overflowY:"auto",background:"#143c2c",border:"2px solid #d7b778",borderRadius:14,padding:10,boxSizing:"border-box"}}>
           <button type="button" onClick={()=>setBidOpen(false)} style={{...button,float:"right"}}>Close ✕</button>
