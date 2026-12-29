@@ -63,6 +63,63 @@ export function OnlineSmileyTable({ players, viewer, seats, plays, blindReveal, 
   }
   const visible = frozen?.plays ?? plays;
   return <section className="smile-wrap" aria-label="Online card table">
+    {/* GUI: self-contained stylesheet fallback; prevents unstyled text-only table. */}
+    <style>{`/* GUI 1: Responsive width chain. Every child can shrink without widening the page. */
+.smile-wrap,.smile-board{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+.smile-wrap{container-type:inline-size;color:#f1f8f1}
+/* GUI 2: Green felt board, responsive to the width of its actual parent. */
+.smile-board{position:relative;aspect-ratio:1.06;min-height:330px;max-height:550px;border:5px solid #a37a46;border-radius:30% / 22%;background:radial-gradient(ellipse,#28774e,#11432f);container-type:inline-size;overflow:hidden}
+/* GUI 3: Compass seats selected dynamically for 2, 3, 4 or 5 players. */
+.smile-seat{position:absolute;z-index:2;display:flex;flex-direction:column;align-items:center;gap:2px;width:clamp(65px,22cqw,110px);font-size:11px;text-align:center}
+.smile-seat[data-compass=south]{bottom:2%;left:50%;transform:translateX(-50%)}
+.smile-seat[data-compass=north]{top:2%;left:50%;transform:translateX(-50%)}
+.smile-seat[data-compass=west]{top:58%;left:1%}
+.smile-seat[data-compass=east]{top:58%;right:1%}
+.smile-seat[data-compass=northwest]{top:15%;left:1%}
+.smile-seat[data-compass=northeast]{top:15%;right:1%}
+/* GUI 4: Emoji avatar avoids missing CSS pseudo-face glyphs. */
+.smile-avatar{display:grid;place-items:center;width:clamp(36px,10cqw,48px);height:clamp(36px,10cqw,48px);border:4px solid var(--seat-color);border-radius:50%;background:#fff1c8;font-size:clamp(22px,7cqw,32px);line-height:1}
+.smile-active .smile-avatar{box-shadow:0 0 0 4px #ffe28b77,0 0 16px #ffe28b;animation:smile-pulse 1.4s infinite}
+.smile-name{font-weight:750;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 2px #000}
+.smile-stats{display:flex;gap:7px;background:#10291fee;padding:3px 6px;border-radius:12px;font-weight:800}
+.smile-blue{color:#79ceff}.smile-gold{color:#ffd56f}
+/* GUI 5: Blind reveal cards are miniature, wrap within each compass seat, and stay readable. */
+.smile-reveal{display:flex;justify-content:center;flex-wrap:wrap;gap:2px;max-width:100%;max-height:90px;overflow-y:auto;padding:2px;background:#10291fbd;border-radius:5px}
+.smile-mini-card{display:grid;place-items:center;min-width:22px;height:29px;padding:1px 2px;border:1px solid #222;border-radius:3px;background:#fff9ed;color:#14241b;font-size:10px;font-weight:800}
+.smile-red{color:#b51e2c!important}
+.smile-award{font-size:19px;font-weight:900;color:#86f0a0;text-shadow:0 2px 6px #000;animation:smile-pop .6s both}
+/* GUI 6: Centre cards, owner bands and compass identifiers. */
+.smile-centre{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);width:42%;max-width:220px;background:#123a2edc;border:1px dashed #a1c7a8;border-radius:12px;text-align:center;padding:8px 4px;z-index:1}
+.smile-centre strong{display:block;color:#ffe28b;font-size:clamp(11px,3cqw,16px)}.smile-centre small{display:block;font-size:11px;margin-top:4px}
+.smile-trick{display:flex;justify-content:center;gap:3px;flex-wrap:wrap}
+.smile-play{width:clamp(23px,7cqw,40px);filter:drop-shadow(0 2px 3px #0007)}
+.smile-band{height:7px;background:var(--seat-color);border:1px solid #182c23;box-shadow:0 0 0 1px #fff8}
+
+.smile-card{display:grid;place-items:center;min-height:39px;background:#fff9ed;color:#182c23;border-radius:0 0 4px 4px;font-size:clamp(10px,3cqw,15px);font-weight:800}
+/* GUI 7: Viewer confirms resolved trick; collection is decorative and does not block the engine. */
+.smile-continue{display:block;width:100%;min-height:44px;margin-top:6px;border:2px solid #ffe18a;border-radius:8px;background:#205f41;color:white;font-weight:800;cursor:pointer;font-size:12px}
+.smile-continue:focus-visible{outline:3px solid #fff}
+.smile-fly{animation:smile-flight .5s ease-out both}.smile-collect{animation:smile-take .6s ease-in forwards}
+@keyframes smile-pulse{50%{box-shadow:0 0 0 7px #ffe28b33,0 0 21px #ffe28b}}
+@keyframes smile-pop{from{opacity:0;transform:translateY(12px) scale(.5)}to{opacity:1;transform:none}}
+@keyframes smile-flight{from{opacity:.2;transform:translate(var(--fly-x),var(--fly-y)) scale(.45)}to{opacity:1;transform:none}}
+@keyframes smile-take{to{opacity:0;transform:translate(var(--fly-x),var(--fly-y)) scale(.25)}}
+/* GUI 8: South hand belongs visually to the same table, with independent horizontal scrolling. */
+.online-south-hand{width:100%;min-width:0;max-width:100%;box-sizing:border-box;background:#173c2c;border:2px solid #a37a46;border-radius:14px;padding:8px;color:#eef8f0}
+.online-south-cards{display:flex;gap:5px;overflow-x:auto;scrollbar-width:thin;padding:7px 2px 12px;align-items:center}
+.online-south-card{flex:0 0 42px;min-height:62px;border:2px solid #ccc;border-radius:6px;background:#fff9ed;color:#192d22;font-weight:800;font-size:16px;cursor:pointer}
+.online-south-card[disabled]{cursor:not-allowed;background:#d2d4cb;color:#27372c}
+.online-south-card[aria-pressed=true]{box-shadow:inset 0 0 0 3px #e7aa23;transform:translateY(-4px)}
+.online-south-card:focus-visible{outline:3px solid #ffe28b;outline-offset:2px}
+.online-south-divider{flex:0 0 2px;align-self:stretch;background:#f0d78a}
+.online-south-splitlabel{flex:0 0 auto;font-size:10px;white-space:nowrap}
+.online-blind-note{text-align:center;font-style:italic;min-height:65px;display:grid;place-items:center}
+.online-bid-panel{width:100%;min-width:0;background:#203f31;border:1px solid #729b7d;border-radius:10px;padding:10px;box-sizing:border-box}
+.online-bid-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:6px}
+.online-bid-choices button{min-height:44px;border-radius:8px;font-weight:800;font-size:18px}
+@container(max-width:340px){.smile-seat{width:65px}.smile-centre{width:40%;padding:6px 2px}.smile-stats{gap:5px;padding:2px 4px}.smile-mini-card{min-width:20px;height:26px;font-size:9px}}
+@media(prefers-reduced-motion:reduce){.smile-active .smile-avatar,.smile-award,.smile-fly,.smile-collect{animation:none!important}}
+`}</style>
     <div className="smile-board" ref={board}>
       {ordered.map((id,i) => { const s = seats.find(x => x.id === id); if (!s) return null;
         const revealed = id === viewer ? undefined : blindReveal?.[id];
@@ -87,7 +144,7 @@ export function OnlineSmileyTable({ players, viewer, seats, plays, blindReveal, 
           const moving = !frozen && flight?.key === playKey && i === visible.length-1;
           return <div key={`${p.player}-${i}`} className={`smile-play ${moving ? "smile-fly" : ""} ${collect ? "smile-collect" : ""}`}
             style={{ "--seat-color": s?.color ?? "#fff", "--fly-x": `${moving ? flight.x : collect?.x ?? 0}px`, "--fly-y": `${moving ? flight.y : collect?.y ?? 0}px` } as CSSProperties}>
-            <div className="smile-band" title={s?.name} /><span className="smile-direction">{compass(p.player).toUpperCase()}</span>
+            <div className="smile-band" title={s?.name} />
             <div className={`smile-card ${isRed(p.card) ? "smile-red" : ""}`}>{cardLabel(p.card)}</div>
           </div>;
         })}</div>

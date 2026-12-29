@@ -28,7 +28,7 @@
 .smile-trick{display:flex;justify-content:center;gap:3px;flex-wrap:wrap}
 .smile-play{width:clamp(23px,7cqw,40px);filter:drop-shadow(0 2px 3px #0007)}
 .smile-band{height:7px;background:var(--seat-color);border:1px solid #182c23;box-shadow:0 0 0 1px #fff8}
-.smile-direction{display:block;background:#10291f;color:white;font-size:8px;font-weight:800;line-height:12px}
+
 .smile-card{display:grid;place-items:center;min-height:39px;background:#fff9ed;color:#182c23;border-radius:0 0 4px 4px;font-size:clamp(10px,3cqw,15px);font-weight:800}
 /* GUI 7: Viewer confirms resolved trick; collection is decorative and does not block the engine. */
 .smile-continue{display:block;width:100%;min-height:44px;margin-top:6px;border:2px solid #ffe18a;border-radius:8px;background:#205f41;color:white;font-weight:800;cursor:pointer;font-size:12px}
