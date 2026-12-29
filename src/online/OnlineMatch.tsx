@@ -210,11 +210,6 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
       {/* GUI V8: single-line online-only header. Shared BoardChrome remains untouched. */}
       <header className="online-lean-header" style={{ flex: "0 0 auto", minWidth: 0, width: "100%", boxSizing: "border-box", display: "flex", alignItems: "center", gap: 4, justifyContent: "space-between", padding: "2px 5px", background: colors.dialogSurface, borderBottom: `1px solid ${colors.dialogBorder}` }}>
         
-        {/* GUI: ticker now occupies the slim header, styled as a felt-and-gold information ribbon. */}
-        <div aria-label="Live game news" style={{flex:"1 1 0",minWidth:0,maxWidth:"100%",height:29,overflow:"hidden",display:"flex",alignItems:"center",border:"1px solid #a17a43",borderRadius:9,background:"linear-gradient(90deg,#052d20,#165039,#052d20)",boxShadow:"inset 0 1px 4px #0009",color:"#f7e6b9",fontSize:11,fontWeight:700,padding:"0 5px"}}>
-          <span aria-hidden="true" style={{color:"#d8b66a",marginRight:4}}>✦</span>
-          <div style={{minWidth:0,width:"100%",height:24,overflow:"hidden",whiteSpace:"nowrap",fontSize:11,lineHeight:"24px"}}><OnlineRoundTicker projection={projection} roundKey={roundKey} roundNumber={resolvedSummary.round} scores={roundScores} players={session.players} names={displayNames} /></div>
-        </div>
         <nav aria-label="Game controls" className="online-lean-actions" style={{ display: "flex", alignItems: "center", gap: 3, minWidth: 0, flexShrink: 0 }}>
           {onHelp && <button style={headerButton} type="button" onClick={e => onHelp(e.currentTarget)} aria-label="How to play" title="How to play">?</button>}
           <button style={headerButton} type="button" aria-expanded={scoreOpen} onClick={() => { setLeanPanel(null); setScoreOpen(v => !v); }}>Scores</button>
@@ -232,13 +227,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
 
 
 
-      {unavailableSeats.length > 0 && (
-        <p role="status" style={{ position:"absolute",top:40,left:8,right:8,zIndex:20,background:"#632d27",color:"white",padding:8,borderRadius:8 }}>
-          Player status: {unavailableSeats.map((entry) =>
-            `${entry.displayName ?? entry.seat} (${entry.connection})`,
-          ).join(", ")}.
-        </p>
-      )}
+
 
       {/* The shared status region (DES-008) — the same live region as the local game.
           RVW-1009 / RVW-1037: the turn, the latest BID and the trick RESULT are announced (the
@@ -279,18 +268,14 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
           if (yourBid && session.legalBids.includes(amount)) onBid(amount);
         }} /> : undefined}
         southHand={<section className="online-south-hand" aria-label="Your hand" style={{width:"100%",minWidth:0,display:"flex",justifyContent:"center",alignItems:"end"}}>
-          {blind ? <p className="online-blind-note" role="note">Blind bidding: your hand is hidden.</p>
+          {blind ? null
           : <OnlineSouthHand cards={session.hand} interactive={canPlay}
               selectedId={selected} onSelect={setSelected}
               onPlay={card => { setSelected(null); onPlay(card); }}
               currentBest={canPlay ? currentTrickBest(session) : null} />}
         </section>}
       />
-      {error !== null && error !== undefined && (
-        <p role="alert" style={{ position:"absolute",top:40,left:8,right:8,zIndex:20,background:"#632d27",color:"white",padding:8,borderRadius:8 }}>
-          {error}
-        </p>
-      )}
+
 
 
       </div>
@@ -313,6 +298,15 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
           tricksWon={session.tricksWon} result={session.result} names={displayNames} />
       </div>}
 
+      {/* GUI: fixed-height, full-width felt ticker. Notifications never overlap the table. */}
+      <footer aria-label="Live game news" style={{flex:"0 0 auto",minWidth:0,width:"100%",height:"calc(43px + env(safe-area-inset-bottom, 0px))",padding:"3px 6px env(safe-area-inset-bottom, 0px)",boxSizing:"border-box",background:"#06291e"}}>
+        <div style={{width:"100%",height:36,display:"flex",alignItems:"center",gap:8,minWidth:0,overflow:"hidden",padding:"0 12px",boxSizing:"border-box",border:"2px solid #a17a43",borderRadius:18,background:"linear-gradient(100deg,#083c2a,#176345,#083c2a)",boxShadow:"inset 0 2px 6px #001c16,0 1px 3px #0007",color:"#fff0c8",fontSize:12,fontWeight:700}}>
+          <span aria-hidden="true" style={{color:"#e6c47e"}}>✦</span>
+          {blind && <span style={{whiteSpace:"nowrap",color:"#ffe29c"}}>Blind bidding · hand hidden</span>}
+          <span style={{whiteSpace:"nowrap",color:"#ffe29c"}}>{error ? `⚠ ${error}` : unavailableSeats.length ? `⚠ ${unavailableSeats.map(entry => `${entry.displayName ?? entry.seat}: ${entry.connection}`).join(", ")}` : turnText(session, seat, displayNames)}</span>
+          <div style={{minWidth:0,flex:"1 1 0",overflow:"hidden",whiteSpace:"nowrap",height:30,lineHeight:"30px"}}><OnlineRoundTicker projection={projection} roundKey={roundKey} roundNumber={resolvedSummary.round} scores={roundScores} players={session.players} names={displayNames} /></div>
+        </div>
+      </footer>
       {false && showOverlay && resolved !== null && resolved.winner !== undefined && (
         <TrickResultOverlay
           trick={resolved}
@@ -351,7 +345,7 @@ function OnlineSouthHand({ cards, interactive, selectedId, onSelect, onPlay, cur
           <span className="online-south-splitlabel" aria-hidden="true">beats the trick</span></>}
         <button type="button" className="online-south-card" disabled={!interactive} aria-pressed={selected}
           aria-label={cardLabel(card)} onClick={() => selected ? onPlay(card) : onSelect(id)}
-          style={{ color: red ? "#b51e2c" : "#192d22",background:"#fff9e9",border:"1px solid #bd9b64",borderRadius:5,minWidth:32,height:49,flex:"0 0 32px",fontSize:14,fontWeight:800,marginLeft:-3,boxShadow:selected?"0 0 0 3px #ffe08a":"0 2px 5px #0007",transform:selected?"translateY(-9px)":"none",cursor:interactive?"pointer":"default",opacity:interactive?1:0.8 }}><span style={{display:"flex",flexDirection:"column",alignItems:"center",lineHeight:1.05}}><span>{cardLabel(card).replace(/[♥♦♣♠]/g, "")}</span><span style={{fontSize:22}}>{/heart|♥/i.test(String(card.suit))?"♥":/diamond|♦/i.test(String(card.suit))?"♦":/club|♣/i.test(String(card.suit))?"♣":"♠"}</span></span></button>
+          style={{ color: red ? "#b51e2c" : "#192d22",background:"#fff9e9",border:"1px solid #bd9b64",borderRadius:5,minWidth:32,height:49,flex:"0 0 32px",fontSize:14,fontWeight:800,marginLeft:-3,boxShadow:selected?"0 0 0 3px #ffe08a":"0 2px 5px #0007",transform:selected?"translateY(-9px)":"none",cursor:interactive?"pointer":"default",opacity:interactive?1:0.8 }}><span style={{display:"flex",flexDirection:"column",alignItems:"center",lineHeight:1.05}}><span>{cardLabel(card).replace(/[♥♦♣♠]/g, "")}</span><span style={{fontSize:22}}>{cardSuitOnline(card)}</span></span></button>
       </ReactFragment>;
     })}
   </div>;
@@ -402,4 +396,16 @@ function OnlineRoundTicker({ projection, roundKey, roundNumber, scores, players,
   return <div role="status" style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", overflow: "hidden", padding: "0 5px", background: "#244637", color: "white", fontSize: 11, boxSizing: "border-box" }}>
     <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }} title={summary}>Round {roundNumber}: {summary} ({pass}/3)</span>
   </div>;
+}
+
+// GUI: resolve the suit from the same card label used by the shared local-mode hand.
+function cardSuitOnline(card: Card): string {
+  const glyph = cardLabel(card).match(/[♥♡♦♢♣♧♠♤]/)?.[0];
+  if (glyph) return ({"♡":"♥","♢":"♦","♧":"♣","♤":"♠"} as Record<string,string>)[glyph] ?? glyph;
+  const suit = String(card.suit).toLowerCase();
+  if (/heart|^h$/.test(suit)) return "♥";
+  if (/diamond|^d$/.test(suit)) return "♦";
+  if (/club|^c$/.test(suit)) return "♣";
+  if (/spade|^s$/.test(suit)) return "♠";
+  return "?";
 }
