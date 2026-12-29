@@ -75,6 +75,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
   // TASK-074: the shared `PlayerHand` uses the deliberate two-step interaction (select, then
   // play — RVW-116), exactly like the local game. This holds the viewer's selected card id.
   const [selected, setSelected] = useState<string | null>(null);
+  const [scoreOpen, setScoreOpen] = useState(false);
   // RVW-1010 / RVW-1038: the online board is `inert` behind the open overlay and focus is moved
   // in and RESTORED on dismiss, matching the local page (RVW-942 / RVW-115).
   const statusRef = useRef<HTMLDivElement>(null);
@@ -200,7 +201,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
   const historyContent = <TrickHistory tricks={finished} human={seat} players={session.players} names={displayNames} />;
 
   return (
-    <div className="online-match-layout" style={{ display: "flex", flexDirection: "column", minWidth: 0, width: "100%", height: "100%", minHeight: 0 }}>
+    <div className="online-match-layout" style={{ display: "flex", flexDirection: "column", minWidth: 0, width: "100%", height: "100dvh", maxHeight: "100dvh", minHeight: 0, overflow: "hidden" }}>
       <div className="online-match-top" style={{ flex: "0 0 auto", minWidth: 0, padding: "0.35rem 0.5rem", borderBottom: `1px solid ${colors.dialogBorder}`, background: colors.dialogSurface }}>
       <BoardChrome
         progress={progress}
@@ -212,10 +213,13 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
         onLeave={onBack}
         historyContent={historyContent}
       />
+      {/* GUI: Scores are accessible from the fixed header, not below the hand. */}
+      <button type="button" aria-expanded={scoreOpen} onClick={() => setScoreOpen(v => !v)}
+        style={{ minHeight: 44, marginTop: 4 }}>Scoreboard</button>
       </div>
       {/* RVW-1010 / RVW-1038: while the trick-result overlay is open the board is `inert` (SC
           2.4.3 / 1.3.2 — mirrors the local page). The overlay itself sits OUTSIDE this wrapper. */}
-      <div className="play-board online-game-scroll" inert={false} tabIndex={0} aria-label="Game board and results" style={{ flex: "1 1 auto", minHeight: 0, minWidth: 0, width: "100%", maxWidth: "100%", overflowY: "auto", overflowX: "hidden", overscrollBehaviorY: "auto", WebkitOverflowScrolling: "touch", touchAction: "pan-y", scrollbarGutter: "stable", display: "grid", alignContent: "start", gap: "0.75rem", padding: "0.5rem", boxSizing: "border-box" }}>
+      <div className="play-board online-game-scroll" inert={false} tabIndex={0} aria-label="Game board and results" style={{ flex: "1 1 auto", minHeight: 0, minWidth: 0, width: "100%", maxWidth: "100%", overflowY: "auto", overflowX: "hidden", overscrollBehaviorY: "auto", WebkitOverflowScrolling: "touch", touchAction: "pan-y", display: "flex", flexDirection: "column", gap: "0.25rem", padding: "0.25rem", boxSizing: "border-box" }}>
         {/* RVW-1007 (REQ-008 AC8 / REQ-016 AC6): the SHARED board chrome — title, the "Round N of
             M · trick x/y" progress line and the in-match help / new-match controls — the SAME
             header the local page mounts, carrying the responsive `.game-header` classes the phone
@@ -251,14 +255,6 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
           SAME shared `BidVsMaxBadge` + the pure `bidVsMaxFromBids` (no rule re-derived). The +/−
           sign is the non-colour cue (REQ-103). On the viewer's own bid turn it is hidden (the
           BiddingStep below shows it — no duplicate). */}
-      {bidPhase && !yourBid && (
-        <p style={{ margin: 0, color: colors.text }}>
-          <BidVsMaxBadge bidVsMax={bidRunBadge} /> of {session.roundSize} cards bid
-        </p>
-      )}
-
-      {/* The opponents' hands — the SAME component as the local game: face-up only when the
-          server sent a scoped blind reveal, otherwise the compact pane (REQ-007 AC10). */}
       {/* GUI: Online-only smiley board, including compass-based scoped blind reveal. */}
       <OnlineSmileyTable
         players={session.players} viewer={seat}
@@ -272,35 +268,19 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
         bidTotal={`Bids toward ${session.roundSize} tricks`}
         resolvedKey={resolvedKey} resolvedPlays={resolved?.plays ?? []}
         winner={resolved?.winner ?? null} roundKey={roundKey} roundScores={roundScores}
+        canBid={yourBid}
+        bidPanel={yourBid ? <OnlineBidPanel legalBids={session.legalBids} bidVsMax={bidRunBadge} tricks={session.roundSize}
+          isLast={session.isLastBidder} equaliser={session.bidEqualiser} onBid={amount => {
+          if (yourBid && session.legalBids.includes(amount)) onBid(amount);
+        }} /> : undefined}
+        southHand={<section className="online-south-hand" aria-label="Your hand">
+          {blind ? <p className="online-blind-note" role="note">Blind bidding: your hand is hidden.</p>
+          : <OnlineSouthHand cards={session.hand} interactive={canPlay}
+              selectedId={selected} onSelect={setSelected}
+              onPlay={card => { setSelected(null); onPlay(card); }}
+              currentBest={canPlay ? currentTrickBest(session) : null} />}
+        </section>}
       />
-      {/* GUI: Bidding controls are separate from the table, but still engine-validated. */}
-      {yourBid && <OnlineBidPanel legalBids={session.legalBids} onBid={amount => {
-        if (yourBid && session.legalBids.includes(amount)) onBid(amount);
-      }} />}
-      {/* GUI: South hand is online-only. The local PlayerHand and BlindHand are NOT modified. */}
-      <section className="online-south-hand" aria-label="Your hand">
-        {blind ? <p className="online-blind-note" role="note">
-          Blind round: your cards are hidden during bidding. Opponents' revealed cards are shown at their compass seats.
-        </p> : <OnlineSouthHand cards={session.hand} interactive={canPlay}
-          selectedId={selected} onSelect={setSelected}
-          onPlay={card => { setSelected(null); onPlay(card); }}
-          currentBest={canPlay ? currentTrickBest(session) : null} />}
-      </section>
-      {/* The shared points panel (Scoreboard, REQ-014 / TASK-073 — a lean leaderboard) and
-          history panel (TrickHistory, REQ-013). */}
-      
-
-      <div>
-      <Scoreboard
-        players={session.players}
-        human={seat}
-        points={session.roundScores}
-        tricksWon={session.tricksWon}
-        result={session.result}
-        names={displayNames}
-      />
-      </div>
-
       {error !== null && error !== undefined && (
         <p role="alert" style={{ margin: 0, color: colors.text }}>
           {error}
@@ -310,6 +290,12 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
 
       </div>
 
+      {scoreOpen && <div role="dialog" aria-label="Scoreboard" className="online-score-dialog"
+        style={{ position: "fixed", zIndex: 9999, inset: "max(12px, env(safe-area-inset-top)) 12px auto", margin: "auto", width: "min(440px, calc(100vw - 24px))", maxHeight: "75dvh", overflowY: "auto", background: colors.dialogSurface, border: `1px solid ${colors.dialogBorder}`, borderRadius: 12, padding: 12, boxSizing: "border-box", boxShadow: "0 12px 40px #0007" }}>
+        <button type="button" onClick={() => setScoreOpen(false)} style={{ minHeight: 44, marginBottom: 8 }}>Close scoreboard</button>
+        <Scoreboard players={session.players} human={seat} points={session.roundScores}
+          tricksWon={session.tricksWon} result={session.result} names={displayNames} />
+      </div>}
       <footer className="online-news-footer" style={{ flex: "0 0 44px", height: 44, minWidth: 0, width: "100%", overflow: "hidden", position: "relative" }}><OnlineRoundTicker projection={projection} roundKey={roundKey} roundNumber={resolvedSummary.round} scores={roundScores} players={session.players} names={displayNames} /></footer>
       {false && showOverlay && resolved !== null && resolved.winner !== undefined && (
         <TrickResultOverlay
@@ -356,7 +342,10 @@ function OnlineSouthHand({ cards, interactive, selectedId, onSelect, onPlay, cur
 }
 
 // GUI: Selection then confirmation, legal values exclusively from the engine.
-function OnlineBidPanel({ legalBids, onBid }: { legalBids: readonly number[]; onBid: (amount: number) => void }) {
+function OnlineBidPanel({ legalBids, bidVsMax, tricks, isLast, equaliser, onBid }: {
+  legalBids: readonly number[]; bidVsMax: ReturnType<typeof bidVsMaxFromBids>;
+  tricks: number; isLast: boolean; equaliser: number | null; onBid: (amount: number) => void;
+}) {
   const [chosen, setChosen] = useState<number | null>(null);
   const [pending, setPending] = useState(false);
   const bidRef = useRef<HTMLElement>(null);
@@ -365,12 +354,17 @@ function OnlineBidPanel({ legalBids, onBid }: { legalBids: readonly number[]; on
   return <section ref={bidRef} tabIndex={-1} role="region" className="online-bid-panel" aria-label="Bidding"
     onKeyDown={event => { if (event.key !== "Escape") trapTab(event, bidRef.current); }}>
     <strong>Choose your bid</strong>
+    {/* GUI: Preserve the shared engine bid-total badge and last-bidder restriction explanation. */}
+    <p><BidVsMaxBadge bidVsMax={bidVsMax} /> of {tricks} cards bid</p>
     <div className="online-bid-choices">{legalBids.map(value => <button type="button" key={value}
       aria-pressed={chosen === value} onClick={() => setChosen(value)} disabled={pending}
       style={{ background: chosen === value ? "#ffe18a" : "#f2e8cb", color: "#173826" }}>{value}</button>)}</div>
     <button type="button" disabled={!valid || pending} onClick={() => { if (valid && chosen !== null) { setPending(true); onBid(chosen); } }}
       style={{ width: "100%", minHeight: 44, marginTop: 8, background: "#34885b", color: "white", fontWeight: 800 }}>
       {pending ? "Submitting…" : chosen === null ? "Choose a bid" : `Confirm bid ${chosen}`}</button>
+    {isLast && equaliser !== null && <p role="note" style={{ fontSize: 12 }}>
+      Last bidder: {equaliser} is unavailable because the total cannot equal {tricks}.
+    </p>}
   </section>;
 }
 

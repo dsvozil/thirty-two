@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { Card, PlayerId } from "../game";
 import { cardLabel } from "../play/labels";
 import "./OnlineSmileyTable.css";
@@ -8,14 +8,15 @@ export type SmileySeat = { id: PlayerId; name: string; color: string; bid: numbe
 type Props = { players: readonly PlayerId[]; viewer: PlayerId; seats: readonly SmileySeat[]; plays: readonly Play[];
   blindReveal?: Partial<Record<PlayerId, readonly Card[]>>; bidding: boolean; turn: string; bidTotal: string;
   resolvedKey: string | null; resolvedPlays: readonly Play[]; winner: PlayerId | null;
-  roundKey: string | null; roundScores: Readonly<Record<PlayerId, number>> | null };
+  roundKey: string | null; roundScores: Readonly<Record<PlayerId, number>> | null;
+  southHand: ReactNode; canBid: boolean; bidPanel?: ReactNode };
 // GUI 1: Rotate clockwise engine seat order to South. No game rule changes.
 const layouts: Record<number, readonly string[]> = {
   2: ["south", "north"], 3: ["south", "northwest", "northeast"],
   4: ["south", "west", "north", "east"],
   5: ["south", "west", "northwest", "northeast", "east"],
 };
-export function OnlineSmileyTable({ players, viewer, seats, plays, blindReveal, bidding, turn, bidTotal, resolvedKey, resolvedPlays, winner, roundKey, roundScores }: Props) {
+export function OnlineSmileyTable({ players, viewer, seats, plays, blindReveal, bidding, turn, bidTotal, resolvedKey, resolvedPlays, winner, roundKey, roundScores, southHand, canBid, bidPanel }: Props) {
   const start = Math.max(0, players.indexOf(viewer));
   const ordered = [...players.slice(start), ...players.slice(0, start)];
   const positions = layouts[players.length] ?? layouts[5];
@@ -23,8 +24,11 @@ export function OnlineSmileyTable({ players, viewer, seats, plays, blindReveal, 
   const board = useRef<HTMLDivElement>(null);
   const previous = useRef<string | null>(resolvedKey);
   const [frozen, setFrozen] = useState<{ key: string; plays: readonly Play[]; winner: PlayerId } | null>(null);
-  const [collect, setCollect] = useState<{ x: number; y: number } | null>(null);
+  const [collect, setCollect] = useState<Record<string, { x: number; y: number }> | null>(null);
   const [showScores, setShowScores] = useState(false);
+  // GUI: centre opens an in-table bidding menu. The engine still validates bids.
+  const [bidOpen, setBidOpen] = useState(false);
+  useEffect(() => { if (!bidding || !canBid) setBidOpen(false); }, [bidding, canBid]);
   const [flight, setFlight] = useState<{ key: string; x: number; y: number } | null>(null);
   const previousPlays = useRef<string | null>(null);
   const playKey = plays.map(p => `${p.player}:${cardLabel(p.card)}`).join("|");
@@ -42,7 +46,7 @@ export function OnlineSmileyTable({ players, viewer, seats, plays, blindReveal, 
     if (!playKey || playKey === old || (old && !playKey.startsWith(old))) return;
     const last = plays[plays.length - 1];
     const a = board.current?.querySelector(`[data-compass="${compass(last.player)}"] .smile-avatar`)?.getBoundingClientRect();
-    const b = board.current?.querySelector(".smile-trick")?.getBoundingClientRect();
+    const b = board.current?.querySelector(`[data-compass="${compass(last.player)}"].smile-play`)?.getBoundingClientRect();
     if (!a || !b) return;
     setFlight({ key: playKey, x: a.left + a.width/2 - b.left - b.width/2, y: a.top + a.height/2 - b.top - b.height/2 });
     const timer = window.setTimeout(() => setFlight(null), 500);
@@ -57,8 +61,15 @@ export function OnlineSmileyTable({ players, viewer, seats, plays, blindReveal, 
   function continueTrick() {
     if (!frozen) return;
     const a = board.current?.querySelector(`[data-compass="${compass(frozen.winner)}"] .smile-avatar`)?.getBoundingClientRect();
-    const b = board.current?.querySelector(".smile-trick")?.getBoundingClientRect();
-    if (a && b) setCollect({ x: a.left + a.width/2 - b.left - b.width/2, y: a.top + a.height/2 - b.top - b.height/2 });
+    if (a) {
+      const offsets: Record<string, { x: number; y: number }> = {};
+      for (const play of frozen.plays) {
+        const b = board.current?.querySelector(`[data-compass="${compass(play.player)}"].smile-play`)?.getBoundingClientRect();
+        if (b) offsets[String(play.player)] = { x: a.left + a.width/2 - b.left - b.width/2,
+          y: a.top + a.height/2 - b.top - b.height/2 };
+      }
+      setCollect(offsets);
+    }
     window.setTimeout(() => { setCollect(null); setFrozen(null); }, 650);
   }
   const visible = frozen?.plays ?? plays;
@@ -119,6 +130,49 @@ export function OnlineSmileyTable({ players, viewer, seats, plays, blindReveal, 
 .online-bid-choices button{min-height:44px;border-radius:8px;font-weight:800;font-size:18px}
 @container(max-width:340px){.smile-seat{width:65px}.smile-centre{width:40%;padding:6px 2px}.smile-stats{gap:5px;padding:2px 4px}.smile-mini-card{min-width:20px;height:26px;font-size:9px}}
 @media(prefers-reduced-motion:reduce){.smile-active .smile-avatar,.smile-award,.smile-fly,.smile-collect{animation:none!important}}
+
+/* V7 GUI 11: one-screen layout; the board occupies available height and width. */
+.smile-wrap{height:100%;min-height:0;display:flex;flex-direction:column}
+.smile-board{flex:1 1 auto;height:100%;min-height:330px;max-height:none;aspect-ratio:auto;border-radius:24% / 18%}
+/* V7 GUI 12: lift South smiley above the hand dock. */
+.smile-seat[data-compass=south]{bottom:87px}
+.smile-seat[data-compass=west],.smile-seat[data-compass=east]{top:50%}
+/* V7 GUI 13: played cards occupy fixed compass-related areas. */
+.smile-trick{position:absolute;inset:0;pointer-events:none;z-index:2}
+.smile-play{position:absolute;transform:translate(-50%,-50%);pointer-events:none}
+.smile-play[data-compass=north]{top:27%;left:50%}
+.smile-play[data-compass=northwest]{top:32%;left:35%}
+.smile-play[data-compass=northeast]{top:32%;left:65%}
+.smile-play[data-compass=west]{top:52%;left:30%}
+.smile-play[data-compass=east]{top:52%;left:70%}
+.smile-play[data-compass=south]{top:66%;left:50%}
+/* V7 GUI 14: centre is a single prominent action or status. */
+.smile-centre{top:48%;left:50%;width:32%;max-width:180px;z-index:3;background:#123a2edc;padding:6px 3px}
+.smile-main-action{width:100%;min-height:44px;border:2px solid #ffe18a;border-radius:8px;background:#205f41;color:white;font-weight:800;font-size:12px;cursor:pointer}
+/* V7 GUI 15: fan-like hand on the southern felt, with dynamic overlap and no page overflow. */
+.smile-south-dock{position:absolute;bottom:1%;left:5%;right:5%;height:76px;z-index:4;min-width:0;display:flex;align-items:end;justify-content:center}
+.smile-south-dock .online-south-hand{border:0;background:transparent;padding:0;min-width:0}
+.smile-south-dock .online-south-cards{display:flex;justify-content:center;overflow:visible;gap:0;padding:4px 2px 6px;max-width:100%}
+.smile-south-dock .online-south-card{flex:1 1 0;min-width:0;max-width:45px;height:61px;margin-left:clamp(-14px,-2cqw,-4px);font-size:clamp(10px,2.7cqw,16px);position:relative;padding:0}
+.smile-south-dock .online-south-card:first-child{margin-left:0}
+.smile-south-dock .online-south-card[aria-pressed=true]{z-index:5;transform:translateY(-9px)}
+.smile-south-dock .online-south-divider{flex:0 0 2px;margin:0 2px}
+.smile-south-dock .online-south-splitlabel{display:none}
+.smile-south-dock .online-blind-note{font-size:11px;min-height:44px;padding:4px;background:#143c2f;border-radius:8px}
+/* V7 GUI 16: bidding menu opens over the felt, within the table's bounds. */
+.smile-bid-scrim{position:absolute;inset:0;z-index:9;display:grid;place-items:center;background:#09291dc9;padding:10px;box-sizing:border-box}
+.smile-bid-popover{width:min(100%,370px);max-height:90%;overflow-y:auto;overscroll-behavior:contain;background:#203f31;border:2px solid #ffe18a;border-radius:12px;padding:10px;box-sizing:border-box}
+.smile-close{float:right;min-height:44px;border:1px solid #b1c9b7;border-radius:7px;background:#315e46;color:white;cursor:pointer}
+.smile-bid-popover .online-bid-panel{clear:both;border:0;padding:4px}
+/* V7 GUI 17: short screens may scroll the board region, never squash cards below touch size. */
+@media(max-height:560px){.smile-board{min-height:330px}.smile-south-dock{height:65px}.smile-seat[data-compass=south]{bottom:74px}}
+
+/* V7 GUI 18: card animations retain the absolute compass anchor throughout. */
+@keyframes smile-flight{from{opacity:.2;transform:translate(calc(-50% + var(--fly-x)),calc(-50% + var(--fly-y))) scale(.45)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes smile-take{from{opacity:1;transform:translate(-50%,-50%) scale(1)}to{opacity:0;transform:translate(calc(-50% + var(--fly-x)),calc(-50% + var(--fly-y))) scale(.25)}}
+/* V7 GUI 19: compact hand cards retain a visible clickable area. */
+.smile-south-dock .online-south-card{min-width:22px}
+.smile-south-dock .online-south-cards{width:100%}
 `}</style>
     <div className="smile-board" ref={board}>
       {ordered.map((id,i) => { const s = seats.find(x => x.id === id); if (!s) return null;
@@ -138,18 +192,36 @@ export function OnlineSmileyTable({ players, viewer, seats, plays, blindReveal, 
           {showScores && roundScores && <div className="smile-award" role="status">{(roundScores[id] ?? 0) >= 0 ? "+" : ""}{roundScores[id] ?? 0}</div>}
         </div>;
       })}
-      {/* GUI 7: Centre cards carry compass labels and high-contrast ownership bands. */}
-      <div className="smile-centre">{bidding && !frozen ? <><strong>{turn}</strong><small>{bidTotal}</small></> : <>
-        <div className="smile-trick">{visible.map((p,i) => { const s = seats.find(x => x.id === p.player);
-          const moving = !frozen && flight?.key === playKey && i === visible.length-1;
-          return <div key={`${p.player}-${i}`} className={`smile-play ${moving ? "smile-fly" : ""} ${collect ? "smile-collect" : ""}`}
-            style={{ "--seat-color": s?.color ?? "#fff", "--fly-x": `${moving ? flight.x : collect?.x ?? 0}px`, "--fly-y": `${moving ? flight.y : collect?.y ?? 0}px` } as CSSProperties}>
-            <div className="smile-band" title={s?.name} />
+      {/* GUI 7: Played cards are placed toward their owner's seat, not in a central row. */}
+      <div className="smile-trick" aria-label="Played cards by seat">
+        {visible.map((p,i) => { const seat = seats.find(x => x.id === p.player);
+          const moving = !frozen && flight?.key === playKey && i === visible.length - 1;
+          return <div key={`${p.player}-${i}`} data-compass={compass(p.player)}
+            className={`smile-play ${moving ? "smile-fly" : ""} ${collect ? "smile-collect" : ""}`}
+            style={{ "--seat-color": seat?.color ?? "#fff", "--fly-x": `${moving ? flight.x : collect?.[String(p.player)]?.x ?? 0}px`, "--fly-y": `${moving ? flight.y : collect?.[String(p.player)]?.y ?? 0}px` } as CSSProperties}
+            aria-label={`${seat?.name ?? p.player} played ${cardLabel(p.card)}`}>
+            <div className="smile-band" title={seat?.name} />
             <div className={`smile-card ${isRed(p.card) ? "smile-red" : ""}`}>{cardLabel(p.card)}</div>
           </div>;
-        })}</div>
-        {frozen ? <button type="button" className="smile-continue" onClick={continueTrick}>{seats.find(s => s.id === frozen.winner)?.name} wins · Continue ▶</button> : <small>{turn}</small>}
-      </>}</div>
+        })}
+      </div>
+      {/* GUI 8: Context-sensitive centre. No compass text is shown. */}
+      <div className="smile-centre">
+        {frozen ? <button type="button" className="smile-continue" onClick={continueTrick}>
+          {seats.find(x => x.id === frozen.winner)?.name} wins · Continue ▶</button>
+        : bidding && canBid ? <button type="button" className="smile-main-action" aria-expanded={bidOpen}
+            onClick={() => setBidOpen(true)}>Choose your bid</button>
+        : <><strong>{turn}</strong>{bidding && <small>{bidTotal}</small>}</>}
+      </div>
+      {/* GUI 9: South hand is docked INSIDE the felt board; no separate scrolling panel. */}
+      <div className="smile-south-dock">{southHand}</div>
+      {/* GUI 10: In-table bidding popover. Scroll only the menu on exceptionally short screens. */}
+      {bidding && canBid && bidOpen && <div className="smile-bid-scrim">
+        <div className="smile-bid-popover" role="group" aria-label="Bid selection">
+          <button type="button" className="smile-close" onClick={() => setBidOpen(false)}>Close ✕</button>
+          {bidPanel}
+        </div>
+      </div>}
     </div>
   </section>;
 }

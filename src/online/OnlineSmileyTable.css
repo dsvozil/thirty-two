@@ -53,3 +53,46 @@
 .online-bid-choices button{min-height:44px;border-radius:8px;font-weight:800;font-size:18px}
 @container(max-width:340px){.smile-seat{width:65px}.smile-centre{width:40%;padding:6px 2px}.smile-stats{gap:5px;padding:2px 4px}.smile-mini-card{min-width:20px;height:26px;font-size:9px}}
 @media(prefers-reduced-motion:reduce){.smile-active .smile-avatar,.smile-award,.smile-fly,.smile-collect{animation:none!important}}
+
+/* V7 GUI 11: one-screen layout; the board occupies available height and width. */
+.smile-wrap{height:100%;min-height:0;display:flex;flex-direction:column}
+.smile-board{flex:1 1 auto;height:100%;min-height:330px;max-height:none;aspect-ratio:auto;border-radius:24% / 18%}
+/* V7 GUI 12: lift South smiley above the hand dock. */
+.smile-seat[data-compass=south]{bottom:87px}
+.smile-seat[data-compass=west],.smile-seat[data-compass=east]{top:50%}
+/* V7 GUI 13: played cards occupy fixed compass-related areas. */
+.smile-trick{position:absolute;inset:0;pointer-events:none;z-index:2}
+.smile-play{position:absolute;transform:translate(-50%,-50%);pointer-events:none}
+.smile-play[data-compass=north]{top:27%;left:50%}
+.smile-play[data-compass=northwest]{top:32%;left:35%}
+.smile-play[data-compass=northeast]{top:32%;left:65%}
+.smile-play[data-compass=west]{top:52%;left:30%}
+.smile-play[data-compass=east]{top:52%;left:70%}
+.smile-play[data-compass=south]{top:66%;left:50%}
+/* V7 GUI 14: centre is a single prominent action or status. */
+.smile-centre{top:48%;left:50%;width:32%;max-width:180px;z-index:3;background:#123a2edc;padding:6px 3px}
+.smile-main-action{width:100%;min-height:44px;border:2px solid #ffe18a;border-radius:8px;background:#205f41;color:white;font-weight:800;font-size:12px;cursor:pointer}
+/* V7 GUI 15: fan-like hand on the southern felt, with dynamic overlap and no page overflow. */
+.smile-south-dock{position:absolute;bottom:1%;left:5%;right:5%;height:76px;z-index:4;min-width:0;display:flex;align-items:end;justify-content:center}
+.smile-south-dock .online-south-hand{border:0;background:transparent;padding:0;min-width:0}
+.smile-south-dock .online-south-cards{display:flex;justify-content:center;overflow:visible;gap:0;padding:4px 2px 6px;max-width:100%}
+.smile-south-dock .online-south-card{flex:1 1 0;min-width:0;max-width:45px;height:61px;margin-left:clamp(-14px,-2cqw,-4px);font-size:clamp(10px,2.7cqw,16px);position:relative;padding:0}
+.smile-south-dock .online-south-card:first-child{margin-left:0}
+.smile-south-dock .online-south-card[aria-pressed=true]{z-index:5;transform:translateY(-9px)}
+.smile-south-dock .online-south-divider{flex:0 0 2px;margin:0 2px}
+.smile-south-dock .online-south-splitlabel{display:none}
+.smile-south-dock .online-blind-note{font-size:11px;min-height:44px;padding:4px;background:#143c2f;border-radius:8px}
+/* V7 GUI 16: bidding menu opens over the felt, within the table's bounds. */
+.smile-bid-scrim{position:absolute;inset:0;z-index:9;display:grid;place-items:center;background:#09291dc9;padding:10px;box-sizing:border-box}
+.smile-bid-popover{width:min(100%,370px);max-height:90%;overflow-y:auto;overscroll-behavior:contain;background:#203f31;border:2px solid #ffe18a;border-radius:12px;padding:10px;box-sizing:border-box}
+.smile-close{float:right;min-height:44px;border:1px solid #b1c9b7;border-radius:7px;background:#315e46;color:white;cursor:pointer}
+.smile-bid-popover .online-bid-panel{clear:both;border:0;padding:4px}
+/* V7 GUI 17: short screens may scroll the board region, never squash cards below touch size. */
+@media(max-height:560px){.smile-board{min-height:330px}.smile-south-dock{height:65px}.smile-seat[data-compass=south]{bottom:74px}}
+
+/* V7 GUI 18: card animations retain the absolute compass anchor throughout. */
+@keyframes smile-flight{from{opacity:.2;transform:translate(calc(-50% + var(--fly-x)),calc(-50% + var(--fly-y))) scale(.45)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes smile-take{from{opacity:1;transform:translate(-50%,-50%) scale(1)}to{opacity:0;transform:translate(calc(-50% + var(--fly-x)),calc(-50% + var(--fly-y))) scale(.25)}}
+/* V7 GUI 19: compact hand cards retain a visible clickable area. */
+.smile-south-dock .online-south-card{min-width:22px}
+.smile-south-dock .online-south-cards{width:100%}
