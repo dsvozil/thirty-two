@@ -60,10 +60,39 @@ export function OnlineSmileyTable({ players, viewer, seats, plays, blindReveal, 
     const timer = window.setTimeout(() => setFlight(null), 500);
     return () => clearTimeout(timer);
   }, [playKey]);
+  // GUI: Web Animations API replaces the old CSS keyframes. Motion uses actual DOM positions.
+  useEffect(() => {
+    if (!flight || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const cards = board.current?.querySelectorAll<HTMLElement>(".smile-play");
+    const card = cards?.[cards.length - 1];
+    if (!card) return;
+    const animation = card.animate([
+      { transform: `translate(calc(-50% + ${flight.x}px), calc(-50% + ${flight.y}px)) scale(.65)`, opacity: .45 },
+      { transform: "translate(-50%,-50%) scale(1)", opacity: 1 }
+    ], { duration: 520, easing: "cubic-bezier(.2,.8,.2,1)" });
+    return () => animation.cancel();
+  }, [flight]);
+  useEffect(() => {
+    if (!collect) return;
+    const cards = board.current?.querySelectorAll<HTMLElement>(".smile-play");
+    const animations: Animation[] = [];
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      cards?.forEach(card => {
+        const owner = card.dataset.owner;
+        const target = owner ? collect[owner] : null;
+        if (!target) return;
+        animations.push(card.animate([
+          { transform: "translate(-50%,-50%) scale(1)", opacity: 1 },
+          { transform: `translate(calc(-50% + ${target.x}px), calc(-50% + ${target.y}px)) scale(.35)`, opacity: 0 }
+        ], { duration: 610, easing: "ease-in", fill: "forwards" }));
+      });
+    }
+    return () => animations.forEach(animation => animation.cancel());
+  }, [collect]);
   // GUI 4: Engine-computed round scores appear temporarily below each smiley.
   useEffect(() => { setShowScores(Boolean(roundKey && roundScores));
     if (!roundKey || !roundScores) return;
-    const timer = window.setTimeout(() => setShowScores(false), 4000);
+    const timer = window.setTimeout(() => setShowScores(false), 8000);
     return () => clearTimeout(timer);
   }, [roundKey]);
   function continueTrick() {
@@ -96,24 +125,25 @@ export function OnlineSmileyTable({ players, viewer, seats, plays, blindReveal, 
     {/* Generated wood/felt asset, embedded as a data URI. No CSS dependency. */}
     <div ref={board} style={{position:"relative",width:"100%",flex:"1 1 auto",minHeight:340,overflow:"hidden",backgroundColor:"#063b28",backgroundImage:`url(${TABLE})`,backgroundPosition:"center",backgroundSize:"100% 100%",backgroundRepeat:"no-repeat",boxSizing:"border-box"}}>
       {/* Gold tribal emblem: image is decoration only and never intercepts a click. */}
-      <img src={TRIBAL} alt="" aria-hidden="true" style={{position:"absolute",left:"50%",top:"48%",transform:"translate(-50%,-50%)",width:"min(43%,310px)",maxHeight:"45%",objectFit:"contain",mixBlendMode:"screen",opacity:.52,pointerEvents:"none",zIndex:0}} />
+      <img src={TRIBAL} alt="" aria-hidden="true" style={{position:"absolute",left:"50%",top:"48%",transform:"translate(-50%,-50%)",width:"min(66%,430px)",maxHeight:"65%",objectFit:"contain",mixBlendMode:"screen",opacity:.33,pointerEvents:"none",zIndex:0}} />
       {ordered.map((id,index)=>{const seat=seats.find(x=>x.id===id);if(!seat)return null;
         const where=positions[index]??"east";const loc=location[where];const revealed=id===viewer?undefined:blindReveal?.[id];
         // Avatars are fixed for this version. Future versions can map each player to a chosen avatar.
         const avatarIndex=players.indexOf(id)%5;
         return <div key={id} data-compass={where} style={{position:"absolute",left:loc.left,top:loc.top,transform:"translate(-50%,-50%)",width:"clamp(54px,17%,110px)",display:"flex",flexDirection:"column",alignItems:"center",gap:2,textAlign:"center",zIndex:3,color:"white",textShadow:"0 1px 3px #00180f"}}>
           <img className="smile-avatar" src={[AV0,AV1,AV2,AV3,AV4][avatarIndex]} alt="" style={{width:"clamp(35px,10vw,66px)",height:"clamp(35px,10vw,66px)",maxWidth:"70%",objectFit:"cover",borderRadius:"50%",border:seat.active?"3px solid #ffdf71":"2px solid "+seat.color,boxShadow:seat.active?"0 0 0 4px #ffdf7166,0 0 16px #ffd65e":"0 2px 7px #001c12"}} />
+          {seat.leader && <span aria-label="Trick leader" title="Trick leader" style={{position:"absolute",top:-9,right:4,zIndex:5,background:"linear-gradient(#ffe9a6,#b68a2e)",border:"1px solid #6b4b18",color:"#3b290e",fontSize:11,fontWeight:900,borderRadius:10,padding:"2px 5px",boxShadow:"0 2px 5px #001c12"}}>♛</span>}
           <strong title={seat.name} style={{fontSize:"clamp(10px,2.5vw,15px)",maxWidth:"100%",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{seat.name}{seat.active?" ◀":""}</strong>
           <div aria-label={`Bid ${seat.bid??"pending"}, tricks ${seat.tricks}, points ${seat.points}`} style={{display:"flex",gap:5,justifyContent:"center",background:"#03251bcc",borderRadius:8,padding:"1px 4px",fontSize:"clamp(10px,2.6vw,15px)",fontWeight:800}}><span style={{color:"#68c8ff"}}>{seat.bid??"?"}</span><span style={{color:"#ffda65"}}>{seat.tricks}</span><span>{seat.points}</span></div>
           {revealed&&<div aria-label={`${seat.name} revealed cards`} style={{display:"flex",flexWrap:"wrap",justifyContent:"center",gap:1,maxHeight:64,overflowY:"auto",maxWidth:"100%"}}>{revealed.map((card,j)=><span key={j} style={{background:"#fff8e6",color:isRed(card)?"#bb2430":"#162a20",borderRadius:2,border:"1px solid #5a574b",padding:"1px 2px",fontWeight:800,fontSize:10}}>{cardLabel(card)}</span>)}</div>}
-          {showScores&&roundScores&&<strong style={{color:"#8af4a0",fontSize:18}}>{(roundScores[id]??0)>=0?"+":""}{roundScores[id]??0}</strong>}
+          {showScores&&roundScores&&<strong style={{color:(roundScores[id]??0)<0?"#ff9b9b":"#8af4a0",fontSize:18,textShadow:"0 2px 6px #00180f",background:"#08291ed9",padding:"1px 6px",borderRadius:7}}>{(roundScores[id]??0)>=0?"+":""}{roundScores[id]??0}</strong>}
         </div>;
       })}
       {/* Played cards stay at the owner's compass position. No compass text is shown. */}
       {visibleCards.map((p,i)=>{const seat=seats.find(x=>x.id===p.player);const where=compass(p.player);const loc=cardLocation[where];const moving=!frozen&&flight?.key===playKey&&i===visibleCards.length-1;
-        return <div key={`${p.player}-${i}`} className="smile-play" data-compass={where} aria-label={`${seat?.name??p.player} played ${cardLabel(p.card)}`} style={{position:"absolute",left:loc.left,top:loc.top,transform:"translate(-50%,-50%)",zIndex:2,width:"clamp(27px,8%,52px)",boxShadow:"0 2px 6px #001c13",borderRadius:4,overflow:"hidden"}}>
-          <div style={{height:6,background:seat?.color??"#fff",border:"1px solid #15352b"}} />
-          <div style={{minHeight:44,display:"grid",placeItems:"center",background:"#fff8e9",color:isRed(p.card)?"#b62432":"#14271e",fontWeight:900,fontSize:"clamp(12px,3vw,19px)"}}>{cardLabel(p.card)}</div>
+        return <div key={`${p.player}-${i}`} className="smile-play" data-owner={String(p.player)} data-compass={where} aria-label={`${seat?.name??p.player} played ${cardLabel(p.card)}`} style={{position:"absolute",left:loc.left,top:loc.top,transform:"translate(-50%,-50%)",zIndex:2,width:"clamp(27px,8%,52px)",boxShadow:"0 2px 6px #001c13",borderRadius:4,overflow:"hidden"}}>
+          <div style={{height:9,background:deepSeatColor(p.player,players),border:"1px solid #071f18",boxShadow:"inset 0 1px 2px #ffffff44"}} />
+          <div style={{minHeight:58,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",background:"linear-gradient(135deg,#fffdf4,#f0dfb9)",color:isRed(p.card)?"#ae182b":"#172b24",fontWeight:900,border:"2px double #c4a66a",textShadow:"0 1px 0 #fff",lineHeight:1}}><span style={{fontSize:"clamp(12px,2.8vw,18px)"}}>{cardRank(p.card)}</span><span aria-hidden="true" style={{fontSize:"clamp(19px,5vw,29px)",lineHeight:1.1}}>{cardSuit(p.card)}</span></div>
         </div>;
       })}
       {/* Context-sensitive centre button. */}
@@ -134,3 +164,20 @@ export function OnlineSmileyTable({ players, viewer, seats, plays, blindReveal, 
   </section>;
 }
 function isRed(card: Card): boolean { return /[♥♦]/.test(cardLabel(card)) || /heart|diamond/i.test(String(card.suit)); }
+
+// GUI: card-face artwork, explicit suit symbol and deep player-ID palette.
+function cardSuit(card: Card): string {
+  const suit = String(card.suit).toLowerCase();
+  if (suit.includes("heart") || suit === "h" || suit === "♥") return "♥";
+  if (suit.includes("diamond") || suit === "d" || suit === "♦") return "♦";
+  if (suit.includes("club") || suit === "c" || suit === "♣") return "♣";
+  if (suit.includes("spade") || suit === "s" || suit === "♠") return "♠";
+  return cardLabel(card).match(/[♥♦♣♠]/)?.[0] ?? "♠";
+}
+function cardRank(card: Card): string {
+  const label = cardLabel(card);
+  return label.replace(/[♥♦♣♠]/g, "").trim() || "?";
+}
+function deepSeatColor(id: PlayerId, players: readonly PlayerId[]): string {
+  return ["#064baf", "#a51e2c", "#a97700", "#50248d", "#075d38"][Math.max(0,players.indexOf(id)) % 5];
+}

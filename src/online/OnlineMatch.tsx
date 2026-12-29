@@ -208,9 +208,14 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
     <div className="online-match-layout" style={{ display: "flex", flexDirection: "column", minWidth: 0, width: "100%", height: "100dvh", maxHeight: "100dvh", minHeight: 0, overflow: "hidden" }}>
 
       {/* GUI V8: single-line online-only header. Shared BoardChrome remains untouched. */}
-      <header className="online-lean-header" style={{ flex: "0 0 auto", minWidth: 0, width: "100%", boxSizing: "border-box", display: "flex", alignItems: "center", gap: 4, justifyContent: "flex-end", padding: "2px 5px", background: colors.dialogSurface, borderBottom: `1px solid ${colors.dialogBorder}` }}>
+      <header className="online-lean-header" style={{ flex: "0 0 auto", minWidth: 0, width: "100%", boxSizing: "border-box", display: "flex", alignItems: "center", gap: 4, justifyContent: "space-between", padding: "2px 5px", background: colors.dialogSurface, borderBottom: `1px solid ${colors.dialogBorder}` }}>
         
-        <nav aria-label="Game controls" className="online-lean-actions" style={{ display: "flex", alignItems: "center", gap: 3, minWidth: 0 }}>
+        {/* GUI: ticker now occupies the slim header, styled as a felt-and-gold information ribbon. */}
+        <div aria-label="Live game news" style={{flex:"1 1 0",minWidth:0,maxWidth:"100%",height:29,overflow:"hidden",display:"flex",alignItems:"center",border:"1px solid #a17a43",borderRadius:9,background:"linear-gradient(90deg,#052d20,#165039,#052d20)",boxShadow:"inset 0 1px 4px #0009",color:"#f7e6b9",fontSize:11,fontWeight:700,padding:"0 5px"}}>
+          <span aria-hidden="true" style={{color:"#d8b66a",marginRight:4}}>✦</span>
+          <div style={{minWidth:0,width:"100%",height:24,overflow:"hidden",whiteSpace:"nowrap",fontSize:11,lineHeight:"24px"}}><OnlineRoundTicker projection={projection} roundKey={roundKey} roundNumber={resolvedSummary.round} scores={roundScores} players={session.players} names={displayNames} /></div>
+        </div>
+        <nav aria-label="Game controls" className="online-lean-actions" style={{ display: "flex", alignItems: "center", gap: 3, minWidth: 0, flexShrink: 0 }}>
           {onHelp && <button style={headerButton} type="button" onClick={e => onHelp(e.currentTarget)} aria-label="How to play" title="How to play">?</button>}
           <button style={headerButton} type="button" aria-expanded={scoreOpen} onClick={() => { setLeanPanel(null); setScoreOpen(v => !v); }}>Scores</button>
           <button style={headerButton} type="button" aria-expanded={leanPanel === "history"} onClick={() => { setScoreOpen(false); setLeanPanel(v => v === "history" ? null : "history"); }}>History</button>
@@ -219,7 +224,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
       </header>
       {/* RVW-1010 / RVW-1038: while the trick-result overlay is open the board is `inert` (SC
           2.4.3 / 1.3.2 — mirrors the local page). The overlay itself sits OUTSIDE this wrapper. */}
-      <div className="play-board online-game-scroll" inert={false} tabIndex={0} aria-label="Game board and results" style={{ flex: "1 1 auto", minHeight: 0, minWidth: 0, width: "100%", maxWidth: "100%", overflowY: "auto", overflowX: "hidden", overscrollBehaviorY: "auto", WebkitOverflowScrolling: "touch", touchAction: "pan-y", display: "flex", flexDirection: "column", gap: "0.25rem", padding: "0.25rem", boxSizing: "border-box" }}>
+      <div className="play-board online-game-scroll" inert={false} tabIndex={0} aria-label="Game board and results" style={{ flex: "1 1 auto", minHeight: 0, minWidth: 0, width: "100%", maxWidth: "100%", overflowY: "hidden", overflowX: "hidden", overscrollBehaviorY: "auto", WebkitOverflowScrolling: "touch", touchAction: "pan-y", display: "flex", flexDirection: "column", gap: 0, padding: 0, boxSizing: "border-box" }}>
         {/* RVW-1007 (REQ-008 AC8 / REQ-016 AC6): the SHARED board chrome — title, the "Round N of
             M · trick x/y" progress line and the in-match help / new-match controls — the SAME
             header the local page mounts, carrying the responsive `.game-header` classes the phone
@@ -228,7 +233,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
 
 
       {unavailableSeats.length > 0 && (
-        <p role="status" style={{ margin: 0, color: colors.text }}>
+        <p role="status" style={{ position:"absolute",top:40,left:8,right:8,zIndex:20,background:"#632d27",color:"white",padding:8,borderRadius:8 }}>
           Player status: {unavailableSeats.map((entry) =>
             `${entry.displayName ?? entry.seat} (${entry.connection})`,
           ).join(", ")}.
@@ -282,7 +287,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
         </section>}
       />
       {error !== null && error !== undefined && (
-        <p role="alert" style={{ margin: 0, color: colors.text }}>
+        <p role="alert" style={{ position:"absolute",top:40,left:8,right:8,zIndex:20,background:"#632d27",color:"white",padding:8,borderRadius:8 }}>
           {error}
         </p>
       )}
@@ -307,7 +312,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
         <Scoreboard players={session.players} human={seat} points={session.roundScores}
           tricksWon={session.tricksWon} result={session.result} names={displayNames} />
       </div>}
-      <footer className="online-news-footer" style={{ flex: "0 0 auto", height: "calc(19px + env(safe-area-inset-bottom, 0px))", paddingBottom: "env(safe-area-inset-bottom, 0px)", boxSizing: "border-box", minWidth: 0, width: "100%", overflow: "hidden", position: "relative", margin: 0 }}><OnlineRoundTicker projection={projection} roundKey={roundKey} roundNumber={resolvedSummary.round} scores={roundScores} players={session.players} names={displayNames} /></footer>
+
       {false && showOverlay && resolved !== null && resolved.winner !== undefined && (
         <TrickResultOverlay
           trick={resolved}
@@ -346,7 +351,7 @@ function OnlineSouthHand({ cards, interactive, selectedId, onSelect, onPlay, cur
           <span className="online-south-splitlabel" aria-hidden="true">beats the trick</span></>}
         <button type="button" className="online-south-card" disabled={!interactive} aria-pressed={selected}
           aria-label={cardLabel(card)} onClick={() => selected ? onPlay(card) : onSelect(id)}
-          style={{ color: red ? "#b51e2c" : "#192d22",background:"#fff9e9",border:"1px solid #bd9b64",borderRadius:5,minWidth:32,height:49,flex:"0 0 32px",fontSize:14,fontWeight:800,marginLeft:-3,boxShadow:selected?"0 0 0 3px #ffe08a":"0 2px 5px #0007",transform:selected?"translateY(-9px)":"none",cursor:interactive?"pointer":"default",opacity:interactive?1:0.8 }}>{cardLabel(card)}</button>
+          style={{ color: red ? "#b51e2c" : "#192d22",background:"#fff9e9",border:"1px solid #bd9b64",borderRadius:5,minWidth:32,height:49,flex:"0 0 32px",fontSize:14,fontWeight:800,marginLeft:-3,boxShadow:selected?"0 0 0 3px #ffe08a":"0 2px 5px #0007",transform:selected?"translateY(-9px)":"none",cursor:interactive?"pointer":"default",opacity:interactive?1:0.8 }}><span style={{display:"flex",flexDirection:"column",alignItems:"center",lineHeight:1.05}}><span>{cardLabel(card).replace(/[♥♦♣♠]/g, "")}</span><span style={{fontSize:22}}>{/heart|♥/i.test(String(card.suit))?"♥":/diamond|♦/i.test(String(card.suit))?"♦":/club|♣/i.test(String(card.suit))?"♣":"♠"}</span></span></button>
       </ReactFragment>;
     })}
   </div>;
