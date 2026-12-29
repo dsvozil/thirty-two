@@ -63,7 +63,10 @@ export interface OnlineMatchProps {
   readonly error?: string | null;
 }
 
-export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostControls, error }: OnlineMatchProps) {
+export // GUI: Header button artwork is rendered entirely through inline React styles.
+const headerButton = { minHeight:30, padding:"3px 9px", border:"1px solid #bd985b", borderRadius:8, background:"linear-gradient(180deg,#496b4c,#163d2c)", color:"#f7e6b9", fontSize:11, fontWeight:800, whiteSpace:"nowrap" as const, boxShadow:"inset 0 1px 0 #ffffff33,0 2px 5px #0006", cursor:"pointer" };
+
+function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostControls, error }: OnlineMatchProps) {
   const session = projection.session;
   // TASK-053: remember the trick whose overlay the player dismissed, so a re-pushed projection
   // does not re-open it; a NEW resolved trick carries a new key and re-opens it.
@@ -203,15 +206,15 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
 
   return (
     <div className="online-match-layout" style={{ display: "flex", flexDirection: "column", minWidth: 0, width: "100%", height: "100dvh", maxHeight: "100dvh", minHeight: 0, overflow: "hidden" }}>
-      <style>{`.online-lean-actions button{min-height:32px;padding:3px 6px;border:1px solid #6b9279;border-radius:6px;background:#315e46;color:#fff;font-size:11px;white-space:nowrap;cursor:pointer}.online-lean-actions button:focus-visible{outline:3px solid #ffe18a}@media(max-width:360px){.online-lean-title{font-size:11px!important}.online-lean-actions{gap:2px!important}.online-lean-actions button{font-size:10px;padding:3px 4px}}.online-news-footer{line-height:1.1}.online-news-footer *{max-height:100%;box-sizing:border-box}`}</style>
+
       {/* GUI V8: single-line online-only header. Shared BoardChrome remains untouched. */}
-      <header className="online-lean-header" style={{ flex: "0 0 auto", minWidth: 0, width: "100%", boxSizing: "border-box", display: "flex", alignItems: "center", gap: 4, padding: "2px 5px", background: colors.dialogSurface, borderBottom: `1px solid ${colors.dialogBorder}` }}>
-        <strong className="online-lean-title" style={{ fontSize: 13, lineHeight: 1.15, whiteSpace: "nowrap", marginRight: "auto" }}>Thirty-two online</strong>
+      <header className="online-lean-header" style={{ flex: "0 0 auto", minWidth: 0, width: "100%", boxSizing: "border-box", display: "flex", alignItems: "center", gap: 4, justifyContent: "flex-end", padding: "2px 5px", background: colors.dialogSurface, borderBottom: `1px solid ${colors.dialogBorder}` }}>
+        
         <nav aria-label="Game controls" className="online-lean-actions" style={{ display: "flex", alignItems: "center", gap: 3, minWidth: 0 }}>
-          {onHelp && <button type="button" onClick={e => onHelp(e.currentTarget)} aria-label="How to play" title="How to play">?</button>}
-          <button type="button" aria-expanded={scoreOpen} onClick={() => { setLeanPanel(null); setScoreOpen(v => !v); }}>Scores</button>
-          <button type="button" aria-expanded={leanPanel === "history"} onClick={() => { setScoreOpen(false); setLeanPanel(v => v === "history" ? null : "history"); }}>History</button>
-          <button type="button" aria-expanded={leanPanel === "room"} onClick={() => { setScoreOpen(false); setLeanPanel(v => v === "room" ? null : "room"); }}>Room</button>
+          {onHelp && <button style={headerButton} type="button" onClick={e => onHelp(e.currentTarget)} aria-label="How to play" title="How to play">?</button>}
+          <button style={headerButton} type="button" aria-expanded={scoreOpen} onClick={() => { setLeanPanel(null); setScoreOpen(v => !v); }}>Scores</button>
+          <button style={headerButton} type="button" aria-expanded={leanPanel === "history"} onClick={() => { setScoreOpen(false); setLeanPanel(v => v === "history" ? null : "history"); }}>History</button>
+          <button style={headerButton} type="button" aria-expanded={leanPanel === "room"} onClick={() => { setScoreOpen(false); setLeanPanel(v => v === "room" ? null : "room"); }}>Room</button>
         </nav>
       </header>
       {/* RVW-1010 / RVW-1038: while the trick-result overlay is open the board is `inert` (SC
@@ -270,7 +273,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
           isLast={session.isLastBidder} equaliser={session.bidEqualiser} onBid={amount => {
           if (yourBid && session.legalBids.includes(amount)) onBid(amount);
         }} /> : undefined}
-        southHand={<section className="online-south-hand" aria-label="Your hand">
+        southHand={<section className="online-south-hand" aria-label="Your hand" style={{width:"100%",minWidth:0,display:"flex",justifyContent:"center",alignItems:"end"}}>
           {blind ? <p className="online-blind-note" role="note">Blind bidding: your hand is hidden.</p>
           : <OnlineSouthHand cards={session.hand} interactive={canPlay}
               selectedId={selected} onSelect={setSelected}
@@ -304,7 +307,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
         <Scoreboard players={session.players} human={seat} points={session.roundScores}
           tricksWon={session.tricksWon} result={session.result} names={displayNames} />
       </div>}
-      <footer className="online-news-footer" style={{ flex: "0 0 auto", height: "calc(27px + env(safe-area-inset-bottom, 0px))", paddingBottom: "env(safe-area-inset-bottom, 0px)", boxSizing: "border-box", minWidth: 0, width: "100%", overflow: "hidden", position: "relative", margin: 0 }}><OnlineRoundTicker projection={projection} roundKey={roundKey} roundNumber={resolvedSummary.round} scores={roundScores} players={session.players} names={displayNames} /></footer>
+      <footer className="online-news-footer" style={{ flex: "0 0 auto", height: "calc(19px + env(safe-area-inset-bottom, 0px))", paddingBottom: "env(safe-area-inset-bottom, 0px)", boxSizing: "border-box", minWidth: 0, width: "100%", overflow: "hidden", position: "relative", margin: 0 }}><OnlineRoundTicker projection={projection} roundKey={roundKey} roundNumber={resolvedSummary.round} scores={roundScores} players={session.players} names={displayNames} /></footer>
       {false && showOverlay && resolved !== null && resolved.winner !== undefined && (
         <TrickResultOverlay
           trick={resolved}
@@ -335,7 +338,7 @@ function OnlineSouthHand({ cards, interactive, selectedId, onSelect, onPlay, cur
   const ordered = sortByValueDescending(cards);
   const beating = currentBest === null ? 0 : ordered.filter(card => beatsCurrentTrick(card, currentBest)).length;
   const split = currentBest !== null && beating > 0 && beating < ordered.length ? beating : null;
-  return <div className="online-south-cards" role="group" aria-label="Your playable cards">
+  return <div className="online-south-cards" style={{display:"flex",justifyContent:"safe center",alignItems:"end",width:"100%",minWidth:0,overflowX:"auto",padding:"6px 2px"}} role="group" aria-label="Your playable cards">
     {ordered.map((card, index) => { const id = cardId(card); const selected = selectedId === id;
       const red = /[♥♦]/.test(cardLabel(card)) || /heart|diamond/i.test(String(card.suit));
       return <ReactFragment key={id}>
@@ -343,7 +346,7 @@ function OnlineSouthHand({ cards, interactive, selectedId, onSelect, onPlay, cur
           <span className="online-south-splitlabel" aria-hidden="true">beats the trick</span></>}
         <button type="button" className="online-south-card" disabled={!interactive} aria-pressed={selected}
           aria-label={cardLabel(card)} onClick={() => selected ? onPlay(card) : onSelect(id)}
-          style={{ color: red ? "#b51e2c" : "#192d22" }}>{cardLabel(card)}</button>
+          style={{ color: red ? "#b51e2c" : "#192d22",background:"#fff9e9",border:"1px solid #bd9b64",borderRadius:5,minWidth:32,height:49,flex:"0 0 32px",fontSize:14,fontWeight:800,marginLeft:-3,boxShadow:selected?"0 0 0 3px #ffe08a":"0 2px 5px #0007",transform:selected?"translateY(-9px)":"none",cursor:interactive?"pointer":"default",opacity:interactive?1:0.8 }}>{cardLabel(card)}</button>
       </ReactFragment>;
     })}
   </div>;
@@ -359,14 +362,14 @@ function OnlineBidPanel({ legalBids, bidVsMax, tricks, isLast, equaliser, onBid 
   const bidRef = useRef<HTMLElement>(null);
   useEffect(() => { bidRef.current?.focus(); }, []);
   const valid = chosen !== null && legalBids.includes(chosen);
-  return <section ref={bidRef} tabIndex={-1} role="region" className="online-bid-panel" aria-label="Bidding"
+  return <section ref={bidRef} tabIndex={-1} role="region" className="online-bid-panel" aria-label="Bidding" style={{color:"#f7f2df",fontSize:13,width:"100%"}}
     onKeyDown={event => { if (event.key !== "Escape") trapTab(event, bidRef.current); }}>
     <strong>Choose your bid</strong>
     {/* GUI: Preserve the shared engine bid-total badge and last-bidder restriction explanation. */}
     <p><BidVsMaxBadge bidVsMax={bidVsMax} /> of {tricks} cards bid</p>
-    <div className="online-bid-choices">{legalBids.map(value => <button type="button" key={value}
+    <div className="online-bid-choices" style={{display:"grid",gridTemplateColumns:"repeat(3,minmax(0,1fr))",gap:5,marginTop:8}}>{legalBids.map(value => <button type="button" key={value}
       aria-pressed={chosen === value} onClick={() => setChosen(value)} disabled={pending}
-      style={{ background: chosen === value ? "#ffe18a" : "#f2e8cb", color: "#173826" }}>{value}</button>)}</div>
+      style={{ background: chosen === value ? "#ffe18a" : "#f2e8cb", color: "#173826",border:"1px solid #b29b6d",borderRadius:7,minHeight:42,fontWeight:800,fontSize:17 }}>{value}</button>)}</div>
     <button type="button" disabled={!valid || pending} onClick={() => { if (valid && chosen !== null) { setPending(true); onBid(chosen); } }}
       style={{ width: "100%", minHeight: 44, marginTop: 8, background: "#34885b", color: "white", fontWeight: 800 }}>
       {pending ? "Submitting…" : chosen === null ? "Choose a bid" : `Confirm bid ${chosen}`}</button>
