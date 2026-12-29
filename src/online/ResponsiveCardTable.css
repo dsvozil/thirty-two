@@ -1,38 +1,46 @@
-/* GUI 1: Every width in the chain is fluid; never let the board expand the page. */
-.rct-wrap,.rct-board{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
-.rct-wrap{container-type:inline-size;color:#eef8f0}
-.rct-legend{display:flex;justify-content:center;gap:.65rem;align-items:center;font-size:.72rem;margin:.35rem 0;flex-wrap:wrap}
-.rct-bid{color:#79ceff}.rct-tricks{color:#ffd56f}
-/* GUI 2: Felt table fills its container, maintaining enough height for five seats. */
-.rct-board{position:relative;aspect-ratio:1.1;min-height:310px;max-height:520px;border:5px solid #a37a46;border-radius:30% / 22%;background:radial-gradient(ellipse,#28774e,#11432f);overflow:hidden;container-type:inline-size}
-/* GUI 3: Clockwise seating; the South avatar always belongs to the current viewer. */
-.rct-seat{position:absolute;z-index:2;display:flex;flex-direction:column;align-items:center;gap:2px;width:clamp(58px,20cqw,100px);text-align:center;font-size:11px}
-.rct-seat[data-seat-position=south]{bottom:2%;left:50%;transform:translateX(-50%)}
-.rct-seat[data-seat-position=west]{top:59%;left:1%}
-.rct-seat[data-seat-position=northwest]{top:16%;left:1%}
-.rct-seat[data-seat-position=northeast]{top:16%;right:1%}
-.rct-seat[data-seat-position=east]{top:59%;right:1%}
-/* GUI 4: Simple CSS avatar. Adjust face, eyes and mouth here. */
-.rct-avatar{width:clamp(35px,10cqw,47px);height:clamp(35px,10cqw,47px);border:4px solid var(--seat-color);border-radius:50%;background:#efba91;position:relative;flex:none}
-.rct-avatar:before{content:'•  •';position:absolute;top:4px;left:0;right:0;color:#342c28;font-size:17px;text-align:center}
-.rct-avatar:after{content:'⌣';position:absolute;top:15px;left:0;right:0;color:#784537;font-size:18px;text-align:center}
-/* GUI 5: Active turn, including a non-colour textual arrow. */
-.rct-active .rct-avatar{box-shadow:0 0 0 4px #ffe28b77,0 0 16px #ffe28b;animation:rct-pulse 1.4s infinite}
-.rct-name{font-weight:750;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000}
-.rct-stats{display:flex;gap:7px;background:#10291fee;padding:3px 6px;border-radius:12px;font-weight:800;font-size:11px}
-/* GUI 6: Centre status during bidding, trick cards during play. */
-.rct-centre{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);width:42%;max-width:220px;text-align:center;background:#123a2ec9;border:1px dashed #a1c7a8;border-radius:12px;padding:10px 4px;z-index:1}
-.rct-centre strong{display:block;color:#ffe28b;font-size:clamp(11px,3cqw,16px)}.rct-centre small{display:block;margin-top:5px;font-size:clamp(9px,2.5cqw,12px);overflow-wrap:anywhere}
-.rct-trick{display:flex;justify-content:center;gap:3px;flex-wrap:wrap}
-/* GUI 7: Each card has a player-coloured ownership band. */
-.rct-play{width:clamp(24px,7cqw,40px);filter:drop-shadow(0 2px 3px #0007)}
-.rct-card-band{height:5px;background:var(--seat-color);border-radius:3px 3px 0 0}
-.rct-card-face{background:#fff9ed;color:#182c23;border-radius:0 0 4px 4px;min-height:39px;display:grid;place-items:center;font-weight:800;font-size:clamp(10px,3cqw,15px)}
-/* GUI 8: Motion is purely visual; game state never depends on animation timing. */
-.rct-flying{animation:rct-fly .5s ease-out both}.rct-collecting{animation:rct-collect .6s ease-in forwards}
-@keyframes rct-pulse{50%{box-shadow:0 0 0 7px #ffe28b33,0 0 21px #ffe28b}}
-@keyframes rct-fly{from{opacity:.2;transform:translate(var(--flight-x),var(--flight-y)) scale(.45)}to{opacity:1;transform:none}}
-@keyframes rct-collect{to{opacity:0;transform:translate(var(--flight-x),var(--flight-y)) scale(.25)}}
-/* GUI 9: Phone tuning without fixed-width ancestors or horizontal page scrolling. */
-@container(max-width:360px){.rct-board{min-height:300px}.rct-seat{width:64px}.rct-centre{width:40%;padding:7px 2px}.rct-stats{gap:5px;padding:2px 4px}}
-@media(prefers-reduced-motion:reduce){.rct-active .rct-avatar,.rct-flying,.rct-collecting{animation:none!important}}
+/* GUI A: full-width chain. Do not set fixed widths on parent flex/grid containers. */
+.smiley-layout,.smiley-board{box-sizing:border-box;width:100%;max-width:100%;min-width:0}
+.smiley-layout{container-type:inline-size;color:#eff8f1}
+.smiley-legend{display:flex;justify-content:center;gap:.65rem;align-items:center;font-size:11px;margin:7px 0;flex-wrap:wrap}
+.smiley-bid{color:#79ceff}.smiley-tricks{color:#ffd56f}
+/* GUI B: felt, responsive to actual container width, not screen width. */
+.smiley-board{position:relative;aspect-ratio:1.1;min-height:320px;max-height:520px;border:5px solid #a37a46;border-radius:30% / 22%;background:radial-gradient(ellipse,#28774e,#11432f);container-type:inline-size;overflow:hidden}
+/* GUI C: clockwise positions from the viewer at South. */
+.smiley-seat{position:absolute;z-index:2;display:flex;flex-direction:column;align-items:center;gap:2px;width:clamp(62px,21cqw,104px);text-align:center;font-size:11px}
+.smiley-seat[data-position=south]{bottom:2%;left:50%;transform:translateX(-50%)}
+/* GUI C1: North is used for two- and four-player tables. */
+.smiley-seat[data-position=north]{top:3%;left:50%;transform:translateX(-50%)}
+.smiley-seat[data-position=west]{top:58%;left:1%}
+.smiley-seat[data-position=northwest]{top:14%;left:1%}
+.smiley-seat[data-position=northeast]{top:14%;right:1%}
+.smiley-seat[data-position=east]{top:58%;right:1%}
+/* GUI D: avatar face is pure CSS, so no image asset is required. */
+.smiley-face{width:clamp(36px,10cqw,48px);height:clamp(36px,10cqw,48px);border:4px solid var(--seat-color);border-radius:50%;background:#efba91;position:relative;flex:none}
+.smiley-face:before{content:'•  •';position:absolute;top:4px;left:0;right:0;text-align:center;color:#342c28;font-size:17px}
+.smiley-face:after{content:'⌣';position:absolute;top:15px;left:0;right:0;text-align:center;color:#784537;font-size:18px}
+/* GUI E: active-turn glow and text arrow. */
+.smiley-active .smiley-face{box-shadow:0 0 0 4px #ffe28b77,0 0 16px #ffe28b;animation:smiley-pulse 1.4s infinite}
+.smiley-name{font-weight:750;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000}
+.smiley-stats{display:flex;gap:7px;background:#10291fee;padding:3px 6px;border-radius:12px;font-weight:800;font-size:11px}
+/* GUI F: +13 award appears only at completed round, below the smiley statistics. */
+.smiley-award{font-size:19px;font-weight:900;color:#86f0a0;text-shadow:0 2px 6px #000;animation:smiley-pop .6s both}
+/* GUI G: unobstructed centre during bidding. */
+.smiley-centre{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);width:40%;max-width:200px;text-align:center;background:#123a2ec9;border:1px dashed #a1c7a8;border-radius:12px;padding:10px 4px;z-index:1}
+.smiley-centre strong{display:block;color:#ffe28b;font-size:clamp(11px,3cqw,16px)}.smiley-centre small{display:block;margin-top:5px;font-size:clamp(9px,2.5cqw,12px);overflow-wrap:anywhere}
+.smiley-cards{display:flex;justify-content:center;gap:3px;flex-wrap:wrap}
+/* GUI H: coloured ownership band, card flight, winner collection. */
+.smiley-play{width:clamp(23px,7cqw,40px);filter:drop-shadow(0 2px 3px #0007)}
+.smiley-band{height:5px;background:var(--seat-color);border-radius:3px 3px 0 0}
+.smiley-card{background:#fff9ed;color:#182c23;border-radius:0 0 4px 4px;min-height:39px;display:grid;place-items:center;font-weight:800;font-size:clamp(10px,3cqw,15px)}
+.smiley-fly{animation:smiley-flight .5s ease-out both}.smiley-collect{animation:smiley-take .6s ease-in forwards}
+@keyframes smiley-pulse{50%{box-shadow:0 0 0 7px #ffe28b33,0 0 21px #ffe28b}}
+@keyframes smiley-pop{from{opacity:0;transform:translateY(12px) scale(.5)}to{opacity:1;transform:none}}
+@keyframes smiley-flight{from{opacity:.2;transform:translate(var(--fly-x),var(--fly-y)) scale(.45)}to{opacity:1;transform:none}}
+@keyframes smiley-take{to{opacity:0;transform:translate(var(--fly-x),var(--fly-y)) scale(.25)}}
+/* GUI I: very narrow screens. */
+@container(max-width:340px){.smiley-seat{width:62px}.smiley-centre{width:39%;padding:7px 2px}.smiley-stats{gap:5px;padding:2px 4px}}
+@media(prefers-reduced-motion:reduce){.smiley-active .smiley-face,.smiley-award,.smiley-fly,.smiley-collect{animation:none!important}}
+/* GUI J: full-width bidding controls below the table, not inside it. */
+.responsive-bidding-panel{width:100%;min-width:0;box-sizing:border-box;background:#203f31;border:1px solid #729b7d;border-radius:10px;padding:10px}
+.responsive-bidding-panel .bid-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:5px}
+.responsive-bidding-panel .bid-options button{min-width:0!important;min-height:44px!important;padding:10px 0!important;font-weight:800!important}

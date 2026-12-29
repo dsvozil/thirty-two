@@ -1,105 +1,35 @@
-// The bidding step (REQ-010 AC1, REQ-007 AC2): the human's bid controls for a round. It
-// offers ONLY the legal values the session selector returned — the equalising value the
-// last bidder may not choose is never offered (REQ-010 AC3) — and, when the human bids last,
-// a context line explains why a value is missing. View-only: it dispatches `onBid` and
-// derives no rule (REQ-007 AC6).
-//
-// Accessibility (TST-076 / RVW-401/406/502): the step is named by purpose ("Bidding"), it
-// receives focus when it opens (mirroring the post-play focus move), Tab is trapped inside
-// it while the human bids, and `Esc` is a **no-op** (bidding is required — there is nothing
-// to cancel). The rules stay reachable mid-bid through the header's single "How to play"
-// control (TASK-056 / REQ-008 AC8); the older bidding-step control was a duplicate (TASK-066).
-import { useEffect, useRef, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from "react";
+// GUI: Full-width bidding panel BELOW the smiley table. No game rule is computed here.
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import type { BidVsMax } from "../game";
 import { colors } from "../theme";
 import BidVsMaxBadge from "./BidVsMaxBadge";
 import { trapTab } from "./overlay";
-
-export interface BiddingStepProps {
-  /** The round's tricks available (r) — the top of the 0..r bid range. */
-  readonly tricks: number;
-  /** The legal bid values (from the engine's `legalBids` session selector). */
-  readonly legalBids: readonly number[];
-  /** Whether the human is the round's LAST bidder. */
-  readonly isLast: boolean;
-  /** The equalising value removed when the human bids last (`null` otherwise). */
-  readonly equaliser: number | null;
-  /** The running total of the round's bids vs `tricks` (from the `bidVsMax` selector, REQ-010 AC7). */
-  readonly bidVsMax: BidVsMax;
-  /** Place a bid of `amount`. */
-  readonly onBid: (amount: number) => void;
-}
-
-const bidButtonStyle: CSSProperties = {
-  minWidth: 44,
-  minHeight: 44,
-  padding: "0.5rem 0.9rem",
-  cursor: "pointer",
-  font: "inherit",
-  color: colors.text,
-  background: colors.cardFace,
-  borderWidth: 1,
-  borderStyle: "solid",
-  borderColor: colors.cardBorder,
-  borderRadius: 8,
-};
-
+export interface BiddingStepProps { readonly tricks: number; readonly legalBids: readonly number[]; readonly isLast: boolean; readonly equaliser: number | null; readonly bidVsMax: BidVsMax; readonly onBid: (amount: number) => void }
 export function BiddingStep({ tricks, legalBids, isLast, equaliser, bidVsMax, onBid }: BiddingStepProps) {
-  const sectionRef = useRef<HTMLElement>(null);
-
-  // TST-076 / RVW-502: focus moves INTO the step when it opens, so the step is announced and
-  // its controls are nearby. RVW-947: focus lands on the STEP (tabIndex −1), not on "Bid 0" —
-  // the first bid control must not be activated/announced as pressed on every mount. Declared
-  // to run after the pending-focus effect so this is the settled location.
-  useEffect(() => {
-    sectionRef.current?.focus();
-  }, []);
-
-  function handleKeyDown(event: ReactKeyboardEvent<HTMLElement>): void {
-    // Esc is a NO-OP during bidding (TST-076): bidding is required, so there is nothing to
-    // cancel — unlike the menu/help overlays, which Esc closes.
-    if (event.key === "Escape") return;
-    trapTab(event, sectionRef.current);
-  }
-
-  // Built as one string (not interpolated JSX) so the context line is a single text node.
-  const context =
-    isLast && equaliser !== null
-      ? `You bid last — the bid that would make the total of all bids equal ${tricks} (the tricks available) is unavailable: ${equaliser} is removed.`
-      : null;
-
-  return (
-    <section
-      ref={sectionRef}
-      role="region"
-      aria-label="Bidding"
-      tabIndex={-1}
-      className="bidding-step"
-      onKeyDown={handleKeyDown}
-      style={{ color: colors.text }}
-    >
-      {/* REQ-010 AC7 / TASK-060: the bid-vs-max badge — the running total of the round's bids
-          against the tricks available, with the +/− sign as the non-colour cue (REQ-103). */}
-      <p style={{ margin: "0 0 0.75rem", color: colors.text }}>
-        <BidVsMaxBadge bidVsMax={bidVsMax} />{" "}
-        <span>of {tricks} cards bid</span>
-      </p>
-      <fieldset style={{ border: "none", padding: 0, margin: 0 }}>
-        <legend style={{ padding: 0, color: colors.text }}>Your bid</legend>
-        <div className="bid-options">
-          {legalBids.map((value) => (
-            <button
-              key={value}
-              type="button"
-              onClick={() => onBid(value)}
-              style={bidButtonStyle}
-            >
-              Bid {value}
-            </button>
-          ))}
-        </div>
-      </fieldset>
-      {context !== null && <p style={{ color: colors.text }}>{context}</p>}
-    </section>
-  );
+  const section = useRef<HTMLElement>(null);
+  const [chosen, setChosen] = useState<number | null>(null);
+  const [pending, setPending] = useState(false);
+  useEffect(() => { section.current?.focus(); }, []);
+  // GUI: Preserve the original focus trap and mandatory-bid Escape behaviour.
+  function keyDown(e: ReactKeyboardEvent<HTMLElement>) { if (e.key === "Escape") return; trapTab(e, section.current); }
+  const valid = chosen !== null && legalBids.includes(chosen);
+  return <section ref={section} role="region" aria-label="Bidding" tabIndex={-1} className="bidding-step" onKeyDown={keyDown} style={{ color: colors.text }}>
+    {/* GUI: Existing engine-provided bid-vs-maximum badge. */}
+    <p style={{ margin: "0 0 .6rem" }}><BidVsMaxBadge bidVsMax={bidVsMax} /> of {tricks} cards bid</p>
+    <fieldset style={{ border: 0, padding: 0, margin: 0 }} disabled={pending}>
+      <legend style={{ fontWeight: 700, marginBottom: 8 }}>Choose your bid</legend>
+      {/* GUI: Legal numbers only, large touch targets, clear selected state. */}
+      <div className="bid-options" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(44px,1fr))", gap: 6 }}>
+        {legalBids.map(value => <button key={value} type="button" aria-label={`Select bid ${value}`} aria-pressed={chosen === value}
+          onClick={() => setChosen(value)} style={{ minHeight: 44, borderRadius: 8, fontWeight: 800, fontSize: 18,
+            color: "#173826", background: chosen === value ? "#ffe18a" : "#f2e8cb", border: chosen === value ? "2px solid white" : "2px solid transparent" }}>{value}</button>)}
+      </div>
+    </fieldset>
+    {/* GUI: Two-step bidding: selection is reversible until explicitly confirmed. */}
+    <button type="button" disabled={!valid || pending} onClick={() => { if (!valid || chosen === null) return; setPending(true); onBid(chosen); }}
+      style={{ display: "block", width: "100%", minHeight: 44, marginTop: 8, borderRadius: 8, background: "#34885b", color: "white", fontWeight: 800, opacity: valid && !pending ? 1 : .5 }}>
+      {pending ? "Submitting bid…" : chosen === null ? "Choose a bid" : `Confirm bid ${chosen}`}
+    </button>
+    {isLast && equaliser !== null && <p role="note" style={{ fontSize: 12 }}>You bid last. {equaliser} is unavailable because the total cannot equal {tricks}.</p>}
+  </section>;
 }

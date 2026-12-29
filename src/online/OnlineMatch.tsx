@@ -21,6 +21,7 @@ import {
   isLeading,
   resolvedRoundSummary,
   roundProgress,
+  scoreRound,
   type Card,
   type PlayerId,
 } from "../game";
@@ -32,9 +33,10 @@ import { BoardChrome } from "../play/BoardChrome";
 import { BotHand } from "../play/BotHand";
 import { PlayerHand } from "../play/PlayerHand";
 import { Scoreboard } from "../play/Scoreboard";
-import { OnlineNewsTicker } from "./OnlineNewsTicker";
+
 import { StatusRegion } from "../play/StatusRegion";
 import { ResponsiveCardTable } from "./ResponsiveCardTable";
+import { RoundSummaryTicker } from "./RoundSummaryTicker";
 import { TrickHistory } from "../play/TrickHistory";
 import TrickResultOverlay from "../play/TrickResultOverlay";
 import { cardLabel } from "../play/labels";
@@ -179,6 +181,13 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
       ? `${session.round}:${resolved.plays.map((play) => `${play.player}${cardLabel(play.card)}`).join(",")}`
       : null;
   const resolvedSummary = resolvedRoundSummary(session);
+  // GUI: use exactly the same engine scoring function as TrickResultOverlay, only at round end.
+  const roundScores = resolvedSummary.roundComplete
+    ? scoreRound(session.players.map(player => ({ player, amount: resolvedSummary.results[player]?.bid ?? 0 })),
+        Object.fromEntries(session.players.map(player => [player, resolvedSummary.results[player]?.tricks ?? 0])) as Record<PlayerId, number>)
+    : null;
+  const roundSummaryKey = resolvedSummary.roundComplete ? `${projection.code}:${resolvedSummary.round}` : null;
+
   // RVW-1000 / RVW-1034: the overlay is shown UNCONDITIONALLY (REQ-007 AC9) — including for a
   // round's FINAL trick and the match's last one — mirroring the local page (RVW-928). The old
   // `roundOver`/`matchOver` suppression is gone; `lastResolvedTrick` still returns the
@@ -209,7 +218,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
       </div>
       {/* RVW-1010 / RVW-1038: while the trick-result overlay is open the board is `inert` (SC
           2.4.3 / 1.3.2 — mirrors the local page). The overlay itself sits OUTSIDE this wrapper. */}
-      <div className="play-board online-game-scroll" inert={showOverlay} tabIndex={0} aria-label="Game board and results" style={{ flex: "1 1 auto", minHeight: 0, minWidth: 0, width: "100%", maxWidth: "100%", overflowY: "auto", overflowX: "hidden", overscrollBehaviorY: "auto", WebkitOverflowScrolling: "touch", touchAction: "pan-y", scrollbarGutter: "stable", display: "grid", alignContent: "start", gap: "0.75rem", padding: "0.5rem", boxSizing: "border-box" }}>
+      <div className="play-board online-game-scroll" inert={false} tabIndex={0} aria-label="Game board and results" style={{ flex: "1 1 auto", minHeight: 0, minWidth: 0, width: "100%", maxWidth: "100%", overflowY: "auto", overflowX: "hidden", overscrollBehaviorY: "auto", WebkitOverflowScrolling: "touch", touchAction: "pan-y", scrollbarGutter: "stable", display: "grid", alignContent: "start", gap: "0.75rem", padding: "0.5rem", boxSizing: "border-box" }}>
         {/* RVW-1007 (REQ-008 AC8 / REQ-016 AC6): the SHARED board chrome — title, the "Round N of
             M · trick x/y" progress line and the in-match help / new-match controls — the SAME
             header the local page mounts, carrying the responsive `.game-header` classes the phone
@@ -253,128 +262,55 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
 
       {/* The opponents' hands — the SAME component as the local game: face-up only when the
           server sent a scoped blind reveal, otherwise the compact pane (REQ-007 AC10). */}
-        {/* GUI: Full-width, clockwise, viewer-relative table. Existing engine selectors supply every value. */}
-        <ResponsiveCardTable
-          players={session.players}
-          viewer={seat}
-          seats={session.players.map((player) => ({
-            id: player,
-            name: displayNames[player],
-            color: tintFor(player),
-            bid: panelResults[player]?.bid ?? null,
-            tricks: panelResults[player]?.tricks ?? 0,
-            points: Number((session.roundScores as Record<string, unknown>)[player] ?? 0),
-            active: activePlayer === player,
-            leader: session.roundFirstLeader === player,
-          }))}
-          plays={isLeading(session) ? [] : session.trick?.plays ?? []}
-          bidding={bidPhase}
-          turnText={turnText(session, seat, displayNames)}
-          bidTotal={`Total bids / ${session.roundSize} cards`}
-          resolvedWinner={resolved?.winner ?? null}
-          resolvedKey={resolvedKey}
-        />
-        {/* GUI: Scoped blind reveal remains available only when the server supplies it. */}
-        {blind && <div className="bot-hands">
-          {opponents.map((player) => {
-            const identity = seatIdentity(session.players.indexOf(player), player, seat, displayNames);
-            const result = panelResults[player];
-            return <BotHand key={player} count={session.handCounts[player] ?? 0}
-              cards={session.blindReveal?.[player]} tint={identity.color}
-              name={identity.name} tag={identity.tag} bid={result?.bid ?? null}
-              tricks={result?.tricks ?? 0} outcome={result?.outcome ?? null}
-              isActive={activePlayer === player} isLeader={session.roundFirstLeader === player}
-              label={`${identity.name} hand`} />;
-          })}
-        </div>}
-        {/* GUI: The original engine-connected bidding component is placed BELOW the table. */}
-        {yourBid && (
-          <div className="responsive-bidding-panel" style={{ width: "100%", minWidth: 0, boxSizing: "border-box" }}>
-            <BiddingStep
-              tricks={session.roundSize}
-              legalBids={session.legalBids}
-              isLast={session.isLastBidder}
-              equaliser={session.bidEqualiser}
-              bidVsMax={bidRunBadge}
-              onBid={(amount) => {
-                if (yourBid && session.legalBids.includes(amount)) onBid(amount);
-              }}
-            />
-          </div>
-        )}
-        {/* GUI: Preserve the existing two-step hand interaction and blind-round hand. */}
-        <div className="own-player-panel-expanded"
-          style={{ minWidth: 0, width: "100%", boxSizing: "border-box", height: "auto" }}>
-          {blind ? (
-            <BlindHand name={humanIdentity.name} tag={humanIdentity.tag} tint={tintFor(seat)}
-              count={session.handCounts[seat] ?? 0} bid={humanResult?.bid ?? null}
-              tricks={humanResult?.tricks ?? 0} outcome={humanResult?.outcome ?? null}
-              isActive={activePlayer === seat} isLeader={session.roundFirstLeader === seat} />
-          ) : (
-            <PlayerHand cards={session.hand} interactive={canPlay} selectedId={selected}
-              onSelect={setSelected} onPlay={(card) => { setSelected(null); onPlay(card); }}
-              tint={tintFor(seat)} currentBest={canPlay ? currentTrickBest(session) : null}
-              status={{ name: humanIdentity.name, tag: humanIdentity.tag,
-                bid: humanResult?.bid ?? null, tricks: humanResult?.tricks ?? 0,
-                outcome: humanResult?.outcome ?? null, isActive: activePlayer === seat,
-                isLeader: session.roundFirstLeader === seat }} />
-          )}
-        </div>
+      {/* GUI: five-player responsive smiley table replaces the old bot-hands and Table. */}
+      <ResponsiveCardTable
+        players={session.players} viewer={seat}
+        seats={session.players.map(player => ({ id: player, name: displayNames[player],
+          color: tintFor(player), bid: panelResults[player]?.bid ?? null,
+          tricks: panelResults[player]?.tricks ?? 0, points: session.roundScores[player] ?? 0,
+          active: activePlayer === player, leader: session.roundFirstLeader === player }))}
+        plays={isLeading(session) ? [] : session.trick?.plays ?? []}
+        bidding={bidPhase} turn={turnText(session, seat, displayNames)}
+        bidTotal={`Bids toward ${session.roundSize} tricks`}
+        winner={resolved?.winner ?? null} trickKey={resolvedKey}
+        roundKey={roundSummaryKey} roundScore={roundScores}
+      />
+      {/* GUI: preserve scoped blind-reveal hands, never expose unprovided cards. */}
+      {blind && <div className="bot-hands">{opponents.map(player => {
+        const identity = seatIdentity(session.players.indexOf(player), player, seat, displayNames);
+        const result = panelResults[player];
+        return <BotHand key={player} count={session.handCounts[player] ?? 0}
+          cards={session.blindReveal?.[player]} tint={identity.color}
+          name={identity.name} tag={identity.tag} bid={result?.bid ?? null}
+          tricks={result?.tricks ?? 0} outcome={result?.outcome ?? null}
+          isActive={activePlayer === player} isLeader={session.roundFirstLeader === player}
+          label={`${identity.name} hand`} />;
+      })}</div>}
+      {/* GUI: approved full-width bidding panel, below the table and above the hand. */}
+      {yourBid && <div className="responsive-bidding-panel">
+        <BiddingStep tricks={session.roundSize} legalBids={session.legalBids}
+          isLast={session.isLastBidder} equaliser={session.bidEqualiser}
+          bidVsMax={bidRunBadge} onBid={amount => {
+            if (yourBid && session.legalBids.includes(amount)) onBid(amount);
+          }} />
+      </div>}
+      {/* GUI: original interactive PlayerHand remains, including select-then-play and splitter. */}
+      <div className="own-player-panel-expanded" style={{ minWidth: 0, width: "100%", boxSizing: "border-box", height: "auto" }}>
+        {blind ? <BlindHand name={humanIdentity.name} tag={humanIdentity.tag} tint={tintFor(seat)}
+          count={session.handCounts[seat] ?? 0} bid={humanResult?.bid ?? null}
+          tricks={humanResult?.tricks ?? 0} outcome={humanResult?.outcome ?? null}
+          isActive={activePlayer === seat} isLeader={session.roundFirstLeader === seat} /> :
+          <PlayerHand cards={session.hand} interactive={canPlay} selectedId={selected}
+            onSelect={setSelected} onPlay={card => { setSelected(null); onPlay(card); }}
+            tint={tintFor(seat)} currentBest={canPlay ? currentTrickBest(session) : null}
+            status={{ name: humanIdentity.name, tag: humanIdentity.tag,
+              bid: humanResult?.bid ?? null, tricks: humanResult?.tricks ?? 0,
+              outcome: humanResult?.outcome ?? null, isActive: activePlayer === seat,
+              isLeader: session.roundFirstLeader === seat }} />}
+      </div>
       {/* The shared points panel (Scoreboard, REQ-014 / TASK-073 — a lean leaderboard) and
           history panel (TrickHistory, REQ-013). */}
       
-
-      <div className="own-player-panel-expanded"
-        style={{ minWidth: 0, width: "100%", boxSizing: "border-box",
-          height: "auto" }}>
-      {blind ? (
-        // TASK-076 / REQ-016 AC6 (DES-027): the viewer's OWN bid/tricks pane is shown in a blind
-        // round too — the SAME shared `BlindHand` (`SeatPane` + note) the local page uses, so the
-        // per-seat overview is present in every round and the two views stay at parity.
-        <BlindHand
-          name={humanIdentity.name}
-          tag={humanIdentity.tag}
-          tint={tintFor(seat)}
-          count={session.handCounts[seat] ?? 0}
-          bid={humanResult?.bid ?? null}
-          tricks={humanResult?.tricks ?? 0}
-          outcome={humanResult?.outcome ?? null}
-          isActive={activePlayer === seat}
-          isLeader={session.roundFirstLeader === seat}
-        />
-      ) : (
-        // TASK-074 / REQ-016 AC6 (DES-027): the viewer's hand is the SHARED `PlayerHand` — the
-        // SAME component the local game renders — so the online hand gains the human's own
-        // seat-pane (bid + tricks, TASK-075), the sorted-by-value layout and the advisory
-        // "beats the trick" splitter (TASK-062), with no reduced online hand.
-        <PlayerHand
-          cards={session.hand}
-          interactive={canPlay}
-          selectedId={selected}
-          onSelect={setSelected}
-          onPlay={(card) => {
-            setSelected(null);
-            onPlay(card);
-          }}
-          tint={tintFor(seat)}
-          // The splitter is the engine's rule (which card to beat), read from the shared selector
-          // (REQ-007 AC6 / TASK-062) — only while the viewer is ANSWERING the open trick.
-          currentBest={canPlay ? currentTrickBest(session) : null}
-          // The human's own bid/tricks pane (TASK-075) — the ONLY place the viewer's bid/tricks
-          // appear (the points panel is a lean leaderboard, TASK-073). The engine's `outcome`
-          // stays neutral until the round is scored (TASK-068 — never the +10 bonus mid-round).
-          status={{
-            name: humanIdentity.name,
-            tag: humanIdentity.tag,
-            bid: humanResult?.bid ?? null,
-            tricks: humanResult?.tricks ?? 0,
-            outcome: humanResult?.outcome ?? null,
-            isActive: activePlayer === seat,
-            isLeader: session.roundFirstLeader === seat,
-          }}
-        />
-      )}
-      </div>
 
       <div>
       <Scoreboard
@@ -396,8 +332,8 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
 
       </div>
 
-      <footer className="online-news-footer" style={{ flex: "0 0 44px", height: 44, minWidth: 0, width: "100%", overflow: "hidden", position: "relative" }}><OnlineNewsTicker projection={projection} /></footer>
-      {showOverlay && resolved !== null && resolved.winner !== undefined && (
+      <footer className="online-news-footer" style={{ flex: "0 0 44px", height: 44, minWidth: 0, width: "100%", overflow: "hidden", position: "relative" }}><RoundSummaryTicker projection={projection} roundKey={roundSummaryKey} roundNumber={resolvedSummary.round} scores={roundScores} players={session.players} names={displayNames} /></footer>
+      {false && showOverlay && resolved !== null && resolved.winner !== undefined && (
         <TrickResultOverlay
           trick={resolved}
           players={session.players}
