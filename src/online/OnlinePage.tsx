@@ -507,6 +507,15 @@ export default function OnlinePage({ client, onBack, displayName }: OnlinePagePr
               projection={projection}
               onPlay={handlePlay}
               onBid={handleBid}
+              onChooseAvatar={async (avatarId) => {
+                  if (room === null) return;
+                  try {
+                    await transport.setAvatar(room.code, room.token, avatarId);
+                    setError(null);
+                  } catch (cause) {
+                    setError(cause instanceof Error ? cause.message : "could not update avatar");
+                  }
+                }}
               onBack={() => { setRoom(null); setProjection(null); setHostView(null); clearSavedCredentials(); }}
               onHelp={() => setHelp(true)}
               hostControls={hostView !== null ? (

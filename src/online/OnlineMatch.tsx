@@ -37,7 +37,7 @@ import { createPortal } from "react-dom";
 import { Scoreboard } from "../play/Scoreboard";
 import { OnlineNewsTicker } from "./OnlineNewsTicker";
 import { StatusRegion } from "../play/StatusRegion";
-import { OnlineSmileyTable } from "./OnlineSmileyTable";
+import { OnlineSmileyTable, AVATAR_IMAGES } from "./OnlineSmileyTable";
 import { TrickHistory } from "../play/TrickHistory";
 import TrickResultOverlay from "../play/TrickResultOverlay";
 import { cardLabel } from "../play/labels";
@@ -55,6 +55,7 @@ export interface OnlineMatchProps {
   readonly projection: Projection;
   readonly onPlay: (card: Card) => void;
   readonly onBid: (amount: number) => void;
+  readonly onChooseAvatar?: (avatarId: number) => Promise<void> | void;
   readonly onBack?: () => void;
   /** Opens the help overlay (REQ-008 AC8) — the same in-match control as the local page. */
   readonly onHelp?: (opener: HTMLElement) => void;
@@ -66,7 +67,7 @@ export interface OnlineMatchProps {
 // GUI: Header button artwork is rendered entirely through inline React styles.
 const headerButton = { minHeight:30, padding:"3px 9px", border:"1px solid #bd985b", borderRadius:8, background:"linear-gradient(180deg,#496b4c,#163d2c)", color:"#f7e6b9", fontSize:11, fontWeight:800, whiteSpace:"nowrap" as const, boxShadow:"inset 0 1px 0 #ffffff33,0 2px 5px #0006", cursor:"pointer" };
 
-export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostControls, error }: OnlineMatchProps) {
+export function OnlineMatch({ projection, onPlay, onBid, onChooseAvatar, onBack, onHelp, hostControls, error }: OnlineMatchProps) {
   const session = projection.session;
   // TASK-053: remember the trick whose overlay the player dismissed, so a re-pushed projection
   // does not re-open it; a NEW resolved trick carries a new key and re-opens it.
@@ -253,7 +254,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
       <OnlineSmileyTable
         players={session.players} viewer={seat}
         seats={session.players.map(player => ({ id: player, name: displayNames[player],
-          color: tintFor(player), bid: panelResults[player]?.bid ?? null,
+          color: tintFor(player), avatarId: projection.seats.find(s => s.seat === player)?.avatarId, bid: panelResults[player]?.bid ?? null,
           tricks: panelResults[player]?.tricks ?? 0, points: session.roundScores[player] ?? 0,
           active: activePlayer === player, leader: session.roundFirstLeader === player }))}
         plays={isLeading(session) ? [] : session.trick?.plays ?? []}
@@ -288,6 +289,20 @@ export function OnlineMatch({ projection, onPlay, onBid, onBack, onHelp, hostCon
           className="online-lean-dialog" style={{ position: "fixed", zIndex: 9999, top: "max(8px, env(safe-area-inset-top))", left: 8, right: 8, margin: "0 auto", width: "min(440px, calc(100vw - 16px))", maxHeight: "75dvh", overflowY: "auto", background: colors.dialogSurface, color: colors.text, border: `1px solid ${colors.dialogBorder}`, borderRadius: 10, padding: 10, boxSizing: "border-box", boxShadow: "0 12px 40px #0007" }}>
           <button type="button" onClick={() => setLeanPanel(null)} style={{ minHeight: 44, marginBottom: 6 }}>Close</button>
           {leanPanel === "history" ? historyContent : <div style={{ display: "grid", gap: 8 }}>
+            
+            {/* AVATAR_CHOOSER_V2: Room selection; callback supplied by OnlinePage. */}
+            <section aria-label="Choose avatar" style={{padding:8,border:"1px solid #a88b53",borderRadius:10,background:"#173b2b"}}>
+              <strong style={{color:"#f1d998"}}>Choose avatar</strong>
+              <div style={{display:"grid",gridTemplateColumns:"repeat(4,minmax(0,1fr))",gap:7,marginTop:8}}>
+                {Array.from({length:8},(_,id)=><button key={id} type="button" aria-label={`Choose avatar ${id+1}`} aria-pressed={projection.seats.find(s=>s.you)?.avatarId===id}
+                  disabled={!onChooseAvatar} onClick={()=>{void onChooseAvatar?.(id)}}
+                  style={{minWidth:0,padding:4,background:"#315841",border:projection.seats.find(s=>s.you)?.avatarId===id?"3px solid #ffd76c":"1px solid #b89a62",borderRadius:10,cursor:"pointer"}}>
+                  <img src={AVATAR_IMAGES[id]} alt="" style={{width:"100%",aspectRatio:"1",objectFit:"cover",borderRadius:"50%"}} />
+                </button>)}
+              </div>
+              {!onChooseAvatar && <small>Connect avatar selection in OnlinePage.</small>}
+            </section>
+
             <p style={{ margin: 0 }}>Room: <strong data-testid="room-code">{projection.code}</strong></p>
             <button type="button" onClick={() => void navigator.clipboard?.writeText(projection.code)}>Copy room number</button>
             {hostControls}
@@ -340,7 +355,7 @@ function OnlineSouthHand({ cards, interactive, selectedId, onSelect, onPlay, cur
   const ordered = sortByValueDescending(cards);
   const beating = currentBest === null ? 0 : ordered.filter(card => beatsCurrentTrick(card, currentBest)).length;
   const split = currentBest !== null && beating > 0 && beating < ordered.length ? beating : null;
-  return <div className="online-south-cards" style={{display:"flex",justifyContent:"safe center",alignItems:"end",width:"100%",minWidth:0,overflowX:"auto",padding:"6px 2px"}} role="group" aria-label="Your playable cards">
+  return <div className="online-south-cards" style={{display:"flex",justifyContent:"safe center",alignItems:"end",width:"100%",minWidth:0,overflowX:"auto",padding:"18px 2px 6px"}} role="group" aria-label="Your playable cards">
     {ordered.map((card, index) => { const id = cardId(card); const selected = selectedId === id;
       const red = /[♥♦]/.test(cardLabel(card)) || /heart|diamond/i.test(String(card.suit));
       return <ReactFragment key={id}>

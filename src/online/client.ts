@@ -33,6 +33,7 @@ export interface OnlineClient {
   startRoom(code: string, hostToken: string): Promise<void>;
   closeRoom(code: string, hostToken: string): Promise<void>;
   heartbeat(code: string, token: string): Promise<void>;
+  setAvatar(code: string, token: string, avatarId: number): Promise<void>;
   /** Play a card (REQ-016 AC2) — validated server-side by the engine. */
   play(code: string, token: string, card: Card): Promise<void>;
   /** Place a bid (REQ-016 AC2) — validated server-side by the engine. */
@@ -149,6 +150,11 @@ export function createHttpClient(base = ""): OnlineClient {
     async heartbeat(code, token) {
       const res = await postJson(`${api}/rooms/${encodeURIComponent(code)}/heartbeat`, {}, token);
       if (!res.ok) throw new Error(`heartbeat failed (${res.status})`);
+    },
+
+    async setAvatar(code, token, avatarId) {
+      const res = await postJson(`${api}/rooms/${encodeURIComponent(code)}/avatar`, { avatarId }, token);
+      if (!res.ok) throw new Error(`avatar selection failed (${res.status})`);
     },
 
     async play(code, token, card) {

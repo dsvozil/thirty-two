@@ -24,6 +24,7 @@ import type {
 
 /** One seat's public row: taken, and whether it is the viewer. */
 export interface SeatView {
+  readonly avatarId?: number;
   readonly seat: PlayerId;
   /** Stable, room-unique identity; unlike `seat`, this does not change when order is set. */
   readonly seatId: string;

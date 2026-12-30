@@ -30,6 +30,7 @@ export function generateRoomCode(random: (size: number) => Buffer = randomBytes)
 export interface RoomSeat {
   readonly seat: PlayerId;
   readonly seatId: string;
+  readonly avatarId?: number;
   readonly tokenHash: string | null;
   readonly bot: boolean;
   readonly displayName?: string;
@@ -82,7 +83,7 @@ function connectionState(entry: RoomSeat, at: string): SeatView["connection"] {
 // The colour name is resolved from CURRENT seat order, not persisted as a chosen name.
 export function project(room: RoomState, seat: PlayerId, at = new Date().toISOString()): Projection {
   const seats: SeatView[] = room.seats.map((entry, index) => ({
-    seat: entry.seat, seatId: entry.seatId,
+    seat: entry.seat, seatId: entry.seatId, avatarId: entry.avatarId,
     occupied: entry.bot || (entry.tokenHash !== null && !entry.dismissed),
     you: entry.seat === seat, isBot: entry.bot,
     connection: connectionState(entry, at),
@@ -166,6 +167,7 @@ export interface RoomService {
   heartbeat(code: string, token: string): boolean;
   authenticate(code: string, token: string): { room: RoomState; seat: PlayerId } | null;
   project(code: string, seat: PlayerId): Projection | null;
+  setAvatar(code: string, token: string, avatarId: number): IntentOutcome;
   play(code: string, token: string, card: Card): IntentOutcome;
   bid(code: string, token: string, amount: number): IntentOutcome;
   getRoom(code: string): RoomState | null;
@@ -529,6 +531,14 @@ export function createRoomService(options: RoomServiceOptions): RoomService {
   return { createRoom, joinRoom, listPublicRooms, requestRejoin, getJoinRequest, hostView, approveRequest,
     dismissRequest, dismissSeat, setSeatOrder, startRoom, closeRoom, heartbeat, authenticate,
     project(code, seat) { const room = load(code); return room === null ? null : project(room, seat, now()); },
+    setAvatar(code, token, avatarId) {
+      if (!Number.isInteger(avatarId) || avatarId < 0 || avatarId > 7) return { ok: false, status: 400, reason: "invalid avatar" };
+      const auth = authenticate(code, token);
+      if (auth === null) return { ok: false, status: 401, reason: "unauthorized" };
+      save({ ...auth.room, seats: auth.room.seats.map(entry => entry.seat === auth.seat ? { ...entry, avatarId } : entry), updatedAt: now() });
+      broadcast(code);
+      return { ok: true };
+    },
     play, bid, getRoom: load,
     subscribe(code, listener) {
       let set = listeners.get(code);

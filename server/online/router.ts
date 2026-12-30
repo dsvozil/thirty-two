@@ -447,6 +447,15 @@ export function createOnlineRouter({ service, heartbeatMs = 15_000, ...limits }:
     req.on("close", cleanup);
   });
 
+  router.post("/rooms/:code/avatar", requireSameOrigin, requireIntentRate, (req, res) => {
+    const code = normalizeRoomCode(req.params.code);
+    const body = (req.body ?? {}) as { avatarId?: unknown };
+    if (!ROOM_CODE_PATTERN.test(code) || typeof body.avatarId !== "number" || !Number.isInteger(body.avatarId) || body.avatarId < 0 || body.avatarId > 7) {
+      res.status(400).json({ error: "invalid avatar" }); return;
+    }
+    respondIntent(service.setAvatar(code, intentToken(req), body.avatarId), res);
+  });
+
   router.post("/rooms/:code/play", requireSameOrigin, requireIntentRate, (req, res) => {
     const code = normalizeRoomCode(req.params.code);
     const body = (req.body ?? {}) as { card?: unknown };
