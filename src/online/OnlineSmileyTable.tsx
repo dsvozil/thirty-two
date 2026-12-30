@@ -136,8 +136,8 @@ export function OnlineSmileyTable({ players, viewer, seats, plays, blindReveal, 
   const visible = frozen?.plays ?? plays;
   // All visual styling is inline. No CSS file, style tag, external image path, or stylesheet.
   const location: Record<string, {left:string;top:string}> = {
-    north:{left:"50%",top:"10%"}, northwest:{left:"23%",top:"21%"}, northeast:{left:"77%",top:"21%"},
-    west:{left:"13%",top:"50%"}, east:{left:"87%",top:"50%"}, south:{left:"50%",top:"65%"},
+    north:{left:"50%",top:"19%"}, northwest:{left:"25%",top:"28%"}, northeast:{left:"75%",top:"28%"},
+    west:{left:"17%",top:"48%"}, east:{left:"83%",top:"48%"}, south:{left:"50%",top:"65%"},
   };
   const cardLocation: Record<string, {left:string;top:string}> = {
     north:{left:"50%",top:"30%"}, northwest:{left:"35%",top:"35%"}, northeast:{left:"65%",top:"35%"},
@@ -169,7 +169,7 @@ export function OnlineSmileyTable({ players, viewer, seats, plays, blindReveal, 
       })}
       {/* Played cards stay at the owner's compass position. No compass text is shown. */}
       {visibleCards.filter(p=>p.player!==viewer).map((p,i)=>{const seat=seats.find(x=>x.id===p.player);const where=compass(p.player);const loc=cardLocation[where];const moving=!frozen&&flight?.key===playKey&&i===visibleCards.length-1;
-        return <div key={`${p.player}-${i}`} className="smile-play" data-owner={String(p.player)} data-compass={where} aria-label={`${seat?.name??p.player} played ${cardLabel(p.card)}`} style={{position:"absolute",left:loc.left,top:where==="south"?undefined:loc.top,bottom:where==="south"?84:undefined,transform:where==="south"?"translateX(-50%)":"translate(-50%,-50%)",zIndex:2,width:"clamp(27px,8%,52px)",boxShadow:"0 2px 6px #001c13",borderRadius:4,overflow:"hidden"}}>
+        return <div key={`${p.player}-${i}`} className="smile-play" data-owner={String(p.player)} data-compass={where} aria-label={`${seat?.name??p.player} played ${cardLabel(p.card)}`} style={{position:"absolute",left:loc.left,top:where==="south"?undefined:loc.top,bottom:where==="south"?104:undefined,transform:where==="south"?"translateX(-50%)":"translate(-50%,-50%)",zIndex:2,width:"clamp(27px,8%,52px)",boxShadow:"0 2px 6px #001c13",borderRadius:4,overflow:"hidden"}}>
           <div style={{height:9,background:deepSeatColor(p.player,players),border:"1px solid #071f18",boxShadow:"inset 0 1px 2px #ffffff44"}} />
           <div style={{height:58}}><OnlineCardFace card={p.card} compact /></div>
         </div>;
@@ -214,9 +214,14 @@ function deepSeatColor(id: PlayerId, players: readonly PlayerId[]): string {
 
 // ONLINE_VISUAL_PATCH_2026: unified ornamental card face; no rule logic.
 // CARD_LAYOUT_V3: all faces are PNG assets; border is part of the image.
+// CARD_ASSET_IMPORT_V4: Vite bundles images from src/online/cards.
+const cardAssets = import.meta.glob('./cards/*.png', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+function cardImage(suit: string, rank: number): string | undefined {
+  return cardAssets[`./cards/${suit}${rank}.png`];
+}
 export function OnlineCardFace({card, compact=false}: {card: Card; compact?: boolean}) {
   const suit=String(card.suit).toUpperCase();
   const rank=Number(card.rank);
-  const image=`/online/cards/${suit}${rank}.png`;
+  const image=cardImage(suit, rank);
   return <img src={image} alt="" aria-hidden="true" draggable={false} style={{display:"block",width:"100%",height:"100%",objectFit:"fill",border:0,borderRadius:4,boxSizing:"border-box"}} />;
 }
