@@ -157,8 +157,7 @@ export function OnlineSmileyTable({ players, viewer, seats, plays, blindReveal, 
         const where=positions[index]??"east";const loc=location[where];const revealed=id===viewer?undefined:blindReveal?.[id];
         // Avatars are fixed for this version. Future versions can map each player to a chosen avatar.
         const avatarIndex=seat.avatarId ?? players.indexOf(id)%5;
-        return <div key={id} data-compass={where} style={{position:"absolute",left:loc.left,top:where==="south"?undefined:loc.top,bottom:where==="south"?180:undefined,transform:where==="south"?"translateX(-50%)":"translate(-50%,-50%)",width:"clamp(54px,17%,110px)",display:"flex",flexDirection:"column",alignItems:"center",gap:2,textAlign:"center",zIndex:3,color:"white",textShadow:"0 1px 3px #00180f"}}>
-          {where==="south" && visibleCards.filter(p=>p.player===id).map((p,i)=><div key={`south-play-${i}`} className="smile-play" data-owner={String(p.player)} data-compass="south" aria-label={`${seat.name} played ${cardLabel(p.card)}`} style={{position:"absolute",left:"calc(100% - 4px)",top:4,width:43,height:69,zIndex:6,boxShadow:"0 2px 6px #001c13",borderRadius:4,overflow:"hidden"}}><div style={{height:7,background:deepSeatColor(id,players)}}/><div style={{height:62}}><OnlineCardFace card={p.card} compact /></div></div>)}
+        return <div key={id} data-compass={where} style={{position:"absolute",left:loc.left,top:where==="south"?undefined:loc.top,bottom:where==="south"?84:undefined,transform:where==="south"?"translateX(-50%)":"translate(-50%,-50%)",width:"clamp(54px,17%,110px)",display:"flex",flexDirection:"column",alignItems:"center",gap:2,textAlign:"center",zIndex:3,color:"white",textShadow:"0 1px 3px #00180f"}}>
           <img className="smile-avatar" data-active={seat.active ? "yes" : "no"} src={AVATAR_IMAGES[avatarIndex] ?? AV0} alt="" style={{width:"clamp(35px,10vw,66px)",height:"clamp(35px,10vw,66px)",maxWidth:"70%",objectFit:"cover",borderRadius:"50%",border:`3px solid ${deepSeatColor(id,players)}`,boxShadow:seat.active?`0 0 0 4px ${deepSeatColor(id,players)}88,0 0 18px ${deepSeatColor(id,players)}`:"0 2px 7px #001c12"}} />
           {seat.leader && <span aria-label={`Round ${roundNumber} leader`} title={`Round ${roundNumber} leader`} style={{position:"absolute",top:-9,right:4,zIndex:5,background:"linear-gradient(#ffe9a6,#b68a2e)",border:"1px solid #6b4b18",color:"#3b290e",fontSize:11,fontWeight:900,borderRadius:10,padding:"2px 5px",boxShadow:"0 2px 5px #001c12"}}>{roundNumber}</span>}
           <strong title={seat.name} style={{fontSize:"clamp(10px,2.5vw,15px)",maxWidth:"100%",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{seat.name}{seat.active?" ◀":""}</strong>
@@ -168,7 +167,7 @@ export function OnlineSmileyTable({ players, viewer, seats, plays, blindReveal, 
         </div>;
       })}
       {/* Played cards stay at the owner's compass position. No compass text is shown. */}
-      {visibleCards.filter(p=>p.player!==viewer).map((p,i)=>{const seat=seats.find(x=>x.id===p.player);const where=compass(p.player);const loc=cardLocation[where];const moving=!frozen&&flight?.key===playKey&&i===visibleCards.length-1;
+      {visibleCards.map((p,i)=>{const seat=seats.find(x=>x.id===p.player);const where=compass(p.player);const loc=cardLocation[where];const moving=!frozen&&flight?.key===playKey&&i===visibleCards.length-1;
         return <div key={`${p.player}-${i}`} className="smile-play" data-owner={String(p.player)} data-compass={where} aria-label={`${seat?.name??p.player} played ${cardLabel(p.card)}`} style={{position:"absolute",left:loc.left,top:where==="south"?undefined:loc.top,bottom:where==="south"?84:undefined,transform:where==="south"?"translateX(-50%)":"translate(-50%,-50%)",zIndex:2,width:"clamp(27px,8%,52px)",boxShadow:"0 2px 6px #001c13",borderRadius:4,overflow:"hidden"}}>
           <div style={{height:9,background:deepSeatColor(p.player,players),border:"1px solid #071f18",boxShadow:"inset 0 1px 2px #ffffff44"}} />
           <div style={{height:58}}><OnlineCardFace card={p.card} compact /></div>
@@ -213,10 +212,13 @@ function deepSeatColor(id: PlayerId, players: readonly PlayerId[]): string {
 }
 
 // ONLINE_VISUAL_PATCH_2026: unified ornamental card face; no rule logic.
-// CARD_LAYOUT_V3: all faces are PNG assets; border is part of the image.
 export function OnlineCardFace({card, compact=false}: {card: Card; compact?: boolean}) {
-  const suit=String(card.suit).toUpperCase();
-  const rank=Number(card.rank);
-  const image=`/online/cards/${suit}${rank}.png`;
-  return <img src={image} alt="" aria-hidden="true" draggable={false} style={{display:"block",width:"100%",height:"100%",objectFit:"fill",border:0,borderRadius:4,boxSizing:"border-box"}} />;
+  const label = cardLabel(card);
+  const suit = cardSuit(card);
+  const red = isRed(card);
+  return <div aria-hidden="true" style={{width:"100%",height:"100%",boxSizing:"border-box",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"space-between",padding:compact?"2px 1px":"4px 2px",border:"2px double #b7975b",borderRadius:4,background:"linear-gradient(145deg,#fffdf3,#eddbb6)",color:red?"#a31d2b":"#18342b",fontFamily:"Georgia,serif",fontWeight:900,lineHeight:1}}>
+    <span style={{alignSelf:"flex-start",fontSize:compact?11:14}}>{cardRank(card)}{suit}</span>
+    <span style={{fontSize:compact?19:26,textShadow:"0 1px 0 #fff"}}>{suit}</span>
+    <span style={{fontSize:compact?8:10,color:"#a27c36",letterSpacing:-1}}>❧ 32 ❧</span>
+  </div>;
 }
