@@ -137,7 +137,7 @@ export function OnlineSmileyTable({ players, viewer, seats, plays, blindReveal, 
   // All visual styling is inline. No CSS file, style tag, external image path, or stylesheet.
   const location: Record<string, {left:string;top:string}> = {
     north:{left:"50%",top:"19%"}, northwest:{left:"25%",top:"28%"}, northeast:{left:"75%",top:"28%"},
-    west:{left:"17%",top:"48%"}, east:{left:"83%",top:"48%"}, south:{left:"50%",top:"65%"},
+    west:{left:"17%",top:"48%"}, east:{left:"83%",top:"48%"}, south:{left:"50%",top:"70%"},
   };
   const cardLocation: Record<string, {left:string;top:string}> = {
     north:{left:"50%",top:"30%"}, northwest:{left:"35%",top:"35%"}, northeast:{left:"65%",top:"35%"},
@@ -147,7 +147,7 @@ export function OnlineSmileyTable({ players, viewer, seats, plays, blindReveal, 
   const visibleCards = frozen?.plays ?? plays;
   return <section aria-label="Online card table" style={{width:"100%",height:"100%",minWidth:0,minHeight:0,overflowY:"auto",overflowX:"hidden",overscrollBehaviorY:"contain",WebkitOverflowScrolling:"touch",display:"flex",flexDirection:"column",background:"#06291d"}}>
     {/* Generated wood/felt asset, embedded as a data URI. No CSS dependency. */}
-    <div ref={board} style={{position:"relative",width:"100%",flex:"1 1 auto",minHeight:Math.min(490, 350 + Math.max(0, roundSize - 3) * 12),flexShrink:0,overflow:"hidden",backgroundColor:"#063b28",backgroundImage:`url(${TABLE})`,backgroundPosition:"center",backgroundSize:"100% 100%",backgroundRepeat:"no-repeat",boxSizing:"border-box"}}>
+    <div ref={board} style={{position:"relative",width:"100%",flex:"1 1 auto",minHeight:roundSize>=7?600:470,flexShrink:0,overflow:"hidden",backgroundColor:"#063b28",backgroundImage:`url(${TABLE})`,backgroundPosition:"center",backgroundSize:"100% 100%",backgroundRepeat:"no-repeat",boxSizing:"border-box"}}>
       {/* GUI: current bid surplus (+X) or deficit (-X), at the top of the table.
           Reuse the shared BidVsMaxBadge, so no scoring or bidding logic is duplicated. */}
       <div aria-label="Current bid difference" style={{position:"absolute",top:7,right:8,zIndex:8,background:"#072c25ed",border:"2px solid #a98b54",borderRadius:20,padding:"3px 13px",fontWeight:900,fontSize:18,boxShadow:"0 2px 8px #001c16",whiteSpace:"nowrap"}}>{bidBadge}</div>
@@ -157,7 +157,7 @@ export function OnlineSmileyTable({ players, viewer, seats, plays, blindReveal, 
         const where=positions[index]??"east";const loc=location[where];const revealed=id===viewer?undefined:blindReveal?.[id];
         // Avatars are fixed for this version. Future versions can map each player to a chosen avatar.
         const avatarIndex=seat.avatarId ?? players.indexOf(id)%5;
-        return <div key={id} data-compass={where} style={{position:"absolute",left:loc.left,top:where==="south"?undefined:loc.top,bottom:where==="south"?180:undefined,transform:where==="south"?"translateX(-50%)":"translate(-50%,-50%)",width:"clamp(54px,17%,110px)",display:"flex",flexDirection:"column",alignItems:"center",gap:2,textAlign:"center",zIndex:3,color:"white",textShadow:"0 1px 3px #00180f"}}>
+        return <div key={id} data-compass={where} style={{position:"absolute",left:loc.left,top:where==="south"?undefined:loc.top,bottom:where==="south"?(roundSize>=7?174:105):undefined,transform:where==="south"?"translateX(-50%)":"translate(-50%,-50%)",width:"clamp(54px,17%,110px)",display:"flex",flexDirection:"column",alignItems:"center",gap:2,textAlign:"center",zIndex:3,color:"white",textShadow:"0 1px 3px #00180f"}}>
           {where==="south" && visibleCards.filter(p=>p.player===id).map((p,i)=><div key={`south-play-${i}`} className="smile-play" data-owner={String(p.player)} data-compass="south" aria-label={`${seat.name} played ${cardLabel(p.card)}`} style={{position:"absolute",left:"calc(100% - 4px)",top:4,width:43,height:69,zIndex:6,boxShadow:"0 2px 6px #001c13",borderRadius:4,overflow:"hidden"}}><div style={{height:7,background:deepSeatColor(id,players)}}/><div style={{height:62}}><OnlineCardFace card={p.card} compact /></div></div>)}
           <img className="smile-avatar" data-active={seat.active ? "yes" : "no"} src={AVATAR_IMAGES[avatarIndex] ?? AV0} alt="" style={{width:"clamp(35px,10vw,66px)",height:"clamp(35px,10vw,66px)",maxWidth:"70%",objectFit:"cover",borderRadius:"50%",border:`3px solid ${deepSeatColor(id,players)}`,boxShadow:seat.active?`0 0 0 4px ${deepSeatColor(id,players)}88,0 0 18px ${deepSeatColor(id,players)}`:"0 2px 7px #001c12"}} />
           {seat.leader && <span aria-label={`Round ${roundNumber} leader`} title={`Round ${roundNumber} leader`} style={{position:"absolute",top:-9,right:4,zIndex:5,background:"linear-gradient(#ffe9a6,#b68a2e)",border:"1px solid #6b4b18",color:"#3b290e",fontSize:11,fontWeight:900,borderRadius:10,padding:"2px 5px",boxShadow:"0 2px 5px #001c12"}}>{roundNumber}</span>}
@@ -175,7 +175,7 @@ export function OnlineSmileyTable({ players, viewer, seats, plays, blindReveal, 
         </div>;
       })}
       {/* Context-sensitive centre button. */}
-      <div style={{position:"absolute",left:"50%",top:"49%",transform:"translate(-50%,-50%)",width:"min(34%,165px)",textAlign:"center",zIndex:4}}>
+      <div style={{position:"absolute",left:"50%",top:"45%",transform:"translate(-50%,-50%)",width:"min(34%,165px)",textAlign:"center",zIndex:4}}>
         {frozen?<button type="button" onClick={continueTrick} style={{...button,fontSize:12,width:"100%"}}>{seats.find(x=>x.id===frozen.winner)?.name} wins · Continue</button>
         :bidding&&canBid?<button type="button" onClick={()=>setBidOpen(true)} aria-expanded={bidOpen} style={{...button,fontSize:12,width:"100%"}}>Choose bid</button>
         :null}
@@ -214,14 +214,76 @@ function deepSeatColor(id: PlayerId, players: readonly PlayerId[]): string {
 
 // ONLINE_VISUAL_PATCH_2026: unified ornamental card face; no rule logic.
 // CARD_LAYOUT_V3: all faces are PNG assets; border is part of the image.
-// CARD_ASSET_IMPORT_V4: Vite bundles images from src/online/cards.
-const cardAssets = import.meta.glob('./cards/*.png', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
-function cardImage(suit: string, rank: number): string | undefined {
-  return cardAssets[`./cards/${suit}${rank}.png`];
-}
+// CARD_ASSET_IMPORT_V5: explicit imports ensure Vite bundles all 32 source PNGs.
+import cardH7 from "./cards/H7.png";
+import cardH8 from "./cards/H8.png";
+import cardH9 from "./cards/H9.png";
+import cardH10 from "./cards/H10.png";
+import cardH11 from "./cards/H11.png";
+import cardH12 from "./cards/H12.png";
+import cardH13 from "./cards/H13.png";
+import cardH14 from "./cards/H14.png";
+import cardD7 from "./cards/D7.png";
+import cardD8 from "./cards/D8.png";
+import cardD9 from "./cards/D9.png";
+import cardD10 from "./cards/D10.png";
+import cardD11 from "./cards/D11.png";
+import cardD12 from "./cards/D12.png";
+import cardD13 from "./cards/D13.png";
+import cardD14 from "./cards/D14.png";
+import cardS7 from "./cards/S7.png";
+import cardS8 from "./cards/S8.png";
+import cardS9 from "./cards/S9.png";
+import cardS10 from "./cards/S10.png";
+import cardS11 from "./cards/S11.png";
+import cardS12 from "./cards/S12.png";
+import cardS13 from "./cards/S13.png";
+import cardS14 from "./cards/S14.png";
+import cardC7 from "./cards/C7.png";
+import cardC8 from "./cards/C8.png";
+import cardC9 from "./cards/C9.png";
+import cardC10 from "./cards/C10.png";
+import cardC11 from "./cards/C11.png";
+import cardC12 from "./cards/C12.png";
+import cardC13 from "./cards/C13.png";
+import cardC14 from "./cards/C14.png";
+const CARD_IMAGES: Record<string,string> = {
+  H7: cardH7,
+  H8: cardH8,
+  H9: cardH9,
+  H10: cardH10,
+  H11: cardH11,
+  H12: cardH12,
+  H13: cardH13,
+  H14: cardH14,
+  D7: cardD7,
+  D8: cardD8,
+  D9: cardD9,
+  D10: cardD10,
+  D11: cardD11,
+  D12: cardD12,
+  D13: cardD13,
+  D14: cardD14,
+  S7: cardS7,
+  S8: cardS8,
+  S9: cardS9,
+  S10: cardS10,
+  S11: cardS11,
+  S12: cardS12,
+  S13: cardS13,
+  S14: cardS14,
+  C7: cardC7,
+  C8: cardC8,
+  C9: cardC9,
+  C10: cardC10,
+  C11: cardC11,
+  C12: cardC12,
+  C13: cardC13,
+  C14: cardC14,
+};
 export function OnlineCardFace({card, compact=false}: {card: Card; compact?: boolean}) {
   const suit=String(card.suit).toUpperCase();
   const rank=Number(card.rank);
-  const image=cardImage(suit, rank);
-  return <img src={image} alt="" aria-hidden="true" draggable={false} style={{display:"block",width:"100%",height:"100%",objectFit:"fill",border:0,borderRadius:4,boxSizing:"border-box"}} />;
+  const image=CARD_IMAGES[`${suit}${rank}`];
+  return image ? <img src={image} alt={cardLabel(card)} draggable={false} style={{display:"block",width:"100%",height:"100%",objectFit:"fill",border:0,borderRadius:4,boxSizing:"border-box"}} /> : <span aria-label={cardLabel(card)} style={{display:"grid",placeItems:"center",width:"100%",height:"100%",background:"#fff8e6",color:"#25180a",borderRadius:4,fontWeight:800}}>{cardLabel(card)}</span>;
 }
