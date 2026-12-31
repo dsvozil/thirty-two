@@ -272,7 +272,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onChooseAvatar, onBack,
           isLast={session.isLastBidder} equaliser={session.bidEqualiser} onBid={amount => {
           if (yourBid && session.legalBids.includes(amount)) onBid(amount);
         }} /> : undefined}
-        southHand={<section className="online-south-hand" aria-label="Your hand" style={{width:"100%",minWidth:0,display:"flex",justifyContent:"center",alignItems:"end"}}>
+        southHand={<section className="online-south-hand" aria-label="Your hand" style={{width:"100%",height:"100%",minWidth:0,display:"flex",justifyContent:"center",alignItems:"end"}}>
           {blind ? null
           : <OnlineSouthHand cards={session.hand} interactive={canPlay}
               selectedId={selected} onSelect={setSelected}
