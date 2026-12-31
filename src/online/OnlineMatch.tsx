@@ -356,15 +356,15 @@ function OnlineSouthHand({ cards, interactive, selectedId, onSelect, onPlay, cur
   const ordered = sortByValueDescending(cards);
   const beating = currentBest === null ? 0 : ordered.filter(card => beatsCurrentTrick(card, currentBest)).length;
   const split = currentBest !== null && beating > 0 && beating < ordered.length ? beating : null;
-  return <div className="online-south-cards" style={{display:"flex",justifyContent:"safe center",alignItems:"end",width:"100%",minWidth:0,overflowX:"auto",padding:"24px 2px 6px"}} role="group" aria-label="Your playable cards">
-    {ordered.map((card, index) => { const id = cardId(card); const selected = selectedId === id;
+  return <div className="online-south-cards" style={{display:"flex",justifyContent:"space-between",alignItems:"end",width:"100%",height:"100%",minWidth:0,overflow:"visible",padding:"0 3px",boxSizing:"border-box",pointerEvents:"none"}} role="group" aria-label="Your playable cards">
+    {ordered.map((card, index) => { const id = cardId(card); const selected = selectedId === id; const half = Math.ceil(ordered.length/2); const sideIndex = index < half ? index : index-half; const sideCount = index < half ? half : ordered.length-half; const arc = Math.max(0, sideCount-1-sideIndex) * 5;
       const red = /[♥♦]/.test(cardLabel(card)) || /heart|diamond/i.test(String(card.suit));
       return <ReactFragment key={id}>
-        {split === index && <><span className="online-south-divider" role="separator" aria-orientation="vertical" aria-label="Cards that beat the current trick" />
-          <span className="online-south-splitlabel" aria-hidden="true">beats the trick</span></>}
+        {split === index && <><span className="online-south-divider" style={{display:"none"}} role="separator" aria-orientation="vertical" aria-label="Cards that beat the current trick" />
+          <span className="online-south-splitlabel" style={{display:"none"}} aria-hidden="true">beats the trick</span></>}
         <button type="button" className="online-south-card" disabled={!interactive} aria-pressed={selected}
           aria-label={cardLabel(card)} onClick={() => selected ? onPlay(card) : onSelect(id)}
-          style={{ color: red ? "#b51e2c" : "#192d22",background:"#fff9e9",border:"1px solid #bd9b64",borderRadius:5,minWidth:42,height:62,flex:"0 0 42px",fontSize:16,fontWeight:800,marginLeft:-3,boxShadow:selected?"0 0 0 3px #ffe08a":"0 2px 5px #0007",transform:selected?"translateY(-9px)":"none",cursor:interactive?"pointer":"default",opacity:interactive?1:0.8 }}><OnlineCardFace card={card} /></button>
+          style={{ color: red ? "#b51e2c" : "#192d22",background:"#fff9e9",border:"1px solid #bd9b64",borderRadius:5,minWidth:42,height:62,flex:"0 0 42px",fontSize:16,fontWeight:800,marginLeft:index===0||index===half?0:-12,marginRight:index===half-1?"clamp(72px,22vw,130px)":0,pointerEvents:"auto",boxShadow:selected?"0 0 0 3px #ffe08a":"0 2px 5px #0007",transform:`translateY(${-arc-(selected?12:0)}px) rotate(${index<half?(sideIndex-half+1)*5:(sideIndex+1)*5}deg)`,cursor:interactive?"pointer":"default",opacity:interactive?1:0.8 }}><OnlineCardFace card={card} /></button>
       </ReactFragment>;
     })}
   </div>;
