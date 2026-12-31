@@ -370,30 +370,27 @@ function OnlineSouthHand({ cards, interactive, selectedId, onSelect, onPlay, cur
  })}</div>;
 }
 // GUI: Selection then confirmation, legal values exclusively from the engine.
-function OnlineBidPanel({ legalBids, bidVsMax, tricks, isLast, equaliser, onBid }: {
-  legalBids: readonly number[]; bidVsMax: ReturnType<typeof bidVsMaxFromBids>;
-  tricks: number; isLast: boolean; equaliser: number | null; onBid: (amount: number) => void;
+function OnlineBidPanel({ legalBids, onBid }: {
+ legalBids: readonly number[]; bidVsMax: ReturnType<typeof bidVsMaxFromBids>;
+ tricks: number; isLast: boolean; equaliser: number | null; onBid: (amount: number) => void;
 }) {
-  const [chosen, setChosen] = useState<number | null>(null);
-  const [pending, setPending] = useState(false);
-  const bidRef = useRef<HTMLElement>(null);
-  useEffect(() => { bidRef.current?.focus(); }, []);
-  const valid = chosen !== null && legalBids.includes(chosen);
-  return <section ref={bidRef} tabIndex={-1} role="region" className="online-bid-panel" aria-label="Bidding" style={{color:"#f7f2df",fontSize:13,width:"100%"}}
-    onKeyDown={event => { if (event.key !== "Escape") trapTab(event, bidRef.current); }}>
-    <strong style={{color:"#ffe0a0",letterSpacing:1}}>BID FUEL</strong>
-    {/* GUI: Preserve the shared engine bid-total badge and last-bidder restriction explanation. */}
-    <p><BidVsMaxBadge bidVsMax={bidVsMax} /> of {tricks} cards bid</p>
-    <div className="online-bid-choices" style={{display:"grid",gridTemplateColumns:"repeat(3,minmax(0,1fr))",gap:5,marginTop:8}}>{legalBids.map(value => <button type="button" key={value}
-      aria-pressed={chosen === value} onClick={() => setChosen(value)} disabled={pending}
-      style={{ background: chosen === value ? "#ffe18a" : "#f2e8cb", color: "#173826",border:"1px solid #b29b6d",borderRadius:7,minHeight:42,fontWeight:800,fontSize:17 }}>{value}</button>)}</div>
-    <button type="button" disabled={!valid || pending} onClick={() => { if (valid && chosen !== null) { setPending(true); onBid(chosen); } }}
-      style={{ width: "100%", minHeight: 44, marginTop: 8, background: "#34885b", color: "white", fontWeight: 800 }}>
-      {pending ? "Submitting…" : chosen === null ? "Choose a bid" : `Confirm bid ${chosen}`}</button>
-    {isLast && equaliser !== null && <p role="note" style={{ fontSize: 12 }}>
-      Last bidder: {equaliser} is unavailable because the total cannot equal {tricks}.
-    </p>}
-  </section>;
+ const sorted=[...legalBids].sort((a,b)=>a-b);
+ const [chosen,setChosen]=useState<number|null>(null);
+ const [pending,setPending]=useState(false);
+ const current=chosen!==null && sorted.includes(chosen)?chosen:(sorted[0]??null);
+ const index=current===null?-1:sorted.indexOf(current);
+ useEffect(()=>{if(chosen!==null && !sorted.includes(chosen)){setChosen(null);setPending(false);}},[legalBids.join(",")]);
+ const move=(step:number)=>{if(index<0)return;setChosen(sorted[Math.max(0,Math.min(sorted.length-1,index+step))]);};
+ const control={minWidth:40,minHeight:42,border:"1px solid #d5b56b",borderRadius:8,background:"#103e30",color:"#ffe6ac",fontWeight:900,fontSize:22,cursor:"pointer"} as const;
+ return <section role="group" aria-label="Choose bid" style={{color:"#fff1cd",width:"100%",textAlign:"center"}}>
+  <div style={{display:"flex",gap:5,justifyContent:"center",alignItems:"center"}}>
+   <button type="button" aria-label="Decrease bid" disabled={pending||index<=0} onClick={()=>move(-1)} style={control}>‹</button>
+   <output aria-live="polite" style={{fontSize:25,fontWeight:900,minWidth:38,color:"#ffe5a0"}}>{current??"?"}</output>
+   <button type="button" aria-label="Increase bid" disabled={pending||index<0||index===sorted.length-1} onClick={()=>move(1)} style={control}>›</button>
+  </div>
+  <button type="button" disabled={pending||current===null} onClick={()=>{if(current!==null && sorted.includes(current)){setPending(true);onBid(current);}}}
+   style={{marginTop:8,minHeight:42,width:"100%",borderRadius:8,border:"1px solid #d7bd7b",background:"#2b754c",color:"white",fontWeight:900}}>{pending?"Submitting…":"Confirm"}</button>
+ </section>;
 }
 
 // GUI: Round results are shown three times in the fixed-height ticker, then normal news resumes.

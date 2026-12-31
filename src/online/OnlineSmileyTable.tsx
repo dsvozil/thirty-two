@@ -55,13 +55,12 @@ export function OnlineSmileyTable({ players, viewer, seats, plays, blindReveal, 
     return () => animations.forEach(animation => animation.cancel());
   }, [seats]);
 
-  const previous = useRef<string | null>(resolvedKey);
+  const previous = useRef<string | null>(null);
   const [frozen, setFrozen] = useState<{ key: string; plays: readonly Play[]; winner: PlayerId } | null>(null);
   const [collect, setCollect] = useState<Record<string, { x: number; y: number }> | null>(null);
   const [showScores, setShowScores] = useState(false);
+  const [acknowledgedRound, setAcknowledgedRound] = useState<string | null>(null);
   // GUI: centre opens an in-table bidding menu. The engine still validates bids.
-  const [bidOpen, setBidOpen] = useState(false);
-  useEffect(() => { if (!bidding || !canBid) setBidOpen(false); }, [bidding, canBid]);
   const [flight, setFlight] = useState<{ key: string; x: number; y: number } | null>(null);
   const previousPlays = useRef<string | null>(null);
   const playKey = plays.map(p => `${p.player}:${cardLabel(p.card)}`).join("|");
@@ -151,7 +150,7 @@ export function OnlineSmileyTable({ players, viewer, seats, plays, blindReveal, 
     <div ref={board} style={{position:"relative",width:"100%",flex:"1 1 auto",minHeight:Math.min(490, 350 + Math.max(0, roundSize - 3) * 12),flexShrink:0,overflow:"hidden",backgroundColor:"#063b28",backgroundImage:`url(${TABLE})`,backgroundPosition:"center",backgroundSize:"100% 100%",backgroundRepeat:"no-repeat",boxSizing:"border-box"}}>
       {/* GUI: current bid surplus (+X) or deficit (-X), at the top of the table.
           Reuse the shared BidVsMaxBadge, so no scoring or bidding logic is duplicated. */}
-      <div aria-label="Current bid difference" style={{position:"absolute",top:7,right:8,zIndex:8,background:"#072c25ed",border:"2px solid #a98b54",borderRadius:20,padding:"3px 13px",fontWeight:900,fontSize:18,boxShadow:"0 2px 8px #001c16",whiteSpace:"nowrap"}}>{bidBadge}</div>
+      <div aria-label="Current bid difference" style={{position:"absolute",top:7,right:8,zIndex:8,background:"#072c25ed",border:"2px solid #a98b54",borderRadius:20,padding:"3px 13px",fontWeight:900,fontSize:18,boxShadow:"0 2px 8px #001c16",whiteSpace:"nowrap"}}>{bidBadge}<span style={{fontSize:12,color:"#f2dba5",marginLeft:4}}>of {roundSize}</span></div>
       {ordered.map((id,index)=>{const seat=seats.find(x=>x.id===id);if(!seat)return null;
         const where=positions[index]??"east";const loc=location[where];const revealed=id===viewer?undefined:blindReveal?.[id];
         // Avatars are fixed for this version. Future versions can map each player to a chosen avatar.
@@ -168,15 +167,20 @@ export function OnlineSmileyTable({ players, viewer, seats, plays, blindReveal, 
       })}
       {/* Played cards stay at the owner's compass position. No compass text is shown. */}
       {visibleCards.map((p,i)=>{const seat=seats.find(x=>x.id===p.player);const where=compass(p.player);const loc=cardLocation[where];const moving=!frozen&&flight?.key===playKey&&i===visibleCards.length-1;
-        return <div key={`${p.player}-${i}`} className="smile-play" data-owner={String(p.player)} data-compass={where} aria-label={`${seat?.name??p.player} played ${cardLabel(p.card)}`} style={{position:"absolute",left:loc.left,top:where==="south"?undefined:loc.top,bottom:undefined,transform:"translate(-50%,-50%)",zIndex:2,width:"clamp(27px,8%,52px)",boxShadow:"0 2px 6px #001c13",borderRadius:4,overflow:"hidden"}}>
+        return <div key={`${p.player}-${i}`} className="smile-play" data-owner={String(p.player)} data-compass={where} aria-label={`${seat?.name??p.player} played ${cardLabel(p.card)}`} style={{position:"absolute",left:loc.left,top:where==="south"?"70%":loc.top,bottom:undefined,transform:"translate(-50%,-50%)",zIndex:2,width:"clamp(27px,8%,52px)",boxShadow:"0 2px 6px #001c13",borderRadius:4,overflow:"hidden"}}>
           <div style={{height:9,background:deepSeatColor(p.player,players),border:"1px solid #071f18",boxShadow:"inset 0 1px 2px #ffffff44"}} />
           <div style={{height:58}}><OnlineCardFace card={p.card} compact /></div>
         </div>;
       })}
-      {bidding&&canBid&&<aside aria-label="Fuel bidding gauge" style={{position:"absolute",right:8,top:46,zIndex:9,width:"min(38%,210px)",maxHeight:"54%",overflowY:"auto",padding:8,border:"1px solid #e4c47d",borderRadius:14,background:"#062c24a8",backdropFilter:"blur(5px)",boxShadow:"0 3px 18px #001d1680"}}>{bidPanel}</aside>}
+      {bidding&&canBid&&<aside aria-label="Bid selector" style={{position:"absolute",right:8,top:46,zIndex:9,width:"min(38%,210px)",maxHeight:"54%",overflowY:"auto",padding:8,border:"1px solid #e4c47d",borderRadius:14,background:"#062c24a8",backdropFilter:"blur(5px)",boxShadow:"0 3px 18px #001d1680"}}>{bidPanel}</aside>}
+      {roundKey && roundScores && acknowledgedRound !== roundKey && <div role="group" aria-label="Confirm completed round" style={{position:"absolute",left:"50%",top:"45%",transform:"translate(-50%,-50%)",zIndex:12,background:"#062c24e8",border:"2px solid #d7b778",borderRadius:13,padding:12,textAlign:"center",color:"#fff4dc",width:"min(82%,290px)",boxShadow:"0 4px 22px #001b17"}}>
+        <div style={{fontWeight:900,marginBottom:8}}>Round {roundNumber} complete</div>
+        <div style={{fontSize:12,marginBottom:10}}>{seats.map(seat=>`${seat.name}: ${(roundScores[seat.id]??0)>=0?"+":""}${roundScores[seat.id]??0}`).join(" · ")}</div>
+        <button type="button" style={{...button,width:"100%"}} onClick={()=>{setAcknowledgedRound(roundKey);if(frozen)continueTrick();}}>Confirm round result · Continue</button>
+      </div>}
       {/* Context-sensitive centre button. */}
       <div style={{position:"absolute",left:8,top:8,transform:"none",width:"min(30%,150px)",textAlign:"center",zIndex:4}}>
-        {frozen?<button type="button" onClick={continueTrick} style={{...button,fontSize:12,width:"100%"}}>{seats.find(x=>x.id===frozen.winner)?.name} wins · Continue</button>
+        {frozen && !(roundKey && roundScores && acknowledgedRound !== roundKey)?<button type="button" onClick={continueTrick} style={{...button,fontSize:12,width:"100%"}}>{seats.find(x=>x.id===frozen.winner)?.name} wins · Continue</button>
         :null}
       </div>
     </div>
