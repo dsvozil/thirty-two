@@ -272,7 +272,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onChooseAvatar, onBack,
           isLast={session.isLastBidder} equaliser={session.bidEqualiser} onBid={amount => {
           if (yourBid && session.legalBids.includes(amount)) onBid(amount);
         }} /> : undefined}
-        southHand={<section className="online-south-hand" aria-label="Your hand" style={{width:"100%",height:"100%",minWidth:0,display:"flex",justifyContent:"center",alignItems:"end"}}>
+        southHand={<section className="online-south-hand" aria-label="Your hand" style={{width:"100%",minWidth:0,display:"flex",justifyContent:"center",alignItems:"end",pointerEvents:"none"}}>
           {blind ? null
           : <OnlineSouthHand cards={session.hand} interactive={canPlay}
               selectedId={selected} onSelect={setSelected}
@@ -349,27 +349,26 @@ export default OnlineMatch;
 // GUI: Online-only card controls replicate PlayerHand's engine-derived sorting and splitter.
 // The shared PlayerHand.tsx used by local mode remains untouched.
 function OnlineSouthHand({ cards, interactive, selectedId, onSelect, onPlay, currentBest }: {
-  cards: readonly Card[]; interactive: boolean; selectedId: string | null;
-  onSelect: (id: string | null) => void; onPlay: (card: Card) => void;
-  currentBest: Card | null;
+ cards: readonly Card[]; interactive: boolean; selectedId: string|null;
+ onSelect:(id:string|null)=>void; onPlay:(card:Card)=>void; currentBest:Card|null;
 }) {
-  const ordered = sortByValueDescending(cards);
-  const beating = currentBest === null ? 0 : ordered.filter(card => beatsCurrentTrick(card, currentBest)).length;
-  const split = currentBest !== null && beating > 0 && beating < ordered.length ? beating : null;
-  return <div className="online-south-cards" style={{display:"flex",justifyContent:"space-between",alignItems:"end",width:"100%",height:"100%",minWidth:0,overflow:"visible",padding:"0 3px",boxSizing:"border-box",pointerEvents:"none"}} role="group" aria-label="Your playable cards">
-    {ordered.map((card, index) => { const id = cardId(card); const selected = selectedId === id; const half = Math.ceil(ordered.length/2); const sideIndex = index < half ? index : index-half; const sideCount = index < half ? half : ordered.length-half; const arc = Math.max(0, sideCount-1-sideIndex) * 5;
-      const red = /[♥♦]/.test(cardLabel(card)) || /heart|diamond/i.test(String(card.suit));
-      return <ReactFragment key={id}>
-        {split === index && <><span className="online-south-divider" style={{display:"none"}} role="separator" aria-orientation="vertical" aria-label="Cards that beat the current trick" />
-          <span className="online-south-splitlabel" style={{display:"none"}} aria-hidden="true">beats the trick</span></>}
-        <button type="button" className="online-south-card" disabled={!interactive} aria-pressed={selected}
-          aria-label={cardLabel(card)} onClick={() => selected ? onPlay(card) : onSelect(id)}
-          style={{ color: red ? "#b51e2c" : "#192d22",background:"#fff9e9",border:"1px solid #bd9b64",borderRadius:5,minWidth:42,height:62,flex:"0 0 42px",fontSize:16,fontWeight:800,marginLeft:index===0||index===half?0:-12,marginRight:index===half-1?"clamp(72px,22vw,130px)":0,pointerEvents:"auto",boxShadow:selected?"0 0 0 3px #ffe08a":"0 2px 5px #0007",transform:`translateY(${-arc-(selected?12:0)}px) rotate(${index<half?(sideIndex-half+1)*5:(sideIndex+1)*5}deg)`,cursor:interactive?"pointer":"default",opacity:interactive?1:0.8 }}><OnlineCardFace card={card} /></button>
-      </ReactFragment>;
-    })}
-  </div>;
+ const ordered=sortByValueDescending(cards), n=ordered.length;
+ return <div className="online-south-u" role="group" aria-label="Your playable cards" style={{position:"relative",width:"100%",height:124,pointerEvents:"none"}}>
+ {ordered.map((card,index)=>{
+  const id=cardId(card),selected=selectedId===id;
+  // Split symmetrically into wings. Inner cards rise beside the avatar; outer cards descend.
+  const leftCount=Math.ceil(n/2), isLeft=index<leftCount;
+  const count=isLeft?leftCount:n-leftCount, j=isLeft?index:index-leftCount;
+  const t=count<=1?0:j/(count-1);
+  const distance=isLeft? (leftCount-1-j):j;
+  const x=isLeft?`calc(50% - ${58+distance*29}px)`:`calc(50% + ${58+distance*29}px)`;
+  const y=16+distance*13;
+  const rotation=isLeft?-8-distance*7:8+distance*7;
+  return <button key={id} type="button" className="online-south-card" disabled={!interactive}
+   aria-label={cardLabel(card)} aria-pressed={selected} onClick={()=>selected?onPlay(card):onSelect(id)}
+   style={{position:"absolute",left:x,top:y,transform:`translateX(-50%) translateY(${selected?-15:0}px) rotate(${rotation}deg)`,width:43,height:66,padding:0,border:"1px solid #9d783c",borderRadius:6,background:"#fff9e9",boxShadow:selected?"0 0 0 3px #ffdf78":"0 3px 7px #00190c99",pointerEvents:"auto",cursor:interactive?"pointer":"default",zIndex:selected?20:10-distance,opacity:interactive?1:.88}}><OnlineCardFace card={card}/></button>;
+ })}</div>;
 }
-
 // GUI: Selection then confirmation, legal values exclusively from the engine.
 function OnlineBidPanel({ legalBids, bidVsMax, tricks, isLast, equaliser, onBid }: {
   legalBids: readonly number[]; bidVsMax: ReturnType<typeof bidVsMaxFromBids>;
@@ -382,7 +381,7 @@ function OnlineBidPanel({ legalBids, bidVsMax, tricks, isLast, equaliser, onBid 
   const valid = chosen !== null && legalBids.includes(chosen);
   return <section ref={bidRef} tabIndex={-1} role="region" className="online-bid-panel" aria-label="Bidding" style={{color:"#f7f2df",fontSize:13,width:"100%"}}
     onKeyDown={event => { if (event.key !== "Escape") trapTab(event, bidRef.current); }}>
-    <strong>Choose your bid</strong>
+    <strong style={{color:"#ffe0a0",letterSpacing:1}}>BID FUEL</strong>
     {/* GUI: Preserve the shared engine bid-total badge and last-bidder restriction explanation. */}
     <p><BidVsMaxBadge bidVsMax={bidVsMax} /> of {tricks} cards bid</p>
     <div className="online-bid-choices" style={{display:"grid",gridTemplateColumns:"repeat(3,minmax(0,1fr))",gap:5,marginTop:8}}>{legalBids.map(value => <button type="button" key={value}
