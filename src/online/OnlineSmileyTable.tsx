@@ -24,14 +24,14 @@ type Props = { players: readonly PlayerId[]; viewer: PlayerId; seats: readonly S
   blindReveal?: Partial<Record<PlayerId, readonly Card[]>>; bidding: boolean; turn: string; bidTotal: string; bidBadge: ReactNode;
   resolvedKey: string | null; resolvedPlays: readonly Play[]; winner: PlayerId | null;
   roundKey: string | null; roundScores: Readonly<Record<PlayerId, number>> | null;
-  southHand: ReactNode; roundNumber: number; roundSize: number; canBid: boolean; bidPanel?: ReactNode };
+  southHand: ReactNode; roundNumber: number; roundSize: number; canBid: boolean; bidPanel?: ReactNode; onFrozenChange?: (waiting: boolean) => void };
 // GUI 1: Rotate clockwise engine seat order to South. No game rule changes.
 const layouts: Record<number, readonly string[]> = {
   2: ["south", "north"], 3: ["south", "northwest", "northeast"],
   4: ["south", "west", "north", "east"],
   5: ["south", "west", "northwest", "northeast", "east"],
 };
-export function OnlineSmileyTable({ players, viewer, seats, plays, blindReveal, bidding, turn, bidTotal, bidBadge, resolvedKey, resolvedPlays, winner, roundKey, roundScores, southHand, roundNumber, roundSize, canBid, bidPanel }: Props) {
+export function OnlineSmileyTable({ players, viewer, seats, plays, blindReveal, bidding, turn, bidTotal, bidBadge, resolvedKey, resolvedPlays, winner, roundKey, roundScores, southHand, roundNumber, roundSize, canBid, bidPanel, onFrozenChange }: Props) {
   const start = Math.max(0, players.indexOf(viewer));
   const ordered = [...players.slice(start), ...players.slice(0, start)];
   const positions = layouts[players.length] ?? layouts[5];
@@ -59,7 +59,7 @@ export function OnlineSmileyTable({ players, viewer, seats, plays, blindReveal, 
   const [frozen, setFrozen] = useState<{ key: string; plays: readonly Play[]; winner: PlayerId } | null>(null);
   const [collect, setCollect] = useState<Record<string, { x: number; y: number }> | null>(null);
   const [showScores, setShowScores] = useState(false);
-  const [acknowledgedRound, setAcknowledgedRound] = useState<string | null>(null);
+  
   // GUI: centre opens an in-table bidding menu. The engine still validates bids.
   const [flight, setFlight] = useState<{ key: string; x: number; y: number } | null>(null);
   const previousPlays = useRef<string | null>(null);
@@ -144,9 +144,16 @@ export function OnlineSmileyTable({ players, viewer, seats, plays, blindReveal, 
     west:{left:"29%",top:"52%"}, east:{left:"71%",top:"52%"}, south:{left:"50%",top:"48%"},
   };
   const button: CSSProperties = {border:"1px solid #caa66b",borderRadius:9,background:"linear-gradient(145deg,#1a5a3d,#073522)",color:"#fff4d6",fontWeight:800,padding:"8px 10px",minHeight:44,cursor:"pointer",boxShadow:"0 2px 7px #001d15"};
+  // SOUTH_FREEZE_V4: The latest projection may advance; the completed trick remains
+  // visible until South acknowledges the winner. The parent receives the lock state.
+  const awaitingWinner = frozen !== null;
+  useEffect(() => { onFrozenChange?.(awaitingWinner); }, [awaitingWinner, onFrozenChange]);
   const visibleCards = frozen?.plays ?? plays;
   return <section aria-label="Online card table" style={{width:"100%",height:"100%",minWidth:0,minHeight:0,overflowY:"auto",overflowX:"hidden",overscrollBehaviorY:"contain",WebkitOverflowScrolling:"touch",display:"flex",flexDirection:"column",background:"#06291d"}}>
-    {/* Generated wood/felt asset, embedded as a data URI. No CSS dependency. */}
+    {awaitingWinner && <div role="group" aria-label="Confirm trick winner" style={{position:"sticky",top:0,zIndex:30,flex:"0 0 auto",display:"flex",justifyContent:"center",padding:"5px 8px",background:"#06291ee8",borderBottom:"1px solid #caa66b"}}>
+        <button type="button" onClick={continueTrick} style={{border:"1px solid #d8b66c",borderRadius:9,background:"#174b34",color:"#fff0c8",padding:"10px 18px",minHeight:44,fontWeight:900,cursor:"pointer"}}>{seats.find(x=>x.id===frozen?.winner)?.name ?? "Player"} wins · Continue</button>
+      </div>}
+      {/* Generated wood/felt asset, embedded as a data URI. No CSS dependency. */}
     <div ref={board} style={{position:"relative",width:"100%",flex:"1 1 auto",minHeight:Math.min(490, 350 + Math.max(0, roundSize - 3) * 12),flexShrink:0,overflow:"hidden",backgroundColor:"#063b28",backgroundImage:`url(${TABLE})`,backgroundPosition:"center",backgroundSize:"100% 100%",backgroundRepeat:"no-repeat",boxSizing:"border-box"}}>
       {/* GUI: current bid surplus (+X) or deficit (-X), at the top of the table.
           Reuse the shared BidVsMaxBadge, so no scoring or bidding logic is duplicated. */}
@@ -161,7 +168,7 @@ export function OnlineSmileyTable({ players, viewer, seats, plays, blindReveal, 
           <strong title={seat.name} style={{order:where==="south"?3:0,fontSize:"clamp(10px,2.5vw,15px)",maxWidth:"100%",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{seat.name}{seat.active?" ◀":""}</strong>
           <div aria-label={`Bid ${seat.bid??"pending"}, tricks ${seat.tricks}, points ${seat.points}`} style={{order:where==="south"?1:0,display:"flex",gap:5,justifyContent:"center",background:"#03251bcc",borderRadius:8,padding:"1px 4px",fontSize:"clamp(10px,2.6vw,15px)",fontWeight:800}}><span style={{color:"#68c8ff"}}>{seat.bid??"?"}</span><span style={{color:"#ffda65"}}>{seat.tricks}</span><span>{seat.points}</span></div>
           {revealed&&<div aria-label={`${seat.name} revealed cards`} style={{display:"flex",flexWrap:"wrap",justifyContent:"center",gap:1,maxHeight:64,overflowY:"auto",maxWidth:"100%"}}>{revealed.map((card,j)=><span key={j} style={{display:"inline-block",width:30,height:45,flex:"0 0 30px"}}><OnlineCardFace card={card} compact /></span>)}</div>}
-          {where==="south"&&<div style={{position:"absolute",inset:0,pointerEvents:"none",zIndex:5}}>{southHand}</div>}
+          {where==="south"&&!awaitingWinner&&<div style={{position:"absolute",inset:0,pointerEvents:"none",zIndex:5}}>{southHand}</div>}
           {showScores&&roundScores&&<strong style={{color:(roundScores[id]??0)<0?"#ff9b9b":"#8af4a0",fontSize:18,textShadow:"0 2px 6px #00180f",background:"#08291ed9",padding:"1px 6px",borderRadius:7}}>{(roundScores[id]??0)>=0?"+":""}{roundScores[id]??0}</strong>}
         </div>;
       })}
@@ -172,16 +179,10 @@ export function OnlineSmileyTable({ players, viewer, seats, plays, blindReveal, 
           <div style={{height:58}}><OnlineCardFace card={p.card} compact /></div>
         </div>;
       })}
-      {bidding&&canBid&&<aside aria-label="Bid selector" style={{position:"absolute",right:8,top:46,zIndex:9,width:"min(38%,210px)",maxHeight:"54%",overflowY:"auto",padding:8,border:"1px solid #e4c47d",borderRadius:14,background:"#062c24a8",backdropFilter:"blur(5px)",boxShadow:"0 3px 18px #001d1680"}}>{bidPanel}</aside>}
-      {roundKey && roundScores && acknowledgedRound !== roundKey && <div role="group" aria-label="Confirm completed round" style={{position:"absolute",left:"50%",top:"45%",transform:"translate(-50%,-50%)",zIndex:12,background:"#062c24e8",border:"2px solid #d7b778",borderRadius:13,padding:12,textAlign:"center",color:"#fff4dc",width:"min(82%,290px)",boxShadow:"0 4px 22px #001b17"}}>
-        <div style={{fontWeight:900,marginBottom:8}}>Round {roundNumber} complete</div>
-        <div style={{fontSize:12,marginBottom:10}}>{seats.map(seat=>`${seat.name}: ${(roundScores[seat.id]??0)>=0?"+":""}${roundScores[seat.id]??0}`).join(" · ")}</div>
-        <button type="button" style={{...button,width:"100%"}} onClick={()=>{setAcknowledgedRound(roundKey);if(frozen)continueTrick();}}>Confirm round result · Continue</button>
-      </div>}
+      {!awaitingWinner&&bidding&&canBid&&<aside aria-label="Bid selector" style={{position:"absolute",right:8,top:46,zIndex:9,width:"min(38%,210px)",maxHeight:"54%",overflowY:"auto",padding:8,border:"1px solid #e4c47d",borderRadius:14,background:"#062c24a8",backdropFilter:"blur(5px)",boxShadow:"0 3px 18px #001d1680"}}>{bidPanel}</aside>}
       {/* Context-sensitive centre button. */}
       <div style={{position:"absolute",left:8,top:8,transform:"none",width:"min(30%,150px)",textAlign:"center",zIndex:4}}>
-        {frozen && !(roundKey && roundScores && acknowledgedRound !== roundKey)?<button type="button" onClick={continueTrick} style={{...button,fontSize:12,width:"100%"}}>{seats.find(x=>x.id===frozen.winner)?.name} wins · Continue</button>
-        :null}
+        {null}
       </div>
     </div>
   </section>;

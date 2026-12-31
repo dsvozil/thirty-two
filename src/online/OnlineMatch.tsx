@@ -80,6 +80,7 @@ export function OnlineMatch({ projection, onPlay, onBid, onChooseAvatar, onBack,
   // TASK-074: the shared `PlayerHand` uses the deliberate two-step interaction (select, then
   // play — RVW-116), exactly like the local game. This holds the viewer's selected card id.
   const [selected, setSelected] = useState<string | null>(null);
+  const [waitingForWinner, setWaitingForWinner] = useState(false);
   const [scoreOpen, setScoreOpen] = useState(false);
   const [leanPanel, setLeanPanel] = useState<"history" | "room" | null>(null);
   // RVW-1010 / RVW-1038: the online board is `inert` behind the open overlay and focus is moved
@@ -267,14 +268,14 @@ export function OnlineMatch({ projection, onPlay, onBid, onChooseAvatar, onBack,
         winner={resolved?.winner ?? null} roundKey={roundKey} roundScores={roundScores}
         roundNumber={progress.round}
         roundSize={session.roundSize}
-        canBid={yourBid}
-        bidPanel={yourBid ? <OnlineBidPanel legalBids={session.legalBids} bidVsMax={bidRunBadge} tricks={session.roundSize}
+        canBid={yourBid && !waitingForWinner} onFrozenChange={setWaitingForWinner}
+        bidPanel={yourBid && !waitingForWinner ? <OnlineBidPanel legalBids={session.legalBids} bidVsMax={bidRunBadge} tricks={session.roundSize}
           isLast={session.isLastBidder} equaliser={session.bidEqualiser} onBid={amount => {
           if (yourBid && session.legalBids.includes(amount)) onBid(amount);
         }} /> : undefined}
         southHand={<section className="online-south-hand" aria-label="Your hand" style={{width:"100%",minWidth:0,display:"flex",justifyContent:"center",alignItems:"end",pointerEvents:"none"}}>
           {blind ? null
-          : <OnlineSouthHand cards={session.hand} interactive={canPlay}
+          : <OnlineSouthHand cards={session.hand} interactive={canPlay && !waitingForWinner}
               selectedId={selected} onSelect={setSelected}
               onPlay={card => { setSelected(null); onPlay(card); }}
               currentBest={canPlay ? currentTrickBest(session) : null} />}
@@ -348,25 +349,28 @@ export default OnlineMatch;
 
 // GUI: Online-only card controls replicate PlayerHand's engine-derived sorting and splitter.
 // The shared PlayerHand.tsx used by local mode remains untouched.
-function OnlineSouthHand({ cards, interactive, selectedId, onSelect, onPlay, currentBest }: {
+function OnlineSouthHand({ cards, interactive, selectedId, onSelect, onPlay }: {
  cards: readonly Card[]; interactive: boolean; selectedId: string|null;
  onSelect:(id:string|null)=>void; onPlay:(card:Card)=>void; currentBest:Card|null;
 }) {
- const ordered=sortByValueDescending(cards), n=ordered.length;
- return <div className="online-south-u" role="group" aria-label="Your playable cards" style={{position:"relative",width:"100%",height:124,pointerEvents:"none"}}>
+ const ordered=sortByValueDescending(cards);
+ const n=ordered.length;
+ const middle=n===1?1:n>=4?2:n===3?1:0;
+ const left=Math.ceil((n-middle)/2),right=n-middle-left;
+ return <div className="online-south-u" role="group" aria-label="Your playable cards" style={{position:"relative",width:"100%",height:134,pointerEvents:"none"}}>
  {ordered.map((card,index)=>{
   const id=cardId(card),selected=selectedId===id;
-  // Split symmetrically into wings. Inner cards rise beside the avatar; outer cards descend.
-  const leftCount=Math.ceil(n/2), isLeft=index<leftCount;
-  const count=isLeft?leftCount:n-leftCount, j=isLeft?index:index-leftCount;
-  const t=count<=1?0:j/(count-1);
-  const distance=isLeft? (leftCount-1-j):j;
-  const x=isLeft?`calc(50% - ${58+distance*29}px)`:`calc(50% + ${58+distance*29}px)`;
-  const y=16+distance*13;
-  const rotation=isLeft?-8-distance*7:8+distance*7;
+  const side=index<left?"left":index>=left+middle?"right":"middle";
+  const j=side==="left"?left-1-index:side==="right"?index-left-middle:index-left;
+  const distance=side==="middle"?0:j;
+  const x=side==="left"?`calc(50% - ${78+distance*34}px)`:
+          side==="right"?`calc(50% + ${78+distance*34}px)`:
+          `calc(50% ${j===0?"-":"+"} 20px)`;
+  const y=side==="middle"?0:25+distance*13;
+  const rotation=side==="left"?-10-distance*7:side==="right"?10+distance*7:j===0?-4:4;
   return <button key={id} type="button" className="online-south-card" disabled={!interactive}
    aria-label={cardLabel(card)} aria-pressed={selected} onClick={()=>selected?onPlay(card):onSelect(id)}
-   style={{position:"absolute",left:x,top:y,transform:`translateX(-50%) translateY(${selected?-15:0}px) rotate(${rotation}deg)`,width:43,height:66,padding:0,border:"1px solid #9d783c",borderRadius:6,background:"#fff9e9",boxShadow:selected?"0 0 0 3px #ffdf78":"0 3px 7px #00190c99",pointerEvents:"auto",cursor:interactive?"pointer":"default",zIndex:selected?20:10-distance,opacity:interactive?1:.88}}><OnlineCardFace card={card}/></button>;
+   style={{position:"absolute",left:x,top:y,width:43,height:66,padding:0,border:"1px solid #9d783c",borderRadius:6,background:"#fff9e9",boxShadow:selected?"0 0 0 3px #ffe08a":"0 3px 7px #00190c99",transform:`translateX(-50%) translateY(${selected?-30:0}px) rotate(${rotation}deg)`,zIndex:selected?50:side==="middle"?1:10-distance,pointerEvents:"auto",cursor:interactive?"pointer":"default"}}><OnlineCardFace card={card}/></button>;
  })}</div>;
 }
 // GUI: Selection then confirmation, legal values exclusively from the engine.
