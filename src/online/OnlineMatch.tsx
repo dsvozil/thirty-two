@@ -370,7 +370,7 @@ function OnlineSouthHand({ cards, interactive, selectedId, onSelect, onPlay }: {
   const rotation=side==="left"?-10-distance*7:side==="right"?10+distance*7:j===0?-4:4;
   return <button key={id} type="button" className="online-south-card" disabled={!interactive}
    aria-label={cardLabel(card)} aria-pressed={selected} onClick={()=>selected?onPlay(card):onSelect(id)}
-   style={{position:"absolute",left:x,top:y,width:43,height:66,padding:0,border:"1px solid #9d783c",borderRadius:6,background:"#fff9e9",boxShadow:selected?"0 0 0 3px #ffe08a":"0 3px 7px #00190c99",transform:`translateX(-50%) translateY(${selected?(side==="middle"?-8:-18):0}px) rotate(${rotation}deg)`,zIndex:selected?50:side==="middle"?1:10-distance,pointerEvents:"auto",cursor:interactive?"pointer":"default"}}><OnlineCardFace card={card}/></button>;
+   style={{position:"absolute",left:x,top:y,width:43,height:66,padding:0,border:"1px solid #9d783c",borderRadius:6,background:"#fff9e9",boxShadow:selected?"0 0 0 3px #ffe08a":"0 3px 7px #00190c99",transform:`translateX(-50%) translateY(${selected?(side==="middle"?-8:-18):0}px) rotate(${rotation}deg)`,zIndex:selected?50:side==="middle"?1:side==="right"?10+distance:10-distance,pointerEvents:"auto",cursor:interactive?"pointer":"default"}}><OnlineCardFace card={card}/></button>;
  })}</div>;
 }
 // GUI: Selection then confirmation, legal values exclusively from the engine.
