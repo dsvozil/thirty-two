@@ -52,7 +52,7 @@ export function OnlineSmileyTable({ players, viewer, seats, plays, blindReveal, 
         setStageHeight(old=>Math.abs(old-stage)>1?stage:old);
         let bottom=0;
         // Measure the actual rendered opponents, revealed cards, scores and trick cards.
-        el.querySelectorAll<HTMLElement>('[data-compass]:not([data-compass="south"]):not(.smile-play), .smile-play').forEach(node=>{
+        el.querySelectorAll<HTMLElement>('[data-compass]:not([data-compass="south"]):not(.smile-play), .smile-play:not([data-compass="north"])').forEach(node=>{
           const r=node.getBoundingClientRect();
           if(r.width && r.height) bottom=Math.max(bottom,r.bottom-bounds.top);
         });
@@ -160,8 +160,10 @@ export function OnlineSmileyTable({ players, viewer, seats, plays, blindReveal, 
     const timer = window.setTimeout(() => setShowScores(false), 8000);
     return () => clearTimeout(timer);
   }, [roundKey]);
+  const collectingRef=useRef(false);
   function continueTrick() {
-    if (!frozen) return;
+    if (!frozen || collectingRef.current) return;
+    collectingRef.current=true;
     const a = board.current?.querySelector(`[data-compass="${compass(frozen.winner)}"] .smile-avatar`)?.getBoundingClientRect();
     if (a) {
       const offsets: Record<string, { x: number; y: number }> = {};
@@ -172,7 +174,7 @@ export function OnlineSmileyTable({ players, viewer, seats, plays, blindReveal, 
       }
       setCollect(offsets);
     }
-    window.setTimeout(() => { setCollect(null); setFrozen(null); setFrozenView(null); }, 650);
+    window.setTimeout(() => { setCollect(null); setFrozen(null); setFrozenView(null); collectingRef.current=false; }, 650);
   }
   const visible = frozen?.plays ?? plays;
   // All visual styling is inline. No CSS file, style tag, external image path, or stylesheet.
@@ -193,13 +195,21 @@ export function OnlineSmileyTable({ players, viewer, seats, plays, blindReveal, 
   const shownBadge=frozenView?.badge ?? bidBadge;
   const shownRound=frozenView?.round ?? roundNumber;
   const shownSize=frozenView?.size ?? roundSize;
+    useEffect(()=>{
+    if(!frozen || !board.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    const card=Array.from(board.current.querySelectorAll<HTMLElement>(".smile-play")).find(el=>el.dataset.owner===String(frozen.winner));
+    if(!card)return;
+    const animation=card.animate([
+      {transform:"translate(-50%,-50%) rotate(-5deg) scale(1.05)"},
+      {transform:"translate(-50%,-50%) rotate(5deg) scale(1.12)"},
+      {transform:"translate(-50%,-50%) rotate(-5deg) scale(1.05)"}
+    ],{duration:650,iterations:Infinity,easing:"ease-in-out"});
+    return ()=>animation.cancel();
+  },[frozen]);
     const visibleCards = frozen?.plays ?? plays;
-  return <section aria-label="Online card table" style={{width:"100%",height:"100%",minWidth:0,minHeight:0,overflowY:"auto",overflowX:"hidden",overscrollBehaviorY:"contain",WebkitOverflowScrolling:"touch",display:"flex",flexDirection:"column",background:"#06291d"}}>
-    {awaitingWinner && <div role="group" aria-label="Confirm trick winner" style={{position:"sticky",top:0,zIndex:30,flex:"0 0 auto",display:"flex",justifyContent:"center",padding:"5px 8px",background:"#06291ee8",borderBottom:"1px solid #caa66b"}}>
-        <button type="button" onClick={continueTrick} style={{border:"1px solid #d8b66c",borderRadius:9,background:"#174b34",color:"#fff0c8",padding:"10px 18px",minHeight:44,fontWeight:900,cursor:"pointer"}}>{shownSeats.find(x=>x.id===frozen?.winner)?.name ?? "Player"} wins · Continue</button>
-      </div>}
-      <div aria-label="Table information" style={{position:"sticky",top:0,zIndex:28,display:"flex",justifyContent:"flex-end",flex:"0 0 auto",padding:"3px 7px",background:"#06291db8"}}>
-      <div aria-label="Current bid difference" style={{position:"relative",top:undefined,right:8,zIndex:8,background:"#072c25ed",border:"2px solid #a98b54",borderRadius:20,padding:"3px 13px",fontWeight:900,fontSize:18,boxShadow:"0 2px 8px #001c16",whiteSpace:"nowrap"}}>{shownBadge}<span style={{fontSize:12,color:"#f2dba5",marginLeft:4}}>of {shownSize}</span></div></div>
+  return <section aria-label="Online card table" onClick={awaitingWinner ? continueTrick : undefined} onKeyDown={awaitingWinner ? (e)=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();continueTrick();}} : undefined} tabIndex={awaitingWinner?0:undefined} style={{width:"100%",height:"100%",minWidth:0,minHeight:0,overflowY:"auto",overflowX:"hidden",overscrollBehaviorY:"contain",WebkitOverflowScrolling:"touch",display:"flex",flexDirection:"column",background:"#06291d"}}>
+      <div aria-label="Table information" style={{position:"sticky",top:0,zIndex:28,display:"flex",justifyContent:"flex-end",flex:"0 0 auto",padding:"3px 7px",background:"transparent"}}>
+      <div aria-label="Current bid difference" style={{position:"relative",top:undefined,right:8,zIndex:8,background:"#072c2588",backdropFilter:"blur(3px)",border:"2px solid #a98b54",borderRadius:20,padding:"3px 13px",fontWeight:900,fontSize:18,boxShadow:"0 2px 8px #001c16",whiteSpace:"nowrap"}}>{shownBadge}<span style={{fontSize:12,color:"#f2dba5",marginLeft:4}}>of {shownSize}</span></div></div>
     {/* Generated wood/felt asset, embedded as a data URI. No CSS dependency. */}
     <div ref={board} style={{position:"relative",width:"100%",flex:"1 1 auto",minHeight:southTop+184,flexShrink:0,overflow:"hidden",backgroundColor:"#063b28",backgroundImage:`url(${TABLE})`,backgroundPosition:"center",backgroundSize:"100% 100%",backgroundRepeat:"no-repeat",boxSizing:"border-box"}}>
       {/* GUI: current bid surplus (+X) or deficit (-X), at the top of the table.
@@ -220,7 +230,7 @@ export function OnlineSmileyTable({ players, viewer, seats, plays, blindReveal, 
       })}
       {/* Played cards stay at the owner's compass position. No compass text is shown. */}
       {visibleCards.map((p,i)=>{const seat=shownSeats.find(x=>x.id===p.player);const where=compass(p.player);const loc=cardLocation[where];const moving=!frozen&&flight?.key===playKey&&i===visibleCards.length-1;
-        return <div key={`${p.player}-${i}`} className="smile-play" data-owner={String(p.player)} data-compass={where} aria-label={`${seat?.name??p.player} played ${cardLabel(p.card)}`} style={{position:"absolute",left:loc.left,top:where==="south"?`${Math.round(stageHeight*0.70)}px`:loc.top,bottom:undefined,transform:"translate(-50%,-50%)",zIndex:2,width:"clamp(27px,8%,52px)",boxShadow:"0 2px 6px #001c13",borderRadius:4,overflow:"hidden"}}>
+        return <div key={`${p.player}-${i}`} className="smile-play" data-owner={String(p.player)} data-compass={where} aria-label={`${seat?.name??p.player} played ${cardLabel(p.card)}`} style={{position:"absolute",left:loc.left,top:where==="south"?`${Math.round(stageHeight*0.70)}px`:where==="north"?`${Math.round(stageHeight*0.43)}px`:loc.top,bottom:undefined,transform:"translate(-50%,-50%)",zIndex:2,width:"clamp(27px,8%,52px)",boxShadow:"0 2px 6px #001c13",borderRadius:4,overflow:"hidden"}}>
           <div style={{height:9,background:deepSeatColor(p.player,players),border:"1px solid #071f18",boxShadow:"inset 0 1px 2px #ffffff44"}} />
           <div style={{height:58}}><OnlineCardFace card={p.card} compact /></div>
         </div>;
@@ -256,13 +266,21 @@ function deepSeatColor(id: PlayerId, players: readonly PlayerId[]): string {
 
 // ONLINE_VISUAL_PATCH_2026: unified ornamental card face; no rule logic.
 export function OnlineCardFace({card, compact=false}: {card: Card; compact?: boolean}) {
- const label=cardLabel(card), suit=cardSuit(card), red=isRed(card);
- const rankRaw=cardRank(card).toUpperCase();
- const rank=rankRaw.startsWith("KING")?"K":rankRaw.startsWith("QUEEN")?"Q":rankRaw.startsWith("JACK")?"J":rankRaw;
- const art=COURT_ART[rank];
- return <div aria-hidden="true" style={{width:"100%",height:"100%",boxSizing:"border-box",border:"2px double #b58a46",borderRadius:5,background:"linear-gradient(150deg,#fffdf3,#f3e5c6)",boxShadow:"inset 0 0 0 2px #fff8e7",color:red?"#a92338":"#192e30",display:"flex",flexDirection:"column",alignItems:"center",padding:compact?2:3,fontFamily:"Georgia,serif",overflow:"hidden"}}>
-  <span style={{alignSelf:"start",fontWeight:900,fontSize:compact?10:13,lineHeight:1}}>{rank}{suit}</span>
-  <div style={{flex:1,minHeight:0,width:"100%",display:"grid",placeItems:"center",overflow:"hidden"}}>{art?<img src={art} alt="" style={{width:"100%",height:"100%",objectFit:"cover",borderRadius:2}}/>:<span style={{fontSize:compact?20:32,textShadow:"0 1px #fff"}}>{suit}</span>}</div>
-  <span style={{fontSize:compact?7:9,fontWeight:900,color:"#a27b31",lineHeight:1,letterSpacing:1}}>✦ 32 ✦</span>
+ const suit=cardSuit(card),red=isRed(card);
+ const raw=cardRank(card).toUpperCase();
+ const rank=raw.startsWith("KING")?"K":raw.startsWith("QUEEN")?"Q":raw.startsWith("JACK")?"J":raw;
+ const portrait=COURT_ART[rank];
+ const color=red?"#a11f32":"#152f2b";
+ const pipCount=Number(rank);
+ const pips=Number.isInteger(pipCount)&&pipCount>=2&&pipCount<=10?Math.min(pipCount,7):0;
+ return <div aria-hidden="true" style={{width:"100%",height:"100%",boxSizing:"border-box",border:"2px solid #b68b43",borderRadius:6,background:"linear-gradient(135deg,#fffef6,#f6e9cd)",boxShadow:"inset 0 0 0 2px #fff8e8,inset 0 0 0 3px #d3b46e",color,display:"flex",flexDirection:"column",padding:compact?2:3,overflow:"hidden",fontFamily:"Georgia,serif"}}>
+  <div style={{fontWeight:900,fontSize:compact?11:15,lineHeight:1,letterSpacing:-.5,alignSelf:"flex-start",textShadow:"0 1px #fff"}}>{rank}<span style={{fontSize:compact?9:12}}>{suit}</span></div>
+  <div style={{flex:"1 1 auto",minHeight:0,width:"100%",overflow:"hidden",display:"grid",placeItems:"center",border:"1px solid #d7b778",borderRadius:3,background:"#fffaf0"}}>
+   {portrait?<img src={portrait} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}}/>:
+    <div style={{display:"grid",gridTemplateColumns:pips>=4?"repeat(2,1fr)":"1fr",gap:compact?0:2,placeItems:"center",width:"100%",height:"100%",fontSize:compact?14:20,lineHeight:1}}>
+     {Array.from({length:pips||1},(_,i)=><span key={i}>{suit}</span>)}
+    </div>}
+  </div>
+  <div style={{display:"flex",justifyContent:"center",alignItems:"center",fontWeight:900,fontSize:compact?7:9,color:"#99712d",lineHeight:1,letterSpacing:.5}}>✦ 32 ✦</div>
  </div>;
 }
