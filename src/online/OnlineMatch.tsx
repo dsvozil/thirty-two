@@ -349,7 +349,7 @@ export default OnlineMatch;
 
 // GUI: Online-only card controls replicate PlayerHand's engine-derived sorting and splitter.
 // The shared PlayerHand.tsx used by local mode remains untouched.
-function OnlineSouthHand({ cards, interactive, selectedId, onSelect, onPlay }: {
+function OnlineSouthHand({ cards, interactive, selectedId, onSelect, onPlay, currentBest }: {
  cards: readonly Card[]; interactive: boolean; selectedId: string|null;
  onSelect:(id:string|null)=>void; onPlay:(card:Card)=>void; currentBest:Card|null;
 }) {
@@ -360,6 +360,7 @@ function OnlineSouthHand({ cards, interactive, selectedId, onSelect, onPlay }: {
  return <div className="online-south-u" role="group" aria-label="Your playable cards" style={{position:"relative",width:"100%",height:134,pointerEvents:"none"}}>
  {ordered.map((card,index)=>{
   const id=cardId(card),selected=selectedId===id;
+  const beats=interactive && currentBest!==null && beatsCurrentTrick(card,currentBest);
   const side=index<left?"left":index>=left+middle?"right":"middle";
   const j=side==="left"?left-1-index:side==="right"?index-left-middle:index-left;
   const distance=side==="middle"?0:j;
@@ -370,7 +371,7 @@ function OnlineSouthHand({ cards, interactive, selectedId, onSelect, onPlay }: {
   const rotation=side==="left"?-10-distance*7:side==="right"?10+distance*7:j===0?-4:4;
   return <button key={id} type="button" className="online-south-card" disabled={!interactive}
    aria-label={cardLabel(card)} aria-pressed={selected} onClick={()=>selected?onPlay(card):onSelect(id)}
-   style={{position:"absolute",left:x,top:y,width:43,height:66,padding:0,border:"1px solid #9d783c",borderRadius:6,background:"#fff9e9",boxShadow:selected?"0 0 0 3px #ffe08a":"0 3px 7px #00190c99",transform:`translateX(-50%) translateY(${selected?(side==="middle"?-8:-18):0}px) rotate(${rotation}deg)`,zIndex:selected?50:side==="middle"?1:side==="right"?10+distance:10-distance,pointerEvents:"auto",cursor:interactive?"pointer":"default"}}><OnlineCardFace card={card}/></button>;
+   style={{position:"absolute",left:x,top:y,width:43,height:66,padding:0,border:"1px solid #9d783c",borderRadius:6,background:"#fff9e9",boxShadow:selected?"0 0 0 3px #ffe08a":"0 3px 7px #00190c99",transform:`translateX(-50%) translateY(${selected?(side==="middle"?-8:-18):0}px) rotate(${rotation}deg)`,zIndex:selected?50:side==="middle"?1:side==="right"?10+distance:10-distance,pointerEvents:"auto",cursor:interactive?"pointer":"default"}}>{beats && <span aria-label="Beats current trick" title="Beats current trick" style={{position:"absolute",top:-6,left:"12%",width:"76%",height:4,borderRadius:4,background:"#a5ffae",boxShadow:"0 0 5px #5de987",pointerEvents:"none"}}/>}<OnlineCardFace card={card}/></button>;
  })}</div>;
 }
 // GUI: Selection then confirmation, legal values exclusively from the engine.

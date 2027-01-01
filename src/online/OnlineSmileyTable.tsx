@@ -1,4 +1,4 @@
-import { COURT_ART } from "./OnlineCardArt";
+import { COURT_ART, PIP_ART } from "./OnlineCardArt";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { Card, PlayerId } from "../game";
 import { cardLabel } from "../play/labels";
@@ -234,7 +234,7 @@ export function OnlineSmileyTable({ players, viewer, seats, plays, blindReveal, 
           <div style={{height:58}}><OnlineCardFace card={p.card} compact /></div>
         </div>;
       })}
-      {!awaitingWinner&&bidding&&canBid&&<aside aria-label="Bid selector" style={{position:"absolute",left:"50%",top:Math.round(stageHeight*0.56),transform:"translate(-50%,-50%)",zIndex:9,width:"min(52%,220px)",maxHeight:Math.round(stageHeight*0.65),overflowY:"auto",padding:8,border:"1px solid #e4c47d",borderRadius:14,background:"#062c24a8",backdropFilter:"blur(5px)",boxShadow:"0 3px 18px #001d1680"}}>{bidPanel}</aside>}
+      {!awaitingWinner&&bidding&&canBid&&<aside aria-label="Bid selector" style={{position:"absolute",left:"50%",top:Math.round(southTop/2),transform:"translate(-50%,-50%)",zIndex:9,width:"min(52%,220px)",maxHeight:Math.max(60,southTop-24),overflowY:"auto",padding:8,border:"1px solid #e4c47d",borderRadius:14,background:"#062c24a8",backdropFilter:"blur(5px)",boxShadow:"0 3px 18px #001d1680"}}>{bidPanel}</aside>}
       {/* Context-sensitive centre button. */}
       <div style={{position:"absolute",left:8,top:8,transform:"none",width:"min(30%,150px)",textAlign:"center",zIndex:4}}>
         {null}
@@ -264,22 +264,25 @@ function deepSeatColor(id: PlayerId, players: readonly PlayerId[]): string {
 }
 
 // ONLINE_VISUAL_PATCH_2026: unified ornamental card face; no rule logic.
+// Shared luxury face for hand, played, and revealed cards. Original art only.
 export function OnlineCardFace({card, compact=false}: {card: Card; compact?: boolean}) {
- const suit=cardSuit(card),red=isRed(card);
+ const suit=cardSuit(card), red=isRed(card);
  const raw=cardRank(card).toUpperCase();
  const rank=raw.startsWith("KING")?"K":raw.startsWith("QUEEN")?"Q":raw.startsWith("JACK")?"J":raw;
- const portrait=COURT_ART[rank];
- const color=red?"#a11f32":"#152f2b";
- const pipCount=Number(rank);
- const pips=Number.isInteger(pipCount)&&pipCount>=2&&pipCount<=10?Math.min(pipCount,7):0;
- return <div aria-hidden="true" style={{width:"100%",height:"100%",boxSizing:"border-box",border:"2px solid #b68b43",borderRadius:6,background:"linear-gradient(135deg,#fffef6,#f6e9cd)",boxShadow:"inset 0 0 0 2px #fff8e8,inset 0 0 0 3px #d3b46e",color,display:"flex",flexDirection:"column",padding:compact?2:3,overflow:"hidden",fontFamily:"Georgia,serif"}}>
-  <div style={{fontWeight:900,fontSize:compact?11:15,lineHeight:1,letterSpacing:-.5,alignSelf:"flex-start",textShadow:"0 1px #fff"}}>{rank}<span style={{fontSize:compact?9:12}}>{suit}</span></div>
-  <div style={{flex:"1 1 auto",minHeight:0,width:"100%",overflow:"hidden",display:"grid",placeItems:"center",border:"none",borderRadius:0,background:"transparent"}}>
-   {portrait?<img src={portrait} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}}/>:
-    <div style={{display:"grid",gridTemplateColumns:pips>=4?"repeat(2,1fr)":"1fr",gap:compact?0:2,placeItems:"center",width:"100%",height:"100%",fontSize:compact?14:20,lineHeight:1}}>
-     {Array.from({length:pips||1},(_,i)=><span key={i}>{suit}</span>)}
-    </div>}
+ const portrait=COURT_ART[rank],pip=PIP_ART[suit];
+ const color=red?"#9c1829":"#171c1a";
+ const number=rank==="A"||rank==="1"?1:Number(rank);
+ const count=Number.isInteger(number)&&number>=1&&number<=10?number:1;
+ const size=compact?10:13;
+ return <div aria-hidden="true" style={{position:"relative",width:"100%",height:"100%",boxSizing:"border-box",border:"2px solid #bc8b38",borderRadius:6,background:"linear-gradient(145deg,#fff9e9,#f8e7c8)",boxShadow:"inset 0 0 0 1px #fff8dd,inset 0 0 0 3px #c79b51",color,overflow:"hidden",fontFamily:"Georgia,serif"}}>
+  <div style={{position:"absolute",top:2,left:3,zIndex:2,display:"grid",justifyItems:"center",fontSize:compact?11:15,fontWeight:900,lineHeight:.9,textShadow:"0 1px #fff"}}><span>{rank}</span><span style={{fontSize:size}}>{suit}</span></div>
+  <div style={{position:"absolute",inset:compact?"15px 5px 11px":"19px 5px 13px",display:"grid",placeItems:"center",overflow:"hidden"}}>
+   {portrait?<img src={portrait} alt="" style={{width:"100%",height:"100%",objectFit:"cover",objectPosition:"center 20%"}}/>:
+   <div style={{width:"100%",height:"100%",display:"grid",gridTemplateColumns:count>=4?"repeat(2,minmax(0,1fr))":"1fr",gridAutoRows:"1fr",alignItems:"center",justifyItems:"center",gap:0}}>
+    {Array.from({length:count},(_,i)=><img key={i} src={pip} alt="" style={{width:count===1?"85%":"90%",height:count>=7?"80%":"94%",maxHeight:"100%",objectFit:"contain"}}/>)}
+   </div>}
   </div>
-  <div style={{display:"flex",justifyContent:"center",alignItems:"center",fontWeight:900,fontSize:compact?7:9,color:"#99712d",lineHeight:1,letterSpacing:.5}}>✦ 32 ✦</div>
+  <div style={{position:"absolute",bottom:1,left:3,color:"#a57925",fontWeight:900,fontSize:compact?8:10,lineHeight:1,textShadow:"0 1px #fff6e0"}}>❦32</div>
+  <div style={{position:"absolute",right:3,bottom:2,transform:"rotate(180deg)",fontSize:compact?9:12,fontWeight:900,lineHeight:1}}>{rank}<span style={{fontSize:compact?8:10}}>{suit}</span></div>
  </div>;
 }
