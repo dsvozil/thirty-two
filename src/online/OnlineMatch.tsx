@@ -371,7 +371,7 @@ function OnlineSouthHand({ cards, interactive, selectedId, onSelect, onPlay, cur
   const rotation=side==="left"?-10-distance*7:side==="right"?10+distance*7:j===0?-4:4;
   return <button key={id} type="button" className="online-south-card" disabled={!interactive}
    aria-label={cardLabel(card)} aria-pressed={selected} onClick={()=>selected?onPlay(card):onSelect(id)}
-   style={{position:"absolute",left:x,top:y,width:43,height:66,padding:0,border:"1px solid #9d783c",borderRadius:6,background:"#fff9e9",boxShadow:selected?"0 0 0 3px #ffe08a":"0 3px 7px #00190c99",transform:`translateX(-50%) translateY(${selected?(side==="middle"?-8:-18):0}px) rotate(${rotation}deg)`,zIndex:selected?50:side==="middle"?1:side==="right"?10+distance:10-distance,pointerEvents:"auto",cursor:interactive?"pointer":"default"}}>{beats && <span aria-label="Beats current trick" title="Beats current trick" style={{position:"absolute",top:-6,left:"12%",width:"76%",height:4,borderRadius:4,background:"#a5ffae",boxShadow:"0 0 5px #5de987",pointerEvents:"none"}}/>}<OnlineCardFace card={card}/></button>;
+   style={{position:"absolute",left:x,top:y,width:43,height:66,padding:0,border:"none",borderRadius:6,background:"transparent",boxShadow:selected?"0 0 0 3px #ffe08a":"0 3px 7px #00190c99",transform:`translateX(-50%) translateY(${selected?(side==="middle"?-8:-18):0}px) rotate(${rotation}deg)`,zIndex:selected?50:side==="middle"?1:side==="right"?10+distance:10-distance,pointerEvents:"auto",cursor:interactive?"pointer":"default"}}>{beats && <span aria-label="Beats current trick" title="Beats current trick" style={{position:"absolute",top:-6,left:"12%",width:"76%",height:4,borderRadius:4,background:"#a5ffae",boxShadow:"0 0 5px #5de987",pointerEvents:"none"}}/>}<OnlineCardFace card={card}/></button>;
  })}</div>;
 }
 // GUI: Selection then confirmation, legal values exclusively from the engine.
@@ -386,7 +386,7 @@ function OnlineBidPanel({ legalBids, onBid }: {
  const index=current===null?-1:sorted.indexOf(current);
  useEffect(()=>{if(chosen!==null && !sorted.includes(chosen)){setChosen(null);setPending(false);}},[legalBids.join(",")]);
  const move=(step:number)=>{if(index<0)return;setChosen(sorted[Math.max(0,Math.min(sorted.length-1,index+step))]);};
- const control={minWidth:40,minHeight:42,border:"1px solid #d5b56b",borderRadius:8,background:"#103e30",color:"#ffe6ac",fontWeight:900,fontSize:22,cursor:"pointer"} as const;
+ const control={minWidth:40,minHeight:42,border:"1px solid #d5b56b",borderRadius:8,background:"transparent",color:"#ffe6ac",fontWeight:900,fontSize:22,cursor:"pointer"} as const;
  return <section role="group" aria-label="Choose bid" style={{color:"#fff1cd",width:"100%",textAlign:"center"}}>
   <div style={{display:"flex",gap:5,justifyContent:"center",alignItems:"center"}}>
    <button type="button" aria-label="Decrease bid" disabled={pending||index<=0} onClick={()=>move(-1)} style={control}>‹</button>
@@ -394,7 +394,7 @@ function OnlineBidPanel({ legalBids, onBid }: {
    <button type="button" aria-label="Increase bid" disabled={pending||index<0||index===sorted.length-1} onClick={()=>move(1)} style={control}>›</button>
   </div>
   <button type="button" disabled={pending||current===null} onClick={()=>{if(current!==null && sorted.includes(current)){setPending(true);onBid(current);}}}
-   style={{marginTop:8,minHeight:42,width:"100%",borderRadius:8,border:"1px solid #d7bd7b",background:"#2b754c",color:"white",fontWeight:900}}>{pending?"Submitting…":"Confirm"}</button>
+   style={{marginTop:8,minHeight:42,width:"100%",borderRadius:8,border:"1px solid #d7bd7b",background:"transparent",color:"#fff0c8",fontWeight:900}}>{pending?"Submitting…":"Confirm"}</button>
  </section>;
 }
 

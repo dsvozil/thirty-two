@@ -1,4 +1,4 @@
-import { COURT_ART, PIP_ART } from "./OnlineCardArt";
+import { COURT_ART, PIP_ART , DESIGNER5_EXAMPLES } from "./OnlineCardArt";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { Card, PlayerId } from "../game";
 import { cardLabel } from "../play/labels";
@@ -234,7 +234,7 @@ export function OnlineSmileyTable({ players, viewer, seats, plays, blindReveal, 
           <div style={{height:58}}><OnlineCardFace card={p.card} compact /></div>
         </div>;
       })}
-      {!awaitingWinner&&bidding&&canBid&&<aside aria-label="Bid selector" style={{position:"absolute",left:"50%",top:Math.round(southTop/2),transform:"translate(-50%,-50%)",zIndex:9,width:"min(52%,220px)",maxHeight:Math.max(60,southTop-24),overflowY:"auto",padding:8,border:"1px solid #e4c47d",borderRadius:14,background:"#062c24a8",backdropFilter:"blur(5px)",boxShadow:"0 3px 18px #001d1680"}}>{bidPanel}</aside>}
+      {!awaitingWinner&&bidding&&canBid&&<aside aria-label="Bid selector" style={{position:"absolute",left:"50%",top:Math.round(southTop/2),transform:"translate(-50%,-50%)",zIndex:9,width:"min(52%,220px)",maxHeight:Math.max(60,southTop-24),overflowY:"auto",padding:8,border:"1px solid #e4c47d",borderRadius:14,background:"transparent",backdropFilter:"none",boxShadow:"0 3px 18px #001d1680"}}>{bidPanel}</aside>}
       {/* Context-sensitive centre button. */}
       <div style={{position:"absolute",left:8,top:8,transform:"none",width:"min(30%,150px)",textAlign:"center",zIndex:4}}>
         {null}
@@ -263,26 +263,26 @@ function deepSeatColor(id: PlayerId, players: readonly PlayerId[]): string {
   return ["#064baf", "#a51e2c", "#a97700", "#50248d", "#075d38"][Math.max(0,players.indexOf(id)) % 5];
 }
 
-// ONLINE_VISUAL_PATCH_2026: unified ornamental card face; no rule logic.
-// Shared luxury face for hand, played, and revealed cards. Original art only.
+// Single-framed Designer5-inspired playing cards, shared across all online contexts.
 export function OnlineCardFace({card, compact=false}: {card: Card; compact?: boolean}) {
  const suit=cardSuit(card), red=isRed(card);
  const raw=cardRank(card).toUpperCase();
  const rank=raw.startsWith("KING")?"K":raw.startsWith("QUEEN")?"Q":raw.startsWith("JACK")?"J":raw;
- const portrait=COURT_ART[rank],pip=PIP_ART[suit];
- const color=red?"#9c1829":"#171c1a";
- const number=rank==="A"||rank==="1"?1:Number(rank);
- const count=Number.isInteger(number)&&number>=1&&number<=10?number:1;
- const size=compact?10:13;
- return <div aria-hidden="true" style={{position:"relative",width:"100%",height:"100%",boxSizing:"border-box",border:"2px solid #bc8b38",borderRadius:6,background:"linear-gradient(145deg,#fff9e9,#f8e7c8)",boxShadow:"inset 0 0 0 1px #fff8dd,inset 0 0 0 3px #c79b51",color,overflow:"hidden",fontFamily:"Georgia,serif"}}>
-  <div style={{position:"absolute",top:2,left:3,zIndex:2,display:"grid",justifyItems:"center",fontSize:compact?11:15,fontWeight:900,lineHeight:.9,textShadow:"0 1px #fff"}}><span>{rank}</span><span style={{fontSize:size}}>{suit}</span></div>
-  <div style={{position:"absolute",inset:compact?"15px 5px 11px":"19px 5px 13px",display:"grid",placeItems:"center",overflow:"hidden"}}>
-   {portrait?<img src={portrait} alt="" style={{width:"100%",height:"100%",objectFit:"cover",objectPosition:"center 20%"}}/>:
-   <div style={{width:"100%",height:"100%",display:"grid",gridTemplateColumns:count>=4?"repeat(2,minmax(0,1fr))":"1fr",gridAutoRows:"1fr",alignItems:"center",justifyItems:"center",gap:0}}>
-    {Array.from({length:count},(_,i)=><img key={i} src={pip} alt="" style={{width:count===1?"85%":"90%",height:count>=7?"80%":"94%",maxHeight:"100%",objectFit:"contain"}}/>)}
-   </div>}
+ const portrait=COURT_ART[rank], pip=PIP_ART[suit];
+ const referenceFace=DESIGNER5_EXAMPLES[rank+suit];
+ const ink=red?"#8e1719":"#181a17";
+ const numeric=rank==="A"||rank==="1"?1:Number(rank);
+ const count=Number.isInteger(numeric)&&numeric>=1&&numeric<=10?numeric:1;
+ // Pips are arranged in a balanced playing-card grid, not stretched into strips.
+ const columns=count<=3?1:count<=8?2:3;
+ if(referenceFace) return <img aria-hidden="true" src={referenceFace} alt="" style={{display:"block",width:"100%",height:"100%",objectFit:"fill",border:0,borderRadius:6}}/>;
+ return <div aria-hidden="true" style={{position:"relative",width:"100%",height:"100%",boxSizing:"border-box",overflow:"hidden",border:"2px solid #bc8b38",borderRadius:7,background:"radial-gradient(ellipse at 45% 32%,#fffaf0 0%,#f6e9cd 100%)",color:ink,boxShadow:"0 2px 5px #00150b66"}}>
+  <div style={{position:"absolute",top:2,left:3,zIndex:3,display:"flex",flexDirection:"column",alignItems:"center",fontFamily:"Georgia,serif",fontSize:compact?12:17,fontWeight:700,lineHeight:.9}}><span>{rank}</span><span style={{fontSize:compact?10:14,marginTop:2}}>{suit}</span></div>
+  <div style={{position:"absolute",inset:compact?"16px 5px 14px":"19px 5px 17px",display:"flex",alignItems:"center",justifyContent:"center",overflow:"hidden"}}>
+   {portrait?<div style={{width:"100%",height:"100%",overflow:"hidden"}}><img src={portrait} alt="" style={{width:"100%",height:"100%",objectFit:"cover",objectPosition:"center"}}/></div>:
+   <div style={{width:"100%",height:"100%",display:"grid",gridTemplateColumns:`repeat(${columns}, minmax(0,1fr))`,gridTemplateRows:`repeat(${Math.ceil(count/columns)}, minmax(0,1fr))`,alignItems:"center",justifyItems:"center",gap:1}}>{Array.from({length:count},(_,i)=><img key={i} src={pip} alt="" style={{width:"95%",height:"95%",objectFit:"contain"}}/>)}</div>}
   </div>
-  <div style={{position:"absolute",bottom:1,left:3,color:"#a57925",fontWeight:900,fontSize:compact?8:10,lineHeight:1,textShadow:"0 1px #fff6e0"}}>❦32</div>
-  <div style={{position:"absolute",right:3,bottom:2,transform:"rotate(180deg)",fontSize:compact?9:12,fontWeight:900,lineHeight:1}}>{rank}<span style={{fontSize:compact?8:10}}>{suit}</span></div>
+  <span style={{position:"absolute",bottom:2,left:3,fontFamily:"Georgia,serif",fontSize:compact?8:10,fontWeight:700,color:"#a57925",lineHeight:1}}>♛32</span>
+  <div style={{position:"absolute",bottom:2,right:3,transform:"rotate(180deg)",display:"flex",flexDirection:"column",alignItems:"center",fontFamily:"Georgia,serif",fontSize:compact?12:17,fontWeight:700,lineHeight:.9}}><span>{rank}</span><span style={{fontSize:compact?10:14,marginTop:2}}>{suit}</span></div>
  </div>;
 }
