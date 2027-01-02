@@ -1,3 +1,4 @@
+import { DESIGNER5_CARD_FACES } from "./OnlineDesigner5Deck";
 import { ROYAL_32_ART, PIP_ART, THIRTY_TWO_DECK } from "./OnlineCardArt";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { Card, PlayerId } from "../game";
@@ -265,24 +266,11 @@ function deepSeatColor(id: PlayerId, players: readonly PlayerId[]): string {
 
 // Single-framed Designer5-inspired playing cards, shared across all online contexts.
 export function OnlineCardFace({card, compact=false}: {card: Card; compact?: boolean}) {
- const suit=cardSuit(card), red=isRed(card);
  const raw=cardRank(card).toUpperCase();
- const rank=raw.startsWith("KING")?"K":raw.startsWith("QUEEN")?"Q":raw.startsWith("JACK")?"J":raw;
- const portrait=ROYAL_32_ART[rank], pip=PIP_ART[suit];
- const ink=red?"#8e1719":"#181a17";
- const numeric=rank==="A"||rank==="1"?1:Number(rank);
- const count=Number.isInteger(numeric)&&numeric>=1&&numeric<=10?numeric:1;
- // Pips are arranged in a balanced playing-card grid, not stretched into strips.
- const columns=count<=3?1:count<=8?2:3;
- // Each rank/suit uses the same single-edged royal design.
- const deckKey=rank+suit;
- return <div aria-hidden="true" style={{position:"relative",width:"100%",height:"100%",boxSizing:"border-box",overflow:"hidden",border:"2px solid #b88b38",borderRadius:7,background:"radial-gradient(ellipse at 45% 32%,#fff9ec 0%,#f4e3bd 100%)",color:ink,boxShadow:"0 2px 5px #00150b66"}}>
-  <div style={{position:"absolute",top:2,left:3,zIndex:3,display:"flex",flexDirection:"column",alignItems:"center",fontFamily:"Georgia,serif",fontSize:compact?12:17,fontWeight:700,lineHeight:.9}}><span>{rank}</span><span style={{fontSize:compact?10:14,marginTop:2}}>{suit}</span></div>
-  <div style={{position:"absolute",inset:compact?"16px 4px 13px":"18px 4px 16px",display:"flex",alignItems:"center",justifyContent:"center",overflow:"hidden"}}>
-   {portrait?<div style={{width:"100%",height:"100%",overflow:"hidden"}}><img src={portrait} alt="" style={{width:"100%",height:"100%",objectFit:"cover",objectPosition:"center"}}/></div>:
-   <div style={{width:"100%",height:"100%",display:"grid",gridTemplateColumns:`repeat(${columns}, minmax(0,1fr))`,gridTemplateRows:`repeat(${Math.ceil(count/columns)}, minmax(0,1fr))`,alignItems:"center",justifyItems:"center",gap:1}}>{Array.from({length:count},(_,i)=><img key={i} src={pip} alt="" style={{width:"95%",height:"95%",objectFit:"contain"}}/>)}</div>}
-  </div>
-  <span style={{position:"absolute",bottom:2,left:3,fontFamily:"Georgia,serif",fontSize:compact?8:10,fontWeight:700,color:"#a57925",lineHeight:1}}>❦32</span>
-  <div style={{position:"absolute",bottom:2,right:3,transform:"rotate(180deg)",display:"flex",flexDirection:"column",alignItems:"center",fontFamily:"Georgia,serif",fontSize:compact?12:17,fontWeight:700,lineHeight:.9}}><span>{rank}</span><span style={{fontSize:compact?10:14,marginTop:2}}>{suit}</span></div>
- </div>;
+ const rank=raw.startsWith("KING")?"K":raw.startsWith("QUEEN")?"Q":raw.startsWith("JACK")?"J":raw.startsWith("ACE")?"A":raw;
+ const suit=cardSuit(card);
+ const key=rank+({"♠":"S","♥":"H","♦":"D","♣":"C"} as Record<string,string>)[suit];
+ const src=DESIGNER5_CARD_FACES[key];
+ if(!src) return <span aria-label={cardLabel(card)}>{cardLabel(card)}</span>;
+ return <img src={src} alt={cardLabel(card)} draggable={false} style={{display:"block",width:"100%",height:"100%",objectFit:"fill",border:0,borderRadius:6,pointerEvents:"none"}}/>;
 }
